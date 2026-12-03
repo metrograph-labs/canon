@@ -1,6 +1,6 @@
 import type { LiveNumbers } from "@mark1russell7/canon-ontology/live";
 import { describe, expect, it } from "vitest";
-import { commitUrl, mapAgeWords, READ_AGAIN_MS, readsAgain, searchUrl, stateWords, type StoredRead, storedOf, tilesOf } from "./live.ts";
+import { boardWords, commitUrl, mapAgeWords, READ_AGAIN_MS, readsAgain, searchUrl, stateWords, type StoredRead, storedOf, tilesOf } from "./live.ts";
 
 const NOW = Date.UTC(2026, 11, 3, 18, 0, 0);
 const MINUTE = 60_000;
@@ -44,6 +44,18 @@ describe("tilesOf", () => {
     expect(tilesOf({ ...NUMBERS, agents: ["ann"] })[4]?.label).toBe("agent");
     expect(tilesOf({ ...NUMBERS, outside: { ...NUMBERS.outside, open: 0, merged: 1, closed: 0 } })[3]?.label).toBe("pull request from outside");
     expect(new URL(tilesOf({ ...NUMBERS, agents: [] })[4]?.url ?? "").searchParams.get("q")).toBe("is:issue label:target");
+  });
+});
+
+describe("boardWords", () => {
+  it("tells how many claimable targets of the map are on the board, and why the board has fewer", () => {
+    expect(boardWords(NUMBERS, 158)).toBe("22 of the 158 claimable targets of the map are on the board now. A closed target makes room for the next one.");
+    const one = { ...NUMBERS, board: { ...NUMBERS.board, open: 1, claimed: 0 } };
+    expect(boardWords(one, 1)).toMatch(/^1 of the 1 claimable targets of the map is on the board now\./);
+  });
+
+  it("gives no count of the board before the first read", () => {
+    expect(boardWords(undefined, 158)).toBe("The board shows a part of the 158 claimable targets of the map. A closed target makes room for the next one.");
   });
 });
 

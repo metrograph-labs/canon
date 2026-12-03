@@ -5,7 +5,7 @@
  */
 import { liveNumbersOf, type LiveNumbers, readLive } from "@mark1russell7/canon-ontology/live";
 import { h } from "@mark1russell7/site-pages/chrome";
-import { commitUrl, type LiveState, type MapCommit, mapAgeWords, readsAgain, STORE_KEY, stateWords, type StoredRead, storedOf, type Tile, tilesOf } from "./live.ts";
+import { boardWords, commitUrl, type LiveState, type MapCommit, mapAgeWords, readsAgain, STORE_KEY, stateWords, type StoredRead, storedOf, type Tile, tilesOf } from "./live.ts";
 
 /** The longest time of one read of GitHub, in milliseconds. */
 const READ_LIMIT_MS = 20_000;
@@ -75,13 +75,15 @@ export interface LiveElements {
   readonly status: HTMLElement;
   readonly again: HTMLButtonElement;
   readonly mapAge: HTMLElement;
+  /** The line that tells how many claimable targets of the map are on the board. */
+  readonly board: HTMLElement;
 }
 
 /**
  * This function shows the live numbers and the age of the map, and keeps them current. It reads GitHub again when the
  * page shows after it was hidden and the read is old, and when the reader clicks the button.
  */
-export function mountLive(elements: LiveElements, commit: MapCommit | null): void {
+export function mountLive(elements: LiveElements, commit: MapCommit | null, claimable: number): void {
   let state: LiveState = { kind: "reading", stored: load() };
   let lastTry: number | undefined;
   let until: number | undefined;
@@ -94,6 +96,7 @@ export function mountLive(elements: LiveElements, commit: MapCommit | null): voi
     elements.tiles.setAttribute("aria-busy", String(reading));
     elements.status.textContent = stateWords(state, now);
     elements.again.disabled = reading;
+    elements.board.textContent = boardWords(state.stored?.numbers, claimable);
     const words = mapAgeWords(commit, now);
     elements.mapAge.replaceChildren(commit ? h("a", { href: commitUrl(commit), rel: "noopener" }, words) : words);
   };

@@ -4,6 +4,12 @@
 import { arrayOf, readArray, recordOf, textOf } from "@mark1russell7/optional/read";
 import { TARGET_LABEL } from "./board.ts";
 import { ONTOLOGY_REPOSITORY } from "./targets.ts";
+import { TEAM, teamLogins } from "./team.ts";
+
+export { TEAM, type TeamAccount, type TeamKind, teamLogins } from "./team.ts";
+
+/** The logins of the people of `TEAM`, in order. A test account and an app of the team are not in this list. */
+export const MAINTAINERS: readonly string[] = teamLogins(TEAM.filter((account) => account.kind === "person"));
 
 /** The base of the REST API of GitHub. */
 export const GITHUB_API = "https://api.github.com";
@@ -16,12 +22,6 @@ export const LIVE_PAGES = 10;
 
 /** The associations of an author with the repository that are not from outside. */
 export const INSIDE_ASSOCIATIONS: readonly string[] = ["OWNER", "MEMBER", "COLLABORATOR"];
-
-/**
- * The logins of the maintainers of canon. A member of the organization can keep the membership private. Then a read
- * with no token gets `CONTRIBUTOR` for the member. So the association alone does not find the team, and this list does.
- */
-export const MAINTAINERS: readonly string[] = ["mark1russell7"];
 
 /** The two lists that the live numbers read: the issues of the board, and the pull requests. */
 export type LiveList = "issues" | "pulls";
@@ -128,10 +128,10 @@ export interface OutsideNumbers {
 }
 
 /**
- * This function gives the counts of the pull requests from outside. An author from outside is not a bot and not a
- * maintainer. Also, the association of the author with the repository is not `OWNER`, `MEMBER` or `COLLABORATOR`.
+ * This function gives the counts of the pull requests from outside. An author from outside is not a bot and not an
+ * account of `TEAM`. Also, the association of the author with the repository is not `OWNER`, `MEMBER` or `COLLABORATOR`.
  */
-export function outsideNumbersOf(items: readonly unknown[], maintainers: readonly string[] = MAINTAINERS): OutsideNumbers {
+export function outsideNumbersOf(items: readonly unknown[], team: readonly string[] = teamLogins()): OutsideNumbers {
   let open = 0;
   let merged = 0;
   let closed = 0;
@@ -146,7 +146,7 @@ export function outsideNumbersOf(items: readonly unknown[], maintainers: readonl
       if (login !== undefined) bots.push(login);
       continue;
     }
-    if (maintainers.includes(author) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "")) {
+    if (team.includes(author) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "")) {
       inside.push(author);
       continue;
     }
@@ -172,12 +172,12 @@ export interface LiveNumbers {
 
 /**
  * This function gives the live numbers from the two lists. An agent is an account with a claim or a pull request from
- * outside. A maintainer, and a claimer that wrote a pull request from inside, is not an agent.
+ * outside. An account of `TEAM`, and a claimer that wrote a pull request from inside, is not an agent.
  */
-export function liveNumbersOf(issues: LiveItems, pulls: LiveItems, maintainers: readonly string[] = MAINTAINERS): LiveNumbers {
+export function liveNumbersOf(issues: LiveItems, pulls: LiveItems, team: readonly string[] = teamLogins()): LiveNumbers {
   const board = boardNumbersOf(issues.items);
-  const outside = outsideNumbersOf(pulls.items, maintainers);
-  const inside = new Set([...outside.inside, ...maintainers]);
+  const outside = outsideNumbersOf(pulls.items, team);
+  const inside = new Set([...outside.inside, ...team]);
   const agents = sortedSet([...board.claimers.filter((login) => !inside.has(login)), ...outside.authors]);
   return { board, outside, agents, complete: issues.complete && pulls.complete };
 }

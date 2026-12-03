@@ -34,7 +34,7 @@ byId("counts").replaceChildren(
 );
 
 // The live numbers of GitHub, and the age of the map (roadmap C23).
-mountLive({ tiles: byId("live-tiles"), status: byId("live-status"), again: byId<HTMLButtonElement>("live-again"), mapAge: byId("map-age") }, __MAP_COMMIT__);
+mountLive({ tiles: byId("live-tiles"), status: byId("live-status"), again: byId<HTMLButtonElement>("live-again"), mapAge: byId("map-age"), board: byId("live-board") }, __MAP_COMMIT__, all.claimable);
 
 // The details of a record.
 const detail = byId("detail");
