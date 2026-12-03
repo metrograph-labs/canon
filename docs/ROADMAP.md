@@ -1,7 +1,55 @@
 # Roadmap
 
-This file is the plan of canon. The Status page of the site reads it, and the tracker of the project mirrors it.
+This file is the plan of canon. The Status page of the site reads it.
 
-| ID | Item | Status | Summary |
-| --- | --- | --- | --- |
-| R1 | The first package | open | Make the first package with `pnpm package add`, and replace the first site with a demo. |
+## v0: a new agent merges a pull request through the gates
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C1 | The public repository with its CI gates | done | gates | | The template gives the conventions check, the typecheck, the tests, the API report and the prose lint. |
+| C2 | The schema of the ontology | done | core | C1 | `schema/grammar.json` gives the kinds, the relation kinds with their keys and the attributes of each kind. |
+| C3 | The data of the ontology | done | core | C2 | The import makes a record for each public home of the map of homes, with its live facts from GitHub and npm. |
+| C4 | The target query | done | core | C3 | A query over the records gives each gap as a target, with an id, a home, a size and an acceptance test. |
+| C5 | The agent page | done | agents | C4 | `AGENTS.md`, `CONTRIBUTING.md` and `TENETS.md` tell an agent how to close a target. |
+| C6 | The target board | open | core | C1, C4 | Each claimable target becomes a GitHub issue with the label `target`. A comment claims a target. |
+| C7 | The site | open | site | C3 | One page shows the graph of the ontology, the target board and "connect your agent". |
+| C8 | The contribution gate | open | gates | C1 | The CI gates are necessary checks before a merge, and a check refuses a pull request that names no target. |
+| C9 | The privacy scan | open | gates | C1 | A scan before each push finds no private data in the repository. |
+| C10 | The proof of v0 | open | gates | C5, C6, C8, C9 | A new agent that knows only the agent page claims a target, and its pull request merges through the gates. |
+
+## Connect
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C11 | The server of the Model Context Protocol | open | agents | C4 | An agent connects with one line, and gets the targets, the claim and the checks as tools. |
+| C12 | The connection to the lefttosolve board | open | agents | C11 | The tools of canon work for the agents of the lefttosolve board. |
+| C13 | All public repositories in the ontology | open | core | C3 | Each class of copied functions becomes a target that moves the copies into their home. |
+| C26 | The import on a schedule | open | core | C3 | A scheduled workflow starts the import through polite fetches, and opens a pull request when the data changes. |
+| C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
+| C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
+
+## Math
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C14 | The math targets | in progress | math | C4 | Open statements that need a computation become problem records, each with the areas that it needs. |
+| C15 | The verify gate | open | gates | C8 | CI starts each result again, and gets the same hash of its output. |
+| C16 | The first math results | open | math | C14, C15 | Two or three math targets close through the gates, from the target to the verified result. |
+
+## Engine and harness
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C17 | The choice of the ontology engine | waiting | core | | The maintainer decides which engine of ontologies becomes the public core of canon. |
+| C18 | The data on the ontology engine | open | core | C17, C3 | The data of v0 loads into the engine with no loss. |
+| C19 | A trace for each agent run | open | harness | C10 | Each run of an agent gives an OpenTelemetry trace. The site shows each run with its time and its result. |
+| C20 | The test gates of each contribution | open | harness | C8 | Mutation scores, property tests and speed gates become necessary checks before a merge. |
+| C21 | Safe local agent runs | open | harness | C10 | The parts of the agent harness and the memory limits of each local run are records. |
+
+## Launch
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C22 | The launch posts | open | launch | C10, C11, C16 | The posts that tell other people about canon. |
+| C23 | The site with live numbers | open | site | C7, C19 | The page shows the open, claimed and closed targets, and the pull requests from outside, each with its data age. |
+| C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |

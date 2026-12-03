@@ -1,5 +1,5 @@
 // The queries over the grammar: the kinds, their ancestors and the relation kinds.
-import type { Edge, Grammar, KindDef, Ontology, RelationKindDef } from "./types.ts";
+import type { Edge, Envelope, Grammar, KindDef, Ontology, RelationKindDef } from "./types.ts";
 
 /** This function gives the kind with the name `name`, or undefined. */
 export function kindOf(grammar: Grammar, name: string): KindDef | undefined {
@@ -43,7 +43,7 @@ export function edgesOf(ontology: Ontology): readonly Edge[] {
   );
 }
 
-/** This function tells if a relation is live: no other relation supersedes it, and nobody retired it. */
-export function isLive(edge: Edge): boolean {
-  return edge.envelope.superseded_by === undefined && edge.envelope.retired_from === undefined;
+/** This function tells if a relation or a record is live: no other record supersedes it, and nobody retired it. */
+export function isLive(item: { readonly envelope?: Envelope | undefined }): boolean {
+  return item.envelope?.superseded_by === undefined && item.envelope?.retired_from === undefined;
 }

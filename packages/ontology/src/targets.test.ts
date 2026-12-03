@@ -106,6 +106,27 @@ describe("targetsOf", () => {
     expect(target?.edges?.map((edge) => edge.to)).toEqual(["repository.acme.tool", "area.statistics"]);
   });
 
+  it("gives a correct-map target in place of the find-copy target when a finding refutes the copy", () => {
+    const finding: EntityRecord = {
+      id: "finding.acme.tool.statistics",
+      kind: "finding",
+      attrs: { claim: "holds-copy", result: "refuted", commit: "0".repeat(40), summary: "No code of statistics.", checks: ["A search for median finds nothing."] },
+      edges: [
+        { type: "about", to: "repository.acme.tool" },
+        { type: "about", to: "area.statistics" },
+      ],
+    };
+    const ontology = ontologyOf([...records, finding]);
+    expect(checkOntology(ontology)).toEqual([]);
+    const after = byId(targetsOf(ontology));
+    expect(after.has("target.find-copy.acme.tool.statistics")).toBe(false);
+    expect(after.get("target.correct-map.acme.tool.statistics")?.attrs).toMatchObject({ gap: "correct-map", claimable: false, size: "XS" });
+    const confirmed = { ...finding, attrs: { ...finding.attrs, result: "confirmed" } };
+    expect(byId(targetsOf(ontologyOf([...records, confirmed]))).has("target.find-copy.acme.tool.statistics")).toBe(true);
+    const retired = { ...finding, envelope: { retired_from: "repository.acme.tool" } };
+    expect(byId(targetsOf(ontologyOf([...records, retired]))).has("target.find-copy.acme.tool.statistics")).toBe(true);
+  });
+
   it("gives a find-home target for an area with no home, and only the maintainer can close it", () => {
     expect(targets.get("target.find-home.primes")?.attrs).toMatchObject({ gap: "find-home", claimable: false });
   });
