@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "system-stack",
     "url": "https://github.com/mark1russell7/system-stack",
-    "exists": true
+    "exists": true,
+    "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records."
   },
   "envelope": {
     "source_ids": [

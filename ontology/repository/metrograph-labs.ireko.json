@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "ireko",
     "url": "https://github.com/metrograph-labs/ireko",
-    "exists": true
+    "exists": true,
+    "description": "Composable graph and tree layout for TypeScript. Select a layout for each container, and get boxes and routed edges for SVG, Canvas, the DOM or React Flow."
   },
   "envelope": {
     "source_ids": [

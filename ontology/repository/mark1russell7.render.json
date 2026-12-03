@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "render",
     "url": "https://github.com/mark1russell7/render",
-    "exists": true
+    "exists": true,
+    "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor."
   },
   "envelope": {
     "source_ids": [

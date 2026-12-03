@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "lag-hud",
     "url": "https://github.com/mark1russell7/lag-hud",
-    "exists": true
+    "exists": true,
+    "description": "An in-memory meter, a fan-out and a display without a framework for the lag monitors"
   },
   "envelope": {
     "source_ids": [

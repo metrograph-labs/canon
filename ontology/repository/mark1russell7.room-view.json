@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "room-view",
     "url": "https://github.com/mark1russell7/room-view",
-    "exists": true
+    "exists": true,
+    "description": "A three.js viewer of a room model, with the placed objects, the outlets and the circuits as data."
   },
   "envelope": {
     "source_ids": [

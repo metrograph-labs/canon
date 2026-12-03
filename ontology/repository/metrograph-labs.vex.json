@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "vex",
     "url": "https://github.com/metrograph-labs/vex",
-    "exists": true
+    "exists": true,
+    "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception."
   },
   "envelope": {
     "source_ids": [

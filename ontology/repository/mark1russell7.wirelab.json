@@ -1,0 +1,16 @@
+{
+  "id": "repository.mark1russell7.wirelab",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "wirelab",
+    "url": "https://github.com/mark1russell7/wirelab",
+    "exists": true,
+    "description": "A catalog of browser protocol clients, and a campaign that tests each one and fixes its bugs."
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

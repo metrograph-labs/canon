@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "rigor",
     "url": "https://github.com/mark1russell7/rigor",
-    "exists": true
+    "exists": true,
+    "description": "Shared libraries for measured work: seeded generators, statistics, gates, test generation, chaos and load."
   },
   "envelope": {
     "source_ids": [

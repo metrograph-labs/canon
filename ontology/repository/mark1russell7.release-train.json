@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "release-train",
     "url": "https://github.com/mark1russell7/release-train",
-    "exists": true
+    "exists": true,
+    "description": "Plans the npm releases and updates of the packages of mark1russell7 in dependency order (read-only stage 1)."
   },
   "envelope": {
     "source_ids": [

@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "package-id",
     "url": "https://github.com/mark1russell7/package-id",
-    "exists": true
+    "exists": true,
+    "description": "Package URLs (purl), version ranges and the version order of each ecosystem, as plain functions."
   },
   "envelope": {
     "source_ids": [

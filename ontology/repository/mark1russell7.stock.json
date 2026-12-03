@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "stock",
     "url": "https://github.com/mark1russell7/stock",
-    "exists": true
+    "exists": true,
+    "description": "Stock with due dates: lots of items, due rules as data, first expiring first out, rotation dates and an append-only log."
   },
   "envelope": {
     "source_ids": [

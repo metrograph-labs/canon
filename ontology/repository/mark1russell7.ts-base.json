@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.ts-base",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "ts-base",
+    "url": "https://github.com/mark1russell7/ts-base",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

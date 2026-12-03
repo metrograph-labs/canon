@@ -97,7 +97,7 @@ function importHomes(printer: Printer, root: string, ontology: Ontology): number
   applyPlan(root, plan);
   showPlan(printer, plan);
   for (const text of result.skipped) printer.warn(text);
-  printer.status("ok", `${String(result.records.length)} records of the map of homes.`);
+  printer.status("ok", `${String(result.records.length)} records of the map of homes and of the lists of GitHub.`);
   return 0;
 }
 

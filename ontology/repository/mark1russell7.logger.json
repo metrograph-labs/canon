@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.logger",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "Logger",
+    "url": "https://github.com/mark1russell7/Logger",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

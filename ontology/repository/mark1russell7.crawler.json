@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "crawler",
     "url": "https://github.com/mark1russell7/crawler",
-    "exists": true
+    "exists": true,
+    "description": "polite-crawler: a polite web crawler for research and AI agents. Fetch once, keep it, read it many times. robots.txt, one request per site, full-text search, MCP server."
   },
   "envelope": {
     "source_ids": [

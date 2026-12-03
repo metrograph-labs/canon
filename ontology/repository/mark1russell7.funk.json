@@ -1,0 +1,16 @@
+{
+  "id": "repository.mark1russell7.funk",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "Funk",
+    "url": "https://github.com/mark1russell7/Funk",
+    "exists": true,
+    "description": "A solid funky layer of Javascript functional sugar"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

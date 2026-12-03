@@ -22,7 +22,7 @@ export interface WritePlan {
 /**
  * This function plans the changes that make the files agree with the records `records`. The program that made the
  * records owns each existing record for which `owns` is true. A file of such a record with no new record is removed.
- * The plan writes only the files whose text changes. It never writes over a record that the program does not own.
+ * The plan writes only the files whose text changes. It does not write over a record that the program does not own.
  */
 export function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan {
   const write = new Map<string, string>();

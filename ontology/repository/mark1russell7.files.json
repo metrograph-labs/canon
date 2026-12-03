@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "files",
     "url": "https://github.com/mark1russell7/files",
-    "exists": true
+    "exists": true,
+    "description": "Paths, glob patterns and file walks on node: modules"
   },
   "envelope": {
     "source_ids": [

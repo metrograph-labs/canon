@@ -1,0 +1,16 @@
+{
+  "id": "repository.mark1russell7.runner-gate-test",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "runner-gate-test",
+    "url": "https://github.com/mark1russell7/runner-gate-test",
+    "exists": true,
+    "description": "Fixtures for the runner-dispatch gate tests"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

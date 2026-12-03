@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "cluster-design",
     "url": "https://github.com/mark1russell7/cluster-design",
-    "exists": true
+    "exists": true,
+    "description": "The design of a computer cluster as formulas with units: the fit of the parts, the capacity, the watts, the heat, the noise and the load of each circuit."
   },
   "envelope": {
     "source_ids": [
