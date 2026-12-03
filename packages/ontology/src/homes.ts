@@ -6,11 +6,23 @@ import type { EdgeRecord, EntityRecord } from "./types.ts";
 /** The id of the record of kind source for the map of homes. */
 export const MAP_SOURCE_ID = "source.conventions-map";
 
+/** The id of the record of kind source for the lists of the public repositories of each owner on GitHub. */
+export const GITHUB_SOURCE_ID = "source.github-repositories";
+
+/** The ids of the sources of the import. The import writes each record of these sources, and removes the old ones. */
+export const IMPORT_SOURCE_IDS: readonly string[] = [MAP_SOURCE_ID, GITHUB_SOURCE_ID];
+
 /** A public repository of an owner, as GitHub gives it. */
 export interface PublicRepository {
   readonly owner: string;
   readonly name: string;
   readonly url: string;
+  /** This text is the purpose of the repository, as its owner wrote it on GitHub. */
+  readonly description?: string | undefined;
+  /** This value is true for a fork of the repository of another account. */
+  readonly fork?: boolean | undefined;
+  /** This value is true for a repository that its owner archived. */
+  readonly archived?: boolean | undefined;
 }
 
 /** The facts of npm for one package name. */
@@ -37,8 +49,11 @@ export interface HomeImport {
   readonly skipped: readonly string[];
 }
 
-/** The envelope of each record that the import makes. */
+/** The envelope of each record that the import makes from the map. */
 const ENVELOPE = { source_ids: [MAP_SOURCE_ID] } as const;
+
+/** The envelope of a repository that only the lists of GitHub name. */
+const GITHUB_ENVELOPE = { source_ids: [GITHUB_SOURCE_ID] } as const;
 
 /**
  * This function gives the public form of a text of the map. It removes the ids of roadmap items, because they mean
@@ -107,6 +122,8 @@ class RecordSet {
  *   its repository is a record with `exists: false`.
  * - Each package of the map gives a record of kind package. Its repository comes from npm when npm names one.
  * - Each repository of `alsoIn` gives the relation holds-copy to the area: the code of the area moves between it and the home.
+ * - Each public repository that is not a fork and not archived gives a record of kind repository, also when the map does
+ *   not name it. Its source is then the lists of GitHub. A repository record has the description of GitHub.
  */
 export function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): HomeImport {
   const records = new RecordSet();
@@ -119,9 +136,12 @@ export function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): Home
     }
     return undefined;
   };
-  const addRepository = (repository: PublicRepository, exists: boolean, edges: readonly EdgeRecord[]): string => {
+  const addRepository = (repository: PublicRepository, exists: boolean, edges: readonly EdgeRecord[], envelope: EntityRecord["envelope"] = ENVELOPE): string => {
     const id = repositoryId(repository.owner, repository.name);
-    records.add({ id, kind: "repository", attrs: { owner: repository.owner, name: repository.name, url: repository.url, exists }, envelope: ENVELOPE, edges });
+    const attrs: Record<string, unknown> = { owner: repository.owner, name: repository.name, url: repository.url, exists };
+    const description = repository.description?.trim() ?? "";
+    if (description !== "") attrs["description"] = description;
+    records.add({ id, kind: "repository", attrs, envelope, edges });
     return id;
   };
   records.add({
@@ -175,6 +195,14 @@ export function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): Home
       const id = repositoryId(repository.owner, repository.name);
       if (id !== homeId) addRepository(repository, true, [{ type: "holds-copy", to: areaId }]);
     }
+  }
+  records.add({
+    id: GITHUB_SOURCE_ID,
+    kind: "source",
+    attrs: { title: "The lists of the public repositories of each owner on GitHub", url: "https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user" },
+  });
+  for (const repository of facts.repositories) {
+    if (repository.fork !== true && repository.archived !== true) addRepository(repository, true, [], GITHUB_ENVELOPE);
   }
   return { records: records.sorted(), skipped };
 }

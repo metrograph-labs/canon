@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "guidebook",
     "url": "https://github.com/mark1russell7/guidebook",
-    "exists": true
+    "exists": true,
+    "description": "Guidebooks of cited knowledge: cited units with a source, a license and a source gate, and add-ons for plans and topics."
   },
   "envelope": {
     "source_ids": [

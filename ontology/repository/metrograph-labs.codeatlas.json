@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "codeatlas",
     "url": "https://github.com/metrograph-labs/codeatlas",
-    "exists": true
+    "exists": true,
+    "description": "A duplication atlas of many repositories: function shapes, shared names and packages by purpose."
   },
   "envelope": {
     "source_ids": [

@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "systems",
     "url": "https://github.com/metrograph-labs/systems",
-    "exists": true
+    "exists": true,
+    "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness."
   },
   "envelope": {
     "source_ids": [

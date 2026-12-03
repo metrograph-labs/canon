@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "client",
     "url": "https://github.com/mark1russell7/client",
-    "exists": true
+    "exists": true,
+    "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer."
   },
   "envelope": {
     "source_ids": [

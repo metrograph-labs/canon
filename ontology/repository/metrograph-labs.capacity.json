@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "capacity",
     "url": "https://github.com/metrograph-labs/capacity",
-    "exists": true
+    "exists": true,
+    "description": "Performance and capacity models: the cost of a request as laws over each load variable, for Node, the service runner and each app, and the scale rule of each service."
   },
   "envelope": {
     "source_ids": [

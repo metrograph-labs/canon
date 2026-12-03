@@ -267,6 +267,9 @@ interface PublicRepository {
   readonly owner: string;
   readonly name: string;
   readonly url: string;
+  readonly description?: string | undefined;
+  readonly fork?: boolean | undefined;
+  readonly archived?: boolean | undefined;
 }
 
 ### build/index.d.mts#RECORD_SCHEMA_FILE
@@ -285,6 +288,7 @@ export declare const USAGE: string;
 interface WritePlan {
   readonly write: ReadonlyMap<string, string>;
   readonly remove: readonly string[];
+  readonly keep: readonly string[];
 }
 
 ### build/index.d.mts#actionComment

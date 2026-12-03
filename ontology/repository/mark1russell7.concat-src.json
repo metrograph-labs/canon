@@ -1,0 +1,16 @@
+{
+  "id": "repository.mark1russell7.concat-src",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "concat-src",
+    "url": "https://github.com/mark1russell7/concat-src",
+    "exists": true,
+    "description": "concat dir util"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

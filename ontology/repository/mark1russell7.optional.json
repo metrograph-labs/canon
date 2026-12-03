@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "optional",
     "url": "https://github.com/mark1russell7/optional",
-    "exists": true
+    "exists": true,
+    "description": "A value that is present or absent, and Result (a value or an error), with the functor and monad laws as tests; typed reads of unknown values."
   },
   "envelope": {
     "source_ids": [

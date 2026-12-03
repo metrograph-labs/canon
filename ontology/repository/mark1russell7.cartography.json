@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "cartography",
     "url": "https://github.com/mark1russell7/cartography",
-    "exists": true
+    "exists": true,
+    "description": "Maps as data: a frame, layers and styles, rendered to SVG for print, with a scale bar and the attribution of each source."
   },
   "envelope": {
     "source_ids": [

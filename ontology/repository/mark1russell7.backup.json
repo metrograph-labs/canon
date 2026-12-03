@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "backup",
     "url": "https://github.com/mark1russell7/backup",
-    "exists": true
+    "exists": true,
+    "description": "Content-addressed backups: blobs by SHA-256, snapshots as manifests, encryption, store adapters, replication, retention and a verify check."
   },
   "envelope": {
     "source_ids": [

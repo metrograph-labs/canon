@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "sqlite",
     "url": "https://github.com/mark1russell7/sqlite",
-    "exists": true
+    "exists": true,
+    "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery."
   },
   "envelope": {
     "source_ids": [

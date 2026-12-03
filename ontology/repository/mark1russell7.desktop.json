@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "desktop",
     "url": "https://github.com/mark1russell7/desktop",
-    "exists": true
+    "exists": true,
+    "description": "Safe defaults for Electron desktop apps: content security policy, window options, navigation and permission rules, and the app:// protocol."
   },
   "envelope": {
     "source_ids": [

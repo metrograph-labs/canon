@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "coeval",
     "url": "https://github.com/mark1russell7/coeval",
-    "exists": true
+    "exists": true,
+    "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it."
   },
   "envelope": {
     "source_ids": [

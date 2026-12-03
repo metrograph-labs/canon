@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "board",
     "url": "https://github.com/mark1russell7/board",
-    "exists": true
+    "exists": true,
+    "description": "Drawing boards as data: shapes, arrows, text, sticky notes and layers, with versions and proposals."
   },
   "envelope": {
     "source_ids": [

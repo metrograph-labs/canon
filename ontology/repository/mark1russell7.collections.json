@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "collections",
     "url": "https://github.com/mark1russell7/collections",
-    "exists": true
+    "exists": true,
+    "description": "Pure collections and graphs for TypeScript."
   },
   "envelope": {
     "source_ids": [

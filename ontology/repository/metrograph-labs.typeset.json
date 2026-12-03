@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "typeset",
     "url": "https://github.com/metrograph-labs/typeset",
-    "exists": true
+    "exists": true,
+    "description": "Fast, exact and incremental text measurement and line breaking"
   },
   "envelope": {
     "source_ids": [

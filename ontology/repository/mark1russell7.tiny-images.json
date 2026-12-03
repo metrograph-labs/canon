@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.tiny-images",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "TinyImages",
+    "url": "https://github.com/mark1russell7/TinyImages",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}
