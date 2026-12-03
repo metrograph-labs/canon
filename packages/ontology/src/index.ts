@@ -9,7 +9,7 @@ export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositorie
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
 export { claimTimeOf, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
-export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, publicText, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
+export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, readOntology } from "./load.ts";
 export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type ProblemResult } from "./problems.ts";

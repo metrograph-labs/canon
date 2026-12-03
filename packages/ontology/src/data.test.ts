@@ -4,12 +4,17 @@ import { createPrinter } from "@mark1russell7/text/print";
 import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
-import { publicText } from "./homes.ts";
 import { readOntology } from "./load.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
+
+/**
+ * The forms of the id of a roadmap item in a text: "(MD1)", "(AL-200)", "(10-25)", "Planned as item MD1" and "the
+ * program S7 of". An id means nothing outside its repository, so no record of canon has one.
+ */
+const ROADMAP_ID = / \((?:[A-Z]{1,3}-?[0-9]{1,4}|[0-9]{1,2}-[0-9]{1,2})\)|\bPlanned as item [A-Z]+[0-9]+\b|\bthe program [A-Z]+[0-9]+ of\b/;
 const ontology = readOntology(root);
 
 /** This function gives each text of a value, at any depth. */
@@ -44,8 +49,15 @@ describe("the data of the repository", () => {
   });
 
   it("has no text that names an item of a roadmap", () => {
-    const changed = ontology.records.flatMap(({ path, record }) => textsOf(record.attrs).filter((text) => publicText(text) !== text.trim()).map((text) => `${path}: ${text}`));
-    expect(changed).toEqual([]);
+    const named = ontology.records.flatMap(({ path, record }) => textsOf(record.attrs).filter((text) => ROADMAP_ID.test(text)).map((text) => `${path}: ${text}`));
+    expect(named).toEqual([]);
+  });
+
+  it("finds each form of a roadmap id, and not the names of standards and products", () => {
+    for (const text of ["Media documents (MD1) use it.", "Planned as item MD1.", "It moves (AL-200).", "Nine parsers exist (10-25).", "planned in the program S7 of acme/systems"]) {
+      expect(ROADMAP_ID.test(text)).toBe(true);
+    }
+    expect(ROADMAP_ID.test("the S3 API (Backblaze B2 first), SHA-256, AES-256-GCM and RFC 8785")).toBe(false);
   });
 });
 
