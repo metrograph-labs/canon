@@ -1,0 +1,43 @@
+{
+  "id": "area.ontology",
+  "kind": "area",
+  "attrs": {
+    "title": "Ontologies and claims",
+    "covers": "a grammar of kinds and relations, a registry, claims under conditions, the codegen of SQLite, DuckDB and JSON Schema from the kinds, a drift test between the kinds and each store, and a general spine (entity, kind, relation, classification, claim, facet, quantity). The core names no topic: each topic is an add-on with its kinds. The kinds of canon are an add-on. Amounts with units come from quantity, civil time from algebra.",
+    "words": [
+      "ontology",
+      "knowledge graph",
+      "taxonomy",
+      "kinds of entities",
+      "relation kind",
+      "facet",
+      "claim",
+      "claims under conditions",
+      "evidence",
+      "verdict",
+      "entity",
+      "edge",
+      "classification",
+      "instance-of",
+      "subclass-of",
+      "version range",
+      "drift test",
+      "json schema",
+      "duckdb view",
+      "codegen"
+    ],
+    "signatures": [
+      "generateDuckDbDdl",
+      "generateSqliteDdl",
+      "keyedRelationId",
+      "spineRegistry",
+      "composeRegistryInput",
+      "rangeMeets"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

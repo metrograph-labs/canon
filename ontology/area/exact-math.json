@@ -3,7 +3,7 @@
   "kind": "area",
   "attrs": {
     "title": "Expressions and exact arithmetic",
-    "covers": "expression documents, exact rationals, floats with error bounds, intervals, robust geometric predicates (orientation, in-circle, segment intersection), exact linear algebra over rationals (solve, rank, null space) and linear programs (an exact simplex, lexicographic objectives, a certificate with each result: a dual, a Farkas ray or an unbounded direction); integers and primes (planned: @mark1russell7/integer in mark1russell7/algebra): modular arithmetic on bigint (modpow, inverse, CRT), sieves, primality tests (BPSW), prime certificates (Pocklington, Lucas) and fast exact convolution (NTT)",
+    "covers": "expression documents, exact rationals, floats with error bounds, intervals, robust geometric predicates (orientation, in-circle, segment intersection), exact linear algebra over rationals (solve, rank, null space) and linear programs (an exact simplex, lexicographic objectives, a certificate with each result: a dual, a Farkas ray or an unbounded direction); integers and primes (@mark1russell7/integer): modular arithmetic on bigint (modpow, inverse, CRT), sieves, primality tests (BPSW), prime certificates (Pocklington, Lucas) and fast exact convolution (NTT)",
     "note": "Statistics go to rigor-statistics, and geometry records go to layout-contract. A search over a strategy space goes to strategy-search, which can call linear for its linear parts. Integer programs (branch and bound) are planned in linear. There is no math package.",
     "words": [
       "math",

@@ -6,11 +6,57 @@
     "name": "ontology",
     "url": "https://github.com/metrograph-labs/ontology",
     "exists": true,
-    "description": "A grammar of kinds and relations, a registry, claims under conditions, and the SQLite, DuckDB and JSON Schema of the kinds."
+    "description": "A grammar of kinds and relations, a registry, claims under conditions, and the SQLite, DuckDB and JSON Schema of the kinds.",
+    "test_gates": {
+      "read_at": "2026-12-03T20:09:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": false,
+          "missing": [
+            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "missing": [
+            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [
-      "source.github-repositories"
+      "source.conventions-map"
     ]
-  }
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.ontology",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
 }
