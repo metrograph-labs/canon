@@ -1,5 +1,6 @@
 // The read of the test gates of each home repository from public data of GitHub: the tree of the default branch, the
 // workflow files and the package files of that tree, and the rules of the branch.
+import { utcText } from "@mark1russell7/algebra/clock";
 import type { HomeAnswer } from "@mark1russell7/conventions";
 import { arrayOf, booleanOf, isRecord, readText, recordOf, textOf } from "@mark1russell7/optional/read";
 import { parse } from "yaml";
@@ -403,9 +404,11 @@ export function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | un
   return { mutation, property, speed, rigs };
 }
 
-/** This function gives the time of a read in the form of the records: UTC, to the second. */
+/** This function gives the time of a read in the form of the records: UTC, to the second (RFC 3339). */
 function timeText(ms: number): string {
-  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const text = utcText(ms);
+  if (text === undefined) throw new RangeError(`The time ${String(ms)} of the read is not an instant in the years 1 to 9999.`);
+  return text;
 }
 
 /** This function gives a no read for each gate. */
