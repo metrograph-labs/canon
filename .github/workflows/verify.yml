@@ -1,0 +1,87 @@
+# The verify gate: CI runs each result record again and compares the hash of its output (packages/gates, roadmap C15).
+# On a pull request, the gate runs each result record that the pull request adds or changes. Each week, and on a
+# dispatch, it runs each result record of main. The gate and its self-check come from the base branch, so a pull
+# request cannot change its own gate.
+name: Verify
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Results verified
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      # The records: the merge of the pull request, or main. Its first parent is the base branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: data
+          fetch-depth: 2
+          persist-credentials: false
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      # Only the pull request that adds the gate finds no gate on the base branch. It starts the gate of its own head.
+      - id: gate
+        name: Choose the checkout of the gate
+        run: |
+          if [ -f base/packages/gates/src/verify-main.ts ]; then echo "dir=base" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ede83e76f3623ef32644ad9584bfdd40de224f40 # main
+        with:
+          package-json-file: ${{ steps.gate.outputs.dir }}/package.json
+      # The runtime node-26 of a result record
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      # The install takes only the dependencies of the gate
+      - name: Install the gate
+        working-directory: ${{ steps.gate.outputs.dir }}
+        run: pnpm install --frozen-lockfile --filter @canon/gates
+      - name: Self-check, a record that the gate verifies
+        env:
+          GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
+          FIXTURE: ${{ steps.gate.outputs.dir }}/packages/gates/fixtures/self-check.json
+        run: node "$GATE" "$FIXTURE"
+      - name: Self-check, a changed hash that the gate refuses
+        env:
+          GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
+          FIXTURE: ${{ steps.gate.outputs.dir }}/packages/gates/fixtures/self-check.json
+        run: |
+          changed="$RUNNER_TEMP/changed-hash.json"
+          node -e 'const fs = require("node:fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); r.attrs.output.sha256 = "0".repeat(64); fs.writeFileSync(process.argv[2], JSON.stringify(r));' "$FIXTURE" "$changed"
+          if node "$GATE" "$changed" > "$RUNNER_TEMP/changed-hash.txt"; then
+            cat "$RUNNER_TEMP/changed-hash.txt"
+            echo "::error::The gate verified a record with a changed hash."
+            exit 1
+          fi
+          grep -q "differs" "$RUNNER_TEMP/changed-hash.txt"
+      - name: Choose the result records
+        run: |
+          cd data
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- 'ontology/result/*.json' > "$RUNNER_TEMP/results.txt"
+          else
+            find ontology/result -name '*.json' 2>/dev/null | sort > "$RUNNER_TEMP/results.txt" || true
+          fi
+          echo "Result records to run: $(wc -l < "$RUNNER_TEMP/results.txt")"
+      - name: Run each result record again
+        env:
+          GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
+        run: |
+          mapfile -t files < <(sed 's#^#data/#' "$RUNNER_TEMP/results.txt")
+          node "$GATE" "${files[@]}"

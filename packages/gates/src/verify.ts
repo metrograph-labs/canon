@@ -1,0 +1,187 @@
+// The verify gate: CI runs each result record again and compares the hash of its output (roadmap C15).
+// The core is pure: the checkout, the start of each command and the clock come from the caller.
+import { isRecord } from "@mark1russell7/optional/read";
+import { canonicalJson, sha256Hex } from "@mark1russell7/rigor-generators";
+
+/** The folder of the result records, relative to the root of the repository. */
+export const RESULT_FOLDER = "ontology/result";
+
+/** The runtimes that the gate gives to a run. The workflow of the gate sets up each one. */
+export const RUNTIMES: readonly string[] = ["node-26"];
+
+/** The fields of a result record that the gate uses. The ontology check examines the full record. */
+export interface ResultRecord {
+  readonly id: string;
+  readonly repository: string;
+  readonly commit: string;
+  readonly runtime: string;
+  readonly setup: readonly (readonly string[])[];
+  readonly run: readonly string[];
+  /** The input as canonical JSON, or `undefined` for an empty standard input. */
+  readonly input: string | undefined;
+  readonly seed: string | undefined;
+  readonly limitSeconds: number;
+  readonly output: { readonly sha256: string; readonly bytes: number };
+}
+
+/** The outcome of one command. */
+export interface CommandOutcome {
+  readonly exitCode: number;
+  /** The bytes of standard output. */
+  readonly stdout: Uint8Array;
+  /** The end of standard error, for the report. */
+  readonly stderr: string;
+  readonly timedOut: boolean;
+  /** This field is `true` when standard output was longer than the limit of the runner. */
+  readonly truncated: boolean;
+  /** The error that kept the program from starting. */
+  readonly error?: string | undefined;
+}
+
+/** The start of one command with no shell. */
+export interface CommandRequest {
+  readonly argv: readonly string[];
+  readonly cwd: string;
+  readonly input: string | undefined;
+  readonly env: Readonly<Record<string, string>>;
+  readonly timeoutMs: number;
+}
+
+/** The effects of the gate. The entry of CI gives real ones, and the tests give fakes. */
+export interface Runner {
+  /** This function gives a new folder with the code of `repository` at `commit`, or throws. */
+  checkout(repository: string, commit: string, timeoutMs: number): Promise<string>;
+  run(request: CommandRequest): Promise<CommandOutcome>;
+  /** The time in milliseconds. */
+  now(): number;
+}
+
+/** The verdict of the gate for one result. */
+export interface ResultVerdict {
+  readonly id: string;
+  /**
+   * `verified`: the output has the hash and the size of the record. `differs`: the output has another hash or size.
+   * `failed`: the checkout, the setup or the run failed. `timed-out`: the run passed its time limit.
+   */
+  readonly verdict: "verified" | "differs" | "failed" | "timed-out";
+  /** One sentence for the report. */
+  readonly detail: string;
+  /** The hash and the size of the output of this run, when the run ended with code 0. */
+  readonly got?: { readonly sha256: string; readonly bytes: number } | undefined;
+}
+
+/** This error tells that a file is not a result record that the gate can run. */
+export class ResultRecordError extends Error {
+  readonly path: string;
+
+  constructor(path: string, message: string) {
+    super(`${path}: ${message}`);
+    this.name = "ResultRecordError";
+    this.path = path;
+  }
+}
+
+function isArgv(value: unknown): value is string[] {
+  return Array.isArray(value) && value.length > 0 && value.every((part) => typeof part === "string");
+}
+
+/**
+ * This function reads the text of a result record file. It throws a `ResultRecordError` for a missing field or a field
+ * of the wrong type. It also throws for a runtime that the gate does not give.
+ */
+export function parseResultRecord(text: string, path: string): ResultRecord {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    throw new ResultRecordError(path, `the text is not JSON (${error instanceof Error ? error.message : String(error)}).`);
+  }
+  if (!isRecord(value) || value["kind"] !== "result" || typeof value["id"] !== "string") throw new ResultRecordError(path, "the file is not a record of kind result.");
+  const attrs = value["attrs"];
+  if (!isRecord(attrs)) throw new ResultRecordError(path, "the record has no attrs.");
+  const fail = (field: string, what: string): never => {
+    throw new ResultRecordError(path, `the field ${field} is not ${what}.`);
+  };
+  const repository = typeof attrs["repository"] === "string" && /^[A-Za-z0-9][A-Za-z0-9-]*\/[A-Za-z0-9._-]+$/.test(attrs["repository"]) ? attrs["repository"] : fail("repository", "owner/name");
+  const commit = typeof attrs["commit"] === "string" && /^[0-9a-f]{40}$/.test(attrs["commit"]) ? attrs["commit"] : fail("commit", "a full commit id");
+  const runtime = typeof attrs["runtime"] === "string" && RUNTIMES.includes(attrs["runtime"]) ? attrs["runtime"] : fail("runtime", `one of ${RUNTIMES.join(", ")}`);
+  const setupValue = attrs["setup"] ?? [];
+  const setup = Array.isArray(setupValue) && setupValue.every(isArgv) ? setupValue : fail("setup", "a list of argv");
+  const run = isArgv(attrs["run"]) ? attrs["run"] : fail("run", "an argv");
+  const seedValue = attrs["seed"];
+  const seed = seedValue === undefined ? undefined : typeof seedValue === "string" && seedValue.length > 0 ? seedValue : fail("seed", "a text");
+  const limit = attrs["limitSeconds"];
+  const limitSeconds = Number.isInteger(limit) && (limit as number) >= 1 && (limit as number) <= 3000 ? (limit as number) : fail("limitSeconds", "an integer from 1 to 3000");
+  const output = attrs["output"];
+  const sha256 = isRecord(output) && typeof output["sha256"] === "string" && /^[0-9a-f]{64}$/.test(output["sha256"]) ? output["sha256"] : fail("output.sha256", "64 lowercase hex characters");
+  const bytesValue = isRecord(output) ? output["bytes"] : undefined;
+  const bytes = Number.isInteger(bytesValue) && (bytesValue as number) >= 0 ? (bytesValue as number) : fail("output.bytes", "a count of bytes");
+  const input = "input" in attrs ? canonicalJson(attrs["input"]) : undefined;
+  return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes } };
+}
+
+/** The environment of each command: the seed, and a fixed time zone and locale, so the run depends on less of the host. */
+export function runEnvironment(record: ResultRecord): Record<string, string> {
+  return { ...(record.seed === undefined ? {} : { CANON_SEED: record.seed }), TZ: "UTC", LC_ALL: "C" };
+}
+
+function words(argv: readonly string[]): string {
+  return argv.map((part) => (/^[\w./:=@+-]+$/.test(part) ? part : JSON.stringify(part))).join(" ");
+}
+
+function lastLine(text: string): string {
+  const lines = text.trim().split(/\r?\n/);
+  const line = lines[lines.length - 1] ?? "";
+  return line.length > 200 ? `${line.slice(0, 200)}...` : line;
+}
+
+/**
+ * This function starts one result again. It checks out the code, and starts each setup command and then the run in the
+ * time limit of the record. Then it compares the hash and the size of the output with the record.
+ */
+export async function verifyResult(record: ResultRecord, runner: Runner): Promise<ResultVerdict> {
+  const id = record.id;
+  const end = runner.now() + record.limitSeconds * 1000;
+  const left = (): number => Math.max(0, end - runner.now());
+  let cwd: string;
+  try {
+    cwd = await runner.checkout(record.repository, record.commit, left());
+  } catch (error) {
+    return { id, verdict: "failed", detail: `The checkout of ${record.repository} at ${record.commit} failed: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const env = runEnvironment(record);
+  const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly what: string }[] = [
+    ...record.setup.map((argv, index) => ({ argv, input: undefined, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
+    { argv: record.run, input: record.input, what: `The run (${words(record.run)})` },
+  ];
+  let outcome: CommandOutcome | undefined;
+  for (const step of steps) {
+    const timeoutMs = left();
+    if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${step.what} did not start: the time limit of ${String(record.limitSeconds)} s ended.` };
+    outcome = await runner.run({ argv: step.argv, cwd, input: step.input, env, timeoutMs });
+    if (outcome.timedOut) return { id, verdict: "timed-out", detail: `${step.what} passed the time limit of ${String(record.limitSeconds)} s.` };
+    if (outcome.error !== undefined) return { id, verdict: "failed", detail: `${step.what} did not start: ${outcome.error}` };
+    if (outcome.exitCode !== 0) return { id, verdict: "failed", detail: `${step.what} ended with code ${String(outcome.exitCode)}: ${lastLine(outcome.stderr)}` };
+  }
+  // The loop always ends with the run, so the outcome is the outcome of the run.
+  const run = outcome as CommandOutcome;
+  if (run.truncated) return { id, verdict: "failed", detail: "The output of the run is longer than the limit of the gate." };
+  const got = { sha256: sha256Hex(run.stdout), bytes: run.stdout.length };
+  if (got.sha256 === record.output.sha256 && got.bytes === record.output.bytes) {
+    return { id, verdict: "verified", detail: `The output has the hash of the record (${String(got.bytes)} bytes).`, got };
+  }
+  return {
+    id,
+    verdict: "differs",
+    detail: `The output has the hash ${got.sha256} and ${String(got.bytes)} bytes. The record has ${record.output.sha256} and ${String(record.output.bytes)} bytes.`,
+    got,
+  };
+}
+
+/** This function gives the report of the gate as Markdown: one line for each result, and a total. */
+export function reportOfResults(verdicts: readonly ResultVerdict[]): string {
+  if (verdicts.length === 0) return "Verify gate: this change has no result record to run.";
+  const verified = verdicts.filter((v) => v.verdict === "verified").length;
+  const lines = verdicts.map((v) => `- ${v.verdict === "verified" ? "verified" : `**${v.verdict}**`}: \`${v.id}\`. ${v.detail}`);
+  return [`Verify gate: ${String(verified)} of ${String(verdicts.length)} results give the hash of their record.`, "", ...lines].join("\n");
+}
