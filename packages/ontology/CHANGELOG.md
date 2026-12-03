@@ -1,5 +1,29 @@
 # @mark1russell7/canon-ontology
 
+## 0.2.0
+
+### Minor Changes
+
+- 1b4ae36: The import reads the duplication atlas of codeatlas. Each match of the atlas in a repository is a record of the new kind `candidate`, with the commit and the places of the functions. A candidate gives a find-copy target, and its number of places gives the size of the target. The board fills each free place with a target of the gap that has the fewest targets on the board. The grammar has the version 0.1.2.
+- 9c6e3b5: Each claim has a scope: the values of one integer variable that a result settles, or that the statement of a problem covers. The new module `scope.ts` gives `readScope`, `canonicalScope`, `sameScope`, `inScope` and `scopeText`.
+  
+  A status claim is `checked` only when a result has the scope of its problem. A result of another scope gives the new state `partial`, and the target of the problem lists it in `partial`. `claimFails` tells which claims fail the gate. This change breaks the API, because the type `ClaimState` gets a new member and `ResultClaim` gets the field `full`. The tool `get_target` of `canon-mcp` gives the field `partial`.
+- ffa4311: The import reads each URL through `polite-crawler/api`, at the pace of its host. The new function `politeFetch` gives this fetch. Only the requests to the API of GitHub send the token `githubToken`.
+  
+  This change breaks the API: `readHomeFacts` now gives a promise, and its default fetch is `politeFetch`. Its fetch, and the field `fetch` of `CliOptions`, can give the answers at once or in a promise (`UrlFetch`). The command `import` also uses `CliOptions.fetch`.
+- b9de4b7: The import reads the test gates of each home repository: `mutation`, `property`, `speed` and `rigs`. Each repository record gets the attribute `test_gates`, with the time of the read and the necessary checks of the branch. The new module `test-gates.ts` gives `readTestGates`, `gatesOf`, `withTestGates` and their parts.
+  
+  The target query gets the gap `test-gate`. A home with no mutation, property or speed gate, or with a gate that is not a necessary check, gives one target in that home. This change breaks the API, because the type `Gap` gets a new member. The tool `list_targets` of `canon-mcp` accepts the gap `test-gate`.
+
+### Patch Changes
+
+- 7f383c3: The new command `canon clones` reads the duplication atlas. It shows the classes of cloned code that no area of the map of homes covers, as Markdown, with the repositories, the files and the functions of each copy. `cloneGroups` and `cloneReport` give the groups and the text. `readAtlas` also reads the classes of the atlas. `CliOptions` has the optional field `fetch`.
+- 44b9734: The import gives a record to each public repository that is not a fork and not archived, with its description. `PublicRepository` has the optional fields `description`, `fork` and `archived`. `WritePlan` has the new field `keep`: the files of the records that a person wrote. `planWrite` does not write over them.
+- 5173354: A move-copy target of an area with a planned home comes after the first-package target of that home. Before, the target was not claimable, and it named no target that it waited for.
+- ca0cf9c: The entry `./targets` gives the target query with no API of Node.js: `compareTargets`, `SIZES`, `targetsOf` and the types of a target. A page in a browser can import it. The root entry reads files with `node:fs`.
+- 34b1105: The reason of a compute-problem target with partial results puts a full stop after the text of the computation, before the count of the partial results.
+- e1d18b7: The new query `resultClaimsOf` gives each claim that needs a result record, with its state: `checked` or `not checked`. A claim is a problem with the status `solved` or `disproved`, or a relation `solves`. The command `canon results` shows the claims. `canon results --check` gives exit code 1 when a claim is not checked.
+
 ## 0.1.0
 
 ### Minor Changes
