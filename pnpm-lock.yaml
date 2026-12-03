@@ -198,8 +198,8 @@ importers:
         specifier: ^0.0.2
         version: 0.0.2
       '@mark1russell7/conventions':
-        specifier: ^0.62.1
-        version: 0.62.1
+        specifier: ^0.62.6
+        version: 0.62.6
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -213,8 +213,8 @@ importers:
         specifier: ^0.1.15
         version: 0.1.15
       '@mark1russell7/text':
-        specifier: ^0.0.30
-        version: 0.0.30
+        specifier: ^0.0.31
+        version: 0.0.31
       '@swc/core':
         specifier: ^1.15.0
         version: 1.16.22
@@ -252,8 +252,8 @@ importers:
         specifier: ^0.2.10
         version: 0.2.10
       '@mark1russell7/text':
-        specifier: ^0.0.30
-        version: 0.0.30
+        specifier: ^0.0.31
+        version: 0.0.31
       '@procedures/shell':
         specifier: ^0.69.10
         version: 0.69.10(express@5.3.0(supports-color@7.2.0))
@@ -320,8 +320,8 @@ importers:
         specifier: ^0.9.16
         version: 0.9.16(zod@4.6.7)
       '@mark1russell7/conventions':
-        specifier: ^0.62.1
-        version: 0.62.1
+        specifier: ^0.62.6
+        version: 0.62.6
       '@mark1russell7/files':
         specifier: ^0.0.11
         version: 0.0.11
@@ -341,8 +341,8 @@ importers:
         specifier: ^0.2.42
         version: 0.2.42
       '@mark1russell7/text':
-        specifier: ^0.0.30
-        version: 0.0.30
+        specifier: ^0.0.31
+        version: 0.0.31
       '@procedures/gh':
         specifier: ^0.69.9
         version: 0.69.9(@opentelemetry/api@1.10.0)(express@5.3.0(supports-color@7.2.0))(ws@8.23.1)
@@ -395,6 +395,9 @@ importers:
       '@mark1russell7/optional':
         specifier: ^1.6.0
         version: 1.6.0
+      '@mark1russell7/text':
+        specifier: ^0.0.31
+        version: 0.0.31
       ireko:
         specifier: ^0.2.9
         version: 0.2.9
@@ -751,8 +754,8 @@ packages:
     resolution: {integrity: sha512-2ppARE+EX+IpgP8/pePW4aALhUIpPhgs1BlyzxCvLl3xtMUghINvlFX6UT5qXdRBn5LxOkPjCxGxFqa7z7dS3A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.62.1':
-    resolution: {integrity: sha512-7U/US46l+Yyqmi3sjhUc69fnc278xtW++FsDm0DC43yRd5c38Wl6xLghc5sTvdGYCiq0Vn4o0RKqbVXw6K9IqA==}
+  '@mark1russell7/conventions@0.62.6':
+    resolution: {integrity: sha512-Q/m+05H21Nxs/IjfqXOh91pfjZObekVWkx/KQQy1KgsIyMUKEIOgO3L0eq+p3hwFAx4idftBT2Sr6b1XOjzaPg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -966,6 +969,10 @@ packages:
 
   '@mark1russell7/text@0.0.30':
     resolution: {integrity: sha512-QGryxFTutzBexpnOS/rZFs0fDpTH3XB+Vv+DbN6p87ftvnfNU4NZ/SPY0FXKUYRnoXtvq1mxgYiaCZ7faQaJgA==}
+    engines: {node: '>=22.12'}
+
+  '@mark1russell7/text@0.0.31':
+    resolution: {integrity: sha512-XjtlGeW7MNzNQ+440PMxcy5G6LQnTDPs8sVTZO3V8HZ4IsSJvTnSQuDfOMapS3CbJDIl6UtwawZRRcbLfhrzcA==}
     engines: {node: '>=22.12'}
 
   '@mark1russell7/text@0.0.5':
@@ -2800,7 +2807,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.31':
     dependencies:
-      '@mark1russell7/conventions': 0.62.1
+      '@mark1russell7/conventions': 0.62.6
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2840,7 +2847,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.62.1':
+  '@mark1russell7/conventions@0.62.6':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.30
@@ -2974,6 +2981,8 @@ snapshots:
   '@mark1russell7/text@0.0.28': {}
 
   '@mark1russell7/text@0.0.30': {}
+
+  '@mark1russell7/text@0.0.31': {}
 
   '@mark1russell7/text@0.0.5': {}
 

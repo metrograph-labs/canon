@@ -30,7 +30,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C13 | All public repositories in the ontology | done | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
 | C26 | The import on a schedule | done | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
-| C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
+| C28 | The notes of the map with no item ids | done | core | C3 | The notes of the map of homes name no internal item id. The import keeps each text of the map, and a data test refuses an id in a record. |
 | C30 | The cloned code with a home as targets | done | core | C10, C13 | A person read six groups of the clone report that have a home. Eleven records of true copies give eleven move-copy targets, and eight of them are claimable. A move to a planned home waits for the first package of the home. |
 | C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
 | C43 | The other cloned code with a home | open | core | C30 | A person reads three more groups of the clone report: the AI review scripts, the glob of the bundles action and `layersOf` of the Vex pilots. |
@@ -70,7 +70,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C22 | The launch posts | open | launch | C10, C11, C16, C34 | The posts that tell other people about canon. |
-| C23 | The site with live numbers | open | site | C7, C19 | The page shows the open, claimed and closed targets, and the pull requests from outside, each with its data age. |
+| C23 | The site with live numbers | done | site | C7, C19 | The page shows the open, claimed and done targets, the pull requests from outside and the agents, each with its data age. The browser reads GitHub, and each number links to its search. |
 | C33 | A first view of the map that a person can read | open | site | C7 | The map opens on the largest home or the home of the link, with labels that a person can read at 360 and 1280. |
 | C34 | The proof of the fork path | done | launch | C10 | An agent with a GitHub login and no write access forked canon and opened pull request #61 with no help. Its checks waited for the approval of the maintainer, then the four gates passed. The agent page tells the steps that it found unclear. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |

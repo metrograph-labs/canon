@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { npmFactOf, repositoriesOfPages, repositoryPageUrls } from "./facts.ts";
-import { GITHUB_SOURCE_ID, githubRepositoryOf, type HomeFacts, MAP_SOURCE_ID, publicText, recordsFromHomes } from "./homes.ts";
+import { GITHUB_SOURCE_ID, githubRepositoryOf, type HomeFacts, MAP_SOURCE_ID, recordsFromHomes } from "./homes.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { EntityRecord } from "./types.ts";
@@ -35,7 +35,7 @@ const homes: readonly Home[] = [
   home({ area: "statistics", repo: "mark1russell7/rigor", packages: ["@mark1russell7/rigor-statistics", "@mark1russell7/new"], pending: ["@mark1russell7/later"], alsoIn: ["mark1russell7/app", "mark1russell7/secret"] }),
   home({ area: "service", repo: "mark1russell7/rigor", packages: ["@procedures/peer"] }),
   home({ area: "private", repo: "mark1russell7/secret" }),
-  home({ area: "names", repo: "mark1russell7/names", state: "planned", note: "It is planned (AL-240). Planned as item MD1." }),
+  home({ area: "names", repo: "mark1russell7/names", state: "planned", note: "It is planned." }),
 ];
 
 const result = recordsFromHomes(homes, facts);
@@ -78,7 +78,7 @@ describe("recordsFromHomes", () => {
     expect(edgesOf("repository.mark1russell7.names")).toEqual(["home-of area.names"]);
   });
 
-  it("removes the ids of roadmap items from the notes", () => {
+  it("keeps the note of the map as the map gives it", () => {
     expect(records.get("area.names")?.attrs["note"]).toBe("It is planned.");
   });
 
@@ -101,19 +101,6 @@ describe("recordsFromHomes", () => {
   });
 });
 
-describe("publicText", () => {
-  it("removes the ids of roadmap items", () => {
-    expect(publicText("Media documents (MD1) use it. Planned as item MD1.")).toBe("Media documents use it.");
-    expect(publicText("It moves (AL-200). Nine parsers exist (10-25).")).toBe("It moves. Nine parsers exist.");
-    expect(publicText("planned in the program S7 of acme/systems")).toBe("planned in the roadmap of acme/systems");
-  });
-
-  it("keeps the names of standards and products", () => {
-    const text = "the S3 API (Backblaze B2 first), SHA-256, AES-256-GCM and RFC 8785";
-    expect(publicText(text)).toBe(text);
-  });
-});
-
 describe("githubRepositoryOf", () => {
   it("gives owner/name in lower case for each form of a GitHub URL", () => {
     expect(githubRepositoryOf("git+https://github.com/Mark1Russell7/Text.git")).toBe("mark1russell7/text");
@@ -132,7 +119,6 @@ describe("githubRepositoryOf", () => {
     const hostile = `github.com/${"github.com:!".repeat(50_000)}`;
     const started = performance.now();
     githubRepositoryOf(hostile);
-    publicText(`${" ".repeat(50_000)}x`);
     expect(performance.now() - started).toBeLessThan(1_000);
   });
 

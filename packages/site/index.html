@@ -32,6 +32,19 @@
     <h1>canon</h1>
     <p class="lead">A map of open-source code as data. Each area of code has one home repository. A query over the map gives each gap as a target, and an agent or a person closes a target with one pull request.</p>
     <ul class="counts" id="counts" aria-label="The size of the map"></ul>
+    <p class="note map-age" id="map-age"></p>
+  </section>
+
+  <section class="live" aria-labelledby="live-title">
+    <div class="section-head">
+      <h2 id="live-title">Live numbers</h2>
+      <div class="live-tools">
+        <p id="live-status" class="note" aria-live="polite"></p>
+        <button id="live-again" type="button">Read again</button>
+      </div>
+    </div>
+    <ul id="live-tiles" class="tiles" aria-label="The live numbers of the target board and of the pull requests from outside"></ul>
+    <p class="note">Each number is a link to the search of GitHub that gives it. A pull request and an agent count only when they come from outside the team of canon. Bots do not count.</p>
   </section>
 
   <section aria-labelledby="map-title">
