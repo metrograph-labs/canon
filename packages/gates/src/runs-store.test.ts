@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { openStore, spanRows, type Store, trace } from "@mark1russell7/otel-sink";
 import { afterEach, describe, expect, it } from "vitest";
 import { type ClaimFact, type ExportCount, exportRuns, pullPageOf, type Run, type RunPage, runOf, RUNS_REPOSITORY, RUNS_SERVICE, spanIdOf } from "./runs.ts";
-import { sinkOf } from "./runs-io.ts";
+import { sinkOf, StoreError } from "./runs-io.ts";
 
 /** The pull request #79 of canon and its claims, as the GraphQL API of GitHub gave them on 2026-12-03. */
 const FIXTURE = JSON.parse(readFileSync(new URL("../fixtures/run-79.json", import.meta.url), "utf8")) as { pull: Record<string, unknown>; claims: ClaimFact[] };
@@ -41,6 +41,41 @@ async function* pagesOf(...pages: RunPage[]): AsyncGenerator<RunPage> {
 function exportTo(store: Store): Promise<ExportCount> {
   return exportRuns(RUNS_REPOSITORY, { pages: pagesOf({ runs: [OPEN, RUN_79], last: true }), ...sinkOf("http://sink.test", sinkFetcher(store)) });
 }
+
+describe("sinkOf", () => {
+  const TRACE = "0".repeat(32);
+
+  /** This function gives the URLs that `sinkOf` asks for at `endpoint`: the query of a trace, then the send. */
+  async function urlsOf(endpoint: string): Promise<string[]> {
+    const urls: string[] = [];
+    const fetcher: typeof fetch = (input) => {
+      urls.push(String(input));
+      return Promise.resolve(Response.json({ spans: [] }));
+    };
+    const sink = sinkOf(endpoint, fetcher);
+    await sink.has(TRACE);
+    await sink.send({ resourceSpans: [] });
+    return urls;
+  }
+
+  it("puts the paths of the sink after the endpoint, with or without a last slash, and under a path", async () => {
+    const local = [`http://127.0.0.1:4328/api/trace?id=${TRACE}`, "http://127.0.0.1:4328/v1/traces"];
+    expect(await urlsOf("http://127.0.0.1:4328")).toEqual(local);
+    expect(await urlsOf("http://127.0.0.1:4328/")).toEqual(local);
+    expect(await urlsOf("http://sink.test/otel")).toEqual([`http://sink.test/otel/api/trace?id=${TRACE}`, "http://sink.test/otel/v1/traces"]);
+  });
+
+  // The probe of the class of CodeQL js/polynomial-redos. The pattern /\/+$/ takes about 27 s on this endpoint, more
+  // than the time limit of a test. The URL API takes some milliseconds.
+  it("reads an endpoint with a long run of slashes in linear time", async () => {
+    const urls = await urlsOf(`http://sink.test/${"/".repeat(300_000)}x`);
+    expect(urls[1]?.endsWith("x/v1/traces")).toBe(true);
+  });
+
+  it("refuses an endpoint that is not a URL", () => {
+    expect(() => sinkOf("not a url")).toThrow(StoreError);
+  });
+});
 
 describe("the export into otel-sink", () => {
   let store: Store | undefined;

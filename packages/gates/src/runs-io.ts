@@ -39,17 +39,21 @@ export class StoreError extends Error {
 /**
  * This function gives the effects of an export to an otel-sink at `endpoint`, for example `http://127.0.0.1:4328`.
  * The query `GET /api/trace` tells if the sink has a trace, and `POST /v1/traces` sends a body of OTLP JSON.
+ * The two paths come after the path of `endpoint`. An endpoint that is not a URL gives a `StoreError`.
  */
 export function sinkOf(endpoint: string, fetcher: typeof fetch = fetch): Pick<ExportEffects, "has" | "send"> {
-  const base = endpoint.replace(/\/+$/, "");
+  // The URL API joins the paths in linear time. A regular expression for the last slashes took quadratic time.
+  const root = endpoint.endsWith("/") ? endpoint : `${endpoint}/`;
+  if (!URL.canParse(root)) throw new StoreError(`The endpoint ${endpoint} is not a URL, for example http://127.0.0.1:4328.`);
+  const url = (path: string): string => new URL(path, root).href;
   return {
     async has(traceId) {
-      const answer = await fetcher(`${base}/api/trace?id=${traceId}`, { signal: AbortSignal.timeout(STORE_REQUEST_MS) });
+      const answer = await fetcher(url(`api/trace?id=${traceId}`), { signal: AbortSignal.timeout(STORE_REQUEST_MS) });
       if (!answer.ok) throw new StoreError(`The store refused the query of a trace with the status ${String(answer.status)}.`);
       return (arrayOf(await answer.json(), "spans", (span) => span) ?? []).length > 0;
     },
     async send(body: TracesExport) {
-      const answer = await fetcher(`${base}/v1/traces`, {
+      const answer = await fetcher(url("v1/traces"), {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
