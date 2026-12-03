@@ -12,6 +12,7 @@ ATLAS_SOURCE_ID: build/index.d.mts#ATLAS_SOURCE_ID
 ATLAS_URL: build/index.d.mts#ATLAS_URL
 type Acceptance: build/targets.chunk.d.mts#Acceptance
 type Atlas: build/index.d.mts#Atlas
+type AtlasClass: build/index.d.mts#AtlasClass
 type AtlasCopy: build/index.d.mts#AtlasCopy
 type AtlasImport: build/index.d.mts#AtlasImport
 type AtlasRead: build/index.d.mts#AtlasRead
@@ -23,11 +24,15 @@ type BoardInput: build/index.d.mts#BoardInput
 type BoardIssue: build/index.d.mts#BoardIssue
 CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
 CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
+CLONE_FLOOR: build/index.d.mts#CLONE_FLOOR
 type ClaimCommand: build/index.d.mts#ClaimCommand
 type ClaimDecision: build/index.d.mts#ClaimDecision
 type ClaimInput: build/index.d.mts#ClaimInput
 type ClaimState: build/index.d.mts#ClaimState
 type CliOptions: build/index.d.mts#CliOptions
+type CloneClass: build/index.d.mts#CloneClass
+type CloneGroup: build/index.d.mts#CloneGroup
+type CloneMember: build/index.d.mts#CloneMember
 type Edge: build/targets.chunk.d.mts#Edge
 type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
@@ -75,6 +80,8 @@ checkOntology: build/index.d.mts#checkOntology
 claimCommandOf: build/index.d.mts#claimCommandOf
 claimEnd: build/index.d.mts#claimEnd
 claimTimeOf: build/index.d.mts#claimTimeOf
+cloneGroups: build/index.d.mts#cloneGroups
+cloneReport: build/index.d.mts#cloneReport
 compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 decideClaim: build/index.d.mts#decideClaim
@@ -152,6 +159,14 @@ export declare const ATLAS_URL = "https://metrograph-labs.github.io/codeatlas/da
 interface Atlas {
   readonly repositories: readonly AtlasRepository[];
   readonly rows: readonly AtlasRow[];
+  readonly classes: readonly AtlasClass[];
+}
+
+### build/index.d.mts#AtlasClass
+interface AtlasClass {
+  readonly nodes: number;
+  readonly areas: readonly string[];
+  readonly members: readonly AtlasCopy[];
 }
 
 ### build/index.d.mts#AtlasCopy
@@ -240,6 +255,9 @@ export declare const CLAIM_HOURS = 48;
 ### build/index.d.mts#CLAIM_STATUSES
 export declare const CLAIM_STATUSES: readonly string[];
 
+### build/index.d.mts#CLONE_FLOOR
+export declare const CLONE_FLOOR = 200;
+
 ### build/index.d.mts#ClaimCommand
 type ClaimCommand = "claim" | "unclaim";
 
@@ -270,6 +288,28 @@ type ClaimState = "checked" | "not checked";
 interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   readonly now?: (() => number) | undefined;
+  readonly fetch?: HomeFetch | undefined;
+}
+
+### build/index.d.mts#CloneClass
+interface CloneClass {
+  readonly copied: number;
+  readonly members: readonly CloneMember[];
+}
+
+### build/index.d.mts#CloneGroup
+interface CloneGroup {
+  readonly repositories: readonly string[];
+  readonly copied: number;
+  readonly classes: readonly CloneClass[];
+}
+
+### build/index.d.mts#CloneMember
+interface CloneMember {
+  readonly repository: string;
+  readonly file: string;
+  readonly line: number;
+  readonly name: string;
 }
 
 ### build/index.d.mts#GITHUB_SOURCE_ID
@@ -406,6 +446,12 @@ export declare function claimEnd(claimedAt: number): string;
 
 ### build/index.d.mts#claimTimeOf
 export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
+
+### build/index.d.mts#cloneGroups
+export declare function cloneGroups(atlas: Atlas, records: readonly EntityRecord[], floor?: number): readonly CloneGroup[];
+
+### build/index.d.mts#cloneReport
+export declare function cloneReport(groups: readonly CloneGroup[], records: readonly EntityRecord[], floor?: number): string;
 
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
