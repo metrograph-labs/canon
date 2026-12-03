@@ -35,6 +35,7 @@ A record that comes from the map of homes changes only when the map changes. The
 | `pnpm canon targets` | It shows the targets. |
 | `pnpm canon targets --write` | It writes the files of `ontology/target/` from the query. |
 | `pnpm canon targets --check` | It fails when the files of `ontology/target/` do not agree with the query. |
+| `pnpm canon results` | It shows each claim that needs a result record, and its state: checked or not checked. |
 | `pnpm canon import` | It reads the map of homes, GitHub and npm. It writes the records of the map and a record for each public repository. |
 | `pnpm canon board` | It shows the changes that make the issues of the target board agree with the query. It needs `GITHUB_TOKEN`. |
 | `pnpm canon claim` | The workflow `claim.yml` starts it for each comment `/claim` or `/unclaim` on an issue of the board. |

@@ -150,9 +150,10 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
 3. Give the input as `input`, and the seed as `seed`. The program reads the seed from `CANON_SEED`.
 4. Write each command as an argv list. The gate starts each command with no shell.
 5. Start the run on Node.js 26. Put the SHA-256 and the byte count of standard output in `output`.
-6. Add the relation `about` to the problem.
+6. Add the relation `about` to the problem. For a `solves` claim, also add `about` to the function.
+7. Start `pnpm canon results`. The claim has the state `checked`.
 
-The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` runs each new or changed result record. A record with another hash does not merge.
+The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` runs each new or changed result record. A record with another hash does not merge. A solved or disproved problem, or a `solves` relation, with no result record does not merge.
 
 ### The gaps that the maintainer closes
 

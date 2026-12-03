@@ -9,6 +9,7 @@ import { readHomeFacts } from "./facts.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, type WritePlan } from "./write.ts";
@@ -22,6 +23,9 @@ Commands:
   targets --json     Give the targets as JSON.
   targets --write    Write the targets to ontology/target/.
   targets --check    Exit code 1 when the files of ontology/target/ do not agree with the query.
+  results            Show each claim that needs a result record, and its state: checked or not checked.
+  results --json     Give the claims as JSON.
+  results --check    Exit code 1 when a claim is not checked.
   import             Read the map of homes and the live facts, and write the records of the map.
   board              Show the changes that make the target board agree with the target query.
   board --apply      Make the changes: open, change and close the issues of the board.
@@ -56,6 +60,29 @@ function check(printer: Printer, ontology: Ontology): number {
   for (const problem of problems) printer.status("fail", `${problem.path}: ${problem.message}`);
   if (problems.length > 0) return 1;
   printer.status("ok", `${String(ontology.records.length)} records agree with the grammar.`);
+  return 0;
+}
+
+/** This function runs the command `results`. It gives the exit code. */
+function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  const claims = resultClaimsOf(ontology);
+  if (flags.has("--json")) {
+    printer.json(claims);
+    return 0;
+  }
+  const open = claims.filter((claim) => claim.state === "not checked");
+  if (claims.length > 0) {
+    printer.table(
+      claims.map((claim) => [claim.state, claim.kind === "status" ? (claim.status ?? "") : `solved by ${claim.function ?? ""}`, claim.problem, claim.results.join(", ")]),
+      { head: ["state", "claim", "problem", "results"] },
+    );
+  }
+  const total = `${String(claims.length - open.length)} of ${String(claims.length)} claims have a result record.`;
+  if (flags.has("--check") && open.length > 0) {
+    printer.status("fail", `${total} Add a record of kind result for each claim that is not checked.`);
+    return 1;
+  }
+  printer.status(open.length === 0 ? "ok" : "info", total);
   return 0;
 }
 
@@ -220,6 +247,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     const ontology = readOntology(root);
     if (command === "check") return check(printer, ontology);
     if (command === "targets") return targets(printer, root, ontology, flags);
+    if (command === "results") return results(printer, ontology, flags);
     if (command === "import") return importHomes(printer, root, ontology);
     if (command === "board") return await board(printer, ontology, flagList, options);
     if (command === "claim") return await claim(printer, ontology, flagList, options);

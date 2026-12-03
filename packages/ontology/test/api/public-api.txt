@@ -12,9 +12,11 @@ type BoardAction: build/index.d.mts#BoardAction
 type BoardInput: build/index.d.mts#BoardInput
 type BoardIssue: build/index.d.mts#BoardIssue
 CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
+CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
 type ClaimCommand: build/index.d.mts#ClaimCommand
 type ClaimDecision: build/index.d.mts#ClaimDecision
 type ClaimInput: build/index.d.mts#ClaimInput
+type ClaimState: build/index.d.mts#ClaimState
 type CliOptions: build/index.d.mts#CliOptions
 type Edge: build/index.d.mts#Edge
 type EdgeRecord: build/index.d.mts#EdgeRecord
@@ -45,6 +47,7 @@ type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
 type RelationKindDef: build/index.d.mts#RelationKindDef
+type ResultClaim: build/index.d.mts#ResultClaim
 SIZES: build/index.d.mts#SIZES
 type Size: build/index.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
@@ -93,6 +96,7 @@ relationOf: build/index.d.mts#relationOf
 repositoriesOfPages: build/index.d.mts#repositoriesOfPages
 repositoryId: build/index.d.mts#repositoryId
 repositoryPageUrls: build/index.d.mts#repositoryPageUrls
+resultClaimsOf: build/index.d.mts#resultClaimsOf
 runCli: build/index.d.mts#runCli
 targetId: build/index.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
@@ -155,6 +159,9 @@ interface BoardIssue {
 ### build/index.d.mts#CLAIM_HOURS
 export declare const CLAIM_HOURS = 48;
 
+### build/index.d.mts#CLAIM_STATUSES
+export declare const CLAIM_STATUSES: readonly string[];
+
 ### build/index.d.mts#ClaimCommand
 type ClaimCommand = "claim" | "unclaim";
 
@@ -177,6 +184,9 @@ interface ClaimInput {
   readonly issues: readonly BoardIssue[];
   readonly now: number;
 }
+
+### build/index.d.mts#ClaimState
+type ClaimState = "checked" | "not checked";
 
 ### build/index.d.mts#CliOptions
 interface CliOptions {
@@ -382,6 +392,16 @@ interface RelationKindDef {
   readonly key?: readonly string[];
 }
 
+### build/index.d.mts#ResultClaim
+interface ResultClaim {
+  readonly kind: "status" | "solves";
+  readonly problem: string;
+  readonly function?: string | undefined;
+  readonly status?: string | undefined;
+  readonly state: ClaimState;
+  readonly results: readonly string[];
+}
+
 ### build/index.d.mts#SIZES
 export declare const SIZES: readonly Size[];
 
@@ -544,6 +564,9 @@ export declare function repositoryId(owner: string, name: string): string;
 
 ### build/index.d.mts#repositoryPageUrls
 export declare function repositoryPageUrls(): readonly string[];
+
+### build/index.d.mts#resultClaimsOf
+export declare function resultClaimsOf(ontology: Ontology): readonly ResultClaim[];
 
 ### build/index.d.mts#runCli
 export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
