@@ -6,6 +6,7 @@ export { checkOntology } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { type CliOptions, findRoot, runCli, USAGE } from "./cli.ts";
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
+export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
 export { claimTimeOf, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, publicText, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";

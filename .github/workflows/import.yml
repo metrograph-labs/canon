@@ -1,0 +1,88 @@
+# The import on a schedule (C26 of docs/ROADMAP.md). Each day the job reads the map of homes, the public repositories
+# of GitHub, npm and the duplication atlas. Each request goes at the pace of its host (politeFetch, polite-crawler/api).
+# When the records or the targets change, the job puts them on the branch import/run-<run id>, and the summary gives the
+# command that opens its pull request. A person opens the pull request, because GitHub starts no check of a pull
+# request that the token of a workflow opens. The job then deletes each older import branch with no open pull request.
+# A person starts a run with: gh workflow run import.yml -R metrograph-labs/canon
+name: Import
+
+on:
+  schedule:
+    - cron: "35 7 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One import at a time. A run that starts during another run waits, because each run reads all live facts.
+concurrency:
+  group: import
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      # The job pushes the branch of the new records, and deletes the older import branches
+      contents: write
+      # The job reads the open pull requests of the import branches
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ede83e76f3623ef32644ad9584bfdd40de224f40 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @mark1russell7/canon-ontology
+      # The token gives the rate limit of a token to the API of GitHub. The import sends it to no other host.
+      - name: Read the live facts, and write the records and the targets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node packages/ontology/src/main.ts import
+          node packages/ontology/src/main.ts targets --write
+          node packages/ontology/src/main.ts check
+          node packages/ontology/src/main.ts targets --check
+      - name: Put the new records on a branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ -z "$(git status --porcelain -- ontology)" ]; then
+            echo "The records and the targets do not change. The job pushes no branch." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="import/run-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -q -c "$branch"
+          git add ontology
+          git commit -q -m "The import of the live facts, run $GITHUB_RUN_ID (C26)"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+          {
+            echo "The branch \`$branch\` has the new records: $(git diff --shortstat HEAD~1 -- ontology)."
+            echo
+            echo "Open its pull request:"
+            echo
+            echo "    gh pr create -R $GITHUB_REPOSITORY --head $branch --title \"The import of the live facts, run $GITHUB_RUN_ID\" --body \"Roadmap: C26\""
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Delete each older import branch with no open pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git ls-remote --heads origin 'import/run-*' | sed 's|.*refs/heads/||' | while read -r name; do
+            if [ "$name" = "import/run-$GITHUB_RUN_ID" ]; then continue; fi
+            open=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$name" --state open --json number --jq length)
+            if [ "$open" = "0" ]; then
+              git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" --delete "$name"
+              echo "The job deleted the older branch \`$name\`, which has no open pull request." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

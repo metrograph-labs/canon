@@ -1,6 +1,6 @@
 // The command line of the ontology: check the data, give the targets, and import the map of homes.
 import { dirname } from "node:path";
-import { githubFetch, HOMES, type HomeFetch } from "@mark1russell7/conventions";
+import { HOMES } from "@mark1russell7/conventions";
 import { findUp } from "@mark1russell7/files";
 import type { Printer } from "@mark1russell7/text/print";
 import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas.ts";
@@ -8,6 +8,7 @@ import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim,
 import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
 import { readHomeFacts } from "./facts.ts";
+import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
@@ -37,7 +38,8 @@ Commands:
                      Read the duplication atlas, and show the cloned code that no home covers, as Markdown.
                      The report keeps a class with n or more copied syntax nodes (default ${String(CLONE_FLOOR)}).
 
-The commands board and claim read the token of GitHub from GITHUB_TOKEN.
+The commands board and claim read the token of GitHub from GITHUB_TOKEN. The commands import and clones
+send it to the API of GitHub when it is set. They make each request at the pace of its host.
 
 The root is the folder of ${GRAMMAR_FILE}: the current folder or a parent of it.`;
 
@@ -126,8 +128,8 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
  * This function runs the command `import`. It gives the exit code. When the read of the duplication atlas fails, the
  * import does not own the records of the atlas, so the old candidates stay.
  */
-function importHomes(printer: Printer, root: string, ontology: Ontology): number {
-  const facts = readHomeFacts(HOMES);
+async function importHomes(printer: Printer, root: string, ontology: Ontology, options: CliOptions): Promise<number> {
+  const facts = await readHomeFacts(HOMES, options.fetch ?? politeFetch());
   const result = recordsFromHomes(HOMES, facts);
   const atlas = facts.atlas !== undefined && "atlas" in facts.atlas ? recordsFromAtlas(facts.atlas.atlas, facts.repositories, result.records) : undefined;
   const sources = atlas === undefined ? IMPORT_SOURCE_IDS : [...IMPORT_SOURCE_IDS, ATLAS_SOURCE_ID];
@@ -147,8 +149,8 @@ export interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   /** This function gives the current time, in milliseconds since 1970. The default is `Date.now`. */
   readonly now?: (() => number) | undefined;
-  /** This function fetches the duplication atlas for the command `clones`. The default is `githubFetch` of conventions. */
-  readonly fetch?: HomeFetch | undefined;
+  /** This function reads the URLs of the commands `import` and `clones`. The default is `politeFetch` with no token. */
+  readonly fetch?: UrlFetch | undefined;
 }
 
 /** This function gives the value after the option `name`, or undefined. */
@@ -166,14 +168,14 @@ function actionLine(action: BoardAction): string {
 }
 
 /** This function runs the command `clones`. It gives the exit code: 1 when the read of the atlas fails. */
-function clones(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): number {
+async function clones(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
   const floorText = valueOf(args, "--floor");
   const floor = floorText === undefined ? CLONE_FLOOR : Number(floorText);
   if (!Number.isInteger(floor) || floor < 0) {
     printer.status("fail", `The floor ${floorText ?? ""} is not a whole number of 0 or more.`);
     return 2;
   }
-  const read = readAtlas((options.fetch ?? githubFetch)([ATLAS_URL]).get(ATLAS_URL));
+  const read = readAtlas((await (options.fetch ?? politeFetch())([ATLAS_URL])).get(ATLAS_URL));
   if ("error" in read) {
     printer.status("fail", read.error);
     return 1;
@@ -281,10 +283,10 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "check") return check(printer, ontology);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "results") return results(printer, ontology, flags);
-    if (command === "import") return importHomes(printer, root, ontology);
+    if (command === "import") return await importHomes(printer, root, ontology, options);
     if (command === "board") return await board(printer, ontology, flagList, options);
     if (command === "claim") return await claim(printer, ontology, flagList, options);
-    if (command === "clones") return clones(printer, ontology, flagList, options);
+    if (command === "clones") return await clones(printer, ontology, flagList, options);
   } catch (error) {
     printer.error(error);
     return 1;

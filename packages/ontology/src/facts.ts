@@ -1,9 +1,10 @@
 // The read of the live facts of the import: the public repositories of each owner, the facts of npm and the duplication atlas.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { githubFetch, type Home, type HomeAnswer, type HomeFetch, OWNERS } from "@mark1russell7/conventions";
+import { type Home, type HomeAnswer, OWNERS } from "@mark1russell7/conventions";
 import { ATLAS_URL, readAtlas } from "./atlas.ts";
 import { githubRepositoryOf, type HomeFacts, type NpmFact, type PublicRepository } from "./homes.ts";
+import { politeFetch, type UrlAnswers, type UrlFetch } from "./polite.ts";
 
 /** The most pages of 100 repositories that the read asks for each owner. A full last page is an error. */
 export const REPOSITORY_PAGES = 5;
@@ -21,7 +22,7 @@ export function npmLatestUrl(name: string): string {
 }
 
 /** This function reads the public repositories of the answers of the pages. It throws when a page has no answer, or the last page is full. */
-export function repositoriesOfPages(answers: ReturnType<HomeFetch>): readonly PublicRepository[] {
+export function repositoriesOfPages(answers: UrlAnswers): readonly PublicRepository[] {
   const repositories: PublicRepository[] = [];
   for (const owner of OWNERS) {
     for (let page = 1; page <= REPOSITORY_PAGES; page += 1) {
@@ -61,13 +62,13 @@ export function conventionsVersion(): string {
 }
 
 /**
- * This function reads the live facts of the homes: the public repositories of each owner of GitHub, read with
- * no token. It also reads the latest version of each package of the map on npm, and the duplication atlas. It makes all
- * requests in one child process.
+ * This function reads the live facts of the homes from GitHub, npm and the duplication atlas. The facts are the public
+ * repositories of each owner, the latest version of each package of the map, and the atlas. The default fetch is
+ * `politeFetch` with no token. Each request goes at the pace of its host.
  */
-export function readHomeFacts(homes: readonly Home[], fetch: HomeFetch = githubFetch): HomeFacts {
+export async function readHomeFacts(homes: readonly Home[], fetch: UrlFetch = politeFetch()): Promise<HomeFacts> {
   const names = [...new Set(homes.flatMap((home) => [...home.packages, ...(home.pending ?? [])]))].sort();
-  const answers = fetch([...repositoryPageUrls(), ...names.map(npmLatestUrl), ATLAS_URL]);
+  const answers = await fetch([...repositoryPageUrls(), ...names.map(npmLatestUrl), ATLAS_URL]);
   const npm = new Map(names.map((name) => [name, npmFactOf(name, answers.get(npmLatestUrl(name)))]));
   return { repositories: repositoriesOfPages(answers), npm, version: conventionsVersion(), atlas: readAtlas(answers.get(ATLAS_URL)) };
 }
