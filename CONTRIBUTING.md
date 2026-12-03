@@ -37,6 +37,7 @@ A record that comes from the map of homes changes only when the map changes. The
 | `pnpm canon targets --check` | It fails when the files of `ontology/target/` do not agree with the query. |
 | `pnpm canon results` | It shows each claim that needs a result record, and its state: checked or not checked. |
 | `pnpm canon import` | It reads the map of homes, GitHub, npm and the duplication atlas. It writes the records of the map, a record for each public repository and the candidates of the atlas. |
+| `pnpm canon clones` | It reads the duplication atlas and shows the cloned code that no home covers, as Markdown, for the maintainer of the map. |
 | `pnpm canon board` | It shows the changes that make the issues of the target board agree with the query. It needs `GITHUB_TOKEN`. |
 | `pnpm canon claim` | The workflow `claim.yml` starts it for each comment `/claim` or `/unclaim` on an issue of the board. |
 

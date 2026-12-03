@@ -1,11 +1,12 @@
 // The command line of the ontology: check the data, give the targets, and import the map of homes.
 import { dirname } from "node:path";
-import { HOMES } from "@mark1russell7/conventions";
+import { githubFetch, HOMES, type HomeFetch } from "@mark1russell7/conventions";
 import { findUp } from "@mark1russell7/files";
 import type { Printer } from "@mark1russell7/text/print";
-import { ATLAS_SOURCE_ID, recordsFromAtlas } from "./atlas.ts";
+import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas.ts";
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
+import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
 import { readHomeFacts } from "./facts.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
@@ -32,6 +33,9 @@ Commands:
   board --apply      Make the changes: open, change and close the issues of the board.
   claim --issue <number> --user <login> --comment <text>
                      Decide a comment /claim or /unclaim on an issue of the board, and write the answer.
+  clones [--floor <n>]
+                     Read the duplication atlas, and show the cloned code that no home covers, as Markdown.
+                     The report keeps a class with n or more copied syntax nodes (default ${String(CLONE_FLOOR)}).
 
 The commands board and claim read the token of GitHub from GITHUB_TOKEN.
 
@@ -143,6 +147,8 @@ export interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   /** This function gives the current time, in milliseconds since 1970. The default is `Date.now`. */
   readonly now?: (() => number) | undefined;
+  /** This function fetches the duplication atlas for the command `clones`. The default is `githubFetch` of conventions. */
+  readonly fetch?: HomeFetch | undefined;
 }
 
 /** This function gives the value after the option `name`, or undefined. */
@@ -157,6 +163,24 @@ function actionLine(action: BoardAction): string {
   if (action.kind === "update") return `${action.reopen ? "reopen " : "change "} #${String(action.number)} ${action.target}`;
   if (action.kind === "close") return `close   #${String(action.number)} ${action.target} (${action.reason})`;
   return `release #${String(action.number)} ${action.target} (${action.users.join(", ")})`;
+}
+
+/** This function runs the command `clones`. It gives the exit code: 1 when the read of the atlas fails. */
+function clones(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): number {
+  const floorText = valueOf(args, "--floor");
+  const floor = floorText === undefined ? CLONE_FLOOR : Number(floorText);
+  if (!Number.isInteger(floor) || floor < 0) {
+    printer.status("fail", `The floor ${floorText ?? ""} is not a whole number of 0 or more.`);
+    return 2;
+  }
+  const read = readAtlas((options.fetch ?? githubFetch)([ATLAS_URL]).get(ATLAS_URL));
+  if ("error" in read) {
+    printer.status("fail", read.error);
+    return 1;
+  }
+  const records = ontology.records.map((loaded) => loaded.record);
+  printer.line(cloneReport(cloneGroups(read.atlas, records, floor), records, floor));
+  return 0;
 }
 
 /** This function gives the API of the issues, or writes why there is none. */
@@ -260,6 +284,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "import") return importHomes(printer, root, ontology);
     if (command === "board") return await board(printer, ontology, flagList, options);
     if (command === "claim") return await claim(printer, ontology, flagList, options);
+    if (command === "clones") return clones(printer, ontology, flagList, options);
   } catch (error) {
     printer.error(error);
     return 1;
