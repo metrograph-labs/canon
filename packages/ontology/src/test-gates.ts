@@ -282,16 +282,43 @@ interface Picked {
   readonly jobs: readonly Job[];
 }
 
-/** This function selects the jobs of each workflow with `pick`, and gives their files and their checks. */
+/** This function gives the path of the workflow of the same repository that the job calls (`uses: ./path`), or undefined. */
+function localCallOf(job: Job): string | undefined {
+  return job.uses?.startsWith("./") === true ? job.uses.slice(2) : undefined;
+}
+
+/**
+ * This function selects the jobs of each workflow with `pick`, and gives their files and their checks. A job that calls a
+ * workflow of the same repository with a selected job is a selected job of its own workflow too. So a check that needs
+ * the call (`CI OK` of `pull-request.yml`, for example) holds the gate.
+ */
 function pickJobs(workflows: readonly Workflow[], pick: (job: Job) => boolean): Picked {
+  const jobs = workflows.flatMap((workflow) => workflow.jobs.filter(pick));
+  const selected = new Set<Job>(jobs);
+  const called = new Set<string>();
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const workflow of workflows) {
+      if (!called.has(workflow.path) && workflow.jobs.some((job) => selected.has(job))) {
+        called.add(workflow.path);
+        grew = true;
+      }
+      for (const job of workflow.jobs) {
+        const call = localCallOf(job);
+        if (!selected.has(job) && call !== undefined && called.has(call)) {
+          selected.add(job);
+          grew = true;
+        }
+      }
+    }
+  }
   const files: string[] = [];
   const checks = new Set<string>();
-  const jobs: Job[] = [];
   for (const workflow of workflows) {
-    const seeds = workflow.jobs.filter(pick);
+    const seeds = workflow.jobs.filter((job) => selected.has(job));
     if (seeds.length === 0) continue;
     files.push(workflow.path);
-    jobs.push(...seeds);
     for (const check of checksOf(workflow, seeds)) checks.add(check);
   }
   return { files, checks: [...checks].sort(), jobs };

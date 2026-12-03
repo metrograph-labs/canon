@@ -218,6 +218,42 @@ describe("gatesOf", () => {
     expect(broken.property.no_read).toMatch(/not a JSON object/);
   });
 
+  it("follows a call of a workflow of the same repository to the check that needs the call", () => {
+    const PULL_REQUEST = `name: Pull request
+on:
+  pull_request:
+jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+  arms:
+    name: Rigs
+    needs: ci
+    uses: ./.github/workflows/rigs.yml
+  ci-ok:
+    name: CI OK
+    needs: [ci, arms]
+    runs-on: ubuntu-latest
+`;
+    const RIGS_CALL = `on:
+  workflow_call:
+jobs:
+  rigs:
+    uses: mark1russell7/template/.github/workflows/reusable-rigs.yml@0123abc # main
+`;
+    const paths = { ".github/workflows/pull-request.yml": "pr", ".github/workflows/rigs.yml": "rg", ".github/workflows/ci.yml": "ci", "docs/rigs.json": "r1", "package.json": "pa" };
+    const called = treeOf(treeAnswer(paths));
+    if ("no_read" in called) throw new Error(called.no_read);
+    const answers = new Map([[".github/workflows/pull-request.yml", ok(PULL_REQUEST)], [".github/workflows/rigs.yml", ok(RIGS_CALL)], [".github/workflows/ci.yml", ok(CI)], ["package.json", ok(PACKAGE_ALL)]]);
+    const gates = gatesOf(called, answers, rules);
+    expect(gates.rigs).toEqual({ exists: true, necessary: true, files: [".github/workflows/pull-request.yml", ".github/workflows/rigs.yml", "docs/rigs.json"], checks: ["CI OK", "Rigs / *", "rigs / *"] });
+    // The call of ci.yml, which has the test job, also gives the property gate its check `CI OK` through pull-request.yml.
+    expect(gates.property.checks).toEqual(["CI / *", "CI OK", "Rigs / *", "ci / *"]);
+    // A call of a workflow with no gate job gives no gate.
+    const plain = gatesOf(called, new Map([...answers, [".github/workflows/rigs.yml", ok(CI.replace("reusable-ci.yml", "reusable-lint.yml"))]]), rules);
+    expect(plain.rigs).toMatchObject({ exists: false });
+  });
+
   it("reads the checks of the rules, and a full page or a bad answer is a no read", () => {
     expect(treeOf(undefined)).toEqual({ no_read: "GitHub gave no answer for the tree of the branch." });
     expect(treeOf(ok("{}"))).toEqual({ no_read: "The answer for the tree has no list of files." });
