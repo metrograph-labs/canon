@@ -1,5 +1,15 @@
 # @mark1russell7/canon-ontology
 
+## 0.4.1
+
+### Patch Changes
+
+- cdb4baf: The dependency `@mark1russell7/text` moves from ^0.0.31 to ^0.0.32. The public API does not change.
+- 3631951: The new list `TEAM` of the entry `./live` names each account of the team of canon: the people, the test accounts and the apps. From this version, the live numbers count a pull request or a claim from outside only when its account is not in `TEAM`. Before, the test account of the fork proof counted as from outside. `MAINTAINERS` gives the people of `TEAM`.
+- 023e3f6: The read of the speed gate takes the marker of the template: a summary job whose step `gate-summary` has the input `gate: speed`. In a repository with a marked job, the marked jobs give the speed gate and its checks, and the word rule is not used. A repository with no marker keeps the word rule.
+- 4e4d507: The read of the test gates also reads the classic protection of each branch. The necessary checks are the checks of the rulesets and of the classic protection.
+- 4aabe4e: The texts of the targets write the title of an area with a small first letter inside a sentence. A title that starts a sentence keeps its capital, and an acronym keeps its form.
+
 ## 0.4.0
 
 ### Minor Changes
