@@ -1,0 +1,371 @@
+# The public API of @mark1russell7/canon-ontology
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.mts): names
+
+type Acceptance: build/index.d.mts#Acceptance
+type Edge: build/index.d.mts#Edge
+type EdgeRecord: build/index.d.mts#EdgeRecord
+type EntityRecord: build/index.d.mts#EntityRecord
+type Envelope: build/index.d.mts#Envelope
+type FacetDef: build/index.d.mts#FacetDef
+GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
+type Gap: build/index.d.mts#Gap
+type Grammar: build/index.d.mts#Grammar
+type HomeFacts: build/index.d.mts#HomeFacts
+type HomeImport: build/index.d.mts#HomeImport
+type JsonSchema: build/index.d.mts#JsonSchema
+type KindDef: build/index.d.mts#KindDef
+type KindMode: build/index.d.mts#KindMode
+type LoadedRecord: build/index.d.mts#LoadedRecord
+MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
+type NpmFact: build/index.d.mts#NpmFact
+ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
+type Ontology: build/index.d.mts#Ontology
+OntologyReadError: build/index.d.mts#OntologyReadError
+type Problem: build/index.d.mts#Problem
+type PublicRepository: build/index.d.mts#PublicRepository
+RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
+REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
+type RelationKindDef: build/index.d.mts#RelationKindDef
+SIZES: build/index.d.mts#SIZES
+type Size: build/index.d.mts#Size
+type TargetAttrs: build/index.d.mts#TargetAttrs
+type TargetRecord: build/index.d.mts#TargetRecord
+USAGE: build/index.d.mts#USAGE
+type WritePlan: build/index.d.mts#WritePlan
+applyPlan: build/index.d.mts#applyPlan
+checkOntology: build/index.d.mts#checkOntology
+compareTargets: build/index.d.mts#compareTargets
+conventionsVersion: build/index.d.mts#conventionsVersion
+edgesOf: build/index.d.mts#edgesOf
+findRoot: build/index.d.mts#findRoot
+githubRepositoryOf: build/index.d.mts#githubRepositoryOf
+idPart: build/index.d.mts#idPart
+isEmptyPlan: build/index.d.mts#isEmptyPlan
+isKindIn: build/index.d.mts#isKindIn
+isLive: build/index.d.mts#isLive
+kindOf: build/index.d.mts#kindOf
+kindOfId: build/index.d.mts#kindOfId
+lineageOf: build/index.d.mts#lineageOf
+makeId: build/index.d.mts#makeId
+npmFactOf: build/index.d.mts#npmFactOf
+npmLatestUrl: build/index.d.mts#npmLatestUrl
+npmPackageId: build/index.d.mts#npmPackageId
+npmPurl: build/index.d.mts#npmPurl
+pathOfId: build/index.d.mts#pathOfId
+planWrite: build/index.d.mts#planWrite
+publicText: build/index.d.mts#publicText
+readHomeFacts: build/index.d.mts#readHomeFacts
+readOntology: build/index.d.mts#readOntology
+recordText: build/index.d.mts#recordText
+recordsFromHomes: build/index.d.mts#recordsFromHomes
+relationOf: build/index.d.mts#relationOf
+repositoriesOfPages: build/index.d.mts#repositoriesOfPages
+repositoryId: build/index.d.mts#repositoryId
+repositoryPageUrls: build/index.d.mts#repositoryPageUrls
+runCli: build/index.d.mts#runCli
+targetId: build/index.d.mts#targetId
+targetsOf: build/index.d.mts#targetsOf
+
+## Declarations
+
+### build/index.d.mts#Acceptance
+interface Acceptance {
+  readonly text: string;
+  readonly checks: readonly string[];
+}
+
+### build/index.d.mts#Edge
+interface Edge {
+  readonly from: string;
+  readonly type: string;
+  readonly to: string;
+  readonly qualifiers: Readonly<Record<string, unknown>>;
+  readonly envelope: Envelope;
+}
+
+### build/index.d.mts#EdgeRecord
+interface EdgeRecord {
+  readonly type: string;
+  readonly to: string;
+  readonly qualifiers?: Readonly<Record<string, unknown>>;
+  readonly envelope?: Envelope;
+}
+
+### build/index.d.mts#EntityRecord
+interface EntityRecord {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Readonly<Record<string, unknown>>;
+  readonly envelope?: Envelope;
+  readonly edges?: readonly EdgeRecord[];
+}
+
+### build/index.d.mts#Envelope
+interface Envelope {
+  readonly valid_from?: string;
+  readonly valid_to?: string;
+  readonly observed_at?: string;
+  readonly recorded_at?: string;
+  readonly source_ids?: readonly string[];
+  readonly derived?: boolean;
+  readonly confidence?: number;
+  readonly attribution?: string;
+  readonly scope?: "public";
+  readonly superseded_by?: string;
+  readonly retired_from?: string;
+}
+
+### build/index.d.mts#FacetDef
+interface FacetDef {
+  readonly name: string;
+  readonly description: string;
+  readonly attributes: JsonSchema;
+}
+
+### build/index.d.mts#GRAMMAR_FILE
+export declare const GRAMMAR_FILE = "schema/grammar.json";
+
+### build/index.d.mts#Gap
+type Gap = "build-function" | "move-copy" | "find-copy" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+
+### build/index.d.mts#Grammar
+interface Grammar {
+  readonly version: string;
+  readonly idPattern: string;
+  readonly namePattern: string;
+  readonly facets: readonly FacetDef[];
+  readonly kinds: readonly KindDef[];
+  readonly relations: readonly RelationKindDef[];
+  readonly $defs: Readonly<Record<string, JsonSchema>>;
+}
+
+### build/index.d.mts#HomeFacts
+interface HomeFacts {
+  readonly repositories: readonly PublicRepository[];
+  readonly npm: ReadonlyMap<string, NpmFact>;
+  readonly version: string;
+}
+
+### build/index.d.mts#HomeImport
+interface HomeImport {
+  readonly records: readonly EntityRecord[];
+  readonly skipped: readonly string[];
+}
+
+### build/index.d.mts#JsonSchema
+type JsonSchema = Readonly<Record<string, unknown>>;
+
+### build/index.d.mts#KindDef
+interface KindDef {
+  readonly name: string;
+  readonly parent: string | null;
+  readonly mode: KindMode;
+  readonly description: string;
+  readonly facets: readonly string[];
+  readonly attributes: JsonSchema;
+}
+
+### build/index.d.mts#KindMode
+type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
+
+### build/index.d.mts#LoadedRecord
+interface LoadedRecord {
+  readonly path: string;
+  readonly record: EntityRecord;
+}
+
+### build/index.d.mts#MAP_SOURCE_ID
+export declare const MAP_SOURCE_ID = "source.conventions-map";
+
+### build/index.d.mts#NpmFact
+interface NpmFact {
+  readonly published: boolean;
+  readonly repository?: string;
+}
+
+### build/index.d.mts#ONTOLOGY_FOLDER
+export declare const ONTOLOGY_FOLDER = "ontology";
+
+### build/index.d.mts#Ontology
+interface Ontology {
+  readonly grammar: Grammar;
+  readonly recordSchema: JsonSchema;
+  readonly records: readonly LoadedRecord[];
+}
+
+### build/index.d.mts#OntologyReadError
+export declare class OntologyReadError extends Error {
+  readonly path: string;
+  constructor(path: string, message: string);
+}
+
+### build/index.d.mts#Problem
+interface Problem {
+  readonly path: string;
+  readonly message: string;
+}
+
+### build/index.d.mts#PublicRepository
+interface PublicRepository {
+  readonly owner: string;
+  readonly name: string;
+  readonly url: string;
+}
+
+### build/index.d.mts#RECORD_SCHEMA_FILE
+export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
+
+### build/index.d.mts#REPOSITORY_PAGES
+export declare const REPOSITORY_PAGES = 5;
+
+### build/index.d.mts#RelationKindDef
+interface RelationKindDef {
+  readonly name: string;
+  readonly parent?: string;
+  readonly description: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+  readonly qualifiers?: JsonSchema;
+  readonly symmetric?: boolean;
+  readonly transitive?: boolean;
+  readonly abstract?: boolean;
+  readonly key?: readonly string[];
+}
+
+### build/index.d.mts#SIZES
+export declare const SIZES: readonly Size[];
+
+### build/index.d.mts#Size
+type Size = "XS" | "S" | "M" | "L" | "XL";
+
+### build/index.d.mts#TargetAttrs
+type TargetAttrs = {
+  readonly title: string;
+  readonly gap: Gap;
+  readonly home: string;
+  readonly area?: string;
+  readonly size: Size;
+  readonly claimable: boolean;
+  readonly acceptance: Acceptance;
+  readonly why: string;
+  readonly after?: readonly string[];
+};
+
+### build/index.d.mts#TargetRecord
+interface TargetRecord extends EntityRecord {
+  readonly kind: "target";
+  readonly attrs: TargetAttrs;
+}
+
+### build/index.d.mts#USAGE
+export declare const USAGE: string;
+
+### build/index.d.mts#WritePlan
+interface WritePlan {
+  readonly write: ReadonlyMap<string, string>;
+  readonly remove: readonly string[];
+}
+
+### build/index.d.mts#applyPlan
+export declare function applyPlan(root: string, plan: WritePlan): void;
+
+### build/index.d.mts#checkOntology
+export declare function checkOntology(ontology: Ontology): readonly Problem[];
+
+### build/index.d.mts#compareTargets
+export declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
+
+### build/index.d.mts#conventionsVersion
+export declare function conventionsVersion(): string;
+
+### build/index.d.mts#edgesOf
+export declare function edgesOf(ontology: Ontology): readonly Edge[];
+
+### build/index.d.mts#findRoot
+export declare function findRoot(from: string): string | undefined;
+
+### build/index.d.mts#githubRepositoryOf
+export declare function githubRepositoryOf(url: string): string | undefined;
+
+### build/index.d.mts#idPart
+export declare function idPart(name: string): string;
+
+### build/index.d.mts#isEmptyPlan
+export declare function isEmptyPlan(plan: WritePlan): boolean;
+
+### build/index.d.mts#isKindIn
+export declare function isKindIn(grammar: Grammar, name: string, allowed: readonly string[]): boolean;
+
+### build/index.d.mts#isLive
+export declare function isLive(edge: Edge): boolean;
+
+### build/index.d.mts#kindOf
+export declare function kindOf(grammar: Grammar, name: string): KindDef | undefined;
+
+### build/index.d.mts#kindOfId
+export declare function kindOfId(id: string): string;
+
+### build/index.d.mts#lineageOf
+export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
+
+### build/index.d.mts#makeId
+export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### build/index.d.mts#npmFactOf
+export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;
+
+### build/index.d.mts#npmLatestUrl
+export declare function npmLatestUrl(name: string): string;
+
+### build/index.d.mts#npmPackageId
+export declare function npmPackageId(name: string): string;
+
+### build/index.d.mts#npmPurl
+export declare function npmPurl(name: string): string;
+
+### build/index.d.mts#pathOfId
+export declare function pathOfId(id: string): string;
+
+### build/index.d.mts#planWrite
+export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan;
+
+### build/index.d.mts#publicText
+export declare function publicText(text: string): string;
+
+### build/index.d.mts#readHomeFacts
+export declare function readHomeFacts(homes: readonly Home[], fetch?: HomeFetch): HomeFacts;
+
+### build/index.d.mts#readOntology
+export declare function readOntology(root: string): Ontology;
+
+### build/index.d.mts#recordText
+export declare function recordText(record: EntityRecord): string;
+
+### build/index.d.mts#recordsFromHomes
+export declare function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): HomeImport;
+
+### build/index.d.mts#relationOf
+export declare function relationOf(grammar: Grammar, name: string): RelationKindDef | undefined;
+
+### build/index.d.mts#repositoriesOfPages
+export declare function repositoriesOfPages(answers: ReturnType<HomeFetch>): readonly PublicRepository[];
+
+### build/index.d.mts#repositoryId
+export declare function repositoryId(owner: string, name: string): string;
+
+### build/index.d.mts#repositoryPageUrls
+export declare function repositoryPageUrls(): readonly string[];
+
+### build/index.d.mts#runCli
+export declare function runCli(args: readonly string[], printer: Printer, cwd: string): number;
+
+### build/index.d.mts#targetId
+export declare function targetId(gap: Gap, subject: string): string;
+
+### build/index.d.mts#targetsOf
+export declare function targetsOf(ontology: Ontology): readonly TargetRecord[];

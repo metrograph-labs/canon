@@ -1,0 +1,5 @@
+---
+"@mark1russell7/canon-ontology": minor
+---
+
+The ontology is a public package on npm: `@mark1russell7/canon-ontology`. It has the grammar, the read and the check of the records, the import of the map of homes and the target query.

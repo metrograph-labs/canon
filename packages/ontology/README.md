@@ -1,0 +1,40 @@
+# @mark1russell7/canon-ontology
+
+[![npm](https://img.shields.io/npm/v/@mark1russell7/canon-ontology?color=2346c4&label=npm)](https://www.npmjs.com/package/@mark1russell7/canon-ontology)
+
+This package is the ontology of [canon](https://github.com/metrograph-labs/canon). It has the grammar, the read and the check of the records. It also has the import of the map of homes and the target query.
+
+The records are JSON files in the folder `ontology` of the repository. The grammar is in the folder `schema`. Each function of this package reads a clone of the repository: give the root folder of the clone.
+
+## Install
+
+```bash
+npm install @mark1russell7/canon-ontology
+```
+
+The package needs Node.js 22 or later.
+
+## Read and check the records
+
+```typescript
+import { checkOntology, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
+
+const ontology = readOntology("/path/to/canon");
+const problems = checkOntology(ontology);
+const targets = targetsOf(ontology);
+```
+
+| Function | Function of the function |
+| --- | --- |
+| `readOntology(root)` | It reads the grammar and each record of the clone. A file that it cannot read gives an `OntologyReadError`. |
+| `checkOntology(ontology)` | It gives each problem of the records: a wrong schema, an unknown kind, an edge to no record. No problem gives an empty list. |
+| `targetsOf(ontology)` | It gives each target of the target query: each gap of the ontology as a unit of work, the claimable targets first. |
+| `findRoot(folder)` | It gives the root of the clone that contains the folder, or `undefined`. |
+
+## The command line
+
+In a clone of canon, `pnpm canon check` checks the records, and `pnpm canon targets` shows the targets.
+
+## License
+
+MIT

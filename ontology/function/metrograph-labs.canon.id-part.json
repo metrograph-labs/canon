@@ -5,13 +5,13 @@
     "name": "idPart",
     "summary": "The ids of canon use a local kebab-case conversion until the home has one.",
     "state": "exists",
-    "entry": "@canon/ontology",
+    "entry": "@mark1russell7/canon-ontology",
     "size": "XS",
     "acceptance": {
-      "text": "idPart of @canon/ontology uses kebabCase of @mark1russell7/text.",
+      "text": "idPart of @mark1russell7/canon-ontology uses kebabCase of @mark1russell7/text.",
       "checks": [
         "The tests of idPart pass with kebabCase of @mark1russell7/text.",
-        "src/ids.ts of @canon/ontology has no case conversion of its own."
+        "src/ids.ts of @mark1russell7/canon-ontology has no case conversion of its own."
       ]
     }
   },
