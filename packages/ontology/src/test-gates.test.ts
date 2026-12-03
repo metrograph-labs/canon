@@ -6,7 +6,7 @@ import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { UrlAnswers } from "./polite.ts";
 import { targetsOf } from "./targets.ts";
-import { checkMatches, fileUrl, type GateRepository, gateRepositoriesOf, gatesOf, readTestGates, rulesUrl, treeOf, treeUrl, withTestGates } from "./test-gates.ts";
+import { branchChecksOf, branchUrl, checkMatches, classicChecksOf, fileUrl, type GateRepository, gateRepositoriesOf, gatesOf, readTestGates, rulesUrl, treeOf, treeUrl, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, TestGates } from "./types.ts";
 
 // The answers below have the shapes of the recorded answers of GitHub: a git tree, the rules of a branch and raw files.
@@ -26,6 +26,17 @@ function rulesAnswer(checks: readonly string[]): HomeAnswer {
       { type: "required_status_checks", parameters: { strict_required_status_checks_policy: false, do_not_enforce_on_create: false, required_status_checks: required }, ruleset_source_type: "Repository", ruleset_source: "acme/x", ruleset_id: 1 },
     ]),
   } as HomeAnswer;
+}
+
+/**
+ * This function gives the answer of GitHub for a branch. With no checks, the branch has no classic protection. The
+ * checks go half in the old field `contexts` and half in the field `checks`, as GitHub gives them.
+ */
+function branchAnswer(checks?: readonly string[], level = "non_admins"): HomeAnswer {
+  if (checks === undefined) return { text: JSON.stringify({ name: "main", protected: true, protection: { enabled: false, required_status_checks: { enforcement_level: "off", contexts: [], checks: [] } } }) } as HomeAnswer;
+  const half = Math.ceil(checks.length / 2);
+  const required = { enforcement_level: level, contexts: checks.slice(0, half), checks: checks.slice(half).map((context) => ({ context, app_id: 15368 })) };
+  return { text: JSON.stringify({ name: "main", protected: true, protection: { enabled: true, required_status_checks: required } }) } as HomeAnswer;
 }
 
 const ok = (text: string): HomeAnswer => ({ text }) as HomeAnswer;
@@ -108,6 +119,7 @@ const ANSWERS: ReadonlyMap<string, HomeAnswer> = new Map([
   // A repository with each gate, and each gate is a necessary check.
   [treeUrl(full), treeAnswer({ "mutation.json": "l1", "docs/rigs.json": "r1", ".github/workflows/ci.yml": "ci", ".github/workflows/mutation.yml": "mp", ".github/workflows/speed.yml": "sp", ".github/workflows/rigs.yml": "rg", "package.json": "p0", "packages/core/package.json": "pa", "node_modules/fast-check/package.json": "nm", "packages/core/test/fixtures/package.json": "fx" })],
   [rulesUrl(full), rulesAnswer(["CI OK", "Mutation OK", "Speed gate OK", "rigs / Rig records"])],
+  [branchUrl(full), branchAnswer()],
   [fileUrl(full, ".github/workflows/ci.yml"), ok(CI)],
   [fileUrl(full, ".github/workflows/mutation.yml"), ok(MUTATION_PR)],
   [fileUrl(full, ".github/workflows/speed.yml"), ok(SPEED)],
@@ -117,18 +129,22 @@ const ANSWERS: ReadonlyMap<string, HomeAnswer> = new Map([
   // A repository with no gate. Its ci.yml has the same content id as the ci.yml of full, so the read asks for it once.
   [treeUrl(bare), treeAnswer({ ".github/workflows/ci.yml": "ci", "package.json": "pn" })],
   [rulesUrl(bare), ok("[]")],
+  [branchUrl(bare), branchAnswer(["Build"], "off")],
   [fileUrl(bare, "package.json"), ok(PACKAGE_NONE)],
   // A repository whose mutation gate is a weekly workflow, so no necessary check holds it. Its rules give a 404.
   [treeUrl(weekly), treeAnswer({ "tools/lane.json": "l2", ".github/workflows/mutation-weekly.yml": "mw", ".github/workflows/ci.yml": "ci", "package.json": "pw" })],
   [rulesUrl(weekly), { error: "HTTP 404" } as HomeAnswer],
+  [branchUrl(weekly), branchAnswer()],
   [fileUrl(weekly, ".github/workflows/mutation-weekly.yml"), ok(MUTATION_WEEKLY)],
   [fileUrl(weekly, "package.json"), ok(PACKAGE_ALL)],
   // A repository whose tree gives a 404.
   [treeUrl(gone), { error: "HTTP 404" } as HomeAnswer],
   [rulesUrl(gone), { error: "HTTP 404" } as HomeAnswer],
-  // A repository with a truncated tree, which has no mutation.json in the part that GitHub gave.
+  // A repository with a truncated tree, which has no mutation.json in the part that GitHub gave. Its classic protection
+  // gives two more necessary checks.
   [treeUrl(large), treeAnswer({ ".github/workflows/ci.yml": "ci", "package.json": "pn" }, true)],
   [rulesUrl(large), rulesAnswer(["CI OK"])],
+  [branchUrl(large), branchAnswer(["Lint", "CI OK", "Legacy"])],
 ]);
 
 /** This function reads the test gates of the five repositories with a fake fetch, and keeps each list of URLs. */
@@ -143,9 +159,11 @@ async function readAll(): Promise<{ gates: ReadonlyMap<string, TestGates>; round
 }
 
 describe("readTestGates", () => {
-  it("makes one tree request and one rules request for each repository, then asks once for each content id", async () => {
+  it("makes one tree, one rules and one branch request for each repository, then asks once for each content id", async () => {
     const { rounds } = await readAll();
     expect(rounds).toHaveLength(2);
+    expect(rounds[0]).toHaveLength(15);
+    expect(rounds[0]?.filter((url) => url.endsWith("/branches/main") || url.endsWith("/branches/trunk"))).toEqual([full, bare, weekly, gone, large].map(branchUrl));
     expect(rounds[0]?.filter((url) => url.includes("/git/trees/"))).toEqual([full, bare, weekly, gone, large].map(treeUrl));
     expect(rounds[0]?.[0]).toBe("https://api.github.com/repos/acme/full/git/trees/main?recursive=1");
     const second = rounds[1] ?? [];
@@ -193,6 +211,36 @@ describe("readTestGates", () => {
     }
     expect(gates.get("repository.acme.gone")?.gates.mutation.no_read).toBe("GitHub gave HTTP 404 for the tree of the branch.");
     expect(gates.get("repository.acme.large")?.gates.mutation.no_read).toMatch(/truncated tree/);
+  });
+
+  it("joins the checks of the rulesets and of the classic protection (C42)", async () => {
+    const { gates } = await readAll();
+    expect(gates.get("repository.acme.large")?.necessary_checks).toEqual(["CI OK", "Legacy", "Lint"]);
+    expect(gates.get("repository.acme.bare")?.necessary_checks).toEqual([]);
+  });
+});
+
+describe("classicChecksOf and branchChecksOf (C42)", () => {
+  it("reads the old field contexts and the field checks of an enforced protection", () => {
+    expect(classicChecksOf(branchAnswer(["typecheck", "lint", "test"]))).toEqual({ checks: ["lint", "test", "typecheck"] });
+  });
+
+  it("gives no check for a branch with no classic protection, or with checks that are not enforced", () => {
+    expect(classicChecksOf(branchAnswer())).toEqual({ checks: [] });
+    expect(classicChecksOf(branchAnswer(["ci status"], "off"))).toEqual({ checks: [] });
+    expect(classicChecksOf(ok(JSON.stringify({ name: "main", protected: false })))).toEqual({ checks: [] });
+  });
+
+  it("gives a no read for an error or an answer that is not a JSON object, never no check", () => {
+    expect(classicChecksOf({ error: "HTTP 404" } as HomeAnswer)).toHaveProperty("no_read");
+    expect(classicChecksOf(ok("[]"))).toHaveProperty("no_read");
+    expect(classicChecksOf(undefined)).toHaveProperty("no_read");
+  });
+
+  it("gives a no read when one of the two sources has no read", () => {
+    expect(branchChecksOf({ checks: ["a"] }, { checks: ["b", "a"] })).toEqual({ checks: ["a", "b"] });
+    expect(branchChecksOf({ no_read: "rules" }, { checks: ["b"] })).toEqual({ no_read: "rules" });
+    expect(branchChecksOf({ checks: ["a"] }, { no_read: "branch" })).toEqual({ no_read: "branch" });
   });
 });
 

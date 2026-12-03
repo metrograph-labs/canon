@@ -49,6 +49,14 @@ export function rulesUrl(repository: GateRepository): string {
   return `https://api.github.com/repos/${repository.owner}/${repository.name}/rules/branches/${branchPath(repository.branch)}?per_page=${String(RULES_PAGE)}`;
 }
 
+/**
+ * This function gives the URL of the branch of a repository. Its answer has the classic protection of the branch, with
+ * its necessary checks. GitHub gives it with no token.
+ */
+export function branchUrl(repository: GateRepository): string {
+  return `https://api.github.com/repos/${repository.owner}/${repository.name}/branches/${branchPath(repository.branch)}`;
+}
+
 /** This function gives the URL of the text of one file of the branch. The host of raw files is not the API. */
 export function fileUrl(repository: GateRepository, path: string): string {
   return `https://raw.githubusercontent.com/${repository.owner}/${repository.name}/${branchPath(repository.branch)}/${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -114,6 +122,33 @@ export function necessaryChecksOf(answer: HomeAnswer | undefined): { readonly ch
     for (const check of arrayOf(parameters, "required_status_checks", (item) => textOf(item, "context")) ?? []) checks.add(check);
   }
   return { checks: [...checks].sort() };
+}
+
+/**
+ * This function reads the names of the necessary checks of the classic protection from the answer for a branch. A
+ * branch with no classic protection, or with checks that are not enforced, gives no check.
+ */
+export function classicChecksOf(answer: HomeAnswer | undefined): { readonly checks: readonly string[] } | NoRead {
+  const read = textOrReason(answer, "the branch");
+  if ("no_read" in read) return read;
+  const branch = jsonOf(read.text);
+  if (!isRecord(branch)) return { no_read: "The answer for the branch is not a JSON object." };
+  const protection = recordOf(branch, "protection");
+  const required = recordOf(protection, "required_status_checks");
+  if (booleanOf(protection, "enabled") !== true || required === undefined || textOf(required, "enforcement_level") === "off") return { checks: [] };
+  const contexts = arrayOf(required, "contexts", readText) ?? [];
+  const checks = arrayOf(required, "checks", (item) => textOf(item, "context")) ?? [];
+  return { checks: [...new Set([...contexts, ...checks])].sort() };
+}
+
+/**
+ * This function gives the necessary checks of a branch: the checks of its rulesets and of its classic protection. A
+ * no read of one of the two is a no read, because the missing part can make a check necessary.
+ */
+export function branchChecksOf(rules: { readonly checks: readonly string[] } | NoRead, classic: { readonly checks: readonly string[] } | NoRead): { readonly checks: readonly string[] } | NoRead {
+  if ("no_read" in rules) return rules;
+  if ("no_read" in classic) return classic;
+  return { checks: [...new Set([...rules.checks, ...classic.checks])].sort() };
 }
 
 /** This function tells if a path is a workflow of GitHub Actions. GitHub reads only the files at the top of the folder. */
@@ -478,15 +513,19 @@ function noReadOfEach(reason: string): Readonly<Record<GateName, GateFact>> {
  * This function reads the test gates of each repository. The default fetch is `politeFetch` with no token, so each
  * request goes at the pace of its host. The read makes two rounds of requests:
  *
- * 1. the tree and the rules of the branch of each repository, from the API of GitHub,
+ * 1. the tree, the rules and the classic protection of the branch of each repository, from the API of GitHub,
  * 2. each workflow file and each package file of each tree, from the host of raw files. Two files with the same content
  *    id give one request.
  *
  * A repository whose tree has no read gives a no read for each gate. The read does not throw for one repository.
  */
 export async function readTestGates(repositories: readonly GateRepository[], fetch: UrlFetch = politeFetch(), now: () => number = Date.now): Promise<ReadonlyMap<string, TestGates>> {
-  const first = await fetch(repositories.flatMap((repository) => [treeUrl(repository), rulesUrl(repository)]));
-  const trees = repositories.map((repository) => ({ repository, tree: treeOf(first.get(treeUrl(repository))), rules: necessaryChecksOf(first.get(rulesUrl(repository))) }));
+  const first = await fetch(repositories.flatMap((repository) => [treeUrl(repository), rulesUrl(repository), branchUrl(repository)]));
+  const trees = repositories.map((repository) => ({
+    repository,
+    tree: treeOf(first.get(treeUrl(repository))),
+    rules: branchChecksOf(necessaryChecksOf(first.get(rulesUrl(repository))), classicChecksOf(first.get(branchUrl(repository)))),
+  }));
   const urlOfContent = new Map<string, string>();
   for (const { repository, tree } of trees) {
     if ("no_read" in tree) continue;
