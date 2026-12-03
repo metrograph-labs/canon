@@ -1,12 +1,20 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { readOfRecord, timeProblems } from "./record-time.ts";
+import { CLOCK_SKEW_MS, readOfRecord, timeProblems } from "./record-time.ts";
 
-/** The finding record of canon#46, as it merged. Its time is later than its head commit. */
-const fixture: unknown = JSON.parse(readFileSync(new URL("../fixtures/observed-after-head.json", import.meta.url), "utf8"));
+const load = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/${name}`, import.meta.url), "utf8"));
 
-/** The commit times of canon#46: the head commit 63acff2, and the commit 000371f of the read. */
-const times = { head: "2026-12-03T12:24:58Z", read: "2026-12-03T11:03:12Z" };
+/** The finding record of canon#46, as it merged. Its time is later than the time when GitHub got the pull request. */
+const fixture = load("observed-after-head.json");
+
+/**
+ * The same record with the time 13:00. Its author set `GIT_COMMITTER_DATE` to 13:05 on the head commit. The gate does
+ * not read that date, so the record fails.
+ */
+const futureCommit = load("observed-future-commit.json");
+
+/** The bounds of canon#46: GitHub got the pull request at 12:25:36, and the commit 000371f of the read is at 11:03:12. */
+const times = { notAfter: "2026-12-03T12:25:36Z", read: "2026-12-03T11:03:12Z" };
 
 describe("the time gate of a record", () => {
   it("reads the time, the commit and the repository of a finding", () => {
@@ -18,14 +26,32 @@ describe("the time gate of a record", () => {
     });
   });
 
-  it("refuses the record of canon#46: its time is later than its head commit", () => {
+  it("refuses the record of canon#46: its time is later than the time when GitHub got the pull request", () => {
     const problems = timeProblems(readOfRecord(fixture, "fixture.json"), times);
     expect(problems).toHaveLength(1);
-    expect(problems[0]).toMatch(/later than the head commit/);
+    expect(problems[0]).toMatch(/later than the time when GitHub got the pull request/);
   });
 
-  it("passes the same record with a time between the two commits, and at each end", () => {
-    for (const observedAt of ["2026-12-03T12:20:00Z", times.head, times.read]) {
+  it("refuses a record whose head commit has a date in the future: the bound is the time of GitHub", () => {
+    const read = readOfRecord(futureCommit, "future.json");
+    expect(read.observedAt).toBe("2026-12-03T13:00:00Z");
+    expect(timeProblems(read, times)[0]).toMatch(/later than the time when GitHub got the pull request/);
+    expect(timeProblems(read, { ...times, notAfter: "2026-12-03T13:05:00Z" })).toEqual([]);
+  });
+
+  it("permits a skew of the clocks of 2 minutes after the time of GitHub, and no more", () => {
+    const at = (ms: number): string => new Date(Date.parse(times.notAfter) + ms).toISOString();
+    const base = readOfRecord(fixture, "fixture.json");
+    expect(timeProblems({ ...base, observedAt: at(CLOCK_SKEW_MS) }, times)).toEqual([]);
+    expect(timeProblems({ ...base, observedAt: at(CLOCK_SKEW_MS + 1000) }, times)).toHaveLength(1);
+  });
+
+  it("throws when the upper bound is not a time", () => {
+    expect(() => timeProblems(readOfRecord(fixture, "fixture.json"), { notAfter: "" })).toThrow(/not a time/);
+  });
+
+  it("passes the same record with a time between the two bounds, and at each end", () => {
+    for (const observedAt of ["2026-12-03T12:20:00Z", times.notAfter, times.read]) {
       expect(timeProblems({ ...readOfRecord(fixture, "fixture.json"), observedAt }, times), observedAt).toEqual([]);
     }
   });

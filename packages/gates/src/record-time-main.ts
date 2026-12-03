@@ -1,6 +1,6 @@
 // The entry of the time gate of a record in CI (roadmap C38). It examines the field observed_at of each record file.
-// Usage: node packages/gates/src/record-time-main.ts <head commit> <record file>...
-// The current folder is the checkout of the pull request. It holds the head commit.
+// Usage: node packages/gates/src/record-time-main.ts <time when GitHub got the pull request> <record file>...
+// The workflow gives the time `updated_at` of the event of the pull request. A client cannot set that time.
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -33,10 +33,9 @@ async function remoteCommitTime(repository: string, commit: string): Promise<str
   return commitTime(dir, "FETCH_HEAD");
 }
 
-const [head, ...files] = process.argv.slice(2);
-if (head === undefined) throw new Error("Usage: record-time-main.ts <head commit> <record file>...");
-const headTime = await commitTime(".", head);
-printer.line(`The head commit ${head.slice(0, 12)} has the time ${headTime}.`);
+const [notAfter, ...files] = process.argv.slice(2);
+if (notAfter === undefined || Number.isNaN(Date.parse(notAfter))) throw new Error("Usage: record-time-main.ts <time when GitHub got the pull request> <record file>...");
+printer.line(`GitHub got the pull request at ${notAfter}.`);
 const problems: string[] = [];
 let examined = 0;
 for (const file of files) {
@@ -52,7 +51,7 @@ for (const file of files) {
       continue;
     }
   }
-  problems.push(...timeProblems(read, { head: headTime, read: readTime }));
+  problems.push(...timeProblems(read, { notAfter, read: readTime }));
 }
 printer.line(`The gate examined the time of ${String(examined)} of ${String(files.length)} records. It found ${String(problems.length)} problems.`);
 for (const problem of problems) printer.line(`::error::${escapeWorkflowData(problem)}`);
