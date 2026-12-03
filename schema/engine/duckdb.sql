@@ -100,6 +100,7 @@ SELECT
   CAST(attrs->>'instances' AS DOUBLE) AS "instances",
   CAST(attrs->'from_kinds' AS VARCHAR[]) AS "from_kinds",
   CAST(attrs->'to_kinds' AS VARCHAR[]) AS "to_kinds",
+  attrs->'ends' AS "ends",
   CAST(attrs->>'symmetric' AS BOOLEAN) AS "symmetric",
   CAST(attrs->>'transitive' AS BOOLEAN) AS "transitive",
   CAST(attrs->'roles' AS VARCHAR[]) AS "roles",
@@ -130,8 +131,6 @@ CREATE OR REPLACE VIEW v_source AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'title' AS "title",
   attrs->>'url' AS "url",
   attrs->>'version' AS "version",
@@ -147,8 +146,6 @@ CREATE OR REPLACE VIEW v_area AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'title' AS "title",
   attrs->>'covers' AS "covers",
   attrs->>'note' AS "note",
@@ -167,7 +164,6 @@ SELECT
   id,
   kind,
   attrs->>'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'owner' AS "owner",
   attrs->>'url' AS "url",
   CAST(attrs->>'exists' AS BOOLEAN) AS "exists",
@@ -185,7 +181,6 @@ SELECT
   id,
   kind,
   attrs->>'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'registry' AS "registry",
   attrs->>'purl' AS "purl",
   attrs->>'state' AS "state",
@@ -204,7 +199,6 @@ SELECT
   id,
   kind,
   attrs->>'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'summary' AS "summary",
   attrs->>'state' AS "state",
   attrs->>'entry' AS "entry",
@@ -221,8 +215,6 @@ CREATE OR REPLACE VIEW v_problem AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'title' AS "title",
   attrs->>'statement' AS "statement",
   attrs->>'field' AS "field",
@@ -247,8 +239,6 @@ CREATE OR REPLACE VIEW v_candidate AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'commit' AS "commit",
   attrs->'places' AS "places",
   envelope->>'scope' AS envelope_scope,
@@ -262,8 +252,6 @@ CREATE OR REPLACE VIEW v_finding AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'claim' AS "claim",
   attrs->>'result' AS "result",
   attrs->>'commit' AS "commit",
@@ -280,8 +268,6 @@ CREATE OR REPLACE VIEW v_result AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'summary' AS "summary",
   attrs->'scope' AS "scope",
   attrs->>'repository' AS "repository",
@@ -305,8 +291,6 @@ CREATE OR REPLACE VIEW v_command AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'summary' AS "summary",
   CAST(attrs->'argv' AS VARCHAR[]) AS "argv",
   CAST(attrs->>'memoryMiB' AS DOUBLE) AS "memoryMiB",
@@ -324,8 +308,6 @@ CREATE OR REPLACE VIEW v_target AS
 SELECT
   id,
   kind,
-  attrs->'name' AS "name",
-  attrs->'notes' AS "notes",
   attrs->>'title' AS "title",
   attrs->>'gap' AS "gap",
   attrs->>'home' AS "home",

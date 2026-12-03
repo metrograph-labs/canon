@@ -13,6 +13,7 @@ import {
   type RelationKindDef as EngineRelation,
   type Requirement,
   type RequirementValue,
+  type Scope as EngineScope,
   spineRegistry,
   spineRelations,
 } from "@mark1russell7/ontology";
@@ -21,6 +22,12 @@ import { isDeepStrictEqual } from "node:util";
 import { z } from "zod";
 import { GRAMMAR_FILE } from "./ids.ts";
 import type { Grammar, JsonSchema, KindDef, LoadedRecord, RelationKindDef } from "./types.ts";
+
+/**
+ * The audience of canon: each record is public (`schema/record.schema.json`). It is the default scope of each kind, and
+ * the engine refuses a record or an edge with a more private scope.
+ */
+const CANON_AUDIENCE: EngineScope = "public";
 
 /** The folder of the files that the engine generates from the grammar, relative to the root of the repository. */
 export const ENGINE_FOLDER = "schema/engine";
@@ -171,8 +178,7 @@ function kindOf(kind: KindDef, grammar: Grammar, problems: string[]): EngineKind
     description: kind.description,
     attributes: shapeOf(kind.attributes, grammar, path, problems),
     ...(kind.facets.length > 0 ? { facets: kind.facets } : {}),
-    // Each record of canon is public (schema/record.schema.json)
-    defaultScope: "public",
+    defaultScope: CANON_AUDIENCE,
     ...(requirements.length > 0 ? { requirements } : {}),
   };
 }
@@ -196,22 +202,14 @@ function relationOf(relation: RelationKindDef, grammar: Grammar, problems: strin
 
 /**
  * This function gives a relation kind of canon with the name of a relation kind of the engine as an extension. The
- * extension adds each kind that the end of the engine does not have yet. The engine end can permit more kinds than canon.
+ * extension adds one pair of ends: each `from` kind of canon with each `to` kind of canon. The pair of the spine relates
+ * no kind of canon, so the engine permits the same edges as canon.
  */
-function extensionOf(relation: RelationKindDef, spine: EngineRelation, grammar: Grammar, problems: string[]): RelationExtension {
+function extensionOf(relation: RelationKindDef, problems: string[]): RelationExtension {
   if (relation.qualifiers !== undefined || relation.key !== undefined || relation.parent !== undefined) {
     problems.push(`${GRAMMAR_FILE}#/relations/${relation.name}: a relation of the engine gets only more kinds at its ends.`);
   }
-  // The kinds of canon have only kinds of canon as ancestors, and then the root entity
-  const lineage = (name: string): readonly string[] => {
-    const kind = grammar.kinds.find((candidate) => candidate.name === name);
-    return kind === undefined || kind.parent === null ? [name, "entity"] : [name, ...lineage(kind.parent)];
-  };
-  const missing = (kinds: readonly string[], allowed: readonly string[]): readonly string[] =>
-    kinds.filter((kind) => !lineage(kind).some((ancestor) => allowed.includes(ancestor)));
-  const from = missing(relation.from, spine.from);
-  const to = missing(relation.to, spine.to);
-  return { relation: relation.name, ...(from.length > 0 ? { from } : {}), ...(to.length > 0 ? { to } : {}) };
+  return { relation: relation.name, from: [...relation.from], to: [...relation.to] };
 }
 
 /**
@@ -233,10 +231,16 @@ export function engineAddOn(grammar: Grammar): RegistryInput {
   for (const relation of grammar.relations) {
     const spine = spineRelations.find((candidate) => candidate.name === relation.name);
     if (spine === undefined) relations.push(relationOf(relation, grammar, problems));
-    else extensions.push(extensionOf(relation, spine, grammar, problems));
+    else extensions.push(extensionOf(relation, problems));
   }
   if (problems.length > 0) throw new EngineGrammarError(problems);
-  const input = { kinds, relations, ...(facets.length > 0 ? { facets } : {}), ...(extensions.length > 0 ? { extensions } : {}) };
+  const input = {
+    kinds,
+    relations,
+    ...(facets.length > 0 ? { facets } : {}),
+    ...(extensions.length > 0 ? { extensions } : {}),
+    audience: CANON_AUDIENCE,
+  };
   return withoutInherited(input);
 }
 
