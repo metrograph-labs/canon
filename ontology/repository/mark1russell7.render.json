@@ -8,10 +8,11 @@
     "exists": true,
     "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
-        "CI OK"
+        "CI OK",
+        "Security OK"
       ],
       "gates": {
         "mutation": {
@@ -28,7 +29,12 @@
             "packages/context-pool/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *",
             "viewer"
           ]

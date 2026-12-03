@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -30,11 +30,17 @@
             "packages/sqlite/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
             "Crash suite (node ${{ matrix.node }})",
+            "Git tag and GitHub release / *",
             "Power cut (LazyFS)",
+            "Publish to npm",
+            "Version pull request / *",
             "changes",
             "ci / *",
+            "crash / *",
             "oldest-node / *"
           ]
         },

@@ -8,11 +8,13 @@
     "exists": true,
     "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "Bench OK",
         "CI OK",
+        "Debian image OK",
+        "Install image OK",
         "Security OK"
       ],
       "gates": {
@@ -37,7 +39,12 @@
             "packages/system-stack/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },

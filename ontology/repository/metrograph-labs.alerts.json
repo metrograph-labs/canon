@@ -8,14 +8,16 @@
     "exists": true,
     "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Faults OK",
         "Measure blocks OK",
         "Measure merge OK",
-        "Security OK"
+        "NWR decoder OK",
+        "Security OK",
+        "Start gate OK"
       ],
       "gates": {
         "mutation": {
@@ -64,7 +66,12 @@
             "packages/testkit/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },

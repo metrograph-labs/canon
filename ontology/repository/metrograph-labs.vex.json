@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -36,8 +36,13 @@
             "tools/mutation/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
             "Names, seed ${{ matrix.seed }}",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },

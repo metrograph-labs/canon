@@ -8,12 +8,13 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Cells OK",
         "Disk OK",
+        "Fabric OK",
         "Flip OK",
         "HTTP OK",
         "Kind OK",
@@ -23,6 +24,7 @@
         "Resources OK",
         "Security OK",
         "Site shots OK",
+        "VM OK",
         "VM run OK"
       ],
       "gates": {
@@ -41,18 +43,23 @@
             "packages/service/package.json"
           ],
           "checks": [
+            "Build, pack and test / *",
+            "CI / *",
             "CI OK",
             "Cells OK",
             "Disk OK",
             "Fabric OK",
+            "Git tag and GitHub release / *",
             "HTTP OK",
             "Kind OK",
             "Load OK",
             "Process OK",
+            "Publish to npm",
             "Redis OK",
             "Resources OK",
             "VM",
             "VM OK",
+            "Version pull request / *",
             "capture",
             "cells",
             "checks / *",

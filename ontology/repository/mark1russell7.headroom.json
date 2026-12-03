@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Keeps the memory and processors of one computer free enough for the jobs on it: observe, lease, enforce.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -29,7 +29,12 @@
             "packages/daemon/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *",
             "windows / *"
           ]

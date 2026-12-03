@@ -8,7 +8,7 @@
     "exists": true,
     "description": "One expression, many evaluators: exact rationals, fast floats with error bounds, intervals and symbolic math, on coeval.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -32,7 +32,12 @@
             "packages/linear/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },
@@ -55,6 +60,8 @@
             "packages/rational-bench/package.json"
           ],
           "checks": [
+            "Bench of A6 / *",
+            "Bench of A7 / *",
             "Open or update the issue of the refresh",
             "Push the branch",
             "Report a failed run",
