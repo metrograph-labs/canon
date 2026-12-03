@@ -15,7 +15,9 @@ This file is the plan of canon. The Status page of the site reads it.
 | C7 | The site | done | site | C3 | One page shows the graph of the ontology, the target board and "connect your agent". |
 | C8 | The contribution gate | done | gates | C1 | The CI gates are necessary checks before a merge, and a check refuses a pull request that names no target. |
 | C9 | The privacy scan | done | gates | C1 | A scan before each push finds no private data in the repository. |
-| C10 | The proof of v0 | open | gates | C5, C6, C8, C9 | A new agent that knows only the agent page claims a target, and its pull request merges through the gates. |
+| C10 | The proof of v0 | done | gates | C5, C6, C8, C9 | A new agent that knows only the agent page claims a target, and its pull request merges through the gates. |
+| C36 | The agent page tells who merges a pull request | open | agents | C5, C10 | `AGENTS.md` tells who merges a pull request after each necessary check passes: the contributor, the maintainer or a workflow. |
+| C37 | The agent page tells how to write `/claim` from Git Bash | open | agents | C5, C10 | `AGENTS.md` tells that Git Bash on Windows changes `/claim` into a path, and gives the command that keeps the text. |
 
 ## Connect
 
@@ -54,6 +56,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C22 | The launch posts | open | launch | C10, C11, C16, C34 | The posts that tell other people about canon. |
 | C23 | The site with live numbers | open | site | C7, C19 | The page shows the open, claimed and closed targets, and the pull requests from outside, each with its data age. |
 | C33 | A first view of the map that a person can read | open | site | C7 | The map opens on the largest home or the home of the link, with labels that a person can read at 360 and 1280. |
-| C34 | The proof of the fork path | open | launch | C10 | An agent with a GitHub login and no write access forks canon and opens a pull request from the fork. The gates start and pass. |
+| C34 | The proof of the fork path | open | launch | C10 | An agent with a GitHub login and no write access forks canon and opens a pull request from the fork. The agent has no user or workspace instructions. The gates start and pass. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
+| C38 | The gate refuses a record time outside the times of its commits | open | gates | C15 | The field `observed_at` of a record is not later than the head commit of its pull request, and not earlier than the commit that it reads. |
 | C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
