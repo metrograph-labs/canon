@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/canon-ontology",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes and the target query.",
   "keywords": [
     "ontology",
