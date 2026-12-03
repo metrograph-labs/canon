@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-magic-squares.exists-magic-square-squares",
+  "kind": "problem",
+  "attrs": {
+    "title": "A 3 by 3 magic square of squares",
+    "statement": "A 3x3 magic square of distinct positive squares exists",
+    "field": "number theory",
+    "status": "open",
+    "formal": "exists_magic_square_squares",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/MagicSquares.lean",
+    "computation": "search over parametrized families. The certificate: witness: the 9 entries, trivial check",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "11"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+  "kind": "problem",
+  "attrs": {
+    "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+    "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+    "field": "number theory",
+    "status": "open",
+    "formal": "exists_k_stronger",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/34693.lean",
+    "computation": "finite check to N. The certificate: ledger; each n has a witness k (a prime test re-checks it)",
+    "certificate": "ledger",
+    "feasibility": "easy to 1e9",
+    "msc": [
+      "11"
+    ],
+    "size": "S"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-primes"
+    }
+  ]
+}

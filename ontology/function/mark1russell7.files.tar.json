@@ -1,0 +1,36 @@
+{
+  "id": "function.mark1russell7.files.tar",
+  "kind": "function",
+  "attrs": {
+    "name": "readTarEntries, listTarEntries",
+    "summary": "A pure reader of the entries of a tar archive from its bytes, with the limits and the error kinds of the ZIP reader of the entry ./archive.",
+    "state": "planned",
+    "entry": "@mark1russell7/files/archive",
+    "size": "M",
+    "acceptance": {
+      "text": "The entry ./archive reads ustar and pax archives from bytes, with the same limits and error kinds as its ZIP reader.",
+      "checks": [
+        "Fixtures of GNU tar in the ustar and pax forms (a path of 150 characters, a file of 0 bytes) give the names, the bytes and the times of the source files.",
+        "A changed header checksum gives the error checksum, and a cut at byte 700 gives truncated.",
+        "1,000 seeded mutations of a valid archive never throw.",
+        "A header that declares 8 GiB in a buffer of 2 KiB gives truncated with no large allocation.",
+        "The limits entries, entryBytes and totalBytes give the error limit, as for ZIP.",
+        "Symbolic links, hard links and folders do not come back as file entries."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.files"
+    },
+    {
+      "type": "planned-in",
+      "to": "package.npm.mark1russell7.files"
+    }
+  ]
+}

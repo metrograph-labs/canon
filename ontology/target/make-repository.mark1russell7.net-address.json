@@ -1,0 +1,28 @@
+{
+  "id": "target.make-repository.mark1russell7.net-address",
+  "kind": "target",
+  "attrs": {
+    "gap": "make-repository",
+    "title": "Make the repository mark1russell7/net-address for Network names and addresses",
+    "home": "mark1russell7/net-address",
+    "area": "area.network-names",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The public repository mark1russell7/net-address exists.",
+      "checks": [
+        "The next import of the map gives `exists: true` for the repository."
+      ]
+    },
+    "why": "mark1russell7/net-address is the home of Network names and addresses, but it does not exist. Only the maintainer makes a repository."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.net-address"
+    }
+  ]
+}

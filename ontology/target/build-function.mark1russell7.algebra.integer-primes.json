@@ -1,0 +1,30 @@
+{
+  "id": "target.build-function.mark1russell7.algebra.integer-primes",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build sieve, isProbablePrime, primeCertificate in mark1russell7/algebra",
+    "home": "mark1russell7/algebra",
+    "area": "area.exact-math",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "The package @mark1russell7/integer gives a segmented sieve, the BPSW test and a prime certificate with its check.",
+      "checks": [
+        "The sieve gives the 78,498 primes below 1,000,000, and each segment agrees with the full sieve.",
+        "BPSW agrees with the sieve below 10^7 and gives false for the known strong pseudoprimes of each base.",
+        "Each certificate of 1,000 seeded primes passes its check, and a changed certificate fails it."
+      ]
+    },
+    "why": "sieve, isProbablePrime, primeCertificate is planned in mark1russell7/algebra: Primes on bigint: a segmented sieve, the BPSW test, and Pocklington and Lucas certificates that a check confirms with no trust."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.integer-primes"
+    }
+  ]
+}

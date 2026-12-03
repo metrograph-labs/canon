@@ -1,0 +1,24 @@
+{
+  "id": "area.desktop",
+  "kind": "area",
+  "attrs": {
+    "title": "Desktop apps on Electron",
+    "covers": "the safe defaults of the main process: the content security policy, window options with sandbox and context isolation, navigation and window-open rules, permission denial, the app:// protocol that serves a folder, Chromium net error codes, typed IPC checks",
+    "note": "The electron preset of template-cli still generates these functions in each app. Its next step is to import the package.",
+    "words": [
+      "electron",
+      "desktop",
+      "csp",
+      "content security policy",
+      "ipc",
+      "preload",
+      "browserwindow",
+      "app protocol"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -10,6 +10,7 @@
   "scripts": {
     "package": "template package",
     "template": "template repo",
+    "canon": "node packages/ontology/src/main.ts",
     "test": "pnpm -r run test",
     "build:actions": "pnpm --filter @mark1russell7/conventions run build:actions",
     "typecheck": "pnpm -r run typecheck && pnpm run typecheck:scripts",

@@ -1,0 +1,10 @@
+{
+  "id": "source.formal-conjectures",
+  "kind": "source",
+  "attrs": {
+    "title": "formal-conjectures",
+    "url": "https://github.com/google-deepmind/formal-conjectures",
+    "version": "a1d76ef89faf1c1ddcb97a3539935e82e783ee34",
+    "license": "Apache-2.0"
+  }
+}

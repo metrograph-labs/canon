@@ -1,0 +1,35 @@
+{
+  "id": "area.system-io",
+  "kind": "area",
+  "attrs": {
+    "title": "Files, commands, git, GitHub and npm",
+    "covers": "atomic file and JSON writes, globs, safe commands with argv and no shell, git, the GitHub CLI and API, npm registry lookups and the use measures of a package (weekly downloads, dependents from deps.dev, jsDelivr hits, each a pure request builder and extractor with the fetch as a parameter), HTTP requests, the frame and CSP rules of a response, JSON, YAML and CSV, environment variables",
+    "note": "The plain path, glob and walk functions go to the area files (mark1russell7/files). These packages wrap them as procedures.",
+    "words": [
+      "file",
+      "atomic",
+      "write",
+      "spawn",
+      "exec",
+      "shell",
+      "command",
+      "github",
+      "registry",
+      "fetch",
+      "yaml",
+      "csv",
+      "env"
+    ],
+    "signatures": [
+      "atomicWrite[A-Za-z0-9]*",
+      "writeFileAtomic",
+      "writeJsonAtomic",
+      "writeAtomic"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

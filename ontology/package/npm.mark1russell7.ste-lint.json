@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.ste-lint",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/ste-lint",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/ste-lint",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/ste-lint"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.prose"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.ste-lint"
+    }
+  ]
+}

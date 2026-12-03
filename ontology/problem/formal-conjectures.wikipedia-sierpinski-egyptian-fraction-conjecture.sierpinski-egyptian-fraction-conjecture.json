@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+  "kind": "problem",
+  "attrs": {
+    "title": "Sierpinski: 5/n as three unit fractions",
+    "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+    "field": "number theory",
+    "status": "open",
+    "formal": "sierpinski_egyptian_fraction_conjecture",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/SierpinskiEgyptianFractionConjecture.lean",
+    "computation": "finite check of the classes not covered by polynomial identities. The certificate: ledger with a triple for each n",
+    "certificate": "ledger",
+    "feasibility": "medium",
+    "msc": [
+      "11"
+    ],
+    "size": "M"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

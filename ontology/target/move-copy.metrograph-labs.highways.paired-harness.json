@@ -1,0 +1,31 @@
+{
+  "id": "target.move-copy.metrograph-labs.highways.paired-harness",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts in metrograph-labs/highways with the code of the home of Benchmarks and speed gates",
+    "home": "metrograph-labs/highways",
+    "area": "area.bench",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "paired.ts is a thin adapter over the harness of @mark1russell7/rigor-bench.",
+      "checks": [
+        "paired.ts uses timeArmRounds, freshArms, armTimes and armOrder of @mark1russell7/rigor-bench.",
+        "The fields of the paired-time/1 record do not change: a test reads an existing record of scripts/data.",
+        "The arm order for 2, 3 and 4 arms over 6 rounds equals the order of rigor-bench.",
+        "An A/A run of the Sections gate gives a band that contains 1."
+      ]
+    },
+    "why": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts holds code of Benchmarks and speed gates, and the home of Benchmarks and speed gates is mark1russell7/rigor."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.highways.paired-harness"
+    }
+  ]
+}

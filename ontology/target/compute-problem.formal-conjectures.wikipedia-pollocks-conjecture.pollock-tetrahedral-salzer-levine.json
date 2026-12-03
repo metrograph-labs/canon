@@ -1,0 +1,33 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Pollock: sums of 4 tetrahedral numbers",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes extend the finite check to larger N (it can only be supported, not proved, by computation). The certificate: ledger of N with a hash of the count of exceptions; a counterexample is a single integer with an exhaustive check, and each result has a certificate of the kind ledger.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.",
+        "A test checks that the ledger names each range that is done, with no gap and no overlap.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Pollock: sums of 4 tetrahedral numbers is open, and a computation helps: extend the finite check to larger N (it can only be supported, not proved, by computation). The certificate: ledger of N with a hash of the count of exceptions; a counterexample is a single integer with an exhaustive check",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular",
+      "target.build-function.mark1russell7.algebra.integer-convolution"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-untouchable-number.unique-odd-untouchable-conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Odd untouchable numbers",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes finite check: sieve s(n) and mark which odd m are hit; also uses Goldbach-type representations p+q+1. The certificate: witness for each odd m: an n with s(n) = m; ledger of ranges, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-untouchable-number.unique-odd-untouchable-conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Odd untouchable numbers is open, and a computation helps: finite check: sieve s(n) and mark which odd m are hit; also uses Goldbach-type representations p+q+1. The certificate: witness for each odd m: an n with s(n) = m; ledger of ranges",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-untouchable-number.unique-odd-untouchable-conjecture"
+    }
+  ]
+}

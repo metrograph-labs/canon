@@ -1,0 +1,68 @@
+{
+  "id": "area.random",
+  "kind": "area",
+  "attrs": {
+    "title": "Seeded random and generated inputs",
+    "covers": "seeded random numbers, seeds from names, hashes for seeds, canonical JSON (RFC 8785) and content hashes (SHA-256, also of raw bytes and incremental over a stream of chunks), draws, input families with dimensions and ranges",
+    "words": [
+      "seed",
+      "prng",
+      "mulberry32",
+      "fnv",
+      "hash",
+      "shuffle",
+      "sample",
+      "fixture",
+      "generator",
+      "random",
+      "rng",
+      "seeded",
+      "xorshift",
+      "splitmix",
+      "latin",
+      "hypercube",
+      "saltelli",
+      "sobol",
+      "halton",
+      "sampler",
+      "canonical json",
+      "canonical",
+      "content hash",
+      "sha256",
+      "sha-256",
+      "rfc 8785",
+      "jcs",
+      "stable stringify",
+      "incremental hash",
+      "streaming hash",
+      "hash of bytes",
+      "blob id"
+    ],
+    "signatures": [
+      "mulberry32",
+      "splitmix[A-Za-z0-9]*",
+      "xorshift[A-Za-z0-9]*",
+      "sfc32",
+      "xoshiro[A-Za-z0-9]*",
+      "fnv1a[A-Za-z0-9]*",
+      "deriveSeed",
+      "seededRandom",
+      "seededRng",
+      "makeRng",
+      "createRng",
+      "canonicalJson",
+      "canonicalHash",
+      "sha256Hex",
+      "stableStringify",
+      "canonicalStringify",
+      "sha256Bytes",
+      "sha256Stream",
+      "incrementalSha256"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-snake-in-the-box.snake-dim-nine",
+  "kind": "problem",
+  "attrs": {
+    "title": "The longest snake in the 9-cube",
+    "statement": "The length of the longest snake (induced path) in the 9-cube",
+    "field": "combinatorics",
+    "status": "open",
+    "formal": "snake_dim_nine",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/SnakeInTheBox.lean",
+    "computation": "search for long snakes (lower bound) and exhaustive/ILP bounds (upper bound). The certificate: lower bound: a snake (cheap check); upper bound: solver proof",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "05"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "area.external-solvers"
+    }
+  ]
+}

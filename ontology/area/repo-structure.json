@@ -1,0 +1,30 @@
+{
+  "id": "area.repo-structure",
+  "kind": "area",
+  "attrs": {
+    "title": "Repository structure, CI and conventions",
+    "covers": "new repositories and packages, the CUE presets, shared CI workflows, the API report, import boundaries, the conventions check, the release and status pages, the browser check of a built site (site-pages check), the offline shell of a built site (entry /offline of site-pages: manifest, service worker, the offline check)",
+    "words": [
+      "template",
+      "ci",
+      "workflow",
+      "tsconfig",
+      "package.json",
+      "lint",
+      "site",
+      "pages",
+      "render",
+      "screenshot",
+      "built",
+      "offline",
+      "manifest",
+      "pwa",
+      "service worker"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

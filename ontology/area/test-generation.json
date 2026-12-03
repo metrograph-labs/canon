@@ -1,0 +1,43 @@
+{
+  "id": "area.test-generation",
+  "kind": "area",
+  "attrs": {
+    "title": "Test helpers and test generation",
+    "covers": "property tests on fast-check, pairwise and covering arrays, metamorphic relations, chaos and load schedules, shared test fixtures, the capture of the OpenTelemetry SDK and the propagation gate for tests, mutation testing and coverage (@mark1russell7/rigor-mutation and the reusable workflow reusable-mutation.yml of template)",
+    "note": "rigor-testkit has model-based tests on fast-check, the capture of the OpenTelemetry SDK for tests (captureTelemetry, entry /otel), the propagation gate (entry /propagation) and a scripted HTTP server with a wire record of each reply (entry /http). rigor-chaos has seeded fault plans (delay, cut, reset, split frame, reorder, duplicate, stall) as data, next to its load schedules. rigor-proxy applies a plan to TCP, WebSocket and HTTP streams and records each fault. Pairwise and covering arrays and metamorphic relations are planned in mark1russell7/rigor. @mark1russell7/vex-testkit is only for Vex domains. A fake shell for tests is in @procedures/shell.",
+    "words": [
+      "test",
+      "testing",
+      "property",
+      "fast-check",
+      "arbitrary",
+      "pairwise",
+      "metamorphic",
+      "chaos",
+      "load",
+      "fake",
+      "fastcheck",
+      "covering",
+      "combinatorial",
+      "fault",
+      "injection",
+      "soak",
+      "stress",
+      "throughput",
+      "shrink",
+      "capture",
+      "in-memory",
+      "exporter",
+      "testkit",
+      "mutation",
+      "mutant",
+      "stryker",
+      "coverage"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

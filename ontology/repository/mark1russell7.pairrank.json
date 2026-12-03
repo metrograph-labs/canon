@@ -1,0 +1,21 @@
+{
+  "id": "repository.mark1russell7.pairrank",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "pairrank",
+    "url": "https://github.com/mark1russell7/pairrank",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.desktop"
+    }
+  ]
+}

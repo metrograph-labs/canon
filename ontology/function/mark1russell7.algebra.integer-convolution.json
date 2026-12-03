@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.algebra.integer-convolution",
+  "kind": "function",
+  "attrs": {
+    "name": "convolve",
+    "summary": "Exact convolution of integer sequences with the number-theoretic transform (NTT), in the planned package @mark1russell7/integer.",
+    "state": "planned",
+    "entry": "@mark1russell7/integer",
+    "size": "M",
+    "acceptance": {
+      "text": "convolve gives the exact convolution of two integer sequences, with the NTT for long inputs.",
+      "checks": [
+        "For 200 seeded pairs of sequences, convolve agrees with the direct sum of products."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A survey of the open statements of formal-conjectures that a computation can help to settle"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "planned-in",
+      "to": "repository.mark1russell7.algebra"
+    }
+  ]
+}

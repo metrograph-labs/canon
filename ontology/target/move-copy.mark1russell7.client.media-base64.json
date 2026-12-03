@@ -1,0 +1,32 @@
+{
+  "id": "target.move-copy.mark1russell7.client.media-base64",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace encodeBase64, decodeBase64, base64Size of packages/media/src/base64.ts in mark1russell7/client with the code of the home of Plain text helpers",
+    "home": "mark1russell7/client",
+    "area": "area.plain-text",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "The media package imports the codec from @mark1russell7/text/base64, and its file base64.ts goes.",
+      "checks": [
+        "The file packages/media/src/base64.ts does not exist.",
+        "The tests of the media package pass with the codec of @mark1russell7/text/base64."
+      ]
+    },
+    "why": "encodeBase64, decodeBase64, base64Size of packages/media/src/base64.ts holds code of Plain text helpers, and the home of Plain text helpers is mark1russell7/text.",
+    "after": [
+      "target.build-function.mark1russell7.text.base64"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.client.media-base64"
+    }
+  ]
+}

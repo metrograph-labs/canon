@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.async-browser-context",
+  "kind": "package",
+  "attrs": {
+    "name": "async-browser-context",
+    "registry": "npm",
+    "purl": "pkg:npm/async-browser-context",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/async-browser-context"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.browser-monitoring"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

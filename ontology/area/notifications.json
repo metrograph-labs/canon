@@ -1,0 +1,33 @@
+{
+  "id": "area.notifications",
+  "kind": "area",
+  "attrs": {
+    "title": "Push, text and voice notifications",
+    "covers": "the request builder and the response extractor of each notification service, with the fetch as a parameter: ntfy, Pushover (the emergency priority with retry and expire, receipts, cancel), Twilio (text messages and voice calls); the send procedure",
+    "note": "@procedures/notify is in mark1russell7/client. ntfy and Pushover are on npm (Pushover since 0.56.0, entry /pushover). Twilio is planned. The rules of who gets what and when (rank, route, escalate) go to the area alerts.",
+    "words": [
+      "notify",
+      "notification",
+      "push",
+      "push notification",
+      "pushover",
+      "ntfy",
+      "twilio",
+      "sms",
+      "text message",
+      "voice call",
+      "critical alert"
+    ],
+    "signatures": [
+      "sendNotification",
+      "callPushover",
+      "pushoverSendRequest",
+      "extractPushoverReceipt"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "area.package-id",
+  "kind": "area",
+  "attrs": {
+    "title": "Package identities and versions",
+    "covers": "package URLs (purl): parse, format and normalize for each type of the purl spec (npm, PyPI, Maven, Go, Cargo, NuGet, gem, Debian, RPM, Docker, GitHub and the rest); version ranges as data (vers); the version order of each ecosystem (SemVer, PEP 440, Maven, Debian, RPM, Go); the map between the ecosystem names of OSV, purl and each registry: plain functions with no fetch",
+    "note": "Registry lookups stay in @procedures/npm. The purl.ts of the alerts source-osv moves to it.",
+    "words": [
+      "purl",
+      "package url",
+      "package id",
+      "package identity",
+      "vers",
+      "version range",
+      "version order",
+      "semver",
+      "pep 440",
+      "maven version",
+      "debian version",
+      "rpm version",
+      "ecosystem",
+      "osv ecosystem"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

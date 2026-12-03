@@ -1,0 +1,174 @@
+// The check of the ontology: the grammar, the shape of each record file, and the integrity of the graph.
+import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
+import formats from "ajv-formats";
+import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
+import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
+import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
+
+/** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
+function makeAjv(): Ajv2020 {
+  const ajv = new Ajv2020({ allErrors: true, strict: true, strictTypes: false, logger: false });
+  formats.default(ajv);
+  return ajv;
+}
+
+/** This function gives the text of each error of a validation, with the name `name` for the value. */
+function errorTexts(name: string, errors: readonly ErrorObject[] | null | undefined): string[] {
+  return (errors ?? []).map((error) => {
+    const extra = error.keyword === "additionalProperties" ? ` (${String(error.params["additionalProperty"])})` : "";
+    const allowed = error.keyword === "enum" ? `: ${JSON.stringify(error.params["allowedValues"])}` : "";
+    return `${name}${error.instancePath} ${error.message ?? error.keyword}${extra}${allowed}`;
+  });
+}
+
+/** The validators of the grammar: one for the attributes of each kind and one for the qualifiers of each relation kind. */
+interface Validators {
+  readonly record: ValidateFunction;
+  readonly kinds: ReadonlyMap<string, ValidateFunction>;
+  readonly qualifiers: ReadonlyMap<string, ValidateFunction>;
+}
+
+/** This function compiles a schema of the grammar with the shared `$defs`. It gives a problem when the schema is not valid. */
+function compile(ajv: Ajv2020, grammar: Grammar, schema: JsonSchema, what: string, problems: Problem[]): ValidateFunction | undefined {
+  try {
+    return ajv.compile({ $defs: grammar.$defs, ...schema });
+  } catch (error) {
+    problems.push({ path: GRAMMAR_FILE, message: `${what}: ${error instanceof Error ? error.message : String(error)}` });
+    return undefined;
+  }
+}
+
+/** This function checks the grammar itself, and compiles its validators. */
+function checkGrammar(ontology: Ontology, problems: Problem[]): Validators {
+  const { grammar } = ontology;
+  const ajv = makeAjv();
+  const name = new RegExp(grammar.namePattern);
+  const kinds = new Map<string, ValidateFunction>();
+  const qualifiers = new Map<string, ValidateFunction>();
+  const fail = (message: string): void => {
+    problems.push({ path: GRAMMAR_FILE, message });
+  };
+  const seen = new Set<string>();
+  for (const kind of grammar.kinds) {
+    if (seen.has(kind.name)) fail(`The kind ${kind.name} comes more than one time.`);
+    seen.add(kind.name);
+    if (!name.test(kind.name)) fail(`The kind name ${kind.name} does not agree with the name pattern.`);
+    if (kind.parent !== null && kindOf(grammar, kind.parent) === undefined) fail(`The parent ${kind.parent} of the kind ${kind.name} is not a kind.`);
+    if (kind.parent !== null && lineageOf(grammar, kind.name).length <= lineageOf(grammar, kind.parent).length) fail(`The parents of the kind ${kind.name} make a loop.`);
+    const validate = compile(ajv, grammar, kind.attributes, `the attributes of the kind ${kind.name}`, problems);
+    if (validate !== undefined) kinds.set(kind.name, validate);
+  }
+  for (const relation of grammar.relations) {
+    if (seen.has(relation.name)) fail(`The name ${relation.name} is a kind and a relation kind, or two relation kinds.`);
+    seen.add(relation.name);
+    if (!name.test(relation.name)) fail(`The relation name ${relation.name} does not agree with the name pattern.`);
+    for (const end of [...relation.from, ...relation.to]) {
+      if (kindOf(grammar, end) === undefined) fail(`The relation ${relation.name} names ${end}, which is not a kind.`);
+    }
+    if (relation.parent !== undefined && relationOf(grammar, relation.parent) === undefined) fail(`The parent ${relation.parent} of the relation ${relation.name} is not a relation kind.`);
+    const fields = Object.keys((relation.qualifiers?.["properties"] as Record<string, unknown> | undefined) ?? {});
+    for (const part of relation.key ?? []) {
+      if (part !== "from" && part !== "to" && !fields.includes(part)) fail(`The key of the relation ${relation.name} names ${part}, which is not an end or a qualifier.`);
+    }
+    if (relation.qualifiers !== undefined) {
+      const validate = compile(ajv, grammar, relation.qualifiers, `the qualifiers of the relation ${relation.name}`, problems);
+      if (validate !== undefined) qualifiers.set(relation.name, validate);
+    }
+  }
+  return { record: ajv.compile(ontology.recordSchema), kinds, qualifiers };
+}
+
+/** This function checks that each id of an envelope names a record, and that each source id names a record of kind source. */
+function checkEnvelope(envelope: Envelope | undefined, what: string, path: string, kinds: ReadonlyMap<string, string>, grammar: Grammar, problems: Problem[]): void {
+  if (envelope === undefined) return;
+  for (const source of envelope.source_ids ?? []) {
+    const kind = kinds.get(source);
+    if (kind === undefined) problems.push({ path, message: `${what}: the source ${source} is not a record.` });
+    else if (!isKindIn(grammar, kind, ["source"])) problems.push({ path, message: `${what}: the source ${source} is a ${kind}, not a source.` });
+  }
+  for (const field of ["superseded_by", "retired_from"] as const) {
+    const id = envelope[field];
+    if (id !== undefined && !kinds.has(id)) problems.push({ path, message: `${what}: ${field} names ${id}, which is not a record.` });
+  }
+}
+
+/** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */
+function keyOf(edge: Edge, key: readonly string[]): string {
+  return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
+}
+
+/**
+ * This function checks the ontology, and gives each problem that it finds, in the order of the paths. No problem means
+ * that the data is valid:
+ *
+ * - The grammar is valid: unique names, known parents and ends, keys of known parts and schemas that compile.
+ * - Each record file agrees with `schema/record.schema.json`, and its attributes agree with the schema of its kind.
+ * - The id of each record starts with its kind, its file is at the path of its id, and no two records have one id.
+ * - Each relation has a relation kind that is not abstract, ends of the correct kinds, and correct qualifiers.
+ * - No two live relations of a kind have the same key. For example, an area has at most one home.
+ * - Each id of an envelope names a record, and each source is a record of kind source.
+ */
+export function checkOntology(ontology: Ontology): readonly Problem[] {
+  const problems: Problem[] = [];
+  const { grammar } = ontology;
+  const validators = checkGrammar(ontology, problems);
+  const idPattern = new RegExp(grammar.idPattern);
+  const kinds = new Map<string, string>();
+  const paths = new Map<string, string>();
+  for (const { path, record } of ontology.records) {
+    if (!validators.record(record)) {
+      for (const message of errorTexts("record", validators.record.errors)) problems.push({ path, message });
+      continue;
+    }
+    const earlier = paths.get(record.id);
+    if (earlier !== undefined) problems.push({ path, message: `The id ${record.id} is also the id of ${earlier}.` });
+    paths.set(record.id, path);
+    kinds.set(record.id, record.kind);
+  }
+  for (const { path, record } of ontology.records) {
+    if (paths.get(record.id) !== path) continue;
+    if (!idPattern.test(record.id)) problems.push({ path, message: `The id ${record.id} does not agree with the id pattern.` });
+    if (kindOfId(record.id) !== record.kind) problems.push({ path, message: `The id ${record.id} does not start with its kind ${record.kind} and a dot.` });
+    else if (pathOfId(record.id) !== path) problems.push({ path, message: `The file of ${record.id} is not at ${pathOfId(record.id)}.` });
+    const validate = validators.kinds.get(record.kind);
+    if (kindOf(grammar, record.kind) === undefined) problems.push({ path, message: `The kind ${record.kind} is not a kind of the grammar.` });
+    else if (validate !== undefined && !validate(record.attrs)) {
+      for (const message of errorTexts("attrs", validate.errors)) problems.push({ path, message });
+    }
+    checkEnvelope(record.envelope, "envelope", path, kinds, grammar, problems);
+    for (const [index, edge] of (record.edges ?? []).entries()) {
+      const what = `edges/${String(index)} (${edge.type} ${edge.to})`;
+      const relation = relationOf(grammar, edge.type);
+      if (relation === undefined) {
+        problems.push({ path, message: `${what}: ${edge.type} is not a relation kind of the grammar.` });
+        continue;
+      }
+      if (relation.abstract === true) problems.push({ path, message: `${what}: the relation kind ${edge.type} is abstract.` });
+      if (!isKindIn(grammar, record.kind, relation.from)) problems.push({ path, message: `${what}: a ${record.kind} cannot start a relation ${edge.type}.` });
+      const to = kinds.get(edge.to);
+      if (to === undefined) problems.push({ path, message: `${what}: ${edge.to} is not a record.` });
+      else if (!isKindIn(grammar, to, relation.to)) problems.push({ path, message: `${what}: a relation ${edge.type} cannot end at a ${to}.` });
+      const validate = validators.qualifiers.get(edge.type);
+      if (validate === undefined && relation.qualifiers === undefined && Object.keys(edge.qualifiers ?? {}).length > 0) {
+        problems.push({ path, message: `${what}: the relation kind ${edge.type} has no qualifiers.` });
+      } else if (validate !== undefined && !validate(edge.qualifiers ?? {})) {
+        for (const message of errorTexts(`${what} qualifiers`, validate.errors)) problems.push({ path, message });
+      }
+      checkEnvelope(edge.envelope, `${what} envelope`, path, kinds, grammar, problems);
+    }
+  }
+  const facts = new Map<string, string>();
+  for (const edge of edgesOf(ontology).filter(isLive)) {
+    const relation = relationOf(grammar, edge.type);
+    if (relation === undefined) continue;
+    const fact = `${edge.type} ${keyOf(edge, relation.key ?? ["from", "to"])}`;
+    const first = facts.get(fact);
+    const path = paths.get(edge.from) ?? pathOfId(edge.from);
+    if (first !== undefined) {
+      const parts = (relation.key ?? ["from", "to"]).join(" and ");
+      problems.push({ path, message: `The relation ${edge.type} to ${edge.to} has the same ${parts} as a relation ${edge.type} of ${first}. The two cannot both be true.` });
+    }
+    else facts.set(fact, edge.from);
+  }
+  return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
+}

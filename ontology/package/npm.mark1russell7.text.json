@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.text",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/text",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/text",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/text"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.text"
+    }
+  ]
+}

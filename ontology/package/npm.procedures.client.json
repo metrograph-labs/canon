@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.client",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/client",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/client",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/client"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.procedures"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

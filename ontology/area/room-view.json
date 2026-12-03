@@ -1,0 +1,25 @@
+{
+  "id": "area.room-view",
+  "kind": "area",
+  "attrs": {
+    "title": "3D room viewer",
+    "covers": "the core of a room model: rooms, walls, openings, placed objects and anchors, with no topic. Each topic is an add-on package in the same repository, with its records on the anchors, its checks, its Vex formulas and its marks: electrical first, then plumbing, light and sound. The add-ons do not know each other. The viewer maps the records to the marks of visuals",
+    "note": "3D geometry records go to layout-contract.",
+    "words": [
+      "gltf",
+      "room",
+      "wall",
+      "opening",
+      "anchor",
+      "add-on",
+      "floor plan",
+      "blender",
+      "apartment model"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

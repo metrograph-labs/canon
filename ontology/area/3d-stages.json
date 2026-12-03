@@ -1,0 +1,33 @@
+{
+  "id": "area.3d-stages",
+  "kind": "area",
+  "attrs": {
+    "title": "3D stages and marks",
+    "covers": "the stage on three.js for any scene (camera and named views, picking, themes), the camera maths with no browser, the shared marks of the viewers (a point on a surface, a run along a wall, a heat map on a floor) and a globe of areas and places over time. Composable views: lenses with named knobs, a pure model, lanes and one shared timeline",
+    "note": "Each viewer maps its records to these marks. 3D geometry records go to layout-contract. Points on the Earth and great circles go to geo.",
+    "words": [
+      "3d",
+      "three.js",
+      "threejs",
+      "webgl",
+      "globe",
+      "scene",
+      "camera",
+      "picking",
+      "viewer",
+      "marks",
+      "markers",
+      "heat map",
+      "stage",
+      "lens",
+      "lanes",
+      "timeline",
+      "osi"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

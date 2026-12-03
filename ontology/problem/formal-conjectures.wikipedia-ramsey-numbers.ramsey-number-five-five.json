@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-ramsey-numbers.ramsey-number-five-five",
+  "kind": "problem",
+  "attrs": {
+    "title": "The Ramsey number R(5,5)",
+    "statement": "The exact value of R(5,5) (known 43 <= R(5,5) <= 46)",
+    "field": "combinatorics",
+    "status": "open",
+    "formal": "ramsey_number_five_five",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/RamseyNumbers.lean",
+    "computation": "SAT search for a 2-colouring of K_43 without monochromatic K_5 (lower bound) or UNSAT proofs (upper bound). The certificate: lower bound: a colouring (cheap check); upper bound: DRAT/LRAT proof checked by cake_lpr (large but mechanical)",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "05"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "area.external-solvers"
+    }
+  ]
+}

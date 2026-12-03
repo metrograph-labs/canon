@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.oeis-2326.conjecture2",
+  "kind": "problem",
+  "attrs": {
+    "title": "The order of 2 modulo each power of a prime",
+    "statement": "For each k >= 2 and odd prime p, ord_{p^(k+1)}(2) = p * ord_{p^k}(2)",
+    "field": "number theory",
+    "status": "open",
+    "formal": "conjecture2",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/2326.lean",
+    "computation": "same reduction: it fails iff v_p(2^(p-1)-1) >= 3; a finite search over p. The certificate: witness: one prime p; ledger",
+    "certificate": "witness",
+    "feasibility": "easy (reduces to a Wieferich-type search already done to 2^64)",
+    "msc": [
+      "11"
+    ],
+    "size": "S"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-primes"
+    }
+  ]
+}

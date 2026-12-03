@@ -1,0 +1,34 @@
+{
+  "id": "function.mark1russell7.files.gzip",
+  "kind": "function",
+  "attrs": {
+    "name": "readGzip, readTarGzEntries",
+    "summary": "A pure reader of a gzip member from its bytes, and of a tar archive in gzip, in the entry ./archive.",
+    "state": "planned",
+    "entry": "@mark1russell7/files/archive",
+    "size": "M",
+    "acceptance": {
+      "text": "The entry ./archive reads gzip members with their header fields, their CRC and their size, inside the limits.",
+      "checks": [
+        "The output of zlib.gzipSync for 1,000 seeded arrays reads back to the same bytes.",
+        "A member with FEXTRA, FNAME, FCOMMENT and FHCRC parses. FNAME gives the name. MTIME gives the time, and MTIME 0 gives null.",
+        "A bad CRC gives the error crc, a bad ISIZE gives size, and wrong magic bytes give not-gzip.",
+        "100 MB of zeros with entryBytes of 1 MB gives limit, and the inflate stops at the limit."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.files"
+    },
+    {
+      "type": "planned-in",
+      "to": "package.npm.mark1russell7.files"
+    }
+  ]
+}

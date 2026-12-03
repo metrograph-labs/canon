@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.sqlite",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "sqlite",
+    "url": "https://github.com/mark1russell7/sqlite",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.local-database",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

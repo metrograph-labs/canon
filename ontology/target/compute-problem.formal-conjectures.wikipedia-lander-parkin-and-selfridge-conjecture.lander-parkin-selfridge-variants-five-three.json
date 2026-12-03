@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-lander-parkin-and-selfridge-conjecture.lander-parkin-selfridge-variants-five-three",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Three fifth powers that sum to a fifth power",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search for x1^5+x2^5+x3^5 = y^5. The certificate: witness: four integers; ledger of the y bound, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-lander-parkin-and-selfridge-conjecture.lander-parkin-selfridge-variants-five-three.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Three fifth powers that sum to a fifth power is open, and a computation helps: search for x1^5+x2^5+x3^5 = y^5. The certificate: witness: four integers; ledger of the y bound",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-lander-parkin-and-selfridge-conjecture.lander-parkin-selfridge-variants-five-three"
+    }
+  ]
+}

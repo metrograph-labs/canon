@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.backup",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "backup",
+    "url": "https://github.com/mark1russell7/backup",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.backups",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

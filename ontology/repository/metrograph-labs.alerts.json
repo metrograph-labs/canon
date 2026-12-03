@@ -1,0 +1,28 @@
+{
+  "id": "repository.metrograph-labs.alerts",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "alerts",
+    "url": "https://github.com/metrograph-labs/alerts",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.network-names"
+    },
+    {
+      "type": "home-of",
+      "to": "area.alerts",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

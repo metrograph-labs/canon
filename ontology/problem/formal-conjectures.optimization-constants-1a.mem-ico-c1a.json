@@ -1,0 +1,32 @@
+{
+  "id": "problem.formal-conjectures.optimization-constants-1a.mem-ico-c1a",
+  "kind": "problem",
+  "attrs": {
+    "title": "The Sidon autoconvolution constant C1a",
+    "statement": "Improve the upper bound 1.5028628587 for the Sidon autoconvolution constant C1a",
+    "field": "combinatorics",
+    "status": "open",
+    "formal": "mem_Ico_c1a",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OptimizationConstants/1a.lean",
+    "computation": "optimize a step function f >= 0 to lower max(f*f)/(integral f)^2. The certificate: witness: the step function with rational values; the bound is recomputed exactly",
+    "certificate": "witness",
+    "feasibility": "medium",
+    "msc": [
+      "05",
+      "11",
+      "26"
+    ],
+    "size": "M"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    }
+  ]
+}

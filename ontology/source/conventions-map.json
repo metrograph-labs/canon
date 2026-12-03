@@ -1,0 +1,10 @@
+{
+  "id": "source.conventions-map",
+  "kind": "source",
+  "attrs": {
+    "title": "The map of homes of @mark1russell7/conventions",
+    "url": "https://www.npmjs.com/package/@mark1russell7/conventions",
+    "version": "0.62.0",
+    "license": "MIT"
+  }
+}

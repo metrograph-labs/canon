@@ -1,0 +1,20 @@
+{
+  "id": "area.machine-resources",
+  "kind": "area",
+  "attrs": {
+    "title": "Memory and jobs on one computer",
+    "covers": "leases of memory and processors for jobs, queues of heavy jobs, alerts",
+    "words": [
+      "memory",
+      "lease",
+      "job",
+      "queue",
+      "load"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

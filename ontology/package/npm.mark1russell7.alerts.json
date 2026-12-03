@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.alerts",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/alerts",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/alerts",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/alerts"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.alerts"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.alerts"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "area.cli",
+  "kind": "area",
+  "attrs": {
+    "title": "Command-line arguments",
+    "covers": "argument parsing and the help text of command-line tools, from a schema",
+    "note": "Nine hand-written parsers exist. Until the library is ready, use @procedures/cli-run or keep the parser small.",
+    "words": [
+      "argv",
+      "arguments",
+      "flags",
+      "options",
+      "parser",
+      "help text",
+      "command line"
+    ],
+    "signatures": [
+      "parseArgs",
+      "parseArgv"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

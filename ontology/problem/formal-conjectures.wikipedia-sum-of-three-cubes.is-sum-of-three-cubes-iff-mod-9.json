@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-sum-of-three-cubes.is-sum-of-three-cubes-iff-mod-9",
+  "kind": "problem",
+  "attrs": {
+    "title": "Sums of three cubes",
+    "statement": "Every integer not 4 or 5 mod 9 is a sum of three integer cubes",
+    "field": "number theory",
+    "status": "open",
+    "formal": "isSumOfThreeCubes_iff_mod_9",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/SumOfThreeCubes.lean",
+    "computation": "search for representations of the open n < 1000 (114, 390, 627, 633, 732, 921, 975). The certificate: witness: (x, y, z) with x^3+y^3+z^3 = n, trivial check",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "11"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-wall-sun-sun.exists-is-wall-sun-sun-prime",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A Wall-Sun-Sun prime",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search beyond the PrimeGrid bound (about 2.6e17). The certificate: witness: one prime p with F_{p-(p/5)} = 0 mod p^2, cheap check, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-wall-sun-sun.exists-is-wall-sun-sun-prime.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A Wall-Sun-Sun prime is open, and a computation helps: search beyond the PrimeGrid bound (about 2.6e17). The certificate: witness: one prime p with F_{p-(p/5)} = 0 mod p^2, cheap check",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-wall-sun-sun.exists-is-wall-sun-sun-prime"
+    }
+  ]
+}

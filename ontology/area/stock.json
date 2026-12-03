@@ -1,0 +1,29 @@
+{
+  "id": "area.stock",
+  "kind": "area",
+  "attrs": {
+    "title": "Stock with due dates",
+    "covers": "lots of items with their due dates, due rules as data (an add-on dataset gives the defaults of each kind of item), first expiring first out, rotation dates, the count of each item over time; the log of each change is an append-only collection",
+    "note": "The core names no kind of item: the items and places of a user are input data. The FoodKeeper defaults are an add-on dataset with its license. The log is a collection on the sync engine of mark1russell7/client (client-store), not a second store. Prices come from market.",
+    "words": [
+      "stock",
+      "inventory",
+      "lot",
+      "lots",
+      "expiry",
+      "expiration",
+      "due date",
+      "shelf life",
+      "best before",
+      "fefo",
+      "first expired first out",
+      "rotation",
+      "supplies"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "area.language-models",
+  "kind": "area",
+  "attrs": {
+    "title": "Local language models",
+    "covers": "a language model as procedures (a completion with tools, a stream of the answer, a structured answer) through the Anthropic Messages API; a local model as a baseUrl of the same procedures, because llama-server serves /v1/messages; the parser of llama-bench JSON into tokens per second (parseLlamaBench, from 0.68.18). The model bundle record and the fit query are in guidebook (the package guidebook-library), the bandwidth probe in rigor-bench (entry /bandwidth), the search of cited units in plain-text (entry /bm25). An offline answer cites its units",
+    "words": [
+      "llm",
+      "language model",
+      "local model",
+      "local llm",
+      "offline model",
+      "completion",
+      "anthropic",
+      "messages api",
+      "llama",
+      "llama.cpp",
+      "llama-server",
+      "llama-bench",
+      "tokens per second",
+      "inference",
+      "prompt",
+      "structured output"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "id": "function.mark1russell7.text.case",
+  "kind": "function",
+  "attrs": {
+    "name": "camelCase, kebabCase, snakeCase, titleCase",
+    "summary": "Case conversion of names and words (item X4 of the roadmap of the home). The copies that the duplication atlas found are the fixtures.",
+    "state": "planned",
+    "entry": "@mark1russell7/text",
+    "size": "S",
+    "acceptance": {
+      "text": "The home converts a name between camel case, kebab case, snake case and title case.",
+      "checks": [
+        "kebabCase(\"greatCircleKm\") gives great-circle-km, and camelCase(\"great-circle-km\") gives greatCircleKm.",
+        "A round trip of kebabCase and camelCase keeps each name of a seeded set of 1,000 camel-case names.",
+        "Each copy of a case function that the atlas found gives the same output as the home function, as a test fixture."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "planned-in",
+      "to": "package.npm.mark1russell7.text"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+  "kind": "problem",
+  "attrs": {
+    "title": "Pollock: sums of 4 tetrahedral numbers",
+    "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+    "field": "number theory",
+    "status": "open",
+    "formal": "pollock_tetrahedral.salzer_levine",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/PollocksConjecture.lean",
+    "computation": "extend the finite check to larger N (it can only be supported, not proved, by computation). The certificate: ledger of N with a hash of the count of exceptions; a counterexample is a single integer with an exhaustive check",
+    "certificate": "ledger",
+    "feasibility": "easy to 1e10, medium beyond",
+    "msc": [
+      "11"
+    ],
+    "size": "S"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-convolution"
+    }
+  ]
+}

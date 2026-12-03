@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.layout-contract",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "layout-contract",
+    "url": "https://github.com/metrograph-labs/layout-contract",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.geometry",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

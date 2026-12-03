@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.splay",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "splay",
+    "url": "https://github.com/mark1russell7/splay",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

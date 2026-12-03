@@ -1,0 +1,32 @@
+{
+  "id": "repository.mark1russell7.algebra",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "algebra",
+    "url": "https://github.com/mark1russell7/algebra",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.random"
+    },
+    {
+      "type": "holds-copy",
+      "to": "area.statistics"
+    },
+    {
+      "type": "home-of",
+      "to": "area.exact-math",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

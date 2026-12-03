@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.codeatlas",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "codeatlas",
+    "url": "https://github.com/metrograph-labs/codeatlas",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.duplication",
+      "qualifiers": {
+        "state": "unpublished"
+      }
+    }
+  ]
+}

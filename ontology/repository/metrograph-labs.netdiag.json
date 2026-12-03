@@ -1,0 +1,28 @@
+{
+  "id": "repository.metrograph-labs.netdiag",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "netdiag",
+    "url": "https://github.com/metrograph-labs/netdiag",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.network-names"
+    },
+    {
+      "type": "home-of",
+      "to": "area.network-diagnosis",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

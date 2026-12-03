@@ -1,0 +1,27 @@
+{
+  "id": "area.cluster-design",
+  "kind": "area",
+  "attrs": {
+    "title": "Computer cluster design",
+    "covers": "part classes and fit rules (socket, memory type, power supply), runner capacity, watts, heat, noise, the load of a design on each circuit (the circuit math comes from electrical), as formulas with units over a configuration",
+    "note": "It has no site facts and no prices: a site and part records are input data. Units come from quantity, roll-ups from Vex.",
+    "words": [
+      "cluster",
+      "hardware",
+      "pc build",
+      "socket",
+      "psu",
+      "watts",
+      "runner capacity",
+      "heat",
+      "noise",
+      "rack",
+      "compatibility"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

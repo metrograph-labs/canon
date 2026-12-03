@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.erdos-problems-340.erdos-340-variants-33-mem-sub",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A difference of 33 in the greedy Sidon sequence",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes counterexample/witness search: extend the greedy Sidon sequence and look for a pair with difference 33. The certificate: witness: two indices i,j with A_j - A_i = 33, plus the prefix of A (re-generated deterministically); a negative run is a ledger of the prefix length only, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.erdos-problems-340.erdos-340-variants-33-mem-sub.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A difference of 33 in the greedy Sidon sequence is open, and a computation helps: counterexample/witness search: extend the greedy Sidon sequence and look for a pair with difference 33. The certificate: witness: two indices i,j with A_j - A_i = 33, plus the prefix of A (re-generated deterministically); a negative run is a ledger of the prefix length only",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-340.erdos-340-variants-33-mem-sub"
+    }
+  ]
+}

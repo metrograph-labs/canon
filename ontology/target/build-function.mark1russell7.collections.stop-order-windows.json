@@ -1,0 +1,31 @@
+{
+  "id": "target.build-function.mark1russell7.collections.stop-order-windows",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build stopOrder with more than one open window for each stop in @mark1russell7/collections",
+    "home": "mark1russell7/collections",
+    "area": "area.data-structures",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "stopOrder takes a list of open windows for each stop, and an input with one window for each stop gives the same result as before.",
+      "checks": [
+        "Windows 8 to 9 and 13 to 14 with an arrival at 10 give a start at 13 and a wait of 3.",
+        "A stop whose last window closes before the earliest arrival is in dropped.",
+        "For 8 stops or fewer, with 1 to 3 windows for each stop, the result equals a search of all orders.",
+        "An input with one window for each stop gives the same result as the current version."
+      ]
+    },
+    "why": "stopOrder with more than one open window for each stop is planned in @mark1russell7/collections: stopOrder of the entry ./graph takes one window for each stop. A store with a lunch break needs two. The input takes one window or a list."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.collections.stop-order-windows"
+    }
+  ]
+}

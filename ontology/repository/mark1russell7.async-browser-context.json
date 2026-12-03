@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.async-browser-context",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "AsyncBrowserContext",
+    "url": "https://github.com/mark1russell7/AsyncBrowserContext",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

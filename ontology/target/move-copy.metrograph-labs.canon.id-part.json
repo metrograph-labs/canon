@@ -1,0 +1,32 @@
+{
+  "id": "target.move-copy.metrograph-labs.canon.id-part",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace idPart in metrograph-labs/canon with the code of the home of Plain text helpers",
+    "home": "metrograph-labs/canon",
+    "area": "area.plain-text",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "idPart of @canon/ontology uses kebabCase of @mark1russell7/text.",
+      "checks": [
+        "The tests of idPart pass with kebabCase of @mark1russell7/text.",
+        "src/ids.ts of @canon/ontology has no case conversion of its own."
+      ]
+    },
+    "why": "idPart holds code of Plain text helpers, and the home of Plain text helpers is mark1russell7/text.",
+    "after": [
+      "target.build-function.mark1russell7.text.case"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.canon.id-part"
+    }
+  ]
+}

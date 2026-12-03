@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.layout-contract",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/layout-contract",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/layout-contract",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/layout-contract"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.geometry"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.layout-contract"
+    }
+  ]
+}
