@@ -1,10 +1,11 @@
 // The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes, the
-// scopes of the claims and the target query.
+// scopes of the claims, the target query and the add-on of the ontology engine.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
-export { checkOntology } from "./check.ts";
+export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { type CliOptions, findRoot, runCli, USAGE } from "./cli.ts";
+export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS, engineAddOn, EngineGrammarError, type EngineLoad, engineRegistry, loadIntoEngine } from "./engine.ts";
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
 export { claimTimeOf, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";

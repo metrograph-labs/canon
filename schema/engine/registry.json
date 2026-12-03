@@ -1,0 +1,2305 @@
+{
+  "kinds": [
+    {
+      "name": "entity",
+      "parent": null,
+      "mode": "top",
+      "description": "The root kind. Each entity is an entity.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "concept",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "An abstract thing: a class, a topic, a category or a role.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "claim",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A statement with a verdict, its evidence and the conditions where it holds.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "evidence_grade": {
+            "type": "string"
+          },
+          "agreement_score": {
+            "type": "number"
+          },
+          "last_verified": {
+            "type": "string"
+          },
+          "supporting_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contradicting_source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "const": "infinite"
+                      }
+                    ]
+                  },
+                  "unit": {
+                    "type": "string",
+                    "unit": "any"
+                  }
+                },
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "quantity": "any",
+                "unbounded": true
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "unknown": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "unit": {
+                    "type": "string",
+                    "unit": "any"
+                  }
+                },
+                "required": [
+                  "unknown"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "statistic": {
+            "type": "string",
+            "enum": [
+              "exact",
+              "at-least",
+              "at-most",
+              "mean",
+              "p50",
+              "p90",
+              "p99",
+              "p999",
+              "min",
+              "max"
+            ]
+          },
+          "statement": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "supported",
+              "equivalent",
+              "disputed",
+              "refuted",
+              "speculative"
+            ]
+          },
+          "category": {
+            "type": "string"
+          },
+          "nuance": {
+            "type": "string"
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "of": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                    },
+                    "versions": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "of",
+                    "versions"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "architecture": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "architecture"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "population": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "population"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "statement"
+        ],
+        "additionalProperties": false
+      },
+      "facets": [
+        "evidenced",
+        "quantified"
+      ]
+    },
+    {
+      "name": "facet",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "A set of attributes that kinds share with no common parent. A facet is data too.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "kind",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "A kind of the registry. The kinds are data too.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "top",
+              "continuant",
+              "occurrent",
+              "abstract",
+              "information",
+              "relation"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "instances": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "from_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "to_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "symmetric": {
+            "type": "boolean"
+          },
+          "transitive": {
+            "type": "boolean"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "key": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "mode",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "relation",
+      "parent": "entity",
+      "mode": "relation",
+      "description": "A relation instance: an edge with its own id. It can have attributes, and a claim can be about it. Each relation kind is a subkind.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "source",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A source of records: a data set, a map or a list that other records come from. The envelope of a record names its sources in source_ids.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(\\/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+            "description": "The address of a web page: http or https, in the syntax of RFC 3986, with a percent code for each other byte. The pattern is the full rule."
+          },
+          "version": {
+            "type": "string",
+            "description": "The version of the source that the records come from."
+          },
+          "license": {
+            "type": "string",
+            "description": "The SPDX license of the source."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "area",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "A field of code or knowledge, for example statistics or rectangle packing. Each area has one home: the repository whose packages hold its canonical code.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The area in a few plain words."
+          },
+          "covers": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The code that belongs in the home of the area."
+          },
+          "note": {
+            "type": "string",
+            "description": "The code that goes to another home, or a known split."
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "More words that find the area in a search."
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Regular expressions of whole function names that only the home has. A new function with such a name in another repository is a copy."
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The modules that only the home imports at run time, for example node:sqlite."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "covers"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "repository",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A public source repository. A repository can be the home of areas, and it can hold copies of code that moves to another home.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The account that holds the repository."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(\\/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+            "description": "The address of a web page: http or https, in the syntax of RFC 3986, with a percent code for each other byte. The pattern is the full rule."
+          },
+          "exists": {
+            "type": "boolean",
+            "description": "False for a planned repository that nobody has made yet."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The purpose of the repository, as its owner wrote it on GitHub."
+          },
+          "test_gates": {
+            "type": "object",
+            "properties": {
+              "read_at": {
+                "type": "string",
+                "allOf": [
+                  {
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  },
+                  {
+                    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+                  }
+                ],
+                "description": "The time of the read that gave these facts. A later read with the same facts keeps this time."
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The default branch that the read examined."
+              },
+              "necessary_checks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The names of the necessary checks of the rules of the branch. With no read of the rules, this field is not there."
+              },
+              "gates": {
+                "type": "object",
+                "properties": {
+                  "mutation": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "exists"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with a read of exists."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "no_read"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with the reason why the read cannot tell a fact."
+                      }
+                    ],
+                    "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know."
+                  },
+                  "property": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "exists"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with a read of exists."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "no_read"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with the reason why the read cannot tell a fact."
+                      }
+                    ],
+                    "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know."
+                  },
+                  "speed": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "exists"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with a read of exists."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "no_read"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with the reason why the read cannot tell a fact."
+                      }
+                    ],
+                    "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know."
+                  },
+                  "rigs": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "exists"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with a read of exists."
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "exists": {
+                            "type": "boolean",
+                            "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+                          },
+                          "necessary": {
+                            "type": "boolean",
+                            "description": "True when a necessary check of the default branch is a check of the gate."
+                          },
+                          "files": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The files that show the parts of the gate."
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+                          },
+                          "missing": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "description": "The parts of the gate that the read does not find."
+                          },
+                          "no_read": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The reason why the read cannot tell a fact of the gate."
+                          }
+                        },
+                        "required": [
+                          "no_read"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A gate with the reason why the read cannot tell a fact."
+                      }
+                    ],
+                    "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know."
+                  }
+                },
+                "required": [
+                  "mutation",
+                  "property",
+                  "speed",
+                  "rigs"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "read_at",
+              "branch",
+              "gates"
+            ],
+            "additionalProperties": false,
+            "description": "The test gates of the default branch, from public data of GitHub. The import reads them in each home repository."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "owner",
+          "name",
+          "url",
+          "exists"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "package",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A package of a registry, for example an npm package. A package is part of one repository and covers one or more areas.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exact name in the registry."
+          },
+          "registry": {
+            "type": "string",
+            "const": "npm"
+          },
+          "purl": {
+            "type": "string",
+            "pattern": "^pkg:[a-z]+\\/",
+            "description": "The package URL of the package."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "published",
+              "unpublished",
+              "planned"
+            ],
+            "description": "published: in the registry. unpublished: code in the repository, not in the registry. planned: a name with no code yet."
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(\\/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+            "description": "The address of a web page: http or https, in the syntax of RFC 3986, with a percent code for each other byte. The pattern is the full rule."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "description": "The size of the work to move the package to the home of its area, when the package is a copy."
+          },
+          "acceptance": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is true when the gap is closed."
+              },
+              "checks": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The tests that hold the result. Each check is one automatic test of the home."
+              }
+            },
+            "required": [
+              "text",
+              "checks"
+            ],
+            "additionalProperties": false,
+            "description": "What is true when the copy is gone, and the tests that hold it."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "name",
+          "registry",
+          "purl",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "function",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A function of a package: one that exists, or one that is planned. A planned function has an acceptance test and a size, so the target query can give it as a target.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exported name, or the proposed name of a planned function."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "exists",
+              "planned"
+            ]
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The import path, for example @mark1russell7/text/base64."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "description": "The size of the work: to build a planned function, or to move a copy to its home."
+          },
+          "acceptance": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is true when the gap is closed."
+              },
+              "checks": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The tests that hold the result. Each check is one automatic test of the home."
+              }
+            },
+            "required": [
+              "text",
+              "checks"
+            ],
+            "additionalProperties": false,
+            "description": "What is true when the work is done, and the tests that hold it."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "name",
+          "summary",
+          "state"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "description": "A planned function has a size and an acceptance.",
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "planned"
+                }
+              },
+              "required": [
+                "state"
+              ]
+            },
+            "then": {
+              "required": [
+                "size",
+                "acceptance"
+              ]
+            }
+          }
+        ]
+      },
+      "defaultScope": "public",
+      "requirements": [
+        {
+          "description": "A planned function has a size and an acceptance.",
+          "when": {
+            "state": "planned"
+          },
+          "then": [
+            "size",
+            "acceptance"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "problem",
+      "parent": "entity",
+      "mode": "abstract",
+      "description": "An open or solved problem: a statement that a proof or a computation can settle.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field": {
+            "type": "string",
+            "description": "The field of the problem, for example number theory."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "solved",
+              "disproved"
+            ]
+          },
+          "formal": {
+            "type": "string",
+            "description": "The full name of a formal statement of the problem, with its namespaces, for example the Lean theorem name `Erdos242.erdos_242`. The tools find a problem by this name."
+          },
+          "reference": {
+            "type": "string",
+            "pattern": "^https?:\\/\\/(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(\\/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+            "description": "The page of the problem at its source."
+          },
+          "computation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The computation that helps to settle the problem, in plain words."
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of each value from from to to."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
+                  },
+                  "residues": {
+                    "uniqueItems": true,
+                    "description": "The classes of the scope: a value is in the scope when its residue modulo the modulus is in this list.",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999999
+                    }
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from",
+                  "modulus",
+                  "residues"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of the values in the classes residues of the modulus."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
+                  },
+                  "except": {
+                    "uniqueItems": true,
+                    "description": "The classes out of the scope: a value is in the scope when its residue modulo the modulus is not in this list.",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999999
+                    }
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from",
+                  "modulus",
+                  "except"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of the values out of the classes except of the modulus."
+              }
+            ],
+            "description": "The values that the statement covers. A result about the problem closes it only when the result has the same scope."
+          },
+          "certificate": {
+            "type": "string",
+            "enum": [
+              "witness",
+              "ledger"
+            ],
+            "description": "What a result of the computation gives: a witness that a check confirms, or a ledger of the ranges that are done."
+          },
+          "feasibility": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How far a computation can go, in plain words."
+          },
+          "msc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{2}([A-Z-]([0-9]{2}|xx))?$"
+            },
+            "description": "The codes of the Mathematics Subject Classification."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "description": "The size of the work of the first computation."
+          },
+          "acceptance": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is true when the gap is closed."
+              },
+              "checks": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The tests that hold the result. Each check is one automatic test of the home."
+              }
+            },
+            "required": [
+              "text",
+              "checks"
+            ],
+            "additionalProperties": false,
+            "description": "What is true when the first computation is done, and the tests that hold it."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "statement",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "candidate",
+      "parent": "entity",
+      "mode": "information",
+      "description": "The places in a repository where a tool finds names of an area, at one commit. Nobody examined them yet, so a candidate is not a proof of a copy. A find-copy target examines them.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The full id of the commit that the tool read."
+          },
+          "places": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The path of the file from the root of the repository."
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991,
+                  "description": "The line where the function starts."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The name of the function."
+                }
+              },
+              "required": [
+                "file",
+                "line",
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Each function that the tool finds, in the order of the file and the line."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "commit",
+          "places"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "finding",
+      "parent": "entity",
+      "mode": "information",
+      "description": "The result of a read of the code of a repository at one commit. A finding that refutes a claim of a source closes the gap of the claim, and the target query gives a target to correct the source.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string",
+            "const": "holds-copy",
+            "description": "The relation kind of the claim that the read examined. The relations about of the finding give the ends of the claim."
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "refuted"
+            ],
+            "description": "confirmed: the code agrees with the claim. refuted: the code does not agree with the claim."
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The full id of the commit that the read examined."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the read found, in one or two sentences."
+          },
+          "checks": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Each step of the read that a person can do again: a search with its result, or a file with what it holds."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "claim",
+          "result",
+          "commit",
+          "summary",
+          "checks"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "result",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A run of a computation at one commit, with its input, its seed and the hash of its output. The verify gate runs it again in CI and compares the hash.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the output of the run gives, in one or two sentences."
+          },
+          "scope": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of each value from from to to."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
+                  },
+                  "residues": {
+                    "uniqueItems": true,
+                    "description": "The classes of the scope: a value is in the scope when its residue modulo the modulus is in this list.",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999999
+                    }
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from",
+                  "modulus",
+                  "residues"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of the values in the classes residues of the modulus."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "variable": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9]*$",
+                    "description": "The name of the integer variable of the statement, for example n."
+                  },
+                  "from": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The least value of the variable, as a decimal text."
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)$",
+                    "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+                  },
+                  "modulus": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000,
+                    "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
+                  },
+                  "except": {
+                    "uniqueItems": true,
+                    "description": "The classes out of the scope: a value is in the scope when its residue modulo the modulus is not in this list.",
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 999999
+                    }
+                  }
+                },
+                "required": [
+                  "variable",
+                  "from",
+                  "modulus",
+                  "except"
+                ],
+                "additionalProperties": false,
+                "description": "A scope of the values out of the classes except of the modulus."
+              }
+            ],
+            "description": "The values that the result settles. A result about a problem has a scope. A result of a different scope than the problem is a partial result."
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+$",
+            "description": "The public GitHub repository of the code, as owner/name."
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The full id of the commit of the code."
+          },
+          "runtime": {
+            "type": "string",
+            "const": "node-26",
+            "description": "The runtime that the gate gives to the run. node-26: Node.js 26 and pnpm on Linux."
+          },
+          "setup": {
+            "type": "array",
+            "items": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "A command as a program and its arguments. The gate starts it with no shell."
+            },
+            "description": "The commands before the run, in order, in the folder of the code. Each command is an argv with no shell."
+          },
+          "run": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The command of the computation, in the folder of the code. The gate hashes the bytes that it writes to standard output."
+          },
+          "input": {
+            "description": "A JSON value. The gate writes it to standard input as canonical JSON (RFC 8785). With no input, standard input is empty."
+          },
+          "seed": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The seed of the run. The gate gives it in the environment variable CANON_SEED."
+          },
+          "limitSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "description": "The time limit of the setup and the run together. The gate stops the run at the limit."
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "The SHA-256 of the bytes of standard output, as 64 lowercase hex characters."
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "The count of the bytes of standard output."
+              }
+            },
+            "required": [
+              "sha256",
+              "bytes"
+            ],
+            "additionalProperties": false
+          },
+          "check": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "A command that examines the output again, in the folder of the code. The gate writes the output to its standard input. The result is verified only when the command gives the exit code 0."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "summary",
+          "repository",
+          "commit",
+          "runtime",
+          "run",
+          "limitSeconds",
+          "output"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "command",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A command that the agent page tells an agent to start on its own computer, with the limits of the smallest computer that runs it. The commands gate runs it in CI with those limits.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the command does, in one sentence."
+          },
+          "argv": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The command in the root folder of a clone of canon. The agent page gives the same command."
+          },
+          "memoryMiB": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 16384,
+            "description": "The memory of the smallest computer that runs the command, in MiB. The gate gives the command this memory and no swap."
+          },
+          "cpus": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4,
+            "description": "The CPUs of the smallest computer that runs the command."
+          },
+          "limitSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "description": "The time limit of the command on the smallest computer. The gate stops the command at the limit."
+          },
+          "network": {
+            "type": "boolean",
+            "description": "The value is true when the command needs the network. The gate starts a command with false with no network."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "summary",
+          "argv",
+          "memoryMiB",
+          "cpus",
+          "limitSeconds",
+          "network"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "target",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A gap of the ontology that a contributor can close with one pull request. The target query makes each target from the other records: nobody writes a target by hand.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gap": {
+            "type": "string",
+            "enum": [
+              "build-function",
+              "move-copy",
+              "find-copy",
+              "first-package",
+              "first-release",
+              "make-repository",
+              "correct-map",
+              "find-home",
+              "compute-problem",
+              "test-gate"
+            ],
+            "description": "The kind of gap. The target query has one rule for each kind."
+          },
+          "home": {
+            "type": "string",
+            "pattern": "^[^/\\s]+\\/[^/\\s]+$",
+            "description": "The repository, as owner/name, that gets the pull request."
+          },
+          "area": {
+            "type": "string",
+            "description": "The id of the area of the target."
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "description": "XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more."
+          },
+          "claimable": {
+            "type": "boolean",
+            "description": "False when only the maintainer can close the gap, for example a first release to npm."
+          },
+          "acceptance": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is true when the gap is closed."
+              },
+              "checks": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The tests that hold the result. Each check is one automatic test of the home."
+              }
+            },
+            "required": [
+              "text",
+              "checks"
+            ],
+            "additionalProperties": false
+          },
+          "why": {
+            "type": "string",
+            "description": "The fact of the ontology that makes the gap."
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+            },
+            "description": "The targets that come first. A target with such targets is not claimable until they close."
+          },
+          "partial": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*(.[a-z0-9][a-z0-9-]*)+$"
+            },
+            "description": "The live results about the problem of the target that do not have the scope of the problem. The target stays open."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "gap",
+          "home",
+          "size",
+          "claimable",
+          "acceptance"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
+      "name": "has-facet",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A kind has a facet.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subkind-of",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A kind is a subkind of its parent kind.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "about",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "classified-as",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "An entity is in a class. Two relation kinds narrow it: one instance-of, then zero or more subclass-of.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "instance-of",
+      "parent": "classified-as",
+      "mode": "relation",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subclass-of",
+      "parent": "classified-as",
+      "mode": "relation",
+      "description": "A class is in a wider class. It is transitive: each member of the narrow class is in the wide class.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "home-of",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The repository is the one home of the area. The key to makes one home for each area.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "published",
+              "unpublished",
+              "planned",
+              "none"
+            ],
+            "description": "published: the packages of the home are in the registry. unpublished: the code is in the repository only. planned: the home has no package yet. none: the home has no package."
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "holds-copy",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The record holds code of the area outside the home of the area. The code moves to the home, and then the copy goes.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "part-of",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The package is in the repository, or the function is in the package. The key from puts each record in one place.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "covers",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The package or the function is code of the home of the area.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "depends-on",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The record needs the other record first: a package needs a package, a copy waits on the function of its home, an area uses the home of another area, or a command starts after another command.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "planned-in",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The planned function goes into this package or repository.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "clone-of",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The function is a copy of the canonical function in the home. The copy moves to the home, and then the copy goes.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "solves",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "The function computes a result that settles the problem, or a part of it.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "needs",
+      "parent": "relation",
+      "mode": "relation",
+      "description": "A computation for the problem needs the code of this area or this function.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "has-facet",
+      "description": "A kind has a facet.",
+      "from": [
+        "kind"
+      ],
+      "to": [
+        "facet"
+      ]
+    },
+    {
+      "name": "subkind-of",
+      "description": "A kind is a subkind of its parent kind.",
+      "from": [
+        "kind"
+      ],
+      "to": [
+        "kind"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "about",
+      "description": "A claim is about an entity. An add-on can add more kinds at the start.",
+      "from": [
+        "claim",
+        "target",
+        "finding",
+        "result",
+        "candidate"
+      ],
+      "to": [
+        "entity"
+      ]
+    },
+    {
+      "name": "classified-as",
+      "description": "An entity is in a class. Two relation kinds narrow it: one instance-of, then zero or more subclass-of.",
+      "from": [
+        "concept"
+      ],
+      "to": [
+        "concept"
+      ],
+      "abstract": true
+    },
+    {
+      "name": "instance-of",
+      "parent": "classified-as",
+      "description": "A particular is in a class. The spine has no kind of particular: each add-on adds its kinds to this relation and to classified-as.",
+      "from": [],
+      "to": [
+        "concept"
+      ]
+    },
+    {
+      "name": "subclass-of",
+      "parent": "classified-as",
+      "description": "A class is in a wider class. It is transitive: each member of the narrow class is in the wide class.",
+      "from": [
+        "concept"
+      ],
+      "to": [
+        "concept"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "home-of",
+      "description": "The repository is the one home of the area. The key to makes one home for each area.",
+      "from": [
+        "repository"
+      ],
+      "to": [
+        "area"
+      ],
+      "qualifiers": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "published",
+              "unpublished",
+              "planned",
+              "none"
+            ],
+            "description": "published: the packages of the home are in the registry. unpublished: the code is in the repository only. planned: the home has no package yet. none: the home has no package."
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "key": [
+        "to"
+      ]
+    },
+    {
+      "name": "holds-copy",
+      "description": "The record holds code of the area outside the home of the area. The code moves to the home, and then the copy goes.",
+      "from": [
+        "repository",
+        "package",
+        "function"
+      ],
+      "to": [
+        "area"
+      ]
+    },
+    {
+      "name": "part-of",
+      "description": "The package is in the repository, or the function is in the package. The key from puts each record in one place.",
+      "from": [
+        "package",
+        "function"
+      ],
+      "to": [
+        "repository",
+        "package"
+      ],
+      "key": [
+        "from"
+      ]
+    },
+    {
+      "name": "covers",
+      "description": "The package or the function is code of the home of the area.",
+      "from": [
+        "package",
+        "function"
+      ],
+      "to": [
+        "area"
+      ]
+    },
+    {
+      "name": "depends-on",
+      "description": "The record needs the other record first: a package needs a package, a copy waits on the function of its home, an area uses the home of another area, or a command starts after another command.",
+      "from": [
+        "package",
+        "function",
+        "area",
+        "command"
+      ],
+      "to": [
+        "package",
+        "function",
+        "area",
+        "command"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "planned-in",
+      "description": "The planned function goes into this package or repository.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "package",
+        "repository"
+      ]
+    },
+    {
+      "name": "clone-of",
+      "description": "The function is a copy of the canonical function in the home. The copy moves to the home, and then the copy goes.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "function"
+      ]
+    },
+    {
+      "name": "solves",
+      "description": "The function computes a result that settles the problem, or a part of it.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "problem"
+      ]
+    },
+    {
+      "name": "needs",
+      "description": "A computation for the problem needs the code of this area or this function.",
+      "from": [
+        "problem"
+      ],
+      "to": [
+        "area",
+        "function"
+      ]
+    }
+  ]
+}

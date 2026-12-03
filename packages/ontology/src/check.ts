@@ -24,7 +24,7 @@ function errorTexts(name: string, errors: readonly ErrorObject[] | null | undefi
 }
 
 /** The validators of the grammar: one for the attributes of each kind and one for the qualifiers of each relation kind. */
-interface Validators {
+export interface Validators {
   readonly record: ValidateFunction;
   readonly kinds: ReadonlyMap<string, ValidateFunction>;
   readonly qualifiers: ReadonlyMap<string, ValidateFunction>;
@@ -41,7 +41,7 @@ function compile(ajv: Ajv2020, grammar: Grammar, schema: JsonSchema, what: strin
 }
 
 /** This function checks the grammar itself, and compiles its validators. */
-function checkGrammar(ontology: Ontology, problems: Problem[]): Validators {
+export function checkGrammar(ontology: Ontology, problems: Problem[]): Validators {
   const { grammar } = ontology;
   const ajv = makeAjv();
   const name = new RegExp(grammar.namePattern);
@@ -92,6 +92,17 @@ function checkEnvelope(envelope: Envelope | undefined, what: string, path: strin
     const id = envelope[field];
     if (id !== undefined && !kinds.has(id)) problems.push({ path, message: `${what}: ${field} names ${id}, which is not a record.` });
   }
+  if (!timesInOrder(envelope)) problems.push({ path, message: `${what}: valid_from ${String(envelope.valid_from)} is after valid_to ${String(envelope.valid_to)}.` });
+}
+
+/**
+ * This function tells if the `valid_from` of an envelope is not after its `valid_to`. The comparison uses the instants,
+ * so two times with different offsets compare correctly. The record schema refuses a time that is not valid.
+ */
+export function timesInOrder(envelope: Envelope): boolean {
+  const from = Date.parse(envelope.valid_from ?? "");
+  const to = Date.parse(envelope.valid_to ?? "");
+  return Number.isNaN(from) || Number.isNaN(to) || from <= to;
 }
 
 /** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */

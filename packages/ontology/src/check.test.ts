@@ -107,6 +107,16 @@ describe("checkOntology", () => {
     expect(problemsOf([source, both]).length).toBeGreaterThan(0);
   });
 
+  it("refuses a valid_from after the valid_to, and compares the instants of two offsets", () => {
+    const at = (valid_from: string, valid_to: string): EntityRecord => ({ ...area, envelope: { source_ids: ["source.map"], valid_from, valid_to } });
+    expect(problemsOf([source, at("2026-02-01T00:00:00Z", "2026-01-01T00:00:00Z")]).join("\n")).toMatch(/valid_from .* is after valid_to/);
+    expect(problemsOf([source, at("2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z")])).toEqual([]);
+    // 01:00 at the offset +02:00 is 23:00 of the day before: the time comes before the valid_to
+    expect(problemsOf([source, at("2026-01-01T01:00:00+02:00", "2026-01-01T00:00:00Z")])).toEqual([]);
+    const edge = { ...homeOf(), envelope: { valid_from: "2026-02-01T00:00:00Z", valid_to: "2026-01-01T00:00:00Z" } };
+    expect(problemsOf([source, area, repository("rigor", [edge])]).join("\n")).toMatch(/envelope: valid_from/);
+  });
+
   it("refuses a planned function with no size and no acceptance", () => {
     const planned: EntityRecord = { id: "function.acme.rigor.median", kind: "function", attrs: { name: "median", summary: "The median.", state: "planned" } };
     expect(problemsOf([planned]).join("\n")).toMatch(/size|acceptance/);
