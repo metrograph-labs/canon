@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.metrograph-labs.ontology.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "metrograph-labs/ontology",
+    "title": "Add a speed gate to metrograph-labs/ontology",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A workflow of metrograph-labs/ontology starts a bench of `@mark1russell7/rigor-bench` on each pull request, and its verdict can fail the pull request.",
+      "checks": [
+        "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
+        "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
+        "The next import of canon gives the speed gate of metrograph-labs/ontology with `exists: true`."
+      ]
+    },
+    "why": "The read of metrograph-labs/ontology on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies and a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.ontology"
+    }
+  ]
+}

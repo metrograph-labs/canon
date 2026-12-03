@@ -55,7 +55,7 @@
       "type": "home-of",
       "to": "area.boards",
       "qualifiers": {
-        "state": "unpublished"
+        "state": "published"
       }
     }
   ]
