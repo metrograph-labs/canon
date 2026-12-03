@@ -1,5 +1,11 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.3
+
+### Patch Changes
+
+- e7d8a45: The README tells that CI starts the published server with the line of an agent after each release, and compares it with the source.
+
 ## 0.1.2
 
 ### Patch Changes
