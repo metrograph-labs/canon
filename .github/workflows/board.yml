@@ -38,7 +38,7 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @canon/ontology
+      - run: pnpm install --frozen-lockfile --filter @mark1russell7/canon-ontology
       - name: Make the board agree with the target query
         env:
           GITHUB_TOKEN: ${{ github.token }}
