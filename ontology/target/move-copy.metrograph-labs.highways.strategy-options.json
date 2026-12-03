@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.metrograph-labs.highways.strategy-options",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts in metrograph-labs/highways with the code of the home of Strategy spaces and grammars",
+    "home": "metrograph-labs/highways",
+    "area": "area.strategy-space",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "strategies/options.ts of highways exports the option checks from @mark1russell7/strategy-space, which moves from devDependencies to dependencies.",
+      "checks": [
+        "The API report of @mark1russell7/highways shows each changed signature, and the version follows SemVer for that change.",
+        "The tests of the routers of packages/core pass with the checks of the home."
+      ]
+    },
+    "why": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts holds code of Strategy spaces and grammars, and the home of Strategy spaces and grammars is mark1russell7/strategy-space."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.highways.strategy-options"
+    }
+  ]
+}

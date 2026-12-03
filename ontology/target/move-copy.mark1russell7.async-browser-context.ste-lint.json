@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.mark1russell7.async-browser-context.ste-lint",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the linter of tools/ste-lint in mark1russell7/AsyncBrowserContext with the code of the home of Prose rules",
+    "home": "mark1russell7/AsyncBrowserContext",
+    "area": "area.prose",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "The scripts and the CI of AsyncBrowserContext run the CLI of @mark1russell7/ste-lint, and the folder tools/ste-lint goes.",
+      "checks": [
+        "pnpm lint:ste passes with --max-warnings 0 on each Markdown and MDX file of the repository, with the CLI of the home.",
+        "Each MDX form that only the fork reads goes to the home first, in a pull request with a test."
+      ]
+    },
+    "why": "the linter of tools/ste-lint holds code of Prose rules, and the home of Prose rules is mark1russell7/ste-lint."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.async-browser-context.ste-lint"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "id": "target.move-copy.metrograph-labs.vex.mutation-cut",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace lightestCut, cutByCost, endsOf and partEnds of tools/mutation/layout.ts in metrograph-labs/vex with the code of the home of Test helpers and test generation",
+    "home": "metrograph-labs/vex",
+    "area": "area.test-generation",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The mutation lane of vex takes cutByCost and partEnds from @mark1russell7/rigor-mutation, and layout.ts has no cut of its own.",
+      "checks": [
+        "The lane cuts each file into the same parts as before.",
+        "The test mutation-lane.test.ts of packages/testkit passes with partEnds of the home."
+      ]
+    },
+    "why": "lightestCut, cutByCost, endsOf and partEnds of tools/mutation/layout.ts holds code of Test helpers and test generation, and the home of Test helpers and test generation is mark1russell7/rigor.",
+    "after": [
+      "target.build-function.mark1russell7.rigor.mutation-part-ends"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.vex.mutation-cut"
+    }
+  ]
+}

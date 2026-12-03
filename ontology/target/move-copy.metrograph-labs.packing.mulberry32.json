@@ -1,0 +1,28 @@
+{
+  "id": "target.move-copy.metrograph-labs.packing.mulberry32",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts in metrograph-labs/packing with the code of the home of Seeded random and generated inputs",
+    "home": "metrograph-labs/packing",
+    "area": "area.random",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "The bench and the site of packing take mulberry32 from @mark1russell7/rigor-generators, which the site gets as a dependency.",
+      "checks": [
+        "The bench coverage and the tests of the site give the same values as before for each seed."
+      ]
+    },
+    "why": "the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts holds code of Seeded random and generated inputs, and the home of Seeded random and generated inputs is mark1russell7/rigor."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.packing.mulberry32"
+    }
+  ]
+}

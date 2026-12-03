@@ -1,0 +1,30 @@
+{
+  "id": "target.build-function.mark1russell7.rigor.mutation-part-ends",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build partEnds in @mark1russell7/rigor-mutation",
+    "home": "mark1russell7/rigor",
+    "area": "area.test-generation",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "@mark1russell7/rigor-mutation exports partEnds(text, count, weights). It cuts the lines with the same lightest cut as cutByCost.",
+      "checks": [
+        "partEnds gives the same ends as partEnds of tools/mutation/layout.ts of vex for each source file of the mutation lane of vex.",
+        "No end of a part is inside the body of a method, for 200 seeded texts.",
+        "The API report of the package shows the new export, and the version is a new feature by SemVer."
+      ]
+    },
+    "why": "partEnds is planned in @mark1russell7/rigor-mutation: The last line of each part of a text but the last, and the count of its lines. Each end is the closing line of a method, so a mutant of one body stays in one part."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.rigor.mutation-part-ends"
+    }
+  ]
+}

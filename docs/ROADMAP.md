@@ -29,7 +29,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C26 | The import on a schedule | in progress | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
-| C30 | The cloned code with a home as targets | open | core | C10, C13 | A person reads each group of the clone report that has a home, and writes a record for each true copy. Each record gives a move-copy target. |
+| C30 | The cloned code with a home as targets | done | core | C10, C13 | A person read six groups of the clone report that have a home. Eleven records of true copies give eleven move-copy targets, and eight of them are claimable. A move to a planned home waits for the first package of the home. |
 | C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
 
 ## Math
@@ -53,6 +53,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C40 | The test gates are necessary checks in each home | open | harness | C20 | The maintainer adds the check of each gate to the ruleset of each home. The targets that make a gate necessary then close. |
 | C41 | A marker of a speed gate in the template | open | harness | C20 | The template gives one marker of a speed gate of `rigor-bench`, so the read finds a speed gate with no word rule. |
 | C42 | The read of the classic protection of a branch | open | harness | C20 | The import also reads the necessary checks of the classic protection of a branch, not only the rulesets. |
+| C43 | The other cloned code with a home | open | core | C30 | A person reads three more groups of the clone report: the AI review scripts, the glob of the bundles action and `layersOf` of the Vex pilots. |
 | C21 | Safe local agent runs | open | harness | C10 | The parts of the agent harness and the memory limits of each local run are records. |
 
 ## Launch

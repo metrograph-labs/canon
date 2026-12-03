@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.systems.command-line",
+  "kind": "function",
+  "attrs": {
+    "name": "commandLine of packages/cells/targets/socketio/lines.ts",
+    "summary": "A parser of the arguments of a lab program: positional values and --name value flags. client has the same function. Each folder of a target is a build context, so it keeps its own copy.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "The program of the target socketio reads its arguments with the parser of the home of command-line arguments, and lines.ts has no commandLine.",
+      "checks": [
+        "The build context of the image installs the parser.",
+        "The lab cells of the target pass in CI."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/systems at 7d6625fe2bf6836f965bdfbf1e580e2b552abe6b"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.cli"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

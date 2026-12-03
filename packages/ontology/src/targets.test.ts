@@ -265,6 +265,36 @@ describe("targetsOf", () => {
     }
   });
 
+  it("puts a copy of an area with a planned home after the first package of that home", () => {
+    const solvers: readonly EntityRecord[] = [
+      areaOf("solvers"),
+      repository("client", true, [{ type: "home-of", to: "area.solvers", qualifiers: { state: "planned" } }]),
+      {
+        id: "package.npm.acme.sat",
+        kind: "package",
+        attrs: { name: "@acme/sat", registry: "npm", purl: "pkg:npm/%40acme/sat", state: "planned" },
+        edges: [
+          { type: "covers", to: "area.solvers" },
+          { type: "part-of", to: "repository.acme.client" },
+        ],
+      },
+      {
+        id: "function.acme.app.dimacs",
+        kind: "function",
+        attrs: { name: "writeDimacs", summary: "A writer of DIMACS CNF.", state: "exists", size: "XS", acceptance },
+        edges: [
+          { type: "holds-copy", to: "area.solvers" },
+          { type: "part-of", to: "repository.acme.app" },
+        ],
+      },
+    ];
+    const ontology = ontologyOf([...records, ...solvers]);
+    expect(checkOntology(ontology)).toEqual([]);
+    const list = byId(targetsOf(ontology));
+    expect(list.get("target.move-copy.acme.app.dimacs")?.attrs).toMatchObject({ gap: "move-copy", claimable: false, after: ["target.first-package.solvers"] });
+    expect(list.get("target.first-package.solvers")?.attrs.gap).toBe("first-package");
+  });
+
   it("gives a first-release target for a package that npm does not have", () => {
     const unpublished = records.map((record) => (record.kind === "package" ? { ...record, attrs: { ...record.attrs, state: "unpublished" } } : record));
     expect(byId(targetsOf(ontologyOf(unpublished))).get("target.first-release.npm.acme.stats")?.attrs.claimable).toBe(false);

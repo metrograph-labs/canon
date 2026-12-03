@@ -1,0 +1,30 @@
+{
+  "id": "function.metrograph-labs.packing.mulberry32",
+  "kind": "function",
+  "attrs": {
+    "name": "the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts",
+    "summary": "Two copies of mulberry32 of @mark1russell7/rigor-generators, in a bench and in the site. The package src already calls the home: mulberry32 and fnv1a32 of src are calls of it.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "The bench and the site of packing take mulberry32 from @mark1russell7/rigor-generators, which the site gets as a dependency.",
+      "checks": [
+        "The bench coverage and the tests of the site give the same values as before for each seed."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/packing at b70768961b4f6516bba4aabcc825c5bef41b82a0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.random"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

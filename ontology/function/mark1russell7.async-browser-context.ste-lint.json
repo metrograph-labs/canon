@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.async-browser-context.ste-lint",
+  "kind": "function",
+  "attrs": {
+    "name": "the linter of tools/ste-lint",
+    "summary": "An older fork of @mark1russell7/ste-lint, 70 files with local changes. Its own scanner of MDX expressions is in source/expression.ts. The home also reads MDX tags, ESM lines and expressions.",
+    "state": "exists",
+    "size": "M",
+    "acceptance": {
+      "text": "The scripts and the CI of AsyncBrowserContext run the CLI of @mark1russell7/ste-lint, and the folder tools/ste-lint goes.",
+      "checks": [
+        "pnpm lint:ste passes with --max-warnings 0 on each Markdown and MDX file of the repository, with the CLI of the home.",
+        "Each MDX form that only the fork reads goes to the home first, in a pull request with a test."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of mark1russell7/AsyncBrowserContext at 6c7651fd20c5bea9e53c995422533c908c93c949"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.prose"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

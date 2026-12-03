@@ -1,0 +1,35 @@
+{
+  "id": "function.metrograph-labs.vex.mutation-cut",
+  "kind": "function",
+  "attrs": {
+    "name": "lightestCut, cutByCost, endsOf and partEnds of tools/mutation/layout.ts",
+    "summary": "A copy of the cut by cost of @mark1russell7/rigor-mutation in the mutation lane of vex. lightestCut is equal except one comment. partEnds needs endsOf, which the home does not export.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "The mutation lane of vex takes cutByCost and partEnds from @mark1russell7/rigor-mutation, and layout.ts has no cut of its own.",
+      "checks": [
+        "The lane cuts each file into the same parts as before.",
+        "The test mutation-lane.test.ts of packages/testkit passes with partEnds of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/vex at 19f2e3cb74164aff97302672fdf7a29be2dcefd8"
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "function.mark1russell7.rigor.mutation-part-ends"
+    },
+    {
+      "type": "holds-copy",
+      "to": "area.test-generation"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.vex"
+    }
+  ]
+}

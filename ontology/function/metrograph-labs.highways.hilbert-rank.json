@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.highways.hilbert-rank",
+  "kind": "function",
+  "attrs": {
+    "name": "hilbertRank of packages/core/src/highways/global-order/index.ts",
+    "summary": "A copy of hilbertIndex of @mark1russell7/layout-contract on a grid of side 65536. A probe found the same rank at 200,007 cells, the 4 corners included. Only hilbertRank floors and clamps its input. The other places of the candidate, boxesOverlap and segmentsCross, call the home.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "hilbertRank of highways floors and clamps the cell, then gives hilbertIndex(x, y, 65536) of @mark1russell7/layout-contract. It has no Hilbert loop of its own.",
+      "checks": [
+        "A test gives the same rank as the old loop at 10,000 seeded cells, the 4 corners and cells outside the grid.",
+        "The tests of the strategy global-order pass with the code of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.geometry"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}
