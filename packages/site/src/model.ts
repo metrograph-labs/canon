@@ -102,6 +102,20 @@ export function graphInput(canon: Canon): LayoutInput {
   return { root: { id: "canon", label: "The map of homes", layout: "grid", mode: "nested", children, data: { kind: "root" } } };
 }
 
+/**
+ * This function gives the id of the repository box with the most areas, or undefined when the map has no repository.
+ * The group of the areas with no home does not count, because it is not a home. The first view of the map shows it (C33).
+ */
+export function largestHome(input: LayoutInput): string | undefined {
+  let best: { id: string; areas: number } | undefined;
+  for (const home of input.root.children ?? []) {
+    if ((home.data as { kind?: string } | undefined)?.kind !== "repository") continue;
+    const areas = home.children?.length ?? 0;
+    if (!best || areas > best.areas) best = { id: home.id, areas };
+  }
+  return best?.id;
+}
+
 /** One relation of a record in its details. */
 export interface Relation {
   /** The words of the relation, from the record of the details: for example "covers" or "is covered by". */

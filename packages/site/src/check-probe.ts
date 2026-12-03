@@ -1,0 +1,45 @@
+/**
+ * The probe of the site check (roadmap C33). The check starts it on the home page at each width: 360, 400 and 1280 px.
+ *
+ * - The first view of the map shows at least 3 labels, and each label in the view is at least `MIN_LABEL_PX` on the screen.
+ * - The button "Show all" shows more labels than the first view.
+ *
+ * The probe cannot import a module, so it holds its own copy of the limit. A test of `view.test.ts` keeps the two equal.
+ */
+declare const check: (name: string, ok: boolean, detail?: unknown) => void;
+declare const $: (selector: string) => Element | null;
+declare const $$: (selector: string) => Element[];
+declare const click: (element: Element) => Promise<void>;
+declare const until: (fn: () => unknown, ms?: number) => Promise<unknown>;
+
+const MIN_LABEL_PX = 12;
+
+/** This function gives the size in px on the screen of each label that the map shows in its view. */
+const labelSizes = (): number[] => {
+  const svg = $("#graph svg");
+  if (!svg) return [];
+  const frame = svg.getBoundingClientRect();
+  return $$("#graph svg text").flatMap((text) => {
+    const box = text.getBoundingClientRect();
+    const inside = box.width > 0 && box.right > frame.left && box.left < frame.right && box.bottom > frame.top && box.top < frame.bottom;
+    const ctm = (text as SVGGraphicsElement).getScreenCTM();
+    const size = Number.parseFloat(getComputedStyle(text).fontSize) * (ctm ? Math.hypot(ctm.a, ctm.b) : 0);
+    return inside && (text.textContent ?? "").trim() !== "" ? [size] : [];
+  });
+};
+
+await until(() => labelSizes().length > 0, 10_000);
+const first = labelSizes();
+const smallest = first.length === 0 ? 0 : Math.min(...first);
+check("the first view of the map shows at least 3 labels", first.length >= 3, `${first.length} labels`);
+check(`each label of the first view is at least ${MIN_LABEL_PX} px`, smallest >= MIN_LABEL_PX - 0.25, `the smallest is ${smallest.toFixed(1)} px`);
+
+const all = $("#fit");
+check("the map has the button Show all", all !== null, "no #fit");
+if (all) {
+  await click(all);
+  const more = await until(() => labelSizes().length > first.length, 5_000);
+  check("Show all shows more labels than the first view", Boolean(more), `${labelSizes().length} labels after, ${first.length} before`);
+}
+
+export {};
