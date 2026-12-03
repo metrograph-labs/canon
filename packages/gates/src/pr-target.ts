@@ -1,0 +1,151 @@
+// The target gate: each pull request names the target or the roadmap item that it closes.
+// This module imports only modules of Node.js, so CI starts it with no install.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** The folder of the target records, relative to the root of the repository. */
+export const TARGET_FOLDER = "ontology/target";
+
+/** The roadmap file, relative to the root of the repository. */
+export const ROADMAP_FILE = "docs/ROADMAP.md";
+
+/** The branch prefixes of the maintenance tools. Only a branch of this repository gets this exception. */
+export const EXEMPT_BRANCH_PREFIXES: readonly string[] = ["release-train/"];
+
+/** The facts of a pull request that the gate reads. */
+export interface PullRequestFacts {
+  /** The text of the body. GitHub gives `null` for an empty body. */
+  readonly body: string | null;
+  /** The login of the author. */
+  readonly author: string;
+  /** The account type of the author, as GitHub gives it: `User`, `Bot` or `Organization`. */
+  readonly authorType: string;
+  /** The full name of the repository of the head branch. A fork has a different name. */
+  readonly headRepo: string;
+  /** The full name of the repository of the base branch. */
+  readonly baseRepo: string;
+  /** The name of the head branch. */
+  readonly headRef: string;
+}
+
+/** The ids that a pull request can name. */
+export interface KnownIds {
+  /** The id of each target record. */
+  readonly targets: ReadonlySet<string>;
+  /** The id of each row of the roadmap. */
+  readonly items: ReadonlySet<string>;
+}
+
+/** One name that a pull request gives, with its line. */
+export interface NamedId {
+  /** The kind of the line: `Target: <id>` or `Roadmap: <id>`. */
+  readonly kind: "target" | "roadmap";
+  readonly id: string;
+  /** This field is `true` when the id is a known id of its kind. */
+  readonly known: boolean;
+}
+
+/** The result of the gate for one pull request. */
+export interface TargetVerdict {
+  /** `named`: each name is known. `exempt`: a maintenance tool opened it. `refused`: the gate fails. */
+  readonly verdict: "named" | "exempt" | "refused";
+  readonly names: readonly NamedId[];
+  /** One sentence for each problem. The list is empty unless the verdict is `refused`. */
+  readonly problems: readonly string[];
+  /** This field tells why the pull request is exempt. */
+  readonly reason?: string;
+}
+
+const LINE = /^[ \t>*-]*(Target|Roadmap)[ \t]*:[ \t]*`?([^\s`]+)`?[ \t]*$/gimu;
+
+/**
+ * This function finds each line `Target: <id>` and `Roadmap: <id>` of a body. The key word ignores case, and code font
+ * around the id is permitted. A line in a code block counts too: the body is plain text for this gate.
+ */
+export function namesOf(body: string | null): { kind: "target" | "roadmap"; id: string }[] {
+  const names: { kind: "target" | "roadmap"; id: string }[] = [];
+  for (const match of (body ?? "").matchAll(LINE)) {
+    const key = (match[1] ?? "").toLowerCase();
+    const id = match[2] ?? "";
+    names.push({ kind: key === "target" ? "target" : "roadmap", id });
+  }
+  return names;
+}
+
+/** This function tells why a pull request needs no name, or gives `undefined` when it needs one. */
+export function exemption(pr: PullRequestFacts): string | undefined {
+  if (pr.authorType === "Bot" || pr.author.endsWith("[bot]")) return `the author ${pr.author} is a bot`;
+  const ownBranch = pr.headRepo === pr.baseRepo;
+  const prefix = EXEMPT_BRANCH_PREFIXES.find((p) => pr.headRef.startsWith(p));
+  if (ownBranch && prefix !== undefined) return `the branch ${pr.headRef} of this repository is a maintenance branch`;
+  return undefined;
+}
+
+/** This function gives the verdict of the gate for a pull request and the known ids of the base branch. */
+export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetVerdict {
+  const reason = exemption(pr);
+  if (reason !== undefined) return { verdict: "exempt", names: [], problems: [], reason };
+  const names: NamedId[] = namesOf(pr.body).map(({ kind, id }) => ({
+    kind,
+    id,
+    known: (kind === "target" ? known.targets : known.items).has(id),
+  }));
+  const problems: string[] = [];
+  if (names.length === 0) {
+    problems.push(
+      "The body names no target. Add the line `Target: <id>` with the id of a record of `ontology/target/`. " +
+        "A maintenance change of the roadmap adds the line `Roadmap: <id>` with the id of its row.",
+    );
+  }
+  for (const name of names) {
+    if (name.known) continue;
+    problems.push(
+      name.kind === "target"
+        ? `The target \`${name.id}\` is not a record of \`${TARGET_FOLDER}/\` on the base branch.`
+        : `The roadmap item \`${name.id}\` is not a row of \`${ROADMAP_FILE}\` on the base branch.`,
+    );
+  }
+  return { verdict: problems.length === 0 ? "named" : "refused", names, problems };
+}
+
+/** This function gives the id of each row of the tables of a roadmap: the text of the first cell of the row. */
+export function roadmapIds(text: string): Set<string> {
+  const ids = new Set<string>();
+  for (const match of text.matchAll(/^\|[ \t]*([A-Za-z][A-Za-z0-9.-]*\d)[ \t]*\|/gmu)) ids.add(match[1] ?? "");
+  return ids;
+}
+
+/**
+ * This function reads the known ids of the repository at `root`. They are the `id` of each target record in
+ * `ontology/target/` and the id of each row of `docs/ROADMAP.md`. A missing folder or file gives no ids.
+ */
+export function readKnownIds(root: string): KnownIds {
+  const targets = new Set<string>();
+  const folder = join(root, TARGET_FOLDER);
+  if (existsSync(folder)) {
+    for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")).sort()) {
+      const record = JSON.parse(readFileSync(join(folder, file), "utf8")) as { id?: unknown; kind?: unknown };
+      if (record.kind === "target" && typeof record.id === "string") targets.add(record.id);
+    }
+  }
+  const roadmap = join(root, ROADMAP_FILE);
+  const items = existsSync(roadmap) ? roadmapIds(readFileSync(roadmap, "utf8")) : new Set<string>();
+  return { targets, items };
+}
+
+/** This function gives the report of a verdict as Markdown, for the summary of the CI job. */
+export function reportOf(result: TargetVerdict): string {
+  const lines = ["### The target gate", ""];
+  if (result.verdict === "exempt") {
+    lines.push(`The pull request needs no target: ${result.reason ?? "it is exempt"}.`);
+    return lines.join("\n");
+  }
+  for (const name of result.names) {
+    const label = name.kind === "target" ? "Target" : "Roadmap";
+    lines.push(`- ${label} \`${name.id}\`: ${name.known ? "known" : "not known"}`);
+  }
+  if (result.names.length > 0) lines.push("");
+  lines.push(...result.problems);
+  if (result.verdict === "named") lines.push("Each name is known. The gate passes.");
+  return lines.join("\n");
+}

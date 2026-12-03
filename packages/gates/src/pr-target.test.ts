@@ -1,0 +1,135 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { checkPullRequest, namesOf, readKnownIds, reportOf, roadmapIds, type KnownIds, type PullRequestFacts } from "./pr-target.ts";
+
+const KNOWN: KnownIds = {
+  targets: new Set(["target.find-copy.mark1russell7.algebra.random"]),
+  items: new Set(["C8", "C10"]),
+};
+
+function pr(body: string | null, more: Partial<PullRequestFacts> = {}): PullRequestFacts {
+  return {
+    body,
+    author: "someone",
+    authorType: "User",
+    headRepo: "someone/canon",
+    baseRepo: "metrograph-labs/canon",
+    headRef: "close-a-target",
+    ...more,
+  };
+}
+
+describe("namesOf", () => {
+  it("finds the target line and the roadmap line, in any case and with code font", () => {
+    const body = "Some text.\n\nTarget: `target.a.b`\n- roadmap: C8\n> TARGET : target.c\nNo Target: here.";
+    expect(namesOf(body)).toEqual([
+      { kind: "target", id: "target.a.b" },
+      { kind: "roadmap", id: "C8" },
+      { kind: "target", id: "target.c" },
+    ]);
+  });
+
+  it("finds no name in an empty body", () => {
+    expect(namesOf(null)).toEqual([]);
+    expect(namesOf("")).toEqual([]);
+  });
+
+  it("finds no name in a sentence that only tells about a target", () => {
+    expect(namesOf("This closes the target: target.a and more.")).toEqual([]);
+  });
+});
+
+describe("checkPullRequest", () => {
+  it("passes a pull request that names a known target", () => {
+    const result = checkPullRequest(pr("Target: target.find-copy.mark1russell7.algebra.random"), KNOWN);
+    expect(result.verdict).toBe("named");
+    expect(result.problems).toEqual([]);
+  });
+
+  it("passes a maintenance pull request that names a row of the roadmap", () => {
+    expect(checkPullRequest(pr("Roadmap: C8"), KNOWN).verdict).toBe("named");
+  });
+
+  it("refuses a pull request that names nothing", () => {
+    const result = checkPullRequest(pr("A good change."), KNOWN);
+    expect(result.verdict).toBe("refused");
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0]).toContain("Target: <id>");
+  });
+
+  it("refuses a target that is not a record, and a roadmap id that is not a row", () => {
+    const result = checkPullRequest(pr("Target: target.made-up\nRoadmap: C99"), KNOWN);
+    expect(result.verdict).toBe("refused");
+    expect(result.problems).toEqual([
+      "The target `target.made-up` is not a record of `ontology/target/` on the base branch.",
+      "The roadmap item `C99` is not a row of `docs/ROADMAP.md` on the base branch.",
+    ]);
+  });
+
+  it("refuses a roadmap id given as a target, because each kind has its own ids", () => {
+    expect(checkPullRequest(pr("Target: C8"), KNOWN).verdict).toBe("refused");
+  });
+
+  it("refuses when one of two names is not known", () => {
+    expect(checkPullRequest(pr("Target: target.find-copy.mark1russell7.algebra.random\nTarget: target.x"), KNOWN).verdict).toBe(
+      "refused",
+    );
+  });
+
+  it("exempts a bot", () => {
+    const result = checkPullRequest(pr(null, { author: "renovate[bot]", authorType: "Bot" }), KNOWN);
+    expect(result.verdict).toBe("exempt");
+    expect(result.reason).toContain("renovate[bot]");
+  });
+
+  it("exempts a maintenance branch of this repository, but not the same branch name in a fork", () => {
+    const own = { headRepo: "metrograph-labs/canon", headRef: "release-train/template" };
+    expect(checkPullRequest(pr(null, own), KNOWN).verdict).toBe("exempt");
+    expect(checkPullRequest(pr(null, { ...own, headRepo: "someone/canon" }), KNOWN).verdict).toBe("refused");
+  });
+});
+
+describe("roadmapIds", () => {
+  it("gives the first cell of each table row, and not the header or the rule", () => {
+    const text = "| ID | Item |\n| --- | --- |\n| C1 | The repo |\n| C14 | Math |\ntext | C2 | no\n";
+    expect([...roadmapIds(text)]).toEqual(["C1", "C14"]);
+  });
+});
+
+describe("readKnownIds", () => {
+  const roots: string[] = [];
+  afterEach(() => {
+    for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+  });
+
+  it("reads the id of each target record and each row of the roadmap", () => {
+    const root = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(root);
+    mkdirSync(join(root, "ontology/target"), { recursive: true });
+    mkdirSync(join(root, "docs"));
+    writeFileSync(join(root, "ontology/target/a.json"), JSON.stringify({ id: "target.a", kind: "target" }));
+    writeFileSync(join(root, "ontology/target/b.json"), JSON.stringify({ id: "area.b", kind: "area" }));
+    writeFileSync(join(root, "docs/ROADMAP.md"), "| ID | Item |\n| --- | --- |\n| C8 | The gate |\n");
+    expect(readKnownIds(root)).toEqual({ targets: new Set(["target.a"]), items: new Set(["C8"]) });
+  });
+
+  it("gives no ids for a repository with no targets and no roadmap", () => {
+    const root = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(root);
+    expect(readKnownIds(root)).toEqual({ targets: new Set(), items: new Set() });
+  });
+});
+
+describe("reportOf", () => {
+  it("tells each name with its state, and each problem", () => {
+    const report = reportOf(checkPullRequest(pr("Target: target.x"), KNOWN));
+    expect(report).toContain("- Target `target.x`: not known");
+    expect(report).toContain("is not a record");
+  });
+
+  it("tells the reason of an exemption", () => {
+    expect(reportOf(checkPullRequest(pr(null, { author: "renovate[bot]", authorType: "Bot" }), KNOWN))).toContain("is a bot");
+  });
+});
