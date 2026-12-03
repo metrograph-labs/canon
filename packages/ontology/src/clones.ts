@@ -1,6 +1,7 @@
 // The report of the cloned code with no home: the classes of the duplication atlas that no area of the map covers.
 import { textOf } from "@mark1russell7/optional/read";
 import { countOf, listOf } from "@mark1russell7/text/english";
+import { compareCodeUnits as compareText } from "@mark1russell7/text/order";
 import { type Atlas, ownRepositories, repositoryFinder } from "./atlas.ts";
 import type { PublicRepository } from "./homes.ts";
 import { repositoryId } from "./ids.ts";
@@ -36,8 +37,6 @@ export interface CloneGroup {
   /** The classes, the largest first. */
   readonly classes: readonly CloneClass[];
 }
-
-const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /** This function gives the public repositories of the records: each record of kind repository that exists. */
 function repositoriesOf(records: readonly EntityRecord[]): readonly PublicRepository[] {
