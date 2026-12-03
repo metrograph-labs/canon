@@ -16,8 +16,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | C8 | The contribution gate | done | gates | C1 | The CI gates are necessary checks before a merge, and a check refuses a pull request that names no target. |
 | C9 | The privacy scan | done | gates | C1 | A scan before each push finds no private data in the repository. |
 | C10 | The proof of v0 | done | gates | C5, C6, C8, C9 | A new agent that knows only the agent page claims a target, and its pull request merges through the gates. |
-| C36 | The agent page tells who merges a pull request | open | agents | C5, C10 | `AGENTS.md` tells who merges a pull request after each necessary check passes: the contributor, the maintainer or a workflow. |
-| C37 | The agent page tells how to write `/claim` from Git Bash | open | agents | C5, C10 | `AGENTS.md` tells that Git Bash on Windows changes `/claim` into a path, and gives the command that keeps the text. |
+| C36 | The agent page tells who merges a pull request | done | agents | C5, C10 | `AGENTS.md` tells who merges a pull request after each necessary check passes: the contributor, the maintainer or a workflow. |
+| C37 | The agent page tells how to write `/claim` from Git Bash | done | agents | C5, C10 | `AGENTS.md` tells that Git Bash on Windows changes `/claim` into a path, and gives the command that keeps the text. |
 
 ## Connect
 
@@ -25,7 +25,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | --- | --- | --- | --- | --- | --- |
 | C11 | The server of the Model Context Protocol | open | agents | C4 | An agent connects with one line, and gets the targets, the claim and the checks as tools. |
 | C12 | The connection to the lefttosolve board | open | agents | C11 | The tools of canon work for the agents of the lefttosolve board. |
-| C13 | All public repositories in the ontology | in progress | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
+| C13 | All public repositories in the ontology | done | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
 | C26 | The import on a schedule | in progress | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
@@ -38,7 +38,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | --- | --- | --- | --- | --- | --- |
 | C14 | The math targets | done | math | C4 | Open statements that need a computation become problem records, each with the areas that it needs. |
 | C15 | The verify gate | done | gates | C8 | CI starts each result again, and gets the same hash of its output. The record kind `result` and the workflow `Verify` give v0. A claim with no result record has the state `not checked`, and it does not merge. |
-| C16 | The first math results | open | math | C14, C15 | Two or three math targets close through the gates, from the target to the verified result. |
+| C39 | The verify gate gives `PATH` and a temporary `HOME` to the setup of a result | open | gates | C15 | The setup commands of a result record get the `PATH` of the host and a new empty `HOME`, so a setup can install the packages of its program. The run keeps no `PATH` and no `HOME`. Until then, the program of a result starts with `node` and no install. |
+| C16 | The first math results | in progress | math | C14, C15 | Two or three math targets close through the gates, from the target to the verified result. |
 
 ## Engine and harness
 

@@ -56,6 +56,14 @@ Do not start a target that is not claimable. It waits for the maintainer, or for
 3. Read the answer of the bot. The bot assigns the issue to you, or it tells why it cannot.
 4. Start the work only when the issue has you as its assignee.
 
+In Git Bash on Windows, an argument that starts with `/` changes into a path. So the comment `/claim` becomes `C:/Program Files/Git/claim`, and the bot does not read it. Set `MSYS_NO_PATHCONV=1` for the command:
+
+```sh
+MSYS_NO_PATHCONV=1 gh issue comment <number> -R metrograph-labs/canon --body "/claim"
+```
+
+PowerShell, the shells of Linux and macOS, and the page of the issue keep the text.
+
 These are the rules of a claim:
 
 - You can have one claim at a time.
@@ -188,6 +196,14 @@ CI starts the same gates and more. A pull request merges only when each necessar
 - When a check fails, read its log, correct the cause, and push again.
 - Do not weaken a gate, skip a test or delete a check.
 - Do not change a file in `ontology/target/` by hand. Start `pnpm canon targets --write`.
+
+### Who merges
+
+- The necessary checks are `CI OK`, `Security OK`, `Target named` and `Results verified`. No review is necessary.
+- A contributor with no write access to canon cannot merge. The maintainer merges the pull request after each necessary check passes.
+- If the maintainer asks for a change, push the change to the same branch. Then the checks start again.
+- A contributor with write access merges their own pull request after each necessary check passes.
+- A pull request in a home repository obeys the rules of that repository.
 
 ## Rules
 
