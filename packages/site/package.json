@@ -27,7 +27,7 @@
     "@mark1russell7/layout-contract": "^0.12.1",
     "@mark1russell7/optional": "^1.6.0",
     "@mark1russell7/rigor-statistics": "^0.2.42",
-    "@mark1russell7/text": "^0.0.31",
+    "@mark1russell7/text": "^0.0.32",
     "ireko": "^0.2.9"
   }
 }

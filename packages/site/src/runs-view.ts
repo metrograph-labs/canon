@@ -26,7 +26,10 @@ import {
 /** The longest time of the read of the file of the runs, in milliseconds. */
 const READ_LIMIT_MS = 20_000;
 
-/** The size of the chart, in the units of its view box. The chart scales to the width of the page. */
+/**
+ * The size of the chart, in CSS pixels. The width is the width of its box, so the text and the marks keep their size on
+ * each screen. A box with no width yet gets `width`.
+ */
 const CHART = { width: 720, height: 200, left: 52, right: 12, top: 10, bottom: 10 } as const;
 
 /** The elements of the runs. */
@@ -109,9 +112,9 @@ function rowElement(run: PageRun, now: number): HTMLElement {
 }
 
 /** This function gives the chart: a dot for each run, at its start and its duration, with the ticks of the duration axis. */
-function chartElement(runs: readonly PageRun[], now: number, open: (run: PageRun) => void): SVGSVGElement {
+function chartElement(runs: readonly PageRun[], now: number, open: (run: PageRun) => void, width: number): SVGSVGElement {
   const chart = chartOf(runs, now);
-  const plotWidth = CHART.width - CHART.left - CHART.right;
+  const plotWidth = Math.max(1, width - CHART.left - CHART.right);
   const plotHeight = CHART.height - CHART.top - CHART.bottom;
   const xOf = (x: number): number => CHART.left + x * plotWidth;
   const yOf = (y: number): number => CHART.top + (1 - y) * plotHeight;
@@ -119,7 +122,7 @@ function chartElement(runs: readonly PageRun[], now: number, open: (run: PageRun
     svg(
       "g",
       { class: "tick" },
-      svg("line", { x1: CHART.left, x2: CHART.width - CHART.right, y1: yOf(tick.y), y2: yOf(tick.y) }),
+      svg("line", { x1: CHART.left, x2: CHART.left + plotWidth, y1: yOf(tick.y), y2: yOf(tick.y) }),
       svg("text", { x: CHART.left - 8, y: yOf(tick.y), "text-anchor": "end", "dominant-baseline": "middle" }, tick.label),
     ),
   );
@@ -142,7 +145,7 @@ function chartElement(runs: readonly PageRun[], now: number, open: (run: PageRun
   });
   return svg(
     "svg",
-    { class: "run-chart", viewBox: `0 0 ${String(CHART.width)} ${String(CHART.height)}`, role: "group", "aria-label": "A dot for each run: its start along the axis, and its duration up the axis, on a log scale." },
+    { class: "run-chart", viewBox: `0 0 ${String(width)} ${String(CHART.height)}`, role: "group", "aria-label": "A dot for each run: its start along the axis, and its duration up the axis, on a log scale." },
     ticks,
     dots,
   );
@@ -203,12 +206,21 @@ export async function mountRuns(elements: RunsElements): Promise<void> {
     details.querySelector("summary")?.focus({ preventScroll: true });
   };
 
+  let chartRuns: readonly PageRun[] = [];
+  let chartWidth = 0;
+  const drawChart = (): void => {
+    chartWidth = elements.chart.clientWidth;
+    const width = chartWidth > 0 ? chartWidth : CHART.width;
+    elements.chart.replaceChildren(...(chartRuns.length === 0 ? [] : [chartElement(chartRuns, Date.now(), open, width), legendElement()]));
+  };
+
   const show = (): void => {
     const now = Date.now();
     const runs = filterRuns(read.runs, filter());
     elements.status.textContent = readWords(read, now);
     elements.count.textContent = read.runs.length === 0 ? "" : `${String(runs.length)} of ${String(read.runs.length)} runs. ${countWords(countRuns(runs), runs.length)}`;
-    elements.chart.replaceChildren(...(runs.length === 0 ? [] : [chartElement(runs, now, open), legendElement()]));
+    chartRuns = runs;
+    drawChart();
     elements.list.replaceChildren(...runs.slice(0, shown).map((run) => rowElement(run, now)));
     elements.more.hidden = runs.length <= shown;
     elements.more.textContent = `Show more runs (${String(runs.length - Math.min(shown, runs.length))} more)`;
@@ -218,6 +230,15 @@ export async function mountRuns(elements: RunsElements): Promise<void> {
     shown = RUNS_SHOWN;
     show();
   };
+  // A change of the width draws the chart again in the next frame, so the text and the marks keep their size.
+  let frame = 0;
+  new ResizeObserver(() => {
+    if (frame !== 0 || elements.chart.clientWidth === chartWidth) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      drawChart();
+    });
+  }).observe(elements.chart);
   elements.ids.addEventListener("change", again);
   elements.result.addEventListener("change", again);
   elements.words.addEventListener("input", again);

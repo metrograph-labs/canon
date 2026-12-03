@@ -1,0 +1,290 @@
+{
+  "pull": {
+    "number": 79,
+    "title": "The data of canon loads into the ontology engine with no loss (C18)",
+    "url": "https://github.com/metrograph-labs/canon/pull/79",
+    "body": "Roadmap: C18\n\nThe kinds, the relations and the facets of `schema/grammar.json` become an add-on of the ontology engine [`@mark1russell7/ontology`](https://github.com/metrograph-labs/ontology) 0.2.0. Each record of canon loads into the engine, and the engine changes no value.\n\n## What changes\n\n- `engineAddOn(grammar)` gives the add-on, and `engineRegistry(grammar)` gives the registry with the spine. The add-on refuses each grammar rule that the engine cannot keep: an unknown keyword or format, an open object, an object next to `oneOf` or `anyOf`, and requirements from a parent.\n- `loadIntoEngine(registry, records)` loads each record and relation, and gives a problem for each value that the engine changes or refuses.\n- `pnpm canon engine` is the gate: it loads the records and checks the generated files of `schema/engine/` (DuckDB and SQLite views, the registry and the JSON Schema). `pnpm canon engine --write` writes them again.\n- `checkOntology` refuses a `valid_from` after its `valid_to`. `timesInOrder` compares the instants, also with two offsets.\n- The grammar closes the shapes of a scope and of a test gate. The patterns of a time and of an address are the full rules, so ajv and zod give the same verdict.\n\n## How the test proves no loss\n\nA differential test gives ajv (the check of canon) and the engine the same verdict on each change of each value: about 18,600 changes of attributes, qualifiers and envelopes. It found 4 differences, and this PR fixes them:\n\n1. A kind of canon got the attributes `name` and `notes` of the spine.\n2. Canon had no rule for the order of `valid_from` and `valid_to`.\n3. zod refuses a leap second that ajv accepts.\n4. zod reads the format `uri` as `z.url()`, which removes the spaces at the ends of a value.\n\n6 differences stay, each with a pinned test. Roadmap item C56 moves each fix to the engine. One is a bug of the engine: it compares `valid_from` and `valid_to` as text, so it refuses a correct pair with two offsets.\n\n## Checks\n\nLocal: `pnpm canon engine` (619 records, 868 relations, no loss), `pnpm canon check`, the tests of `engine` and `check` (39 pass), the typecheck, the API report, the conventions check and the prose lint.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n",
+    "createdAt": "2026-12-03T19:25:13Z",
+    "mergedAt": "2026-12-03T19:35:59Z",
+    "closedAt": "2026-12-03T19:35:59Z",
+    "headRefName": "c18-engine",
+    "baseRefName": "main",
+    "author": {
+      "login": "mark1russell7",
+      "__typename": "User"
+    },
+    "commits": {
+      "nodes": [
+        {
+          "commit": {
+            "statusCheckRollup": {
+              "contexts": {
+                "pageInfo": {
+                  "hasNextPage": false
+                },
+                "nodes": [
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / pull",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536231851",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "The files of the commands gate",
+                    "startedAt": "2026-12-03T19:29:12Z",
+                    "completedAt": "2026-12-03T19:29:18Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185507344/job/144536227079",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "Commands"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "Security OK",
+                    "startedAt": "2026-12-03T19:29:13Z",
+                    "completedAt": "2026-12-03T19:30:42Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185507290/job/144536226332",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "Security"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "Target named",
+                    "startedAt": "2026-12-03T19:29:20Z",
+                    "completedAt": "2026-12-03T19:31:39Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185507486/job/144536232300",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "Target"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "Results verified",
+                    "startedAt": "2026-12-03T19:29:12Z",
+                    "completedAt": "2026-12-03T19:29:35Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185507248/job/144536225968",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "Verify"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / coverage",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536232000",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "Commands fit",
+                    "startedAt": "2026-12-03T19:29:24Z",
+                    "completedAt": "2026-12-03T19:31:29Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185507344/job/144536317511",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "Commands"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / release-window",
+                    "startedAt": "2026-12-03T19:29:13Z",
+                    "completedAt": "2026-12-03T19:29:22Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536229821",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / changesets",
+                    "startedAt": "2026-12-03T19:29:13Z",
+                    "completedAt": "2026-12-03T19:29:22Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536230507",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / release-check",
+                    "startedAt": "2026-12-03T19:29:13Z",
+                    "completedAt": "2026-12-03T19:30:36Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536230066",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "ci / checks (ubuntu-latest, node 26)",
+                    "startedAt": "2026-12-03T19:29:19Z",
+                    "completedAt": "2026-12-03T19:31:49Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536230665",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "presets",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536231822",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "renovate-presets",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536231834",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "stamp",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536232607",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "site / Site check",
+                    "startedAt": "2026-12-03T19:29:14Z",
+                    "completedAt": "2026-12-03T19:30:44Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536229459",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "rules",
+                    "startedAt": "2026-12-03T19:29:10Z",
+                    "completedAt": "2026-12-03T19:29:10Z",
+                    "conclusion": "SKIPPED",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144536232270",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "__typename": "CheckRun",
+                    "name": "CI OK",
+                    "startedAt": "2026-12-03T19:31:52Z",
+                    "completedAt": "2026-12-03T19:31:54Z",
+                    "conclusion": "SUCCESS",
+                    "detailsUrl": "https://github.com/metrograph-labs/canon/actions/runs/47185508209/job/144538020830",
+                    "checkSuite": {
+                      "workflowRun": {
+                        "workflow": {
+                          "name": "CI"
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "claims": []
+}
