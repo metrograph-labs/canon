@@ -34,6 +34,8 @@ For a client with a JSON configuration:
 }
 ```
 
+After each release, CI starts the published server with this line and compares it with the source.
+
 The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` or `GH_TOKEN`. The other tools need no token.
 
 ## The tools
