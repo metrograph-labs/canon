@@ -6,7 +6,119 @@
     "name": "client",
     "url": "https://github.com/mark1russell7/client",
     "exists": true,
-    "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer."
+    "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Harness OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/browser/package.json",
+            "packages/client-collections/package.json",
+            "packages/client-mongo/package.json",
+            "packages/client-sqlite/package.json",
+            "packages/client-store/package.json",
+            "packages/client/package.json",
+            "packages/compiler/package.json",
+            "packages/http/package.json",
+            "packages/json/package.json",
+            "packages/mark/package.json",
+            "packages/media/package.json",
+            "packages/notify/package.json",
+            "packages/server/package.json",
+            "packages/signaldb/package.json",
+            "packages/site/package.json"
+          ],
+          "checks": [
+            "Benchmarks",
+            "CI / *",
+            "CI OK",
+            "Check, version or pack",
+            "Coverage run ${{ matrix.run }}",
+            "Git tags and GitHub releases / *",
+            "Harness OK",
+            "MongoDB (a change of the store)",
+            "MongoDB (the first look of the speed gate)",
+            "MongoDB (the second look of the speed gate, job ${{ matrix.job }})",
+            "MongoDB (the speed gate of the store, job ${{ matrix.job }})",
+            "MongoDB (the verdict of the speed gate)",
+            "Publish to npm",
+            "Real MongoDB and Docker",
+            "Repository checks (catalogs, imports, packages, lifecycle, coverage)",
+            "The release of the client is the latest one",
+            "The spread of the coverage runs",
+            "WebSocket and HTTP soak (10 minutes each)",
+            "Windows (Node 24) run ${{ matrix.run }}",
+            "cells",
+            "report",
+            "stream cost (job ${{ matrix.job }}${{ matrix.case != 'all' && format(', {0}', matrix.case) || '' }})",
+            "verdicts"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/event-fan-out.yml",
+            ".github/workflows/live-limits.yml",
+            ".github/workflows/llm-speed.yml",
+            ".github/workflows/nightly.yml",
+            ".github/workflows/paired-bench.yml",
+            ".github/workflows/stream-cost.yml",
+            "package.json",
+            "packages/client-mongo/package.json",
+            "packages/client/package.json",
+            "packages/llm/package.json"
+          ],
+          "checks": [
+            "Benchmarks",
+            "CI OK",
+            "Coverage run ${{ matrix.run }}",
+            "Fan-out OK",
+            "MongoDB (a change of the store)",
+            "MongoDB (the first look of the speed gate)",
+            "MongoDB (the second look of the speed gate, job ${{ matrix.job }})",
+            "MongoDB (the speed gate of the store, job ${{ matrix.job }})",
+            "MongoDB (the verdict of the speed gate)",
+            "Paired bench run ${{ matrix.run }}",
+            "Paired bench verdicts",
+            "Real MongoDB and Docker",
+            "Repository checks (catalogs, imports, packages, lifecycle, coverage)",
+            "Speed run on ${{ matrix.runner }}",
+            "The spread of the coverage runs",
+            "WebSocket and HTTP soak (10 minutes each)",
+            "Windows (Node 24) run ${{ matrix.run }}",
+            "event fan-out (job ${{ matrix.job }})",
+            "live limits (job ${{ matrix.job }})",
+            "plan",
+            "report",
+            "stream cost (job ${{ matrix.job }}${{ matrix.case != 'all' && format(', {0}', matrix.case) || '' }})"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

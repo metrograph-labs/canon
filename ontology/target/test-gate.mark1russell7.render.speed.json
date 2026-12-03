@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.mark1russell7.render.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "mark1russell7/render",
+    "title": "Add a speed gate to mark1russell7/render",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A workflow of mark1russell7/render starts a bench of `@mark1russell7/rigor-bench` on each pull request, and its verdict can fail the pull request.",
+      "checks": [
+        "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
+        "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
+        "The next import of canon gives the speed gate of mark1russell7/render with `exists: true`."
+      ]
+    },
+    "why": "The read of mark1russell7/render on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

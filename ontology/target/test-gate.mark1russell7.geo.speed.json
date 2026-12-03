@@ -1,0 +1,28 @@
+{
+  "id": "target.test-gate.mark1russell7.geo.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "mark1russell7/geo",
+    "title": "Make the speed gate a necessary check of mark1russell7/geo",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "The rules of the branch main of mark1russell7/geo name a check of the speed gate as a necessary check.",
+      "checks": [
+        "`gh api repos/mark1russell7/geo/rules/branches/main` names the check `bench`.",
+        "The next import of canon gives the speed gate of mark1russell7/geo with `necessary: true`."
+      ]
+    },
+    "why": "mark1russell7/geo has the speed gate, but the rules of the branch main name no check of it as necessary. Only the maintainer changes the rules of a branch."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.geo"
+    }
+  ]
+}

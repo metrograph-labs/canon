@@ -1,0 +1,28 @@
+{
+  "id": "target.test-gate.metrograph-labs.capacity.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "metrograph-labs/capacity",
+    "title": "Make the speed gate a necessary check of metrograph-labs/capacity",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "The rules of the branch main of metrograph-labs/capacity name a check of the speed gate as a necessary check.",
+      "checks": [
+        "`gh api repos/metrograph-labs/capacity/rules/branches/main` names the check `Lab OK`, `bench`, `bench-again`, `bench-final`, `bench-gate`, `gate`, `gate-final`, `lab`, `lab-again` or `plan`.",
+        "The next import of canon gives the speed gate of metrograph-labs/capacity with `necessary: true`."
+      ]
+    },
+    "why": "metrograph-labs/capacity has the speed gate, but the rules of the branch main name no check of it as necessary. Only the maintainer changes the rules of a branch."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.capacity"
+    }
+  ]
+}

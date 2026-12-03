@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.metrograph-labs.layout-contract.mutation",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "metrograph-labs/layout-contract",
+    "title": "Add the mutation gate to metrograph-labs/layout-contract",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "metrograph-labs/layout-contract has a lane file of mutation tests and a workflow that calls `reusable-mutation.yml` of `mark1russell7/template`.",
+      "checks": [
+        "The lane file names each package of metrograph-labs/layout-contract, and each package has a gate.",
+        "The workflow gives a score for each package, at or above its gate.",
+        "The next import of canon gives the mutation gate of metrograph-labs/layout-contract with `exists: true`."
+      ]
+    },
+    "why": "The read of metrograph-labs/layout-contract on the branch main does not find the lane file `mutation.json` and a job that calls `reusable-mutation.yml` of `mark1russell7/template`."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.layout-contract"
+    }
+  ]
+}

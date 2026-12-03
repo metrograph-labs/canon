@@ -6,7 +6,95 @@
     "name": "systems",
     "url": "https://github.com/metrograph-labs/systems",
     "exists": true,
-    "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness."
+    "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Cells OK",
+        "Disk OK",
+        "Flip OK",
+        "HTTP OK",
+        "Kind OK",
+        "Load OK",
+        "Process OK",
+        "Redis OK",
+        "Resources OK",
+        "Security OK",
+        "Site shots OK",
+        "VM run OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/harness/package.json",
+            "packages/service/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "Cells OK",
+            "Disk OK",
+            "Fabric OK",
+            "HTTP OK",
+            "Kind OK",
+            "Load OK",
+            "Process OK",
+            "Redis OK",
+            "Resources OK",
+            "VM",
+            "VM OK",
+            "capture",
+            "cells",
+            "checks / *",
+            "ci",
+            "disk",
+            "export",
+            "f6",
+            "fabric",
+            "http (Node ${{ matrix.node }})",
+            "it",
+            "k3s",
+            "k3s OK",
+            "load",
+            "probe",
+            "process (${{ matrix.os }})",
+            "resources"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "files": [
+            "packages/cells/package.json",
+            "packages/harness/package.json",
+            "packages/site/package.json"
+          ],
+          "missing": [
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/rigs.yml",
+            "docs/rigs.json"
+          ],
+          "checks": [
+            "rigs / *"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

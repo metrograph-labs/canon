@@ -5,7 +5,54 @@
     "owner": "mark1russell7",
     "name": "otel-ts",
     "url": "https://github.com/mark1russell7/otel-ts",
-    "exists": true
+    "exists": true,
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/measure-memory.yml",
+            "package.json"
+          ],
+          "checks": [
+            "Measure memory OK",
+            "measure",
+            "verdict"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

@@ -6,7 +6,65 @@
     "name": "coeval",
     "url": "https://github.com/mark1russell7/coeval",
     "exists": true,
-    "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it."
+    "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Lean OK",
+        "Measure OK",
+        "Security OK",
+        "Speed OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": false,
+          "missing": [
+            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/bench.yml",
+            ".github/workflows/chain-memory.yml",
+            ".github/workflows/ladder-plain.yml",
+            ".github/workflows/levels.yml",
+            ".github/workflows/measure.yml",
+            "packages/core/package.json"
+          ],
+          "checks": [
+            "Measure OK",
+            "Speed OK",
+            "bench (run ${{ matrix.run }})",
+            "ladder (run ${{ matrix.run }})",
+            "ladder-flip",
+            "ladder-verdict",
+            "levels",
+            "mode (part ${{ matrix.part }})",
+            "mode-verdict",
+            "run ${{ matrix.run }}",
+            "verdict"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

@@ -5,7 +5,56 @@
     "owner": "mark1russell7",
     "name": "template",
     "url": "https://github.com/mark1russell7/template",
-    "exists": true
+    "exists": true,
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "Actions OK",
+        "CI OK",
+        "Security OK",
+        "Site audit OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/conventions/package.json"
+          ],
+          "checks": [
+            "Actions OK",
+            "CI OK",
+            "ci / *",
+            "coverage-deadline",
+            "cue-ci / *"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "missing": [
+            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "files": [
+            ".github/workflows/actions-test.yml"
+          ],
+          "missing": [
+            "the file `docs/rigs.json`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

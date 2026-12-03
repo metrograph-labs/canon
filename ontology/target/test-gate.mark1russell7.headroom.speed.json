@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.mark1russell7.headroom.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "mark1russell7/headroom",
+    "title": "Add a speed gate to mark1russell7/headroom",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A workflow of mark1russell7/headroom starts a bench of `@mark1russell7/rigor-bench` on each pull request, and its verdict can fail the pull request.",
+      "checks": [
+        "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
+        "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
+        "The next import of canon gives the speed gate of mark1russell7/headroom with `exists: true`."
+      ]
+    },
+    "why": "The read of mark1russell7/headroom on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies and a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    }
+  ]
+}

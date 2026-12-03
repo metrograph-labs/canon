@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of Optional values and results in metrograph-labs/highways at the commit c9ba055a1930. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of Optional values and results in metrograph-labs/highways at the commit c82b9f170a77. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

@@ -6,7 +6,77 @@
     "name": "vex",
     "url": "https://github.com/metrograph-labs/vex",
     "exists": true,
-    "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception."
+    "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Security OK",
+        "Speed gate OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/compiler/package.json",
+            "packages/formula/package.json",
+            "packages/pilots/package.json",
+            "packages/sheet-app/package.json",
+            "packages/site/package.json",
+            "packages/testkit/package.json",
+            "tools/mutation/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "Names, seed ${{ matrix.seed }}",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/growth-gates.yml",
+            ".github/workflows/nightly.yml",
+            ".github/workflows/places-gate.yml",
+            ".github/workflows/profile.yml",
+            ".github/workflows/speed-gate.yml",
+            "packages/compiler/package.json",
+            "packages/core/package.json",
+            "packages/pilots/package.json",
+            "tools/mutation/package.json"
+          ],
+          "checks": [
+            "Gates at the largest size",
+            "Module cost ${{ matrix.rep }}",
+            "Rows of the limit",
+            "Speed gate OK",
+            "Speed gates ${{ matrix.rep }}",
+            "alloc",
+            "mutation (${{ matrix.package }})",
+            "mutation plan",
+            "profile",
+            "speed"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

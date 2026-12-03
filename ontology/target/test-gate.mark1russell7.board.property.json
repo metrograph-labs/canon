@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.mark1russell7.board.property",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "mark1russell7/board",
+    "title": "Add property tests to mark1russell7/board",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "A package of mark1russell7/board has property tests with `fast-check` or `@mark1russell7/rigor-testkit`.",
+      "checks": [
+        "A property test checks a law of the code of the home, and it fails when the law breaks.",
+        "The tests of the repository pass in CI.",
+        "The next import of canon gives the property gate of mark1russell7/board with `exists: true`."
+      ]
+    },
+    "why": "The read of mark1russell7/board on the branch main does not find a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.board"
+    }
+  ]
+}

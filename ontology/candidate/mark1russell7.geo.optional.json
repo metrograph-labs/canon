@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.geo.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "3e28f79050eb99ed4cd801b58ff74b0481b8691e",
+    "commit": "8d2ef725262d9af8381c910ff85b10a8d5c7d80f",
     "places": [
       {
         "file": "packages/geo/src/roads.ts",

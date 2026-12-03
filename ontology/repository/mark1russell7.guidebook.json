@@ -6,7 +6,45 @@
     "name": "guidebook",
     "url": "https://github.com/mark1russell7/guidebook",
     "exists": true,
-    "description": "Guidebooks of cited knowledge: cited units with a source, a license and a source gate, and add-ons for plans and topics."
+    "description": "Guidebooks of cited knowledge: cited units with a source, a license and a source gate, and add-ons for plans and topics.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Quotes OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": false,
+          "missing": [
+            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "missing": [
+            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [
