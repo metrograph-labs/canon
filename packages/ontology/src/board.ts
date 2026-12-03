@@ -147,8 +147,10 @@ function sameText(issue: BoardIssue, text: IssueText): boolean {
 /**
  * This function gives the steps that make the board agree with the target query.
  *
- * - The board keeps the open issue of each claimable target. It adds the first other claimable targets, up to the
- *   limit. An issue does not close because new targets come before it.
+ * - The board keeps the open issue of each claimable target. It adds other claimable targets, up to the limit. An issue
+ *   does not close because new targets come before it.
+ * - Each added target is the first claimable target of the gap with the fewest targets on the board. So one gap with
+ *   many targets does not fill the board.
  * - An issue whose target is not claimable closes: `completed` when the target is gone, else `not_planned`.
  * - A claim older than `CLAIM_HOURS` stops when no open pull request names its target.
  * - An issue with no hidden line is not an issue of the board. Of two issues of one target, the board uses the first.
@@ -163,9 +165,18 @@ export function planBoard(input: BoardInput): readonly BoardAction[] {
     if (id !== undefined && !byTarget.has(id)) byTarget.set(id, issue);
   }
   const board = new Set(claimable.filter((target) => byTarget.get(target.id)?.state === "open").map((target) => target.id));
-  for (const target of claimable) {
-    if (board.size >= limit) break;
-    board.add(target.id);
+  const gaps = new Map<string, number>();
+  for (const target of claimable) if (board.has(target.id)) gaps.set(target.attrs.gap, (gaps.get(target.attrs.gap) ?? 0) + 1);
+  const waiting = claimable.filter((target) => !board.has(target.id));
+  while (board.size < limit && waiting.length > 0) {
+    let best = 0;
+    for (let index = 1; index < waiting.length; index += 1) {
+      if ((gaps.get(waiting[index]?.attrs.gap ?? "") ?? 0) < (gaps.get(waiting[best]?.attrs.gap ?? "") ?? 0)) best = index;
+    }
+    const [next] = waiting.splice(best, 1);
+    if (next === undefined) break;
+    board.add(next.id);
+    gaps.set(next.attrs.gap, (gaps.get(next.attrs.gap) ?? 0) + 1);
   }
   const actions: BoardAction[] = [];
   for (const target of claimable.filter((candidate) => board.has(candidate.id))) {

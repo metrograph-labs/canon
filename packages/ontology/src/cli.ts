@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { HOMES } from "@mark1russell7/conventions";
 import { findUp } from "@mark1russell7/files";
 import type { Printer } from "@mark1russell7/text/print";
+import { ATLAS_SOURCE_ID, recordsFromAtlas } from "./atlas.ts";
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { readHomeFacts } from "./facts.ts";
@@ -42,9 +43,9 @@ export function findRoot(from: string): string | undefined {
   return grammar === null ? undefined : dirname(dirname(grammar));
 }
 
-/** This function tells if a record comes from a source of the import: the map of homes or the lists of GitHub. */
-function fromImport(record: EntityRecord): boolean {
-  return IMPORT_SOURCE_IDS.includes(record.id) || (record.envelope?.source_ids ?? []).some((id) => IMPORT_SOURCE_IDS.includes(id));
+/** This function tells if a record is one of the sources `sources`, or comes from one of them. */
+function fromSources(record: EntityRecord, sources: readonly string[]): boolean {
+  return sources.includes(record.id) || (record.envelope?.source_ids ?? []).some((id) => sources.includes(id));
 }
 
 /** This function writes the changes of a plan as lines. */
@@ -117,14 +118,22 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
   return 0;
 }
 
-/** This function runs the command `import`. It gives the exit code. */
+/**
+ * This function runs the command `import`. It gives the exit code. When the read of the duplication atlas fails, the
+ * import does not own the records of the atlas, so the old candidates stay.
+ */
 function importHomes(printer: Printer, root: string, ontology: Ontology): number {
-  const result = recordsFromHomes(HOMES, readHomeFacts(HOMES));
-  const plan = planWrite(root, result.records, ontology.records, fromImport);
+  const facts = readHomeFacts(HOMES);
+  const result = recordsFromHomes(HOMES, facts);
+  const atlas = facts.atlas !== undefined && "atlas" in facts.atlas ? recordsFromAtlas(facts.atlas.atlas, facts.repositories, result.records) : undefined;
+  const sources = atlas === undefined ? IMPORT_SOURCE_IDS : [...IMPORT_SOURCE_IDS, ATLAS_SOURCE_ID];
+  const records = [...result.records, ...(atlas?.records ?? [])];
+  const plan = planWrite(root, records, ontology.records, (record) => fromSources(record, sources));
   applyPlan(root, plan);
   showPlan(printer, plan);
-  for (const text of result.skipped) printer.warn(text);
-  printer.status("ok", `${String(result.records.length)} records of the map of homes and of the lists of GitHub.`);
+  for (const text of [...result.skipped, ...(atlas?.skipped ?? [])]) printer.warn(text);
+  if (facts.atlas !== undefined && "error" in facts.atlas) printer.warn(`The import keeps the old candidates. ${facts.atlas.error}`);
+  printer.status("ok", `${String(records.length)} records of the map of homes, of the lists of GitHub and of the duplication atlas.`);
   return 0;
 }
 

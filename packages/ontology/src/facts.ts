@@ -1,7 +1,8 @@
-// The read of the live facts of the map of homes: the public repositories of each owner and the facts of npm.
+// The read of the live facts of the import: the public repositories of each owner, the facts of npm and the duplication atlas.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { githubFetch, type Home, type HomeAnswer, type HomeFetch, OWNERS } from "@mark1russell7/conventions";
+import { ATLAS_URL, readAtlas } from "./atlas.ts";
 import { githubRepositoryOf, type HomeFacts, type NpmFact, type PublicRepository } from "./homes.ts";
 
 /** The most pages of 100 repositories that the read asks for each owner. A full last page is an error. */
@@ -61,11 +62,12 @@ export function conventionsVersion(): string {
 
 /**
  * This function reads the live facts of the homes: the public repositories of each owner of GitHub, read with
- * no token. It also reads the latest version of each package of the map on npm. It makes all requests in one child process.
+ * no token. It also reads the latest version of each package of the map on npm, and the duplication atlas. It makes all
+ * requests in one child process.
  */
 export function readHomeFacts(homes: readonly Home[], fetch: HomeFetch = githubFetch): HomeFacts {
   const names = [...new Set(homes.flatMap((home) => [...home.packages, ...(home.pending ?? [])]))].sort();
-  const answers = fetch([...repositoryPageUrls(), ...names.map(npmLatestUrl)]);
+  const answers = fetch([...repositoryPageUrls(), ...names.map(npmLatestUrl), ATLAS_URL]);
   const npm = new Map(names.map((name) => [name, npmFactOf(name, answers.get(npmLatestUrl(name)))]));
-  return { repositories: repositoriesOfPages(answers), npm, version: conventionsVersion() };
+  return { repositories: repositoriesOfPages(answers), npm, version: conventionsVersion(), atlas: readAtlas(answers.get(ATLAS_URL)) };
 }
