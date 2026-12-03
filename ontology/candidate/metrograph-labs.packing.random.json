@@ -1,0 +1,49 @@
+{
+  "id": "candidate.metrograph-labs.packing.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b70768961b4f6516bba4aabcc825c5bef41b82a0",
+    "places": [
+      {
+        "file": "packages/packing/bench/coverage.ts",
+        "line": 441,
+        "name": "mulberry32"
+      },
+      {
+        "file": "packages/packing/src/layout-input.ts",
+        "line": 83,
+        "name": "fnv1a32"
+      },
+      {
+        "file": "packages/packing/src/layout-input.ts",
+        "line": 93,
+        "name": "canonicalJson"
+      },
+      {
+        "file": "packages/packing/src/sha256.ts",
+        "line": 44,
+        "name": "sha256Hex"
+      },
+      {
+        "file": "packages/packing/src/strategy.ts",
+        "line": 122,
+        "name": "mulberry32"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

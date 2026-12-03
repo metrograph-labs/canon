@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.wirelab.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "6aac6f69ef40be9219f98679cec417717da4b13d",
+    "places": [
+      {
+        "file": "packages/catalog/src/transports.ts",
+        "line": 29,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.wirelab"
+    }
+  ]
+}

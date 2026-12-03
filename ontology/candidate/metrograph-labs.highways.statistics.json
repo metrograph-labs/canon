@@ -1,0 +1,109 @@
+{
+  "id": "candidate.metrograph-labs.highways.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "c9ba055a19305ba97d50e1911223d1c58c776e5d",
+    "places": [
+      {
+        "file": "packages/core/scripts/case-order-verdict.ts",
+        "line": 387,
+        "name": "variance"
+      },
+      {
+        "file": "packages/core/scripts/levels.ts",
+        "line": 127,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/core/scripts/portfolio-time.ts",
+        "line": 561,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/core/scripts/promotion.ts",
+        "line": 97,
+        "name": "quantile"
+      },
+      {
+        "file": "packages/core/scripts/promotion.ts",
+        "line": 135,
+        "name": "bootstrap"
+      },
+      {
+        "file": "packages/core/scripts/promotion.ts",
+        "line": 148,
+        "name": "holm"
+      },
+      {
+        "file": "packages/core/scripts/queue.ts",
+        "line": 450,
+        "name": "spearman"
+      },
+      {
+        "file": "packages/core/scripts/queue.ts",
+        "line": 518,
+        "name": "bootstrap"
+      },
+      {
+        "file": "packages/core/scripts/search-objective.ts",
+        "line": 92,
+        "name": "spearman"
+      },
+      {
+        "file": "packages/core/scripts/search-objective.ts",
+        "line": 121,
+        "name": "quantile"
+      },
+      {
+        "file": "packages/core/scripts/search-objective.ts",
+        "line": 143,
+        "name": "holm"
+      },
+      {
+        "file": "packages/core/src/bench/compare.ts",
+        "line": 24,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/core/src/bench/measures/lanes.ts",
+        "line": 378,
+        "name": "variance"
+      },
+      {
+        "file": "packages/core/src/bench/measures/stats.ts",
+        "line": 11,
+        "name": "quantile"
+      },
+      {
+        "file": "packages/core/src/bench/measures/stats.ts",
+        "line": 60,
+        "name": "kendallTau"
+      },
+      {
+        "file": "packages/core/src/bench/screen/gap.ts",
+        "line": 155,
+        "name": "bootstrapMedian"
+      },
+      {
+        "file": "packages/core/src/bench/screen/screen.ts",
+        "line": 210,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

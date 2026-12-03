@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.layout-contract.statistics",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Statistics in metrograph-labs/layout-contract",
+    "home": "metrograph-labs/canon",
+    "area": "area.statistics",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Statistics in metrograph-labs/layout-contract is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.metrograph-labs.layout-contract, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.layout-contract.statistics: `packages/joint/scripts/fit-cost.mjs:144` quantile, `packages/joint/scripts/sweep.mjs:544` brier, `packages/joint/src/analysis.ts:665` bootstrap, `packages/joint/src/joint-measures.ts:218` spearman and `packages/joint/src/sensitivity.ts:95` quantile.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.layout-contract and area.statistics.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 5 functions with the names of Statistics in metrograph-labs/layout-contract at the commit 482944c65207. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.layout-contract"
+    },
+    {
+      "type": "about",
+      "to": "area.statistics"
+    }
+  ]
+}

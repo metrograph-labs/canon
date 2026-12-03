@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.market.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "d8b9793c731286fdd6d27babcd256a2aaaad1328",
+    "places": [
+      {
+        "file": "packages/crawler/src/cli.ts",
+        "line": 596,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/market-sources/src/parse.ts",
+        "line": 53,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.market"
+    }
+  ]
+}

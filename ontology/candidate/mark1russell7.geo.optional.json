@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.geo.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "3e28f79050eb99ed4cd801b58ff74b0481b8691e",
+    "places": [
+      {
+        "file": "packages/geo/src/roads.ts",
+        "line": 225,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.geo"
+    }
+  ]
+}

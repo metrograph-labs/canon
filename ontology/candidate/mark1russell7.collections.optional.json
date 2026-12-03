@@ -1,0 +1,44 @@
+{
+  "id": "candidate.mark1russell7.collections.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "8d9dd1d56a69cce32c4b346622762c98dd3fbcdb",
+    "places": [
+      {
+        "file": "packages/collections/src/impl/summary-tree.ts",
+        "line": 184,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/collections/src/summary-tree/functions.ts",
+        "line": 309,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/collections/src/testing/check.ts",
+        "line": 21,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/collections/src/utils/defaults.ts",
+        "line": 410,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.collections"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.headroom.files",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "57e98da5a8a217cbb60791acafe1c63abb1f5b4f",
+    "places": [
+      {
+        "file": "packages/core/src/worktrees.ts",
+        "line": 262,
+        "name": "isInside"
+      },
+      {
+        "file": "packages/daemon/src/disk-clean.ts",
+        "line": 129,
+        "name": "isInside"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.files"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    }
+  ]
+}

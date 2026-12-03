@@ -1,0 +1,54 @@
+{
+  "id": "candidate.mark1russell7.room-view.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "5400c1cebc95121bd5f244d840ff393b3ee556b5",
+    "places": [
+      {
+        "file": "packages/electrical/src/states.ts",
+        "line": 108,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/room-view/src/schema.ts",
+        "line": 237,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/site/src/draft.ts",
+        "line": 70,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/site/src/draft.ts",
+        "line": 188,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/site/src/draft.ts",
+        "line": 218,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/site/src/index.ts",
+        "line": 160,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.room-view"
+    }
+  ]
+}

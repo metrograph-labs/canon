@@ -1,0 +1,54 @@
+{
+  "id": "candidate.mark1russell7.template.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "15e3efc03abb34ee6c016e95c92c7130510d81c4",
+    "places": [
+      {
+        "file": "packages/api-report/src/run.ts",
+        "line": 167,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/conventions/src/rules/publish-text-safe.ts",
+        "line": 157,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/conventions/src/rules/shared-docs.ts",
+        "line": 106,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/conventions/src/workflow.ts",
+        "line": 485,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/site-pages/src/data/kpi.ts",
+        "line": 48,
+        "name": "isRecord"
+      },
+      {
+        "file": "scripts/workflows/verified-tree.ts",
+        "line": 493,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

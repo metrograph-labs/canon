@@ -1,0 +1,44 @@
+{
+  "id": "candidate.mark1russell7.coeval.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "a223c3a01e80446368d9bb7477031c8338cf0e4f",
+    "places": [
+      {
+        "file": "packages/core/src/doc.ts",
+        "line": 47,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/core/src/stepper.ts",
+        "line": 745,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/core/src/types.ts",
+        "line": 1348,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/site/src/components/Playground.tsx",
+        "line": 146,
+        "name": "fieldOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.coeval"
+    }
+  ]
+}

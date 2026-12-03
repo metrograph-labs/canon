@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.coeval.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in mark1russell7/coeval",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in mark1russell7/coeval is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.coeval, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.coeval.optional: `packages/core/src/doc.ts:47` isRecord, `packages/core/src/stepper.ts:745` fieldOf, `packages/core/src/types.ts:1348` fieldOf and `packages/site/src/components/Playground.tsx:146` fieldOf.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.coeval and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 4 functions with the names of Optional values and results in mark1russell7/coeval at the commit a223c3a01e80. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.coeval"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

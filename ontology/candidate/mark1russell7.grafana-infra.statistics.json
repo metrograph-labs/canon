@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.grafana-infra.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "ca2b8c4ab9522a7cb7833236dc0e5fa07de11e76",
+    "places": [
+      {
+        "file": "scripts/build-dashboards.mjs",
+        "line": 56,
+        "name": "quantile"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.grafana-infra"
+    }
+  ]
+}

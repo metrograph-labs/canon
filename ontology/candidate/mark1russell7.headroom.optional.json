@@ -1,0 +1,39 @@
+{
+  "id": "candidate.mark1russell7.headroom.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "57e98da5a8a217cbb60791acafe1c63abb1f5b4f",
+    "places": [
+      {
+        "file": "packages/core/src/docker.ts",
+        "line": 192,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/core/src/engine.ts",
+        "line": 2061,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/core/src/peer.ts",
+        "line": 79,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    }
+  ]
+}

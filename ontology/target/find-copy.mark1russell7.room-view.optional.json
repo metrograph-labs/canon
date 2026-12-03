@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.room-view.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in mark1russell7/room-view",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in mark1russell7/room-view is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.room-view, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.room-view.optional: `packages/electrical/src/states.ts:108` numberOf, `packages/room-view/src/schema.ts:237` readRecord, `packages/site/src/draft.ts:70` numberOf, `packages/site/src/draft.ts:188` textOf, `packages/site/src/draft.ts:218` recordOf and 1 more place.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.room-view and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 6 functions with the names of Optional values and results in mark1russell7/room-view at the commit 5400c1cebc95. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.room-view"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

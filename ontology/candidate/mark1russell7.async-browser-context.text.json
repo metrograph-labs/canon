@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.async-browser-context.text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "721c754d86200713d026e451dc27505157643ade",
+    "places": [
+      {
+        "file": "site/src/results/ResultViews.tsx",
+        "line": 11,
+        "name": "textWidth"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.runner-dispatch.statistics",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Statistics in mark1russell7/runner-dispatch",
+    "home": "metrograph-labs/canon",
+    "area": "area.statistics",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Statistics in mark1russell7/runner-dispatch is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.mark1russell7.runner-dispatch, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.runner-dispatch.statistics: `packages/runner-dispatch/src/summary.ts:102` quantiles and `packages/site/src/measures-view.ts:89` median.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.runner-dispatch and area.statistics.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 2 functions with the names of Statistics in mark1russell7/runner-dispatch at the commit 492173e0a21a. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.runner-dispatch"
+    },
+    {
+      "type": "about",
+      "to": "area.statistics"
+    }
+  ]
+}

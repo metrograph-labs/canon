@@ -1,0 +1,49 @@
+{
+  "id": "candidate.mark1russell7.lag.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "e8518ab8ac159158d9cd6239e13968f556fc1a79",
+    "places": [
+      {
+        "file": "packages/lag-integration-tests/src/harness.ts",
+        "line": 48,
+        "name": "median"
+      },
+      {
+        "file": "packages/lag/src/drift-baseline.ts",
+        "line": 29,
+        "name": "median"
+      },
+      {
+        "file": "packages/site/src/explainers/histogram/histogram-model.ts",
+        "line": 96,
+        "name": "percentiles"
+      },
+      {
+        "file": "packages/site/src/lib/stats.ts",
+        "line": 14,
+        "name": "percentile"
+      },
+      {
+        "file": "packages/site/src/playground/timeline/epochs.ts",
+        "line": 131,
+        "name": "variance"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.lag"
+    }
+  ]
+}

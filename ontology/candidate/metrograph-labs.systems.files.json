@@ -1,0 +1,29 @@
+{
+  "id": "candidate.metrograph-labs.systems.files",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "af0269aac60e56c3e241c871e56faaae6cedc85d",
+    "places": [
+      {
+        "file": "packages/harness/src/pause.ts",
+        "line": 67,
+        "name": "isInside"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.files"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

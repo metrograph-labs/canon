@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.async-browser-context.files",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "721c754d86200713d026e451dc27505157643ade",
+    "places": [
+      {
+        "file": "tools/ste-lint/src/files.ts",
+        "line": 123,
+        "name": "globToRegExp"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.files"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

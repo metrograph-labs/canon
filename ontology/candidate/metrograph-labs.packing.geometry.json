@@ -1,0 +1,39 @@
+{
+  "id": "candidate.metrograph-labs.packing.geometry",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b70768961b4f6516bba4aabcc825c5bef41b82a0",
+    "places": [
+      {
+        "file": "packages/packing/src/overflow.ts",
+        "line": 35,
+        "name": "ringArea"
+      },
+      {
+        "file": "packages/packing/src/overflow.ts",
+        "line": 66,
+        "name": "boxesOverlap"
+      },
+      {
+        "file": "packages/packing/src/overflow.ts",
+        "line": 82,
+        "name": "pointInRing"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.geometry"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

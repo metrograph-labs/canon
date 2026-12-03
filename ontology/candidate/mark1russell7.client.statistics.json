@@ -1,0 +1,44 @@
+{
+  "id": "candidate.mark1russell7.client.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "020fac72e0a6b820c054ffa8480b56d44a33ef6a",
+    "places": [
+      {
+        "file": "packages/client-mongo/bench/tenant-report.ts",
+        "line": 72,
+        "name": "median"
+      },
+      {
+        "file": "packages/site/src/pages/Lab.tsx",
+        "line": 220,
+        "name": "percentile"
+      },
+      {
+        "file": "scripts/mark-call.ts",
+        "line": 197,
+        "name": "median"
+      },
+      {
+        "file": "scripts/setup-profile.ts",
+        "line": 160,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

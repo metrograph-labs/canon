@@ -1,0 +1,34 @@
+{
+  "id": "candidate.metrograph-labs.typeset.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "075196f505bff701751acb0bbf2295aadeebe593",
+    "places": [
+      {
+        "file": "packages/conformance/src/main.ts",
+        "line": 34,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/widths/src/bidi-order-merge.ts",
+        "line": 17,
+        "name": "readRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.typeset"
+    }
+  ]
+}

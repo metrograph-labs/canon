@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.headroom.browser-monitoring",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Observability and context in mark1russell7/headroom",
+    "home": "metrograph-labs/canon",
+    "area": "area.browser-monitoring",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Observability and context in mark1russell7/headroom is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.browser-monitoring and part-of to repository.mark1russell7.headroom, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.headroom.browser-monitoring: `packages/daemon/src/telemetry.ts:109` inRequestSpan.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.headroom and area.browser-monitoring.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 1 function with the names of Observability and context in mark1russell7/headroom at the commit 57e98da5a8a2. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    },
+    {
+      "type": "about",
+      "to": "area.browser-monitoring"
+    }
+  ]
+}

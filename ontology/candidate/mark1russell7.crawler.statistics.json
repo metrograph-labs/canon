@@ -1,0 +1,49 @@
+{
+  "id": "candidate.mark1russell7.crawler.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "f8f8cdf31d17b86685c806d00c80ea8b1fd92711",
+    "places": [
+      {
+        "file": "packages/polite-crawler/bench/find.mts",
+        "line": 601,
+        "name": "median"
+      },
+      {
+        "file": "packages/polite-crawler/bench/find.mts",
+        "line": 606,
+        "name": "quantile"
+      },
+      {
+        "file": "packages/polite-crawler/eval/measure.mts",
+        "line": 206,
+        "name": "median"
+      },
+      {
+        "file": "packages/polite-crawler/eval/session-result.mts",
+        "line": 239,
+        "name": "median"
+      },
+      {
+        "file": "packages/site/src/lib/eval-b.ts",
+        "line": 143,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.crawler"
+    }
+  ]
+}
