@@ -1,6 +1,6 @@
 {
   "$comment": "The grammar of the canon ontology: each kind of record and each kind of relation. The shapes follow an ontology engine with kinds, relation kinds, facets and an envelope of lineage, so the engine can load this data with no loss. The attributes of a kind and the qualifiers of a relation are JSON Schema 2020-12.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "idPattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
   "namePattern": "^[a-z0-9][a-z0-9-]*$",
   "facets": [],
@@ -386,6 +386,94 @@
       }
     },
     {
+      "name": "result",
+      "parent": null,
+      "mode": "information",
+      "description": "A run of a computation at one commit, with its input, its seed and the hash of its output. The verify gate runs it again in CI and compares the hash.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "summary",
+          "repository",
+          "commit",
+          "runtime",
+          "run",
+          "limitSeconds",
+          "output"
+        ],
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the output of the run gives, in one or two sentences."
+          },
+          "repository": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+$",
+            "description": "The public GitHub repository of the code, as owner/name."
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The full id of the commit of the code."
+          },
+          "runtime": {
+            "enum": [
+              "node-26"
+            ],
+            "description": "The runtime that the gate gives to the run. node-26: Node.js 26 and pnpm on Linux."
+          },
+          "setup": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/argv"
+            },
+            "description": "The commands before the run, in order, in the folder of the code. Each command is an argv with no shell."
+          },
+          "run": {
+            "$ref": "#/$defs/argv",
+            "description": "The command of the computation, in the folder of the code. The gate hashes the bytes that it writes to standard output."
+          },
+          "input": {
+            "description": "A JSON value. The gate writes it to standard input as canonical JSON (RFC 8785). With no input, standard input is empty."
+          },
+          "seed": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The seed of the run. The gate gives it in the environment variable CANON_SEED."
+          },
+          "limitSeconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3000,
+            "description": "The time limit of the setup and the run together. The gate stops the run at the limit."
+          },
+          "output": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sha256",
+              "bytes"
+            ],
+            "properties": {
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$",
+                "description": "The SHA-256 of the bytes of standard output, as 64 lowercase hex characters."
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "The count of the bytes of standard output."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "target",
       "parent": null,
       "mode": "information",
@@ -574,10 +662,11 @@
     },
     {
       "name": "about",
-      "description": "The target closes a gap of this record, or the finding is a read of this record.",
+      "description": "The target closes a gap of this record, the finding is a read of this record, or the result is a computation for this record.",
       "from": [
         "target",
-        "finding"
+        "finding",
+        "result"
       ],
       "to": [
         "area",
@@ -633,6 +722,14 @@
           "description": "The tests that hold the result. Each check is one automatic test of the home."
         }
       }
+    },
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "description": "A command as a program and its arguments. The gate starts it with no shell."
     }
   }
 }

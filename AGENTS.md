@@ -141,6 +141,19 @@ The work of these gaps is in the `home` repository, not in canon.
 2. Make each check of `acceptance.checks` true, with a test that fails when the work is lost.
 3. Do not copy code of an area into another repository. Use the home of the area.
 
+### The result of a computation
+
+A computation for a problem gives a record of kind `result` in `ontology/result/`. The verify gate runs it again in CI.
+
+1. Merge the code of the computation in its home repository first. The record names that commit.
+2. Write the program so that it writes its answer to standard output, and nothing else.
+3. Give the input as `input`, and the seed as `seed`. The program reads the seed from `CANON_SEED`.
+4. Write each command as an argv list. The gate starts each command with no shell.
+5. Start the run on Node.js 26. Put the SHA-256 and the byte count of standard output in `output`.
+6. Add the relation `about` to the problem.
+
+The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` runs each new or changed result record. A record with another hash does not merge.
+
 ### The gaps that the maintainer closes
 
 Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`. A contributor cannot claim their targets.

@@ -1,0 +1,24 @@
+{
+  "id": "result.canon.self-check",
+  "kind": "result",
+  "attrs": {
+    "summary": "The self-check of the verify gate. The run reads a file of the commit, the input and the seed, and writes one line of JSON.",
+    "repository": "metrograph-labs/canon",
+    "commit": "44b9734edc9042f81b40256002afe97b6ce50b8a",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "-e",
+      "const fs = require(\"node:fs\"); const { createHash } = require(\"node:crypto\"); const input = JSON.parse(fs.readFileSync(0, \"utf8\")); const grammar = createHash(\"sha256\").update(fs.readFileSync(\"schema/grammar.json\")).digest(\"hex\"); const squares = Array.from({ length: input.n }, (_, i) => i * i); process.stdout.write(JSON.stringify({ grammar, seed: process.env.CANON_SEED, squares }) + \"\\n\");"
+    ],
+    "input": {
+      "n": 6
+    },
+    "seed": "self-check",
+    "limitSeconds": 120,
+    "output": {
+      "sha256": "28804a92f2886685ec3b253e6b86bc1bac3960fe7f4f1904e52d71bf9a86ba32",
+      "bytes": 125
+    }
+  }
+}
