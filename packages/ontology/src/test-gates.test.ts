@@ -233,6 +233,25 @@ describe("checkMatches", () => {
     expect(checkMatches("Speed gates ${{ matrix.rep }}", "Speed gates 2")).toBe(true);
     expect(checkMatches("bench", "bench (ubuntu, 26)")).toBe(true);
     expect(checkMatches("a.b", "aXb")).toBe(false);
+    expect(checkMatches("a * b * c", "a x b y b z c")).toBe(true);
+    expect(checkMatches("a * b", "a b")).toBe(false);
+    expect(checkMatches("*", "")).toBe(true);
+    expect(checkMatches("test (${{ matrix.os }})", "test (ubuntu)")).toBe(true);
+    expect(checkMatches("Speed ${{ x", "Speed ${{ x")).toBe(true);
+    expect(checkMatches("Speed ${{ x", "Speed 2")).toBe(false);
+  });
+
+  // A pattern comes from the workflow file of another repository. CodeQL found that the regular expression of the first
+  // version took polynomial time on "${{" again and again. Each input of this class gives an answer in linear time.
+  it("gives an answer at once for a long pattern or name of repeated parts", () => {
+    const started = performance.now();
+    for (const text of ["${{".repeat(170), "*".repeat(500), "( (".repeat(170), "a ".repeat(250)]) {
+      expect(checkMatches(text, text)).toBe(true);
+      expect(checkMatches(text, `${text}!`)).toBe(text.startsWith("*"));
+      expect(checkMatches(`x${text}y`, "x".repeat(511))).toBe(false);
+    }
+    expect(checkMatches("x".repeat(600), "x".repeat(600))).toBe(false);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 });
 

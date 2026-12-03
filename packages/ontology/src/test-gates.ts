@@ -215,8 +215,63 @@ function checksOf(workflow: Workflow, seeds: readonly Job[]): readonly string[] 
  * any text. A job of a matrix with no name gives its values after its name, in parentheses.
  */
 export function checkMatches(pattern: string, name: string): boolean {
-  const parts = pattern.split(/\$\{\{.*?\}\}|\*/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  return new RegExp(`^${parts.join(".*")}( \\(.*\\))?$`).test(name);
+  if (pattern.length > MAX_CHECK_TEXT || name.length > MAX_CHECK_TEXT) return false;
+  const parts = literalParts(pattern);
+  if (globMatches(parts, name)) return true;
+  if (!name.endsWith(")")) return false;
+  // A job of a matrix: the name, a space and its values in parentheses.
+  for (let at = name.indexOf(" ("); at !== -1; at = name.indexOf(" (", at + 1)) if (globMatches(parts, name.slice(0, at))) return true;
+  return false;
+}
+
+/** The longest check name or pattern that `checkMatches` reads. A longer text matches nothing. */
+const MAX_CHECK_TEXT = 512;
+
+/**
+ * This function gives the literal parts of a check pattern. A `*` and each expression `${{ }}` separate the parts. An
+ * expression with no end is literal text. The function uses no regular expression, so its time is linear.
+ */
+function literalParts(pattern: string): string[] {
+  const parts: string[] = [];
+  let part = "";
+  for (let at = 0; at < pattern.length; ) {
+    if (pattern[at] === "*") {
+      parts.push(part);
+      part = "";
+      at++;
+      continue;
+    }
+    const end = pattern.startsWith("${{", at) ? pattern.indexOf("}}", at + 3) : -1;
+    if (end !== -1) {
+      parts.push(part);
+      part = "";
+      at = end + 2;
+      continue;
+    }
+    part += pattern[at] ?? "";
+    at++;
+  }
+  parts.push(part);
+  return parts;
+}
+
+/**
+ * This function tells if `name` is the literal parts `parts` with any text between each two. The first part starts the
+ * name, and the last part ends it. Each middle part takes its first place after the part before it.
+ */
+function globMatches(parts: readonly string[], name: string): boolean {
+  const first = parts[0] ?? "";
+  if (parts.length === 1) return name === first;
+  const last = parts.at(-1) ?? "";
+  if (!name.startsWith(first) || name.length < first.length + last.length || !name.endsWith(last)) return false;
+  const end = name.length - last.length;
+  let at = first.length;
+  for (const part of parts.slice(1, -1)) {
+    const found = name.indexOf(part, at);
+    if (found === -1 || found + part.length > end) return false;
+    at = found + part.length;
+  }
+  return true;
 }
 
 /** The jobs of the workflows that `pick` selects, with the files of their workflows and their checks. */
