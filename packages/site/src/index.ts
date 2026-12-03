@@ -1,8 +1,8 @@
 /**
- * The home page of canon: the counts of the map, the map of homes with the details of a record, the target board and
- * the instructions for an agent. The model is in `model.ts`, the view of the map in `graph.ts`.
+ * The home page of canon. It shows the counts, the map of homes, the details of a record, the target board and the
+ * instructions for an agent. The model is in `model.ts`, and the view of the map is in `graph.ts`.
  */
-import type { Gap, Size, TargetRecord } from "@canon/ontology";
+import type { Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology";
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
@@ -50,7 +50,7 @@ function showDetail(id: string): void {
           {},
           record.facts.flatMap((fact) => [h("dt", {}, fact.label), h("dd", {}, fact.url ? h("a", { href: fact.url, rel: "noopener" }, fact.value) : fact.value)]),
         ),
-    [...groups].flatMap(([words, list]) => [
+    ...[...groups].flatMap(([words, list]) => [
       h("h4", {}, `${words} (${list.length})`),
       h(
         "ul",

@@ -346,6 +346,13 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/site:
+    dependencies:
+      '@mark1russell7/canon-ontology':
+        specifier: workspace:*
+        version: link:../ontology
+      ireko:
+        specifier: ^0.2.9
+        version: 0.2.9
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -1653,6 +1660,18 @@ packages:
   ipaddr.js@1.9.1:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
     engines: {node: '>= 0.10'}
+
+  ireko@0.2.9:
+    resolution: {integrity: sha512-GLxXfD00nzJo78b++8bk2ZLp0zl0+uM7d6ytdBURQahR/IfdAc/K9yVQOdtGu+S1fPFg6JRMQfQLhbGi3BD25w==}
+    engines: {node: '>=22.12'}
+    peerDependencies:
+      '@xyflow/react': ^12.0.0
+      react: '>=18'
+    peerDependenciesMeta:
+      '@xyflow/react':
+        optional: true
+      react:
+        optional: true
 
   is-core-module@2.18.0:
     resolution: {integrity: sha512-qyax9fgaKOEC4qK8WZn7Q4IcoZC9RC1O1fFxRcRTq/oMMkWT/uXpqpXa12kzWR409zAt1drYN9N9BO26UmBCmw==}
@@ -3388,6 +3407,8 @@ snapshots:
   ip-address@10.7.7: {}
 
   ipaddr.js@1.9.1: {}
+
+  ireko@0.2.9: {}
 
   is-core-module@2.18.0:
     dependencies:

@@ -26,6 +26,7 @@
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./targets": "./src/targets.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -40,6 +41,10 @@
       ".": {
         "types": "./build/index.d.mts",
         "default": "./build/index.mjs"
+      },
+      "./targets": {
+        "types": "./build/targets.d.mts",
+        "default": "./build/targets.mjs"
       },
       "./package.json": "./package.json"
     }

@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { readOntology } from "@canon/ontology";
+import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
 import { canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, issuesUrl, NO_HOME, relatedBoxes, shortName, targetCounts } from "./model.ts";

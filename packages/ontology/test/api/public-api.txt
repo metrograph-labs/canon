@@ -6,7 +6,7 @@
 
 ## . (build/index.d.mts): names
 
-type Acceptance: build/index.d.mts#Acceptance
+type Acceptance: build/targets.chunk.d.mts#Acceptance
 BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
 type BoardAction: build/index.d.mts#BoardAction
 type BoardInput: build/index.d.mts#BoardInput
@@ -16,40 +16,40 @@ type ClaimCommand: build/index.d.mts#ClaimCommand
 type ClaimDecision: build/index.d.mts#ClaimDecision
 type ClaimInput: build/index.d.mts#ClaimInput
 type CliOptions: build/index.d.mts#CliOptions
-type Edge: build/index.d.mts#Edge
-type EdgeRecord: build/index.d.mts#EdgeRecord
-type EntityRecord: build/index.d.mts#EntityRecord
-type Envelope: build/index.d.mts#Envelope
-type FacetDef: build/index.d.mts#FacetDef
+type Edge: build/targets.chunk.d.mts#Edge
+type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
+type EntityRecord: build/targets.chunk.d.mts#EntityRecord
+type Envelope: build/targets.chunk.d.mts#Envelope
+type FacetDef: build/targets.chunk.d.mts#FacetDef
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
-type Gap: build/index.d.mts#Gap
-type Grammar: build/index.d.mts#Grammar
+type Gap: build/targets.chunk.d.mts#Gap
+type Grammar: build/targets.chunk.d.mts#Grammar
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
 type IssueApi: build/index.d.mts#IssueApi
 IssueApiError: build/index.d.mts#IssueApiError
 type IssueChange: build/index.d.mts#IssueChange
 type IssueText: build/index.d.mts#IssueText
-type JsonSchema: build/index.d.mts#JsonSchema
-type KindDef: build/index.d.mts#KindDef
-type KindMode: build/index.d.mts#KindMode
-type LoadedRecord: build/index.d.mts#LoadedRecord
+type JsonSchema: build/targets.chunk.d.mts#JsonSchema
+type KindDef: build/targets.chunk.d.mts#KindDef
+type KindMode: build/targets.chunk.d.mts#KindMode
+type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
 type NpmFact: build/index.d.mts#NpmFact
 ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
-ONTOLOGY_REPOSITORY: build/index.d.mts#ONTOLOGY_REPOSITORY
-type Ontology: build/index.d.mts#Ontology
+ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
+type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
-type Problem: build/index.d.mts#Problem
+type Problem: build/targets.chunk.d.mts#Problem
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
-type RelationKindDef: build/index.d.mts#RelationKindDef
-SIZES: build/index.d.mts#SIZES
-type Size: build/index.d.mts#Size
+type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
+SIZES: build/targets.chunk.d.mts#SIZES
+type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
-type TargetAttrs: build/index.d.mts#TargetAttrs
-type TargetRecord: build/index.d.mts#TargetRecord
+type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
+type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 USAGE: build/index.d.mts#USAGE
 type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
@@ -59,7 +59,7 @@ checkOntology: build/index.d.mts#checkOntology
 claimCommandOf: build/index.d.mts#claimCommandOf
 claimEnd: build/index.d.mts#claimEnd
 claimTimeOf: build/index.d.mts#claimTimeOf
-compareTargets: build/index.d.mts#compareTargets
+compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
@@ -94,17 +94,25 @@ repositoriesOfPages: build/index.d.mts#repositoriesOfPages
 repositoryId: build/index.d.mts#repositoryId
 repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 runCli: build/index.d.mts#runCli
-targetId: build/index.d.mts#targetId
+targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
-targetsOf: build/index.d.mts#targetsOf
+targetsOf: build/targets.chunk.d.mts#targetsOf
+
+## ./targets (build/targets.d.mts): names
+
+Acceptance: build/targets.chunk.d.mts#Acceptance
+Gap: build/targets.chunk.d.mts#Gap
+MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
+ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
+SIZES: build/targets.chunk.d.mts#SIZES
+Size: build/targets.chunk.d.mts#Size
+TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
+TargetRecord: build/targets.chunk.d.mts#TargetRecord
+compareTargets: build/targets.chunk.d.mts#compareTargets
+targetId: build/targets.chunk.d.mts#targetId
+targetsOf: build/targets.chunk.d.mts#targetsOf
 
 ## Declarations
-
-### build/index.d.mts#Acceptance
-interface Acceptance {
-  readonly text: string;
-  readonly checks: readonly string[];
-}
 
 ### build/index.d.mts#BOARD_LIMIT
 export declare const BOARD_LIMIT = 20;
@@ -184,70 +192,8 @@ interface CliOptions {
   readonly now?: (() => number) | undefined;
 }
 
-### build/index.d.mts#Edge
-interface Edge {
-  readonly from: string;
-  readonly type: string;
-  readonly to: string;
-  readonly qualifiers: Readonly<Record<string, unknown>>;
-  readonly envelope: Envelope;
-}
-
-### build/index.d.mts#EdgeRecord
-interface EdgeRecord {
-  readonly type: string;
-  readonly to: string;
-  readonly qualifiers?: Readonly<Record<string, unknown>>;
-  readonly envelope?: Envelope;
-}
-
-### build/index.d.mts#EntityRecord
-interface EntityRecord {
-  readonly id: string;
-  readonly kind: string;
-  readonly attrs: Readonly<Record<string, unknown>>;
-  readonly envelope?: Envelope;
-  readonly edges?: readonly EdgeRecord[];
-}
-
-### build/index.d.mts#Envelope
-interface Envelope {
-  readonly valid_from?: string;
-  readonly valid_to?: string;
-  readonly observed_at?: string;
-  readonly recorded_at?: string;
-  readonly source_ids?: readonly string[];
-  readonly derived?: boolean;
-  readonly confidence?: number;
-  readonly attribution?: string;
-  readonly scope?: "public";
-  readonly superseded_by?: string;
-  readonly retired_from?: string;
-}
-
-### build/index.d.mts#FacetDef
-interface FacetDef {
-  readonly name: string;
-  readonly description: string;
-  readonly attributes: JsonSchema;
-}
-
 ### build/index.d.mts#GRAMMAR_FILE
 export declare const GRAMMAR_FILE = "schema/grammar.json";
-
-### build/index.d.mts#Gap
-type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
-
-### build/index.d.mts#Grammar
-interface Grammar {
-  readonly version: string;
-  readonly idPattern: string;
-  readonly namePattern: string;
-  readonly facets: readonly FacetDef[];
-  readonly kinds: readonly KindDef[];
-  readonly relations: readonly RelationKindDef[];
-  readonly $defs: Readonly<Record<string, JsonSchema>>;
-}
 
 ### build/index.d.mts#HomeFacts
 interface HomeFacts {
@@ -296,28 +242,6 @@ interface IssueText {
   readonly labels: readonly string[];
 }
 
-### build/index.d.mts#JsonSchema
-type JsonSchema = Readonly<Record<string, unknown>>;
-
-### build/index.d.mts#KindDef
-interface KindDef {
-  readonly name: string;
-  readonly parent: string | null;
-  readonly mode: KindMode;
-  readonly description: string;
-  readonly facets: readonly string[];
-  readonly attributes: JsonSchema;
-}
-
-### build/index.d.mts#KindMode
-type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
-
-### build/index.d.mts#LoadedRecord
-interface LoadedRecord {
-  readonly path: string;
-  readonly record: EntityRecord;
-}
-
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
@@ -330,26 +254,10 @@ interface NpmFact {
 ### build/index.d.mts#ONTOLOGY_FOLDER
 export declare const ONTOLOGY_FOLDER = "ontology";
 
-### build/index.d.mts#ONTOLOGY_REPOSITORY
-export declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
-
-### build/index.d.mts#Ontology
-interface Ontology {
-  readonly grammar: Grammar;
-  readonly recordSchema: JsonSchema;
-  readonly records: readonly LoadedRecord[];
-}
-
 ### build/index.d.mts#OntologyReadError
 export declare class OntologyReadError extends Error {
   readonly path: string;
   constructor(path: string, message: string);
-}
-
-### build/index.d.mts#Problem
-interface Problem {
-  readonly path: string;
-  readonly message: string;
 }
 
 ### build/index.d.mts#PublicRepository
@@ -365,47 +273,8 @@ export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
 ### build/index.d.mts#REPOSITORY_PAGES
 export declare const REPOSITORY_PAGES = 5;
 
-### build/index.d.mts#RelationKindDef
-interface RelationKindDef {
-  readonly name: string;
-  readonly parent?: string;
-  readonly description: string;
-  readonly from: readonly string[];
-  readonly to: readonly string[];
-  readonly qualifiers?: JsonSchema;
-  readonly symmetric?: boolean;
-  readonly transitive?: boolean;
-  readonly abstract?: boolean;
-  readonly key?: readonly string[];
-}
-
-### build/index.d.mts#SIZES
-export declare const SIZES: readonly Size[];
-
-### build/index.d.mts#Size
-type Size = "XS" | "S" | "M" | "L" | "XL";
-
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
-
-### build/index.d.mts#TargetAttrs
-type TargetAttrs = {
-  readonly title: string;
-  readonly gap: Gap;
-  readonly home: string;
-  readonly area?: string;
-  readonly size: Size;
-  readonly claimable: boolean;
-  readonly acceptance: Acceptance;
-  readonly why: string;
-  readonly after?: readonly string[];
-};
-
-### build/index.d.mts#TargetRecord
-interface TargetRecord extends EntityRecord {
-  readonly kind: "target";
-  readonly attrs: TargetAttrs;
-}
 
 ### build/index.d.mts#USAGE
 export declare const USAGE: string;
@@ -436,9 +305,6 @@ export declare function claimEnd(claimedAt: number): string;
 
 ### build/index.d.mts#claimTimeOf
 export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
-
-### build/index.d.mts#compareTargets
-export declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
 
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
@@ -544,11 +410,162 @@ export declare function repositoryPageUrls(): readonly string[];
 ### build/index.d.mts#runCli
 export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
 
-### build/index.d.mts#targetId
-export declare function targetId(gap: Gap, subject: string): string;
-
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
 
-### build/index.d.mts#targetsOf
-export declare function targetsOf(ontology: Ontology): readonly TargetRecord[];
+### build/targets.chunk.d.mts#Acceptance
+interface Acceptance {
+  readonly text: string;
+  readonly checks: readonly string[];
+}
+
+### build/targets.chunk.d.mts#Edge
+interface Edge {
+  readonly from: string;
+  readonly type: string;
+  readonly to: string;
+  readonly qualifiers: Readonly<Record<string, unknown>>;
+  readonly envelope: Envelope;
+}
+
+### build/targets.chunk.d.mts#EdgeRecord
+interface EdgeRecord {
+  readonly type: string;
+  readonly to: string;
+  readonly qualifiers?: Readonly<Record<string, unknown>>;
+  readonly envelope?: Envelope;
+}
+
+### build/targets.chunk.d.mts#EntityRecord
+interface EntityRecord {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Readonly<Record<string, unknown>>;
+  readonly envelope?: Envelope;
+  readonly edges?: readonly EdgeRecord[];
+}
+
+### build/targets.chunk.d.mts#Envelope
+interface Envelope {
+  readonly valid_from?: string;
+  readonly valid_to?: string;
+  readonly observed_at?: string;
+  readonly recorded_at?: string;
+  readonly source_ids?: readonly string[];
+  readonly derived?: boolean;
+  readonly confidence?: number;
+  readonly attribution?: string;
+  readonly scope?: "public";
+  readonly superseded_by?: string;
+  readonly retired_from?: string;
+}
+
+### build/targets.chunk.d.mts#FacetDef
+interface FacetDef {
+  readonly name: string;
+  readonly description: string;
+  readonly attributes: JsonSchema;
+}
+
+### build/targets.chunk.d.mts#Gap
+type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+
+### build/targets.chunk.d.mts#Grammar
+interface Grammar {
+  readonly version: string;
+  readonly idPattern: string;
+  readonly namePattern: string;
+  readonly facets: readonly FacetDef[];
+  readonly kinds: readonly KindDef[];
+  readonly relations: readonly RelationKindDef[];
+  readonly $defs: Readonly<Record<string, JsonSchema>>;
+}
+
+### build/targets.chunk.d.mts#JsonSchema
+type JsonSchema = Readonly<Record<string, unknown>>;
+
+### build/targets.chunk.d.mts#KindDef
+interface KindDef {
+  readonly name: string;
+  readonly parent: string | null;
+  readonly mode: KindMode;
+  readonly description: string;
+  readonly facets: readonly string[];
+  readonly attributes: JsonSchema;
+}
+
+### build/targets.chunk.d.mts#KindMode
+type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
+
+### build/targets.chunk.d.mts#LoadedRecord
+interface LoadedRecord {
+  readonly path: string;
+  readonly record: EntityRecord;
+}
+
+### build/targets.chunk.d.mts#MAP_PACKAGE
+declare const MAP_PACKAGE = "@mark1russell7/conventions";
+
+### build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
+declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
+
+### build/targets.chunk.d.mts#Ontology
+interface Ontology {
+  readonly grammar: Grammar;
+  readonly recordSchema: JsonSchema;
+  readonly records: readonly LoadedRecord[];
+}
+
+### build/targets.chunk.d.mts#Problem
+interface Problem {
+  readonly path: string;
+  readonly message: string;
+}
+
+### build/targets.chunk.d.mts#RelationKindDef
+interface RelationKindDef {
+  readonly name: string;
+  readonly parent?: string;
+  readonly description: string;
+  readonly from: readonly string[];
+  readonly to: readonly string[];
+  readonly qualifiers?: JsonSchema;
+  readonly symmetric?: boolean;
+  readonly transitive?: boolean;
+  readonly abstract?: boolean;
+  readonly key?: readonly string[];
+}
+
+### build/targets.chunk.d.mts#SIZES
+declare const SIZES: readonly Size[];
+
+### build/targets.chunk.d.mts#Size
+type Size = "XS" | "S" | "M" | "L" | "XL";
+
+### build/targets.chunk.d.mts#TargetAttrs
+type TargetAttrs = {
+  readonly title: string;
+  readonly gap: Gap;
+  readonly home: string;
+  readonly area?: string;
+  readonly size: Size;
+  readonly claimable: boolean;
+  readonly acceptance: Acceptance;
+  readonly why: string;
+  readonly after?: readonly string[];
+};
+
+### build/targets.chunk.d.mts#TargetRecord
+interface TargetRecord extends EntityRecord {
+  readonly kind: "target";
+  readonly attrs: TargetAttrs;
+}
+
+### build/targets.chunk.d.mts#compareTargets
+declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
+
+### build/targets.chunk.d.mts#targetId
+declare function targetId(gap: Gap, subject: string): string;
+
+### build/targets.chunk.d.mts#targetsOf
+declare function targetsOf(ontology: Ontology): readonly TargetRecord[];

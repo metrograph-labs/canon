@@ -1,15 +1,15 @@
 /**
- * The model of the home page: the records of the ontology, the graph of the map of homes, the details of a record and
- * the target board. It uses no API of a browser, so the tests read the real records with Node.js.
+ * The model of the home page. It has the records, the graph of the map of homes, the details of a record and the
+ * target board. It uses no API of a browser, so the tests read the real records with Node.js.
  *
- * - The graph is a tree of nested boxes: each repository holds the areas that it is the home of, and each area holds
- *   the packages that cover it. An area with no home repository goes in the box "No home yet".
+ * - The graph is a tree of nested boxes. Each repository holds the areas of its home. Each area holds the packages
+ *   that cover it. An area with no home repository goes in the box "No home yet".
  * - The details of a record give each relation of the record, in both directions, and the targets about it.
  * - The board gives the targets in the order of the target query, with filters and counts.
  */
-import type { EntityRecord, Gap, Size, TargetRecord } from "@canon/ontology";
+import type { EntityRecord, Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology";
 // The root of the package reads files with node:fs. The module of the target query uses no API of Node.js.
-import { compareTargets, ONTOLOGY_REPOSITORY, SIZES } from "@canon/ontology/src/targets.ts";
+import { compareTargets, ONTOLOGY_REPOSITORY, SIZES } from "@mark1russell7/canon-ontology/targets";
 import type { LayoutInput, NodeSpec } from "ireko";
 
 /** The kinds of the records that the page shows. */
@@ -47,7 +47,7 @@ function textOf(record: EntityRecord | undefined, field: string): string | undef
   return typeof value === "string" && value !== "" ? value : undefined;
 }
 
-/** This function gives the short name of a record for a box or a link: the name without its scope, or the last part of the id. */
+/** This function gives the short name of a record for a box or a link. It is the name without its scope, or the end of the id. */
 export function shortName(canon: Canon, id: string): string {
   const record = canon.byId.get(id);
   if (record?.kind === "package") return (textOf(record, "name") ?? id).replace(/^@[^/]+\//, "");
@@ -160,7 +160,7 @@ export function detailOf(canon: Canon, id: string): Detail | undefined {
   return { id, kind: record.kind, title: titleOf(canon, id), facts, relations };
 }
 
-/** This function gives the ids of the boxes of the graph that relate to a record: the record and each record at the other end of a relation. */
+/** This function gives the ids of the boxes that relate to a record. They are the record and each record at the other end of a relation. */
 export function relatedBoxes(canon: Canon, id: string, boxes: ReadonlySet<string>): string[] {
   const detail = detailOf(canon, id);
   if (!detail) return [];

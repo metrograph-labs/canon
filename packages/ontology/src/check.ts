@@ -8,7 +8,7 @@ import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./t
 /** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
 function makeAjv(): Ajv2020 {
   const ajv = new Ajv2020({ allErrors: true, strict: true, strictTypes: false, logger: false });
-  formats.default(ajv);
+  formats["default"](ajv);
   return ajv;
 }
 
