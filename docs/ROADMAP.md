@@ -41,7 +41,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C17 | The choice of the ontology engine | waiting | core | | The maintainer decides which engine of ontologies becomes the public core of canon. |
-| C18 | The data on the ontology engine | open | core | C17, C3 | The data of v0 loads into the engine with no loss. |
+| C29 | The general ontology engine | open | core | C17 | The general engine of the ontology moves to the package `@mark1russell7/ontology` in the public repository `metrograph-labs/ontology`. |
+| C18 | The data on the ontology engine | open | core | C17, C3, C29 | The data of v0 loads into the engine with no loss. `@mark1russell7/canon-ontology` then keeps only the kinds of canon, as an add-on of the engine. |
 | C19 | A trace for each agent run | open | harness | C10 | Each run of an agent gives an OpenTelemetry trace. The site shows each run with its time and its result. |
 | C20 | The test gates of each contribution | open | harness | C8 | Mutation scores, property tests and speed gates become necessary checks before a merge. |
 | C21 | Safe local agent runs | open | harness | C10 | The parts of the agent harness and the memory limits of each local run are records. |
