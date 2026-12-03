@@ -49,7 +49,7 @@ async function connect(options: Partial<CanonToolOptions> = {}): Promise<Client>
   return client;
 }
 
-/** This function calls a tool and gives its structured answer. A tool error fails the test. */
+/** This function starts a tool and gives its structured answer. A tool error fails the test. */
 async function call(client: Client, name: string, args: Record<string, unknown> = {}): Promise<Record<string, unknown>> {
   const result = await client.callTool({ name, arguments: args });
   expect(result.isError, JSON.stringify(result.content)).not.toBe(true);

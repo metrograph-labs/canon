@@ -43,8 +43,8 @@ export interface ProblemRead {
 }
 
 /**
- * This function gives the id of the live problem with the id `name`, or of the live problem whose formal statement has
- * the Lean key of `name`. It gives `undefined` when no live problem has the name. A page can use it with no Node.js.
+ * This function gives the id of a live problem. The problem has the id `name`, or its formal statement has the Lean key
+ * of `name`. The function gives `undefined` when no live problem has the name. A page can use it with no Node.js.
  */
 export function problemIdOf(records: Iterable<EntityRecord>, name: string): string | undefined {
   const id = name.trim();
