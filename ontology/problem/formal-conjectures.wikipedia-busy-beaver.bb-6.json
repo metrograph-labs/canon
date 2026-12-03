@@ -6,7 +6,7 @@
     "statement": "The exact value of BB(6)",
     "field": "mathematical logic",
     "status": "open",
-    "formal": "BB_6",
+    "formal": "BusyBeaver.BB_6",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/BusyBeaver.lean",
     "computation": "enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5)",
     "certificate": "witness",

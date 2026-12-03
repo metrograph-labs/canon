@@ -1,4 +1,4 @@
-// The tests of the five tools, through a client of the MCP SDK on an in-memory transport, over the clone of this
+// The tests of the six tools, through a client of the MCP SDK on an in-memory transport, over the clone of this
 // repository.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -57,10 +57,10 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
 }
 
 describe("the MCP server of canon", () => {
-  it("gives the five tools, and the version of package.json", async () => {
+  it("gives the six tools, and the version of package.json", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["check", "claim", "get_target", "list_targets", "rules"]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["check", "claim", "get_problem", "get_target", "list_targets", "rules"]);
     const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(VERSION).toBe(manifest.version);
     expect(client.getServerVersion()).toMatchObject({ name: "canon", version: VERSION });
@@ -89,6 +89,28 @@ describe("the MCP server of canon", () => {
     expect(String(target["record"])).toMatch(/^ontology\/target\/.+\.json$/);
     const missing = await client.callTool({ name: "get_target", arguments: { id: "target.none" } });
     expect(missing.isError).toBe(true);
+  });
+
+  // An agent of a proof board knows only the Lean name of its statement (roadmap C12)
+  it("gives a problem by the Lean name of a proof board, with the results about it and its target", async () => {
+    const client = await connect();
+    const { problem, results, target, note } = (await call(client, "get_problem", { id: "Erdos242.erdos_242" })) as {
+      problem: Record<string, unknown>;
+      results: { id: string; full: boolean; about: string[]; commit: string }[];
+      target?: { id: string };
+      note: string;
+    };
+    const id = "problem.formal-conjectures.erdos-problems-242.erdos-242";
+    expect(problem).toMatchObject({ id, formal: "Erdos242.erdos_242", status: "open", scope: "n ≥ 3", page: `https://metrograph-labs.github.io/canon/#${id}` });
+    expect(results.map((result) => result.id)).toContain("result.mark1russell7.algebra.erdos-straus-ledger-840-10000000");
+    expect(results.every((result) => !result.full && result.commit.length === 40 && result.about.length > 0)).toBe(true);
+    expect(target?.id).toBe("target.compute-problem.formal-conjectures.erdos-problems-242.erdos-242");
+    expect(note).toMatch(/not a proof/);
+    const quoted = (await call(client, "get_problem", { id: "Kourovka.20.51.kourovka_20_51" })) as { problem: { formal: string } };
+    expect(quoted.problem.formal).toBe("Kourovka.«20.51».kourovka_20_51");
+    const short = await client.callTool({ name: "get_problem", arguments: { id: "erdos_242" } });
+    expect(short.isError).toBe(true);
+    expect(JSON.stringify(short.content)).toContain("full name with its namespaces");
   });
 
   it("writes /claim on the open issue of the target, and /unclaim with release", async () => {

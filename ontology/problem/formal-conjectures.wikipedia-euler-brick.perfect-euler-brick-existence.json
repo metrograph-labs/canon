@@ -6,7 +6,7 @@
     "statement": "A perfect cuboid (integer edges, face diagonals and space diagonal) exists",
     "field": "number theory",
     "status": "open",
-    "formal": "perfect_euler_brick_existence",
+    "formal": "EulerBrick.perfect_euler_brick_existence",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/EulerBrick.lean",
     "computation": "counterexample/witness search over Euler bricks. The certificate: witness: (a, b, c), trivial check; ledger of edge ranges",
     "certificate": "witness",

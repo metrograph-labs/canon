@@ -6,7 +6,7 @@
     "statement": "Some m coprime to 6 makes every 2^k 3^l m + 1 composite",
     "field": "combinatorics",
     "status": "open",
-    "formal": "erdos_203",
+    "formal": "Erdos203.erdos_203",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/ErdosProblems/203.lean",
     "computation": "search for a covering system of congruences for the two-parameter family. The certificate: witness: the covering (moduli and residues) and m by CRT, cheap to check",
     "certificate": "witness",

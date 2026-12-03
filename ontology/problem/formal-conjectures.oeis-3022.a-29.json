@@ -6,7 +6,7 @@
     "statement": "The length of an optimal Golomb ruler with 29 marks",
     "field": "combinatorics",
     "status": "open",
-    "formal": "a_29",
+    "formal": "OeisA3022.a_29",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/3022.lean",
     "computation": "exhaustive branch-and-bound search (OGR); the upper bound side only needs a ruler. The certificate: upper bound: a ruler (all differences distinct, trivial check); optimality: a ledger of search stubs with hashes",
     "certificate": "witness",

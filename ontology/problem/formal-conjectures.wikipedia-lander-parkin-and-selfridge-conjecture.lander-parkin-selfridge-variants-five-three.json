@@ -6,7 +6,7 @@
     "statement": "No three fifth powers sum to a fifth power",
     "field": "number theory",
     "status": "open",
-    "formal": "lander_parkin_selfridge.variants.five_three",
+    "formal": "LanderParkinSelfridge.lander_parkin_selfridge.variants.five_three",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/LanderParkinAndSelfridgeConjecture.lean",
     "computation": "search for x1^5+x2^5+x3^5 = y^5. The certificate: witness: four integers; ledger of the y bound",
     "certificate": "witness",

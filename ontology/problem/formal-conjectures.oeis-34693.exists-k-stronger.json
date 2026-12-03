@@ -6,7 +6,7 @@
     "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
     "field": "number theory",
     "status": "open",
-    "formal": "exists_k_stronger",
+    "formal": "OeisA34693.exists_k_stronger",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/34693.lean",
     "computation": "finite check to N. The certificate: ledger; each n has a witness k (a prime test re-checks it)",
     "certificate": "ledger",

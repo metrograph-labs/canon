@@ -6,7 +6,7 @@
     "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
     "field": "number theory",
     "status": "open",
-    "formal": "erdos_242",
+    "formal": "Erdos242.erdos_242",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/ErdosProblems/242.lean",
     "computation": "extend the finite check beyond the known bound (about 1e17) for the residue classes not covered by identities. The certificate: ledger of the uncovered residue classes with an explicit (x, y, z) for each n; each triple is checked with exact rationals",
     "scope": {

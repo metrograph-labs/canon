@@ -1,16 +1,20 @@
-// The five tools of the MCP server: list_targets, get_target, claim, rules and check. Each tool reads the clone of
-// canon at each call, so a pull of the clone shows at once.
+// The six tools of the MCP server: list_targets, get_target, get_problem, claim, rules and check. Each tool reads the
+// clone of canon at each call, so a pull of the clone shows at once.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   checkOntology,
+  findProblem,
   type Gap,
   type IssueApi,
   ONTOLOGY_REPOSITORY,
   pathOfId,
   readOntology,
+  scopeOf,
+  scopeText,
   SIZES,
   type Size,
+  targetId,
   type TargetRecord,
   targetOfIssue,
   targetsOf,
@@ -60,6 +64,9 @@ const READS: Effects = { reads: ["filesystem"], writes: [] };
 
 /** The effects of `claim`: it writes a comment on an issue of GitHub. */
 const CLAIMS: Effects = { reads: ["filesystem", "network"], writes: ["network"], destructive: false, idempotent: false };
+
+/** The page of the site that shows one record: the address ends with the id of the record. */
+const RECORD_PAGE = "https://metrograph-labs.github.io/canon/#";
 
 /** The longest time of a claim: 60 seconds. */
 const CLAIM_TIME_MS = 60_000;
@@ -137,10 +144,11 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 }
 
 /**
- * This function makes the five tools over one clone of canon:
+ * This function makes the six tools over one clone of canon:
  *
  * - `list_targets` gives the targets of the target query, with filters.
  * - `get_target` gives one target with its acceptance, its reason and the targets that come first.
+ * - `get_problem` gives one problem by its id or the Lean name of its statement, with the results about it.
  * - `claim` writes the comment `/claim` or `/unclaim` on the issue of a target.
  * - `rules` gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it.
  * - `check` gives each problem of the records of the clone.
@@ -212,6 +220,86 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
           record: pathOfId(target.id),
           pull_request_line: `Target: ${target.id}`,
         },
+      };
+    },
+  );
+  const getProblem = tool(
+    "get_problem",
+    {
+      title: "Get a problem",
+      description:
+        "This tool gives one problem of canon by its id, or by the full Lean name of its statement as a proof board gives it, for example Erdos242.erdos_242. It gives the verified computations about the problem and the target to compute more.",
+      input: { id: z.string().min(1).describe("the id of the problem, or the full Lean name of its statement, with or without the quotes « »") },
+      output: {
+        problem: z.object({
+          id: z.string(),
+          title: z.string(),
+          status: z.string(),
+          formal: z.string().describe("the full Lean name of the statement, or an empty text"),
+          reference: z.string(),
+          computation: z.string().describe("the computation that helps, and the kind of its certificate"),
+          scope: z.string().describe("the values of the statement"),
+          record: z.string(),
+          page: z.string(),
+        }),
+        results: z.array(
+          z.object({
+            id: z.string(),
+            summary: z.string(),
+            scope: z.string().describe("the values that the result settles"),
+            full: z.boolean().describe("true when the result settles all of the values of the statement"),
+            about: z.array(z.string()).describe("the other records of the result, for example the function of the computation"),
+            repository: z.string(),
+            commit: z.string(),
+            record: z.string(),
+          }),
+        ),
+        target: targetLine.optional().describe("the target to compute more for the problem, when the target query gives one"),
+        note: z.string(),
+      },
+      effects: READS,
+    },
+    async ({ id }) => {
+      const ontology = readOntology(root);
+      const read = findProblem(ontology, id);
+      if (read === undefined) {
+        throw new Error(`no problem of canon has the id or the Lean name "${id}": give the full name with its namespaces, for example Erdos242.erdos_242`);
+      }
+      const { problem } = read;
+      const text = (value: unknown): string => (typeof value === "string" ? value : "");
+      const records = new Map(ontology.records.map(({ record }) => [record.id, record]));
+      const target = targetsOf(ontology).find((candidate) => candidate.id === targetId("compute-problem", problem.id));
+      const scope = scopeOf(problem);
+      return {
+        problem: {
+          id: problem.id,
+          title: text(problem.attrs["title"]),
+          status: text(problem.attrs["status"]),
+          formal: text(problem.attrs["formal"]),
+          reference: text(problem.attrs["reference"]),
+          computation: text(problem.attrs["computation"]),
+          scope: scope === undefined ? "" : scopeText(scope),
+          record: read.path,
+          page: `${RECORD_PAGE}${encodeURIComponent(problem.id)}`,
+        },
+        results: read.results.map((result) => {
+          const attrs = records.get(result.id)?.attrs ?? {};
+          return {
+            id: result.id,
+            summary: text(attrs["summary"]),
+            scope: result.scope,
+            full: result.full,
+            about: [...result.about],
+            repository: text(attrs["repository"]),
+            commit: text(attrs["commit"]),
+            record: result.path,
+          };
+        }),
+        ...(target === undefined ? {} : { target: lineOf(target) }),
+        note:
+          read.results.length === 0
+            ? "canon has no result about the problem yet."
+            : "Each result is a computation, not a proof. The workflow Verify of canon runs it again and compares the hash of its output. A result with full false settles only the values of its scope.",
       };
     },
   );
@@ -309,5 +397,5 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       };
     },
   );
-  return [listTargets, getTarget, claim, rules, check];
+  return [listTargets, getTarget, getProblem, claim, rules, check];
 }

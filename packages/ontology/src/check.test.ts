@@ -150,4 +150,19 @@ describe("checkOntology and the scopes of the results", () => {
   it("refuses a scope with a modulus and no classes in the grammar", () => {
     expect(problemsOf([problemWith({ ...all, modulus: 4 })]).join(" ")).toMatch(/oneOf|one of residues and except/);
   });
+
+  // Four records had the short name `conjecture`, and a tool cannot find a problem by such a name (roadmap C12)
+  it("refuses two live problems with one formal name, also when one name has the quotes of Lean", () => {
+    const named = (name: string, formal: string, envelope?: Envelope): EntityRecord => ({
+      id: `problem.acme.${name}`,
+      kind: "problem",
+      attrs: { title: name, statement: "A statement.", status: "open", formal },
+      ...(envelope === undefined ? {} : { envelope }),
+    });
+    expect(problemsOf([named("a", "OeisA4290.conjecture"), named("b", "OeisA2426.conjecture")])).toEqual([]);
+    expect(problemsOf([named("a", "Kourovka.«20.51».k"), named("b", "Kourovka.20.51.k")])).toEqual([
+      `${pathOfId("problem.acme.b")}: The formal name Kourovka.20.51.k is also the formal name of problem.acme.a. Give the full name, with its namespaces.`,
+    ]);
+    expect(problemsOf([named("a", "conjecture", { superseded_by: "problem.acme.b" }), named("b", "conjecture")])).toEqual([]);
+  });
 });

@@ -6,7 +6,7 @@
     "statement": "Iterating \"concatenate the prime factors\" from any n >= 2 reaches a prime (HP(49) is the smallest open case)",
     "field": "number theory",
     "status": "open",
-    "formal": "home_prime_conjecture",
+    "formal": "OeisA37274.home_prime_conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/37274.lean",
     "computation": "continue the trajectory of 49 (and 77, 80, ...) by factoring the next term. The certificate: witness: each factorization step is checked by multiplication and primality certificates",
     "certificate": "witness",

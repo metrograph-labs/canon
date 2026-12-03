@@ -3,6 +3,7 @@ import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.
 import formats from "ajv-formats";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
+import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 
@@ -129,6 +130,22 @@ function checkScopes(ontology: Ontology, problems: Problem[]): void {
   }
 }
 
+/**
+ * This function examines the formal names (roadmap C12). Two live problems cannot have one Lean key, because a tool
+ * finds a problem by its formal name. A short name, for example `conjecture`, names many statements.
+ */
+function checkFormalNames(ontology: Ontology, problems: Problem[]): void {
+  const first = new Map<string, string>();
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "problem" || !isLive(record)) continue;
+    const key = formalKeyOf(record);
+    if (key === undefined) continue;
+    const earlier = first.get(key);
+    if (earlier === undefined) first.set(key, record.id);
+    else problems.push({ path, message: `The formal name ${key} is also the formal name of ${earlier}. Give the full name, with its namespaces.` });
+  }
+}
+
 function keyOf(edge: Edge, key: readonly string[]): string {
   return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
 }
@@ -207,5 +224,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
     else facts.set(fact, edge.from);
   }
   checkScopes(ontology, problems);
+  checkFormalNames(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

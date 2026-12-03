@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@mark1russell7/canon-mcp?color=2346c4&label=npm)](https://www.npmjs.com/package/@mark1russell7/canon-mcp)
 
-This package is the server of the Model Context Protocol (MCP) of [canon](https://github.com/metrograph-labs/canon). It gives the targets, the claims, the rules and the check of the records as tools for an agent.
+This package is the server of the Model Context Protocol (MCP) of [canon](https://github.com/metrograph-labs/canon). It gives the targets, the problems, the claims, the rules and the check of the records as tools for an agent.
 
 Each tool reads a clone of canon. Pull the clone to get the new targets.
 
@@ -42,6 +42,7 @@ The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` 
 | --- | --- |
 | `list_targets` | It gives the targets, the claimable targets first. Filters: `claimable`, `gap`, `home`, `area`, `max_size` and `limit`. |
 | `get_target` | It gives one target: the acceptance, the reason, the targets that come first, the partial results and the line of the pull request. |
+| `get_problem` | It gives one problem by its id or by the full Lean name of its statement, for example `Erdos242.erdos_242`. It also gives the verified computations about the problem and the target to compute more. |
 | `claim` | It writes `/claim` on the issue of a target, or `/unclaim` with `release`. The bot of the repository answers on the issue. |
 | `rules` | It gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it. |
 | `check` | It checks each record of the clone against the grammar. Use it after you change a record. |

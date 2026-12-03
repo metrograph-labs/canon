@@ -6,7 +6,7 @@
     "statement": "Every integer not 4 or 5 mod 9 is a sum of three integer cubes",
     "field": "number theory",
     "status": "open",
-    "formal": "isSumOfThreeCubes_iff_mod_9",
+    "formal": "SumOfThreeCubes.isSumOfThreeCubes_iff_mod_9",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/SumOfThreeCubes.lean",
     "computation": "search for representations of the open n < 1000 (114, 390, 627, 633, 732, 921, 975). The certificate: witness: (x, y, z) with x^3+y^3+z^3 = n, trivial check",
     "certificate": "witness",

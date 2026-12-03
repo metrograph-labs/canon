@@ -344,7 +344,7 @@
           },
           "formal": {
             "type": "string",
-            "description": "The name of a formal statement of the problem, for example a Lean theorem name."
+            "description": "The full name of a formal statement of the problem, with its namespaces, for example the Lean theorem name `Erdos242.erdos_242`. The tools find a problem by this name."
           },
           "reference": {
             "type": "string",

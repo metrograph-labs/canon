@@ -6,7 +6,7 @@
     "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
     "field": "number theory",
     "status": "open",
-    "formal": "conjecture",
+    "formal": "OeisA69923.conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/69923.lean",
     "computation": "extend the finite check beyond n = 250. The certificate: witness for each n: the prime found plus a primality certificate (Pocklington/ECPP); a counterexample needs proofs of compositeness for every integer in the window (cheap: a factor each)",
     "certificate": "witness",
