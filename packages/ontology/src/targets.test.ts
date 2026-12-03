@@ -141,6 +141,36 @@ describe("targetsOf", () => {
     expect(targets.get("target.compute-problem.acme.mean-bound")?.attrs).toMatchObject({ home: "acme/rigor", claimable: true });
   });
 
+  it("puts a problem after the first package of each area with a planned home, in any order of its needs", () => {
+    const solvers: readonly EntityRecord[] = [
+      areaOf("solvers"),
+      repository("client", true, [{ type: "home-of", to: "area.solvers", qualifiers: { state: "planned" } }]),
+      {
+        id: "package.npm.acme.sat",
+        kind: "package",
+        attrs: { name: "@acme/sat", registry: "npm", purl: "pkg:npm/%40acme/sat", state: "planned" },
+        edges: [
+          { type: "covers", to: "area.solvers" },
+          { type: "part-of", to: "repository.acme.client" },
+        ],
+      },
+    ];
+    const needs = ["area.statistics", "area.solvers"];
+    for (const order of [needs, [...needs].reverse()]) {
+      const problem: EntityRecord = {
+        id: "problem.acme.cover",
+        kind: "problem",
+        attrs: { title: "a cover", statement: "Find a cover.", status: "open", computation: "a SAT search" },
+        edges: order.map((to) => ({ type: "needs", to })),
+      };
+      const ontology = ontologyOf([...records, ...solvers, problem]);
+      expect(checkOntology(ontology)).toEqual([]);
+      const list = byId(targetsOf(ontology));
+      expect(list.get("target.compute-problem.acme.cover")?.attrs).toMatchObject({ claimable: false, after: ["target.first-package.solvers"] });
+      expect(list.get("target.first-package.solvers")?.attrs.gap).toBe("first-package");
+    }
+  });
+
   it("gives a first-release target for a package that npm does not have", () => {
     const unpublished = records.map((record) => (record.kind === "package" ? { ...record, attrs: { ...record.attrs, state: "unpublished" } } : record));
     expect(byId(targetsOf(ontologyOf(unpublished))).get("target.first-release.npm.acme.stats")?.attrs.claimable).toBe(false);

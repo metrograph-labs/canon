@@ -317,7 +317,7 @@ function firstPackageAndRepository(graph: Graph): Draft[] {
         acceptance: { text: `The public repository ${slug} exists.`, checks: ["The next import of the map gives `exists: true` for the repository."] },
         why: `${slug} is the home of ${area}, but it does not exist. Only the maintainer makes a repository.`,
       });
-    } else if (edge.qualifiers["state"] === "planned" && graph.in(edge.to, "covers").length === 0) {
+    } else if (edge.qualifiers["state"] === "planned" && graph.in(edge.to, "covers").every((cover) => graph.byId.get(cover.from)?.attrs["state"] === "planned")) {
       drafts.push({
         subject: edge.to,
         gap: "first-package",
@@ -374,16 +374,26 @@ function computeProblem(graph: Graph): Draft[] {
     const needs = graph.out(id, "needs").map((edge) => edge.to);
     const after: string[] = [];
     let place: { readonly repository: string; readonly state: string } | undefined;
+    // Each needed area counts, not only the first: a problem that needs a solver waits for the solver package too.
+    let live = true;
     for (const need of needs) {
       if (kindOfId(need) === "area") {
         const home = graph.homeOf(need);
-        if (home === undefined) after.push(targetId("find-home", need));
-        else place ??= home;
+        if (home === undefined) {
+          after.push(targetId("find-home", need));
+          live = false;
+          continue;
+        }
+        place ??= home;
+        if (home.state !== "published" && home.state !== "unpublished") {
+          live = false;
+          if (home.state === "planned") after.push(targetId("first-package", need));
+        }
       } else if (graph.byId.get(need)?.attrs["state"] === "planned") {
         after.push(targetId("build-function", need));
       }
     }
-    const ready = place !== undefined && (place.state === "published" || place.state === "unpublished");
+    const ready = place !== undefined && live;
     const title = graph.text(id, "title");
     const certificate = graph.text(id, "certificate") || "witness";
     const { size = "M", acceptance } = workOf(record);

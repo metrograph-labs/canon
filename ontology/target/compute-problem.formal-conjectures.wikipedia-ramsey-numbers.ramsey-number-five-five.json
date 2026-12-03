@@ -6,7 +6,7 @@
     "title": "Compute The Ramsey number R(5,5)",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": true,
+    "claimable": false,
     "acceptance": {
       "text": "A function computes SAT search for a 2-colouring of K_43 without monochromatic K_5 (lower bound) or UNSAT proofs (upper bound). The certificate: lower bound: a colouring (cheap check); upper bound: DRAT/LRAT proof checked by cake_lpr (large but mechanical), and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,7 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The Ramsey number R(5,5) is open, and a computation helps: SAT search for a 2-colouring of K_43 without monochromatic K_5 (lower bound) or UNSAT proofs (upper bound). The certificate: lower bound: a colouring (cheap check); upper bound: DRAT/LRAT proof checked by cake_lpr (large but mechanical)"
+    "why": "The Ramsey number R(5,5) is open, and a computation helps: SAT search for a 2-colouring of K_43 without monochromatic K_5 (lower bound) or UNSAT proofs (upper bound). The certificate: lower bound: a colouring (cheap check); upper bound: DRAT/LRAT proof checked by cake_lpr (large but mechanical)",
+    "after": [
+      "target.first-package.external-solvers"
+    ]
   },
   "envelope": {
     "derived": true

@@ -15,7 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Kourovka 20.51: groups of odd order by their class count is open, and a computation helps: search group libraries and constructions for each odd t. The certificate: witness: a group (presentation or permutation generators) plus a class count re-run in GAP"
+    "why": "Kourovka 20.51: groups of odd order by their class count is open, and a computation helps: search group libraries and constructions for each odd t. The certificate: witness: a group (presentation or permutation generators) plus a class count re-run in GAP",
+    "after": [
+      "target.first-package.external-solvers"
+    ]
   },
   "envelope": {
     "derived": true

@@ -6,7 +6,7 @@
     "title": "Compute Graph conjecture 84 of Written on the Wall II",
     "home": "mark1russell7/algebra",
     "size": "S",
-    "claimable": true,
+    "claimable": false,
     "acceptance": {
       "text": "A function computes exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n), and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,7 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Graph conjecture 84 of Written on the Wall II is open, and a computation helps: exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n)"
+    "why": "Graph conjecture 84 of Written on the Wall II is open, and a computation helps: exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n)",
+    "after": [
+      "target.first-package.external-solvers"
+    ]
   },
   "envelope": {
     "derived": true

@@ -15,7 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Graph conjecture 189 of Written on the Wall II is open, and a computation helps: exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n"
+    "why": "Graph conjecture 189 of Written on the Wall II is open, and a computation helps: exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n",
+    "after": [
+      "target.first-package.external-solvers"
+    ]
   },
   "envelope": {
     "derived": true

@@ -29,6 +29,10 @@
     {
       "type": "needs",
       "to": "area.external-solvers"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
     }
   ]
 }

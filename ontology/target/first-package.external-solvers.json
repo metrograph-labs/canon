@@ -1,0 +1,28 @@
+{
+  "id": "target.first-package.external-solvers",
+  "kind": "target",
+  "attrs": {
+    "gap": "first-package",
+    "title": "Make the first package of External math solvers in mark1russell7/client",
+    "home": "mark1russell7/client",
+    "area": "area.external-solvers",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "mark1russell7/client has a package for External math solvers.",
+      "checks": [
+        "The next import of the map gives a package that covers the area."
+      ]
+    },
+    "why": "mark1russell7/client is the planned home of External math solvers, and no package covers it. A new package needs the maintainer."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.external-solvers"
+    }
+  ]
+}

@@ -15,7 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Equation 677 and Equation 255 in finite magmas is open, and a computation helps: counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide"
+    "why": "Equation 677 and Equation 255 in finite magmas is open, and a computation helps: counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide",
+    "after": [
+      "target.first-package.external-solvers"
+    ]
   },
   "envelope": {
     "derived": true
