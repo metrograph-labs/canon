@@ -28,13 +28,13 @@ This file is the plan of canon. The Status page of the site reads it.
 | C48 | The board links to canon | open | agents | C12 | The step 0 of the board names canon as a place for earlier work on a statement. This needs a pull request to the repository of the board. It starts when 10 statements of the board have a result of canon. |
 | C49 | The site follows a change of the link in an open tab | open | agents | C12 | A second link of canon in the same tab changes the address, but the page keeps the old record. The page reads the address only when it loads. |
 | C13 | All public repositories in the ontology | done | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
-| C26 | The import on a schedule | done | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
+| C26 | The import on a schedule | done | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and C44 opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | done | core | C3 | The notes of the map of homes name no internal item id. The import keeps each text of the map, and a data test refuses an id in a record. |
 | C30 | The cloned code with a home as targets | done | core | C10, C13 | A person read six groups of the clone report that have a home. Eleven records of true copies give eleven move-copy targets, and eight of them are claimable. A move to a planned home waits for the first package of the home. |
 | C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
 | C43 | The other cloned code with a home | open | core | C30 | A person reads three more groups of the clone report: the AI review scripts, the glob of the bundles action and `layersOf` of the Vex pilots. |
-| C44 | The checks of the import pull request start with no person | open | core | C26 | The import opens the pull request of its branch, and its checks start. Then the import of each day gets to `main` with no person. |
+| C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
 
 ## Math
 

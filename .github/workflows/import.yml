@@ -1,8 +1,13 @@
-# The import on a schedule (C26 of docs/ROADMAP.md). Each day the job reads the map of homes, the public repositories
-# of GitHub, npm and the duplication atlas. Each request goes at the pace of its host (politeFetch, polite-crawler/api).
-# When the records or the targets change, the job puts them on the branch import/run-<run id>, and the summary gives the
-# command that opens its pull request. A person opens the pull request, because GitHub starts no check of a pull
-# request that the token of a workflow opens. The job then deletes each older import branch with no open pull request.
+# The import on a schedule (C26 and C44 of docs/ROADMAP.md). Each day the job import reads the map of homes, the public
+# repositories of GitHub, npm and the duplication atlas. Each request goes at the pace of its host (politeFetch,
+# polite-crawler/api). When the records or the targets change, the job gives them to the job open as a patch.
+#
+# The job open runs no code of the repository. It applies the patch only in the folder ontology, and it pushes the
+# branch import/run-<run id> with the token of the version App (scripts/release/version-app-setup.ts). GitHub starts
+# the checks of a pull request that an App opens, so no person opens the pull request or approves its runs. The pull
+# request gets auto-merge, so it merges when the necessary checks of main pass. Each run reads all live facts again,
+# so the new pull request replaces each older open import. With no App variable, the job pushes the branch with the
+# token of the workflow, and the summary gives the command that opens its pull request.
 # A person starts a run with: gh workflow run import.yml -R metrograph-labs/canon
 name: Import
 
@@ -27,11 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     # The read of the test gates of each home (C20) asks for each workflow file and package file, at the pace of its host.
     timeout-minutes: 45
+    # This job runs the code of the repository, so it gets only a token that reads
     permissions:
-      # The job pushes the branch of the new records, and deletes the older import branches
-      contents: write
-      # The job reads the open pull requests of the import branches
-      pull-requests: read
+      contents: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -51,39 +56,114 @@ jobs:
           node packages/ontology/src/main.ts targets --write
           node packages/ontology/src/main.ts check
           node packages/ontology/src/main.ts targets --check
-      - name: Put the new records on a branch
-        env:
-          GH_TOKEN: ${{ github.token }}
+      # The patch has no renames, so each path of the patch is a full path
+      - name: Write the change of the records as a patch
+        id: patch
         run: |
           set -euo pipefail
           if [ -z "$(git status --porcelain -- ontology)" ]; then
-            echo "The records and the targets do not change. The job pushes no branch." >> "$GITHUB_STEP_SUMMARY"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The records and the targets do not change. The job opens no pull request." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          git add ontology
+          git diff --cached --binary --no-renames -- ontology > "$RUNNER_TEMP/import.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "The records change: $(git diff --cached --shortstat -- ontology)." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.patch.outputs.changed == 'true'
+        with:
+          name: import-patch
+          path: ${{ runner.temp }}/import.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  open:
+    needs: import
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # With no App, the job pushes the branch and deletes the older import branches with the token of the workflow
+      contents: write
+      # The job reads the open pull requests of the import branches
+      pull-requests: read
+    steps:
+      # With no owner and no repositories, the token of the App gets only this repository
+      - name: Make the token of the App
+        id: app
+        if: vars.VERSION_PR_APP_ID != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.VERSION_PR_APP_ID }}
+          private-key: ${{ secrets.VERSION_PR_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.import.outputs.changed == 'true'
+        with:
+          name: import-patch
+          path: ${{ runner.temp }}/import
+      - name: Open the pull request of the new records
+        id: open
+        if: needs.import.outputs.changed == 'true'
+        env:
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          patch="$RUNNER_TEMP/import/import.patch"
+          # The job refuses a patch that changes a path outside the folder ontology. Git puts an unusual path in quotes,
+          # so that path also fails.
+          outside=$(git apply --numstat "$patch" | cut -f3 | grep -v '^ontology/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::The patch changes a path outside the folder ontology: $outside"
+            exit 1
+          fi
+          git apply --index "$patch"
           branch="import/run-$GITHUB_RUN_ID"
+          title="The import of the live facts, run $GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -q -c "$branch"
-          git add ontology
-          git commit -q -m "The import of the live facts, run $GITHUB_RUN_ID (C26)"
-          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
-          {
-            echo "The branch \`$branch\` has the new records: $(git diff --shortstat HEAD~1 -- ontology)."
-            echo
-            echo "Open its pull request:"
-            echo
-            echo "    gh pr create -R $GITHUB_REPOSITORY --head $branch --title \"The import of the live facts, run $GITHUB_RUN_ID\" --body \"Roadmap: C26\""
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Delete each older import branch with no open pull request
+          git commit -q -m "$title (C26)"
+          token="${APP_TOKEN:-$WORKFLOW_TOKEN}"
+          git push -q "https://x-access-token:$token@github.com/$GITHUB_REPOSITORY.git" "HEAD:refs/heads/$branch"
+          stat=$(git diff --shortstat HEAD~1)
+          if [ -z "$APP_TOKEN" ]; then
+            {
+              echo "The branch \`$branch\` has the new records:$stat. The repository has no version App, so a person opens the pull request:"
+              echo
+              echo "    gh pr create -R $GITHUB_REPOSITORY --head $branch --title \"$title\" --body \"Roadmap: C26\""
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          body="Roadmap: C26
+
+          The import of run $GITHUB_RUN_ID writes the records of the live facts again:$stat. The version App opened this pull request, so its checks start with no person. It merges when the necessary checks pass (C44)."
+          url=$(GH_TOKEN="$APP_TOKEN" gh pr create -R "$GITHUB_REPOSITORY" --base main --head "$branch" --title "$title" --body "$body")
+          GH_TOKEN="$APP_TOKEN" gh pr merge "$url" -R "$GITHUB_REPOSITORY" --auto --squash
+          echo "opened=$branch" >> "$GITHUB_OUTPUT"
+          echo "The job opened $url with auto-merge:$stat." >> "$GITHUB_STEP_SUMMARY"
+      # An older import with an open pull request stays, unless this run opened the pull request that replaces it
+      - name: Close each older import
         env:
-          GH_TOKEN: ${{ github.token }}
+          APP_TOKEN: ${{ steps.app.outputs.token }}
+          WORKFLOW_TOKEN: ${{ github.token }}
+          OPENED: ${{ steps.open.outputs.opened }}
         run: |
           set -euo pipefail
+          token="${APP_TOKEN:-$WORKFLOW_TOKEN}"
           git ls-remote --heads origin 'import/run-*' | sed 's|.*refs/heads/||' | while read -r name; do
             if [ "$name" = "import/run-$GITHUB_RUN_ID" ]; then continue; fi
-            open=$(gh pr list -R "$GITHUB_REPOSITORY" --head "$name" --state open --json number --jq length)
-            if [ "$open" = "0" ]; then
-              git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" --delete "$name"
-              echo "The job deleted the older branch \`$name\`, which has no open pull request." >> "$GITHUB_STEP_SUMMARY"
+            number=$(GH_TOKEN="$token" gh pr list -R "$GITHUB_REPOSITORY" --head "$name" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$number" ]; then
+              if [ -z "$OPENED" ]; then continue; fi
+              GH_TOKEN="$APP_TOKEN" gh pr close "$number" -R "$GITHUB_REPOSITORY" --comment "The import of run $GITHUB_RUN_ID reads all live facts again, so its pull request replaces this one."
+              echo "The job closed #$number, the older import of \`$name\`." >> "$GITHUB_STEP_SUMMARY"
             fi
+            git push -q "https://x-access-token:$token@github.com/$GITHUB_REPOSITORY.git" --delete "$name"
+            echo "The job deleted the older branch \`$name\`." >> "$GITHUB_STEP_SUMMARY"
           done
