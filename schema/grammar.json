@@ -24,8 +24,7 @@
             "minLength": 1
           },
           "url": {
-            "type": "string",
-            "format": "uri"
+            "$ref": "#/$defs/url"
           },
           "version": {
             "type": "string",
@@ -119,8 +118,7 @@
             "minLength": 1
           },
           "url": {
-            "type": "string",
-            "format": "uri"
+            "$ref": "#/$defs/url"
           },
           "exists": {
             "type": "boolean",
@@ -142,8 +140,7 @@
             "description": "The test gates of the default branch, from public data of GitHub. The import reads them in each home repository.",
             "properties": {
               "read_at": {
-                "type": "string",
-                "format": "date-time",
+                "$ref": "#/$defs/dateTime",
                 "description": "The time of the read that gave these facts. A later read with the same facts keeps this time."
               },
               "branch": {
@@ -228,8 +225,7 @@
             "description": "published: in the registry. unpublished: code in the repository, not in the registry. planned: a name with no code yet."
           },
           "url": {
-            "type": "string",
-            "format": "uri"
+            "$ref": "#/$defs/url"
           },
           "size": {
             "$ref": "#/$defs/size",
@@ -297,6 +293,7 @@
           ]
         },
         "then": {
+          "description": "A planned function has a size and an acceptance.",
           "properties": {
             "size": true,
             "acceptance": true
@@ -347,8 +344,7 @@
             "description": "The full name of a formal statement of the problem, with its namespaces, for example the Lean theorem name `Erdos242.erdos_242`. The tools find a problem by this name."
           },
           "reference": {
-            "type": "string",
-            "format": "uri",
+            "$ref": "#/$defs/url",
             "description": "The page of the problem at its source."
           },
           "computation": {
@@ -915,150 +911,237 @@
       "description": "A command as a program and its arguments. The gate starts it with no shell."
     },
     "testGate": {
-      "type": "object",
-      "additionalProperties": false,
       "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know.",
       "anyOf": [
         {
-          "properties": {
-            "exists": true
-          },
+          "description": "A gate with a read of exists.",
+          "type": "object",
+          "additionalProperties": false,
           "required": [
             "exists"
-          ]
+          ],
+          "properties": {
+            "exists": {
+              "$ref": "#/$defs/testGateExists"
+            },
+            "necessary": {
+              "$ref": "#/$defs/testGateNecessary"
+            },
+            "files": {
+              "$ref": "#/$defs/testGateFiles"
+            },
+            "checks": {
+              "$ref": "#/$defs/testGateChecks"
+            },
+            "missing": {
+              "$ref": "#/$defs/testGateMissing"
+            },
+            "no_read": {
+              "$ref": "#/$defs/testGateNoRead"
+            }
+          }
         },
         {
-          "properties": {
-            "no_read": true
-          },
+          "description": "A gate with the reason why the read cannot tell a fact.",
+          "type": "object",
+          "additionalProperties": false,
           "required": [
             "no_read"
-          ]
+          ],
+          "properties": {
+            "exists": {
+              "$ref": "#/$defs/testGateExists"
+            },
+            "necessary": {
+              "$ref": "#/$defs/testGateNecessary"
+            },
+            "files": {
+              "$ref": "#/$defs/testGateFiles"
+            },
+            "checks": {
+              "$ref": "#/$defs/testGateChecks"
+            },
+            "missing": {
+              "$ref": "#/$defs/testGateMissing"
+            },
+            "no_read": {
+              "$ref": "#/$defs/testGateNoRead"
+            }
+          }
         }
-      ],
-      "properties": {
-        "exists": {
-          "type": "boolean",
-          "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
-        },
-        "necessary": {
-          "type": "boolean",
-          "description": "True when a necessary check of the default branch is a check of the gate."
-        },
-        "files": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "The files that show the parts of the gate."
-        },
-        "checks": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
-        },
-        "missing": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
-          "description": "The parts of the gate that the read does not find."
-        },
-        "no_read": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The reason why the read cannot tell a fact of the gate."
-        }
-      }
+      ]
+    },
+    "testGateExists": {
+      "type": "boolean",
+      "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+    },
+    "testGateNecessary": {
+      "type": "boolean",
+      "description": "True when a necessary check of the default branch is a check of the gate."
+    },
+    "testGateFiles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The files that show the parts of the gate."
+    },
+    "testGateChecks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+    },
+    "testGateMissing": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The parts of the gate that the read does not find."
+    },
+    "testGateNoRead": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The reason why the read cannot tell a fact of the gate."
     },
     "scope": {
-      "type": "object",
-      "required": [
-        "variable",
-        "from"
-      ],
-      "additionalProperties": false,
-      "properties": {
-        "variable": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9]*$",
-          "description": "The name of the integer variable of the statement, for example n."
-        },
-        "from": {
-          "type": "string",
-          "pattern": "^-?(0|[1-9][0-9]*)$",
-          "description": "The least value of the variable, as a decimal text."
-        },
-        "to": {
-          "type": "string",
-          "pattern": "^-?(0|[1-9][0-9]*)$",
-          "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
-        },
-        "modulus": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 1000000,
-          "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
-        },
-        "residues": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 999999
-          },
-          "description": "The classes of the scope: a value is in the scope when its residue modulo the modulus is in this list."
-        },
-        "except": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 999999
-          },
-          "description": "The classes out of the scope: a value is in the scope when its residue modulo the modulus is not in this list."
-        }
-      },
-      "dependentRequired": {
-        "residues": [
-          "modulus"
-        ],
-        "except": [
-          "modulus"
-        ]
-      },
-      "dependentSchemas": {
-        "modulus": {
-          "oneOf": [
-            {
-              "required": [
-                "residues"
-              ],
-              "properties": {
-                "residues": true
-              }
+      "description": "A set of integer values of one variable: the values from from to to, in the classes of the modulus. The check finds an empty scope and a residue that is too large.",
+      "oneOf": [
+        {
+          "description": "A scope of each value from from to to.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variable",
+            "from"
+          ],
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/scopeVariable"
             },
-            {
-              "required": [
-                "except"
-              ],
-              "properties": {
-                "except": true
-              }
+            "from": {
+              "$ref": "#/$defs/scopeFrom"
+            },
+            "to": {
+              "$ref": "#/$defs/scopeTo"
             }
-          ]
+          }
+        },
+        {
+          "description": "A scope of the values in the classes residues of the modulus.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variable",
+            "from",
+            "modulus",
+            "residues"
+          ],
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/scopeVariable"
+            },
+            "from": {
+              "$ref": "#/$defs/scopeFrom"
+            },
+            "to": {
+              "$ref": "#/$defs/scopeTo"
+            },
+            "modulus": {
+              "$ref": "#/$defs/scopeModulus"
+            },
+            "residues": {
+              "$ref": "#/$defs/scopeResidues"
+            }
+          }
+        },
+        {
+          "description": "A scope of the values out of the classes except of the modulus.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "variable",
+            "from",
+            "modulus",
+            "except"
+          ],
+          "properties": {
+            "variable": {
+              "$ref": "#/$defs/scopeVariable"
+            },
+            "from": {
+              "$ref": "#/$defs/scopeFrom"
+            },
+            "to": {
+              "$ref": "#/$defs/scopeTo"
+            },
+            "modulus": {
+              "$ref": "#/$defs/scopeModulus"
+            },
+            "except": {
+              "$ref": "#/$defs/scopeExcept"
+            }
+          }
         }
+      ]
+    },
+    "scopeVariable": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*$",
+      "description": "The name of the integer variable of the statement, for example n."
+    },
+    "scopeFrom": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)$",
+      "description": "The least value of the variable, as a decimal text."
+    },
+    "scopeTo": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)$",
+      "description": "The largest value of the variable, as a decimal text. With no to, the scope has no largest value."
+    },
+    "scopeModulus": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000,
+      "description": "The modulus of the classes of the scope. Each residue is from 0 to the modulus minus 1."
+    },
+    "scopeResidues": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999
       },
-      "description": "A set of integer values of one variable: the values from from to to, in the classes of the modulus. The check finds an empty scope and a residue that is too large."
+      "description": "The classes of the scope: a value is in the scope when its residue modulo the modulus is in this list."
+    },
+    "scopeExcept": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999999
+      },
+      "description": "The classes out of the scope: a value is in the scope when its residue modulo the modulus is not in this list."
+    },
+    "dateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$",
+      "description": "A time of RFC 3339 with an upper-case T and Z, and with no leap second. The pattern makes the rule the same in each reader of the grammar."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+      "description": "The address of a web page: http or https, in the syntax of RFC 3986, with a percent code for each other byte. The pattern is the full rule."
     }
   }
 }

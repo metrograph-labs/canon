@@ -1,12 +1,14 @@
 // The command line of the ontology: check the data, give the targets, and import the map of homes.
-import { dirname } from "node:path";
+import { dirname, join } from "node:path";
 import { HOMES } from "@mark1russell7/conventions";
 import { findUp } from "@mark1russell7/files";
+import { staleGenerated, writeGenerated } from "@mark1russell7/ontology/node";
 import type { Printer } from "@mark1russell7/text/print";
 import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas.ts";
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
+import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
 import { readHomeFacts } from "./facts.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
@@ -30,6 +32,8 @@ Commands:
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
+  engine             Load each record into the ontology engine, and check the files of schema/engine/.
+  engine --write     Write the files that the engine makes from the grammar to schema/engine/.
   import             Read the map of homes and the live facts, and write the records of the map.
   board              Show the changes that make the target board agree with the target query.
   board --apply      Make the changes: open, change and close the issues of the board.
@@ -68,6 +72,27 @@ function check(printer: Printer, ontology: Ontology): number {
   for (const problem of problems) printer.status("fail", `${problem.path}: ${problem.message}`);
   if (problems.length > 0) return 1;
   printer.status("ok", `${String(ontology.records.length)} records agree with the grammar.`);
+  return 0;
+}
+
+/**
+ * This function does the command `engine` (roadmap C18). It loads each record into the ontology engine, and it compares the
+ * files of the engine with a new generation. It gives the exit code: 0 when the engine keeps each value and the files agree.
+ */
+async function engine(printer: Printer, root: string, ontology: Ontology, flags: ReadonlySet<string>): Promise<number> {
+  const registry = engineRegistry(ontology.grammar);
+  const folder = join(root, ENGINE_FOLDER);
+  if (flags.has("--write")) {
+    for (const name of await writeGenerated(registry, folder, ENGINE_GENERATE_OPTIONS)) printer.line(`write ${ENGINE_FOLDER}/${name}`);
+  }
+  const load = loadIntoEngine(registry, ontology.records);
+  for (const problem of load.problems) printer.status("fail", problem);
+  const stale = await staleGenerated(registry, folder, ENGINE_GENERATE_OPTIONS);
+  for (const name of stale) {
+    printer.status("fail", `${ENGINE_FOLDER}/${name} does not agree with the grammar. Start \`pnpm canon engine --write\`, and commit the files.`);
+  }
+  if (load.problems.length > 0 || stale.length > 0) return 1;
+  printer.status("ok", `The engine keeps each value of ${String(load.entities.length)} records and ${String(load.edges.length)} relations.`);
   return 0;
 }
 
@@ -283,7 +308,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
   }
   const root = rootArg ?? findRoot(cwd);
   if (root === undefined) {
-    printer.status("fail", `No ${GRAMMAR_FILE} in ${cwd} or a parent folder. Give --root <folder>.`);
+    printer.status("fail", `No ${GRAMMAR_FILE} in ${cwd} or a parent folder. In an old clone of canon, start git pull or clone again. Else, give --root <folder>.`);
     return 2;
   }
   try {
@@ -291,6 +316,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "check") return check(printer, ontology);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "results") return results(printer, ontology, flags);
+    if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);
     if (command === "board") return await board(printer, ontology, flagList, options);
     if (command === "claim") return await claim(printer, ontology, flagList, options);

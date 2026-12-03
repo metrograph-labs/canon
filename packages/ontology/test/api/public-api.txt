@@ -34,8 +34,14 @@ type CliOptions: build/index.d.mts#CliOptions
 type CloneClass: build/index.d.mts#CloneClass
 type CloneGroup: build/index.d.mts#CloneGroup
 type CloneMember: build/index.d.mts#CloneMember
+ENGINE_FOLDER: build/index.d.mts#ENGINE_FOLDER
+ENGINE_FORMATS: build/index.d.mts#ENGINE_FORMATS
+ENGINE_GENERATE_OPTIONS: build/index.d.mts#ENGINE_GENERATE_OPTIONS
+ENGINE_KEYWORDS: build/index.d.mts#ENGINE_KEYWORDS
 type Edge: build/targets.chunk.d.mts#Edge
 type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
+EngineGrammarError: build/index.d.mts#EngineGrammarError
+type EngineLoad: build/index.d.mts#EngineLoad
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
 type FacetDef: build/targets.chunk.d.mts#FacetDef
@@ -112,6 +118,8 @@ compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
+engineAddOn: build/index.d.mts#engineAddOn
+engineRegistry: build/index.d.mts#engineRegistry
 fileUrl: build/index.d.mts#fileUrl
 filesToRead: build/index.d.mts#filesToRead
 findProblem: build/targets.chunk.d.mts#findProblem
@@ -136,6 +144,7 @@ kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
 leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
+loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
 npmFactOf: build/index.d.mts#npmFactOf
@@ -168,6 +177,7 @@ scopeText: build/index.d.mts#scopeText
 targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetsOf: build/targets.chunk.d.mts#targetsOf
+timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
 withTestGates: build/index.d.mts#withTestGates
@@ -383,6 +393,31 @@ interface CloneMember {
   readonly file: string;
   readonly line: number;
   readonly name: string;
+}
+
+### build/index.d.mts#ENGINE_FOLDER
+export declare const ENGINE_FOLDER = "schema/engine";
+
+### build/index.d.mts#ENGINE_FORMATS
+export declare const ENGINE_FORMATS: ReadonlySet<string>;
+
+### build/index.d.mts#ENGINE_GENERATE_OPTIONS
+export declare const ENGINE_GENERATE_OPTIONS: GenerateOptions;
+
+### build/index.d.mts#ENGINE_KEYWORDS
+export declare const ENGINE_KEYWORDS: ReadonlySet<string>;
+
+### build/index.d.mts#EngineGrammarError
+export declare class EngineGrammarError extends Error {
+  readonly problems: readonly string[];
+  constructor(problems: readonly string[]);
+}
+
+### build/index.d.mts#EngineLoad
+interface EngineLoad {
+  readonly entities: readonly Entity[];
+  readonly edges: readonly Edge$1[];
+  readonly problems: readonly string[];
 }
 
 ### build/index.d.mts#GATE_NAMES
@@ -608,6 +643,12 @@ export declare function decideClaim(input: ClaimInput): ClaimDecision;
 ### build/index.d.mts#edgesOf
 export declare function edgesOf(ontology: Ontology): readonly Edge[];
 
+### build/index.d.mts#engineAddOn
+export declare function engineAddOn(grammar: Grammar): RegistryInput;
+
+### build/index.d.mts#engineRegistry
+export declare function engineRegistry(grammar: Grammar): Registry;
+
 ### build/index.d.mts#fileUrl
 export declare function fileUrl(repository: GateRepository, path: string): string;
 
@@ -674,6 +715,9 @@ export declare function kindOfId(id: string): string;
 
 ### build/index.d.mts#lineageOf
 export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
+
+### build/index.d.mts#loadIntoEngine
+export declare function loadIntoEngine(registry: Registry, records: readonly LoadedRecord[]): EngineLoad;
 
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
@@ -763,6 +807,9 @@ export declare function scopeText(scope: Scope): string;
 
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
+
+### build/index.d.mts#timesInOrder
+export declare function timesInOrder(envelope: Envelope): boolean;
 
 ### build/index.d.mts#treeOf
 export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;

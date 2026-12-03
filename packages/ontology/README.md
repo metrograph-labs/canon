@@ -35,6 +35,8 @@ const targets = targetsOf(ontology);
 
 In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets` shows the targets, and `pnpm canon results` shows the state of each claim.
 
+`pnpm canon engine` loads each record into the ontology engine [`@mark1russell7/ontology`](https://github.com/metrograph-labs/ontology). It fails when the engine changes or refuses a value. It also fails when the files of `schema/engine/` do not agree with the grammar. `pnpm canon engine --write` writes these files again.
+
 ## License
 
 MIT
