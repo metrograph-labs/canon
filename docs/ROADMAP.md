@@ -50,9 +50,9 @@ This file is the plan of canon. The Status page of the site reads it.
 | C18 | The data on the ontology engine | open | core | C17, C3, C29 | The data of v0 loads into the engine with no loss. `@mark1russell7/canon-ontology` then keeps only the kinds of canon, as an add-on of the engine. |
 | C19 | A trace for each agent run | open | harness | C10 | Each run of an agent gives an OpenTelemetry trace. The site shows each run with its time and its result. |
 | C20 | The test gates of each contribution | in progress | harness | C8 | The import reads the mutation, property, speed and rigs gates of each home repository and the necessary checks of its branch. The gap `test-gate` gives a target for each gate that is absent or not necessary. |
-| C39 | The test gates are necessary checks in each home | open | harness | C20 | The maintainer adds the check of each gate to the ruleset of each home. The targets that make a gate necessary then close. |
-| C40 | A marker of a speed gate in the template | open | harness | C20 | The template gives one marker of a speed gate of `rigor-bench`, so the read finds a speed gate with no word rule. |
-| C41 | The read of the classic protection of a branch | open | harness | C20 | The import also reads the necessary checks of the classic protection of a branch, not only the rulesets. |
+| C40 | The test gates are necessary checks in each home | open | harness | C20 | The maintainer adds the check of each gate to the ruleset of each home. The targets that make a gate necessary then close. |
+| C41 | A marker of a speed gate in the template | open | harness | C20 | The template gives one marker of a speed gate of `rigor-bench`, so the read finds a speed gate with no word rule. |
+| C42 | The read of the classic protection of a branch | open | harness | C20 | The import also reads the necessary checks of the classic protection of a branch, not only the rulesets. |
 | C21 | Safe local agent runs | open | harness | C10 | The parts of the agent harness and the memory limits of each local run are records. |
 
 ## Launch
