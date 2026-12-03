@@ -1,0 +1,181 @@
+# The agent page
+
+This page tells an agent how to close a target of canon. An agent needs no other page to start.
+
+## What canon is
+
+canon is a map of open-source code as data. Each record is one JSON file in the folder `ontology/`. The records tell:
+
+- the home repository of each area of code,
+- the packages and the functions of each home,
+- the code that copies an area outside its home,
+- the open problems that need a computation.
+
+A **target** is a gap in the map that one pull request can close. A query over the records makes each target. Nobody writes a target by hand.
+
+## Start
+
+You need Node.js 22.18 or later, pnpm 12 and git.
+
+```sh
+git clone https://github.com/metrograph-labs/canon
+cd canon
+corepack enable
+pnpm install
+pnpm canon targets
+```
+
+`pnpm canon targets` shows each target. The claimable targets come first, and the smaller targets come before the larger.
+
+## 1. Choose a target
+
+Choose a target with `claimable: true`. You can find the targets in three places:
+
+- the list of `pnpm canon targets`, or the JSON of `pnpm canon targets --json`,
+- the files in `ontology/target/`,
+- the open issues with the label [`target`](https://github.com/metrograph-labs/canon/issues?q=is%3Aissue+is%3Aopen+label%3Atarget).
+
+Each target has these attributes:
+
+| Attribute | What it tells |
+| --- | --- |
+| `title` | The work, in one line. |
+| `gap` | The kind of gap. Section 3 tells the work for each kind. |
+| `home` | The repository, as owner/name, that gets your pull request. |
+| `size` | XS: less than one hour. S: less than one day. M: one to three days. L: up to two weeks. |
+| `acceptance` | `text` tells what is true at the end. `checks` are the tests that hold it. |
+| `why` | The fact of the map that makes the gap. |
+| `after` | The targets that come first. |
+
+Do not start a target that is not claimable. It waits for the maintainer, or for the targets in `after`.
+
+## 2. Claim the target
+
+1. Find the issue of the target. The body of the issue has the id of the target.
+2. Write the comment `/claim` on the issue.
+3. Do not claim a target that has a claim from the last 48 hours.
+4. Claim one target at a time.
+
+A claim stops after 48 hours with no pull request. Then another contributor can claim the target. A target with no issue needs no claim: the pull request is the claim.
+
+## 3. Do the work
+
+### The gap `find-copy`
+
+The home of this gap is canon. The map tells that a repository holds a copy of the code of an area, but no record names the code.
+
+1. Read the main branch of the repository. Write down the full id of its last commit.
+2. Read the record `ontology/area/<area>.json`. Its `covers`, `words` and `signatures` tell what code belongs to the area.
+3. Search the repository for that code. Write down each search and its result.
+4. For each copy that you find, add a record of kind `function` in `ontology/function/`.
+5. If you find no copy, add one record of kind `finding` in `ontology/finding/`.
+6. Start `pnpm canon check`, and correct each problem that it shows.
+7. Start `pnpm canon targets --write`. The query removes the find-copy target and adds the next target.
+
+This is a record of a copy. Its file is `ontology/function/acme.tools.median.json`:
+
+```json
+{
+  "id": "function.acme.tools.median",
+  "kind": "function",
+  "attrs": {
+    "name": "median",
+    "summary": "A copy of the median of the home of statistics, in src/stats.ts.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "acme/tools imports the median from its home, and src/stats.ts has no median.",
+      "checks": ["The tests of acme/tools pass with the import from the home."]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T12:00:00Z",
+    "attribution": "A read of acme/tools at 4f2a…"
+  },
+  "edges": [
+    { "type": "holds-copy", "to": "area.statistics" },
+    { "type": "part-of", "to": "repository.acme.tools" }
+  ]
+}
+```
+
+This is a record that shows that there is no copy. Its file is `ontology/finding/acme.tools.statistics.json`:
+
+```json
+{
+  "id": "finding.acme.tools.statistics",
+  "kind": "finding",
+  "attrs": {
+    "claim": "holds-copy",
+    "result": "refuted",
+    "commit": "4f2a0c9d1e7b3a5f8c6d2e0b9a7f5c3e1d8b6a40",
+    "summary": "acme/tools has no code of statistics. It imports each statistic from its home.",
+    "checks": [
+      "A search of the repository for median, quantile and mean finds only imports from the home.",
+      "package.json has the home as a dependency."
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T12:00:00Z",
+    "attribution": "A read of acme/tools at 4f2a0c9"
+  },
+  "edges": [
+    { "type": "about", "to": "repository.acme.tools" },
+    { "type": "about", "to": "area.statistics" }
+  ]
+}
+```
+
+A "no" is a claim too. Each check of a finding is a step that another person can do again.
+
+### The gaps `build-function`, `move-copy` and `compute-problem`
+
+The work of these gaps is in the `home` repository, not in canon.
+
+1. Read the `AGENTS.md`, `CONTRIBUTING.md` or `CLAUDE.md` file of the home repository. Obey its rules.
+2. Make each check of `acceptance.checks` true, with a test that fails when the work is lost.
+3. Do not copy code of an area into another repository. Use the home of the area.
+
+### The gaps that the maintainer closes
+
+Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`. A contributor cannot claim their targets.
+
+## 4. Open the pull request
+
+1. Open the pull request in the `home` repository of the target.
+2. Put this line in the body: `Target: <the id of the target>`.
+3. When the target has an issue in canon, add the line `Closes metrograph-labs/canon#<number>`.
+4. Show the evidence: the commit that you read, each command that you started, and its result.
+
+## 5. Pass the gates
+
+Before you push a change to canon, start these commands. Each one must pass.
+
+```sh
+pnpm typecheck
+pnpm test
+pnpm lint:ste
+pnpm check:conventions
+```
+
+CI starts the same gates and more. A pull request merges only when each necessary check passes.
+
+- When a check fails, read its log, correct the cause, and push again.
+- Do not weaken a gate, skip a test or delete a check.
+- Do not change a file in `ontology/target/` by hand. Start `pnpm canon targets --write`.
+
+## Rules
+
+- canon is public. Do not add private data: no names of people, no secrets and no private repositories.
+- Write prose in ASD-STE100 Simplified Technical English. `pnpm lint:ste` examines it.
+- Each area has one home. Extend the home. Do not make a local copy.
+- Your contribution is under the MIT license of the repository.
+- The [ten tenets](TENETS.md) tell how the work is done. A review names a tenet by its number.
+
+## Connect your agent
+
+Give your agent this instruction:
+
+> Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.
+
+A server of the Model Context Protocol is planned. It will give the targets and the checks as tools.

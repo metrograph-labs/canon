@@ -9,11 +9,11 @@
     "size": "S",
     "claimable": false,
     "acceptance": {
-      "text": "Each copy of the code of Network names and addresses in metrograph-labs/netdiag is a record of canon, or the map of homes no longer names metrograph-labs/netdiag for the area.",
+      "text": "Each copy of the code of Network names and addresses in metrograph-labs/netdiag is a record of canon, or a finding with its evidence shows that there is no copy.",
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.network-names and part-of to repository.metrograph-labs.netdiag, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "With no copy left, a pull request to the map of homes removes metrograph-labs/netdiag from the alsoIn entry of the area network-names.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.netdiag and area.network-names.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },

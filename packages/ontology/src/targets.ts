@@ -16,7 +16,16 @@ export interface Acceptance {
 }
 
 /** The kinds of gap. The target query has one rule for each kind. */
-export type Gap = "build-function" | "move-copy" | "find-copy" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+export type Gap =
+  | "build-function"
+  | "move-copy"
+  | "find-copy"
+  | "correct-map"
+  | "first-package"
+  | "first-release"
+  | "make-repository"
+  | "find-home"
+  | "compute-problem";
 
 /** The repository of the ontology. A target that adds records to the ontology goes to it. */
 export const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
@@ -99,6 +108,16 @@ class Graph {
     return edge === undefined ? undefined : { repository: edge.from, state: String(edge.qualifiers["state"] ?? "") };
   }
 
+  /** This function gives the id of a live finding about each record of `about` with the claim `claim` and the result `result`. */
+  finding(claim: string, result: string, about: readonly string[]): string | undefined {
+    for (const [id, record] of this.byId) {
+      if (record.kind !== "finding" || record.attrs["claim"] !== claim || record.attrs["result"] !== result || !isLive(record)) continue;
+      const ends = new Set(this.out(id, "about").map((edge) => edge.to));
+      if (about.every((end) => ends.has(end))) return id;
+    }
+    return undefined;
+  }
+
   /** This function gives the name of a record in a title. A package or a function gives its name, an area its title, a repository its slug. */
   label(id: string): string {
     const kind = kindOfId(id);
@@ -164,9 +183,13 @@ function buildFunction(graph: Graph): Draft[] {
  *
  * Rule find-copy: each repository that holds a copy, with no package or function of it for the same area, gives a target.
  * The target finds the code of the copy and adds it to the ontology.
+ *
+ * Rule correct-map: a finding that refutes the copy of a repository replaces its find-copy target. The new target removes
+ * the claim from the map of homes.
  */
 function moveCopy(graph: Graph): Draft[] {
   const drafts: Draft[] = [];
+  const mapRepository = graph.repositoryOf(npmPackageId(MAP_PACKAGE));
   const copies = graph.all("holds-copy");
   const finer = new Set(copies.filter((edge) => kindOfId(edge.from) !== "repository").map((edge) => `${graph.repositoryOf(edge.from) ?? ""} ${edge.to}`));
   for (const edge of copies) {
@@ -183,6 +206,25 @@ function moveCopy(graph: Graph): Draft[] {
     const copy = graph.label(edge.from);
     const homeSlug = graph.slug(home.repository);
     const areaName = edge.to.slice("area.".length);
+    const refuted = kindOfId(edge.from) === "repository" ? graph.finding("holds-copy", "refuted", [edge.from, edge.to]) : undefined;
+    if (refuted !== undefined) {
+      drafts.push({
+        subject: `${edge.from}.${areaName}`,
+        about: [edge.from, edge.to],
+        gap: "correct-map",
+        title: `Remove ${copy} from the map of homes for ${area}`,
+        home: mapRepository === undefined ? ONTOLOGY_REPOSITORY : graph.slug(mapRepository),
+        area: edge.to,
+        size: "XS",
+        claimable: false,
+        acceptance: {
+          text: `The map of homes no longer names ${copy} for ${area}.`,
+          checks: [`The next import of the map gives no relation holds-copy from ${edge.from} to ${edge.to}.`, "`pnpm canon targets --check` passes."],
+        },
+        why: `The finding ${refuted} refutes the claim of the map that ${copy} holds a copy of the code of ${area}. Only the maintainer changes the map.`,
+      });
+      continue;
+    }
     if (kindOfId(edge.from) === "repository") {
       drafts.push({
         subject: `${edge.from}.${areaName}`,
@@ -194,11 +236,11 @@ function moveCopy(graph: Graph): Draft[] {
         size: "S",
         claimable: ready,
         acceptance: {
-          text: `Each copy of the code of ${area} in ${copy} is a record of canon, or the map of homes no longer names ${copy} for the area.`,
+          text: `Each copy of the code of ${area} in ${copy} is a record of canon, or a finding with its evidence shows that there is no copy.`,
           checks: [
             `Each new record of kind function has the relations holds-copy to ${edge.to} and part-of to ${edge.from}, a size and an acceptance.`,
             "Each new record names the files of the copy on the main branch of the repository.",
-            `With no copy left, a pull request to the map of homes removes ${copy} from the alsoIn entry of the area ${areaName}.`,
+            `With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to ${edge.from} and ${edge.to}.`,
             "`pnpm canon check` and `pnpm canon targets --check` pass.",
           ],
         },

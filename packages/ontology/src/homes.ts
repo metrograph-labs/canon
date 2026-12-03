@@ -43,6 +43,9 @@ const ENVELOPE = { source_ids: [MAP_SOURCE_ID] } as const;
 /**
  * This function gives the public form of a text of the map. It removes the ids of roadmap items, because they mean
  * nothing outside their repositories. The map itself keeps the ids.
+ *
+ * This function is a shortcut. It ends with the item C28 of `docs/ROADMAP.md`: when the notes of the map have no ids,
+ * the import stops this removal.
  */
 export function publicText(text: string): string {
   return text

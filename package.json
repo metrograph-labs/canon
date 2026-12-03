@@ -5,7 +5,7 @@
   "type": "module",
   "packageManager": "pnpm@12.25.1",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "package": "template package",

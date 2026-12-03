@@ -1,0 +1,46 @@
+# Contributing
+
+canon accepts work from people and from agents. The steps are the same for the two.
+
+## Close a target
+
+[`AGENTS.md`](AGENTS.md) tells each step: choose a target, claim it, do the work, open the pull request and pass the gates.
+
+## Correct a record
+
+Did you find a record that is not true? Open an issue with:
+
+- the id of the record,
+- the fact that is not true,
+- the evidence: a link to the code, with the full id of the commit.
+
+A record that comes from the map of homes changes only when the map changes. The maintainer corrects the map.
+
+## The parts of the repository
+
+| Folder | What it holds |
+| --- | --- |
+| `schema/` | `grammar.json`: the kinds of record, the relation kinds and the attributes of each kind. `record.schema.json`: the shape of one record. |
+| `ontology/` | The records. The folder of each kind holds the records of that kind. |
+| `ontology/target/` | The output of the target query. Do not change these files by hand. |
+| `packages/ontology/` | The check, the import of the map and the target query. |
+| `packages/site/` | The site. |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `pnpm canon check` | It checks each record against the grammar. |
+| `pnpm canon targets` | It shows the targets. |
+| `pnpm canon targets --write` | It writes the files of `ontology/target/` from the query. |
+| `pnpm canon targets --check` | It fails when the files of `ontology/target/` do not agree with the query. |
+| `pnpm canon import` | It reads the map of homes, GitHub and npm, and writes the records of the map. |
+
+## Rules
+
+- Each pull request names its target with the line `Target: <id>`.
+- Each necessary check of CI passes before a merge.
+- Write prose in ASD-STE100 Simplified Technical English. `pnpm lint:ste` examines it.
+- canon is public. Add no private data.
+- The [ten tenets](TENETS.md) tell how the work is done.
+- Your contribution is under the [MIT license](LICENSE).

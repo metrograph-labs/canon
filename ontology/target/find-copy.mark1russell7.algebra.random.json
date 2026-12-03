@@ -9,11 +9,11 @@
     "size": "S",
     "claimable": true,
     "acceptance": {
-      "text": "Each copy of the code of Seeded random and generated inputs in mark1russell7/algebra is a record of canon, or the map of homes no longer names mark1russell7/algebra for the area.",
+      "text": "Each copy of the code of Seeded random and generated inputs in mark1russell7/algebra is a record of canon, or a finding with its evidence shows that there is no copy.",
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.random and part-of to repository.mark1russell7.algebra, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "With no copy left, a pull request to the map of homes removes mark1russell7/algebra from the alsoIn entry of the area random.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.algebra and area.random.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
