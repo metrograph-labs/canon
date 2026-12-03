@@ -1,5 +1,5 @@
 {
-  "id": "area.math-solvers",
+  "id": "area.external-solvers",
   "kind": "area",
   "attrs": {
     "title": "External math solvers",

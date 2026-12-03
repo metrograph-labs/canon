@@ -1,11 +1,11 @@
 {
-  "id": "target.find-home.math-solvers",
+  "id": "target.find-home.external-solvers",
   "kind": "target",
   "attrs": {
     "gap": "find-home",
     "title": "Choose a home for External math solvers",
     "home": "mark1russell7/template",
-    "area": "area.math-solvers",
+    "area": "area.external-solvers",
     "size": "S",
     "claimable": false,
     "acceptance": {
@@ -23,7 +23,7 @@
   "edges": [
     {
       "type": "about",
-      "to": "area.math-solvers"
+      "to": "area.external-solvers"
     }
   ]
 }

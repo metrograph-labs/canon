@@ -17,7 +17,7 @@
     },
     "why": "The Ramsey number R(5,5) is open, and a computation helps: SAT search for a 2-colouring of K_43 without monochromatic K_5 (lower bound) or UNSAT proofs (upper bound). The certificate: lower bound: a colouring (cheap check); upper bound: DRAT/LRAT proof checked by cake_lpr (large but mechanical)",
     "after": [
-      "target.find-home.math-solvers"
+      "target.find-home.external-solvers"
     ]
   },
   "envelope": {

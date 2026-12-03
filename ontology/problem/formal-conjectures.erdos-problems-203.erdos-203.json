@@ -28,7 +28,7 @@
     },
     {
       "type": "needs",
-      "to": "area.math-solvers"
+      "to": "area.external-solvers"
     }
   ]
 }

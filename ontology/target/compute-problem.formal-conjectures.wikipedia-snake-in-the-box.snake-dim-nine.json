@@ -17,7 +17,7 @@
     },
     "why": "The longest snake in the 9-cube is open, and a computation helps: search for long snakes (lower bound) and exhaustive/ILP bounds (upper bound). The certificate: lower bound: a snake (cheap check); upper bound: solver proof",
     "after": [
-      "target.find-home.math-solvers"
+      "target.find-home.external-solvers"
     ]
   },
   "envelope": {

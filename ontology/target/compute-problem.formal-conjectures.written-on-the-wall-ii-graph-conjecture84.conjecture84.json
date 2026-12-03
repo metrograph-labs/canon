@@ -17,7 +17,7 @@
     },
     "why": "Graph conjecture 84 of Written on the Wall II is open, and a computation helps: exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n)",
     "after": [
-      "target.find-home.math-solvers"
+      "target.find-home.external-solvers"
     ]
   },
   "envelope": {
