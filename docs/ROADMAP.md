@@ -11,9 +11,9 @@ This file is the plan of canon. The Status page of the site reads it.
 | C3 | The data of the ontology | done | core | C2 | The import makes a record for each public home of the map of homes, with its live facts from GitHub and npm. |
 | C4 | The target query | done | core | C3 | A query over the records gives each gap as a target, with an id, a home, a size and an acceptance test. |
 | C5 | The agent page | done | agents | C4 | `AGENTS.md`, `CONTRIBUTING.md` and `TENETS.md` tell an agent how to close a target. |
-| C6 | The target board | open | core | C1, C4 | Each claimable target becomes a GitHub issue with the label `target`. A comment claims a target. |
+| C6 | The target board | done | core | C1, C4 | Each claimable target becomes a GitHub issue with the label `target`. A comment claims a target. |
 | C7 | The site | open | site | C3 | One page shows the graph of the ontology, the target board and "connect your agent". |
-| C8 | The contribution gate | open | gates | C1 | The CI gates are necessary checks before a merge, and a check refuses a pull request that names no target. |
+| C8 | The contribution gate | done | gates | C1 | The CI gates are necessary checks before a merge, and a check refuses a pull request that names no target. |
 | C9 | The privacy scan | open | gates | C1 | A scan before each push finds no private data in the repository. |
 | C10 | The proof of v0 | open | gates | C5, C6, C8, C9 | A new agent that knows only the agent page claims a target, and its pull request merges through the gates. |
 

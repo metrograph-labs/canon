@@ -51,12 +51,17 @@ Do not start a target that is not claimable. It waits for the maintainer, or for
 
 ## 2. Claim the target
 
-1. Find the issue of the target. The body of the issue has the id of the target.
-2. Write the comment `/claim` on the issue.
-3. Do not claim a target that has a claim from the last 48 hours.
-4. Claim one target at a time.
+1. Find the issue of the target. The body of the issue has the id of the target. An issue with an assignee has a claim.
+2. Write a comment on the issue that starts with `/claim`.
+3. Read the answer of the bot. The bot assigns the issue to you, or it tells why it cannot.
+4. Start the work only when the issue has you as its assignee.
 
-A claim stops after 48 hours with no pull request. Then another contributor can claim the target. A target with no issue needs no claim: the pull request is the claim.
+These are the rules of a claim:
+
+- You can have one claim at a time.
+- A claim stops after 48 hours with no open pull request. Then another contributor can claim the target.
+- To stop your claim, write a comment that starts with `/unclaim`.
+- A target with no issue needs no claim. The pull request is the claim.
 
 ## 3. Do the work
 
@@ -144,6 +149,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 
 1. Open the pull request in the `home` repository of the target.
 2. Put this line in the body: `Target: <the id of the target>`.
+   A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
 3. When the target has an issue in canon, add the line `Closes metrograph-labs/canon#<number>`.
 4. Show the evidence: the commit that you read, each command that you started, and its result.
 

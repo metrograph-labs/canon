@@ -23,7 +23,7 @@ A record that comes from the map of homes changes only when the map changes. The
 | `schema/` | `grammar.json`: the kinds of record, the relation kinds and the attributes of each kind. `record.schema.json`: the shape of one record. |
 | `ontology/` | The records. The folder of each kind holds the records of that kind. |
 | `ontology/target/` | The output of the target query. Do not change these files by hand. |
-| `packages/ontology/` | The check, the import of the map and the target query. |
+| `packages/ontology/` | The check, the import of the map, the target query and the target board. |
 | `packages/site/` | The site. |
 
 ## Commands
@@ -35,10 +35,12 @@ A record that comes from the map of homes changes only when the map changes. The
 | `pnpm canon targets --write` | It writes the files of `ontology/target/` from the query. |
 | `pnpm canon targets --check` | It fails when the files of `ontology/target/` do not agree with the query. |
 | `pnpm canon import` | It reads the map of homes, GitHub and npm, and writes the records of the map. |
+| `pnpm canon board` | It shows the changes that make the issues of the target board agree with the query. It needs `GITHUB_TOKEN`. |
+| `pnpm canon claim` | The workflow `claim.yml` starts it for each comment `/claim` or `/unclaim` on an issue of the board. |
 
 ## Rules
 
-- Each pull request names its target with the line `Target: <id>`.
+- Each pull request names its target with the line `Target: <id>`. A pull request that closes no target names its row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
 - Each necessary check of CI passes before a merge.
 - Write prose in ASD-STE100 Simplified Technical English. `pnpm lint:ste` examines it.
 - canon is public. Add no private data.

@@ -1,0 +1,45 @@
+# The claims of the target board (AGENTS.md "Claim the target"). A comment that starts with /claim or /unclaim on an
+# issue with the label target starts `canon claim`, which assigns the author or refuses with a reason. The run uses the
+# code of main. The text of the comment is data only: it goes to the command as one argument, never into a script.
+name: Claim
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+# The claims of one issue go one at a time, so two contributors cannot both get one target. GitHub keeps only the
+# newest run that waits: a third claim in the same minute can get no answer, and the first claim wins in any case.
+concurrency:
+  group: claim-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  claim:
+    if: >-
+      !github.event.issue.pull_request &&
+      contains(github.event.issue.labels.*.name, 'target') &&
+      (startsWith(github.event.comment.body, '/claim') || startsWith(github.event.comment.body, '/unclaim'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ede83e76f3623ef32644ad9584bfdd40de224f40 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @canon/ontology
+      - name: Decide the claim
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          LOGIN: ${{ github.event.comment.user.login }}
+          COMMENT: ${{ github.event.comment.body }}
+        run: node packages/ontology/src/main.ts claim --issue "$ISSUE" --user "$LOGIN" --comment "$COMMENT"

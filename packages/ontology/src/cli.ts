@@ -3,6 +3,7 @@ import { dirname } from "node:path";
 import { HOMES } from "@mark1russell7/conventions";
 import { findUp } from "@mark1russell7/files";
 import type { Printer } from "@mark1russell7/text/print";
+import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { readHomeFacts } from "./facts.ts";
 import { MAP_SOURCE_ID, recordsFromHomes } from "./homes.ts";
@@ -22,6 +23,12 @@ Commands:
   targets --write    Write the targets to ontology/target/.
   targets --check    Exit code 1 when the files of ontology/target/ do not agree with the query.
   import             Read the map of homes and the live facts, and write the records of the map.
+  board              Show the changes that make the target board agree with the target query.
+  board --apply      Make the changes: open, change and close the issues of the board.
+  claim --issue <number> --user <login> --comment <text>
+                     Decide a comment /claim or /unclaim on an issue of the board, and write the answer.
+
+The commands board and claim read the token of GitHub from GITHUB_TOKEN.
 
 The root is the folder of ${GRAMMAR_FILE}: the current folder or a parent of it.`;
 
@@ -93,11 +100,107 @@ function importHomes(printer: Printer, root: string, ontology: Ontology): number
   return 0;
 }
 
+/** The services of the commands that read or change GitHub. A test gives fakes. */
+export interface CliOptions {
+  /** This function gives the API of the issues of the board. It throws when there is no token. */
+  readonly issues?: (() => IssueApi) | undefined;
+  /** This function gives the current time, in milliseconds since 1970. The default is `Date.now`. */
+  readonly now?: (() => number) | undefined;
+}
+
+/** This function gives the value after the option `name`, or undefined. */
+function valueOf(args: readonly string[], name: string): string | undefined {
+  const index = args.indexOf(name);
+  return index < 0 ? undefined : args[index + 1];
+}
+
+/** This function writes a step of the board as a line. */
+function actionLine(action: BoardAction): string {
+  if (action.kind === "create") return `open    ${action.target}`;
+  if (action.kind === "update") return `${action.reopen ? "reopen " : "change "} #${String(action.number)} ${action.target}`;
+  if (action.kind === "close") return `close   #${String(action.number)} ${action.target} (${action.reason})`;
+  return `release #${String(action.number)} ${action.target} (${action.users.join(", ")})`;
+}
+
+/** This function gives the API of the issues, or writes why there is none. */
+function issueApi(printer: Printer, options: CliOptions): IssueApi | undefined {
+  if (options.issues === undefined) {
+    printer.status("fail", "This command needs the API of GitHub. Set GITHUB_TOKEN.");
+    return undefined;
+  }
+  return options.issues();
+}
+
+/** This function runs the command `board`. It gives the exit code. */
+async function board(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
+  const limitText = valueOf(args, "--limit");
+  const limit = limitText === undefined ? BOARD_LIMIT : Number(limitText);
+  if (!Number.isSafeInteger(limit) || limit < 0) {
+    printer.status("fail", `The limit ${String(limitText)} is not a whole number of 0 or more.`);
+    return 2;
+  }
+  const api = issueApi(printer, options);
+  if (api === undefined) return 2;
+  const now = (options.now ?? Date.now)();
+  const issues = await api.issues();
+  const pulls = new Set<string>();
+  for (const issue of issues.filter((candidate) => candidate.state === "open" && isExpired(candidate, now))) {
+    const id = targetOfIssue(issue.body);
+    if (id !== undefined && (await api.hasOpenPull(id))) pulls.add(id);
+  }
+  const actions = planBoard({ targets: targetsOf(ontology), issues, now, pulls, limit });
+  for (const action of actions) printer.line(actionLine(action));
+  if (!args.includes("--apply")) {
+    printer.status("info", `${String(actions.length)} changes. Give --apply to make them.`);
+    return 0;
+  }
+  const created = await applyBoard(api, actions);
+  printer.status("ok", `${String(actions.length)} changes, ${String(created.length)} new issues.`);
+  return 0;
+}
+
+/** This function runs the command `claim`. It gives the exit code. */
+async function claim(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
+  const number = Number(valueOf(args, "--issue"));
+  const user = valueOf(args, "--user") ?? "";
+  const command = claimCommandOf(valueOf(args, "--comment") ?? "");
+  if (!Number.isSafeInteger(number) || number < 1 || user === "") {
+    printer.status("fail", "Give --issue <number>, --user <login> and --comment <text>.");
+    return 2;
+  }
+  if (command === undefined) {
+    printer.status("info", "The comment is not /claim or /unclaim. No change.");
+    return 0;
+  }
+  const api = issueApi(printer, options);
+  if (api === undefined) return 2;
+  const issues = await api.issues();
+  const issue = issues.find((candidate) => candidate.number === number);
+  if (issue === undefined) {
+    printer.status("info", `The issue #${String(number)} is not an issue of the board. No change.`);
+    return 0;
+  }
+  const id = targetOfIssue(issue.body);
+  const target = targetsOf(ontology).find((candidate) => candidate.id === id);
+  const decision = decideClaim({ command, user, issue, target, issues, now: (options.now ?? Date.now)() });
+  if (decision.kind === "set") {
+    const after = await api.update(number, { assignees: decision.assignees });
+    if (command === "claim" && !after.assignees.includes(user)) {
+      await api.comment(number, `GitHub did not assign \`${user}\`, so the claim did not start. Write the comment \`/claim\` again.`);
+      printer.status("fail", `GitHub did not assign ${user} to #${String(number)}.`);
+      return 1;
+    }
+  }
+  await api.comment(number, decision.comment);
+  printer.status(decision.kind === "set" ? "ok" : "info", decision.comment);
+  return 0;
+}
+
 /**
  * This function runs the command line with the arguments `args`, and gives the exit code. It writes only to `printer`.
- * The folder `cwd` is the start of the search for the root.
+ * The folder `cwd` is the start of the search for the root. The commands `board` and `claim` use `options.issues`.
  */
-export function runCli(args: readonly string[], printer: Printer, cwd: string): number {
+export async function runCli(args: readonly string[], printer: Printer, cwd: string, options: CliOptions = {}): Promise<number> {
   const rootIndex = args.indexOf("--root");
   const rootArg = rootIndex < 0 ? undefined : args[rootIndex + 1];
   const rest = rootIndex < 0 ? args : [...args.slice(0, rootIndex), ...args.slice(rootIndex + 2)];
@@ -117,6 +220,8 @@ export function runCli(args: readonly string[], printer: Printer, cwd: string): 
     if (command === "check") return check(printer, ontology);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "import") return importHomes(printer, root, ontology);
+    if (command === "board") return await board(printer, ontology, flagList, options);
+    if (command === "claim") return await claim(printer, ontology, flagList, options);
   } catch (error) {
     printer.error(error);
     return 1;
