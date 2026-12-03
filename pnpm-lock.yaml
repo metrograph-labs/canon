@@ -401,9 +401,6 @@ importers:
       '@mark1russell7/canon-ontology':
         specifier: workspace:*
         version: link:../ontology
-      '@mark1russell7/layout-contract':
-        specifier: ^0.12.1
-        version: 0.12.1(zod@4.6.7)
       '@mark1russell7/optional':
         specifier: ^1.6.0
         version: 1.6.0
@@ -794,10 +791,6 @@ packages:
     resolution: {integrity: sha512-oW5FtKnNhK9DrpraHSkeFr2XQkGFOihc2smAkoyrFbee8gJUgObmv6DxYSvq1fn8HRjFrbBQl710PrUWLdyojQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/layout-contract@0.12.1':
-    resolution: {integrity: sha512-baMXbeSJSCY11F55tcIBmiKjq4a0gVOPAEkohjXJjsECcXrx4kbrRho3ZDwpnSNY9pRz0zXcKUOO8KjzKoMuuQ==}
-    engines: {node: '>=22.12'}
-
   '@mark1russell7/ontology@0.2.0':
     resolution: {integrity: sha512-qCC1DkxSde3Dj/feLNDpMl//h+8ugZiZOx7AgkW/YelzO6C/c49x8xz1BjHdKr83YY4bDfZycUEfj/xC2i388Q==}
     engines: {node: '>=22'}
@@ -892,10 +885,6 @@ packages:
   '@mark1russell7/package-id@0.1.3':
     resolution: {integrity: sha512-4doSnc01M7qAA1Ep6pn4p34d/tkjM4m+ASRebNGo7oUySKrmCOMUFzqLyZKT68whWYj2OBNHcx/JIFomeD4GQg==}
     engines: {node: '>=22.12'}
-
-  '@mark1russell7/predicates@0.1.6':
-    resolution: {integrity: sha512-BSKFWxV4aSLLJ4cJgZ1jiDzV+LhbtNXaY0tf6WbL2tf4vICPBjb9r0Oxb1UNmR/Om+5Rn2vwyHy+/px4WhmpZg==}
-    engines: {node: '>=22'}
 
   '@mark1russell7/quantity@0.4.8':
     resolution: {integrity: sha512-E0R4RoDMdNN+oqSCGsWXVIUo/RCGJozvumrBSoBlWcooJ7ALgW3+OxJ3B2PyrMkvBDNSBBEL7jTZ5I53xkaOrQ==}
@@ -1092,10 +1081,6 @@ packages:
     engines: {node: '>=22'}
     hasBin: true
 
-  '@mark1russell7/strategy-space@0.1.2':
-    resolution: {integrity: sha512-wCwXgvwm2bj4axw/VSiLapEc6pK9lFSdpf8e5hQlsVp68Lj5zRB4DTZJ7LRooAXOtG3JMHyQ3mH3JdbJdswlJQ==}
-    engines: {node: '>=22'}
-
   '@mark1russell7/template-cli@0.1.15':
     resolution: {integrity: sha512-7OLktkqEkdnCQq/MkxVwZ87Ioni5xqPDNJicZApgRabQAjP0ZGeHR1o+cJWh01NEi92P+ia0rybLEsS2y2H7UA==}
     engines: {node: '>=22.12'}
@@ -1119,10 +1104,6 @@ packages:
 
   '@mark1russell7/text@0.0.6':
     resolution: {integrity: sha512-IwKQHx9U+k5AbEzZ8q4CxImQCuYXSFhvzMOSgy5UGYrZRIBO9RES7SYrXDrKqQFtMl5qD2QbibffevUPsrUW+A==}
-    engines: {node: '>=22.12'}
-
-  '@mark1russell7/typeset@0.8.1':
-    resolution: {integrity: sha512-yLMDxfMz2LJdt0kRhMMQK8e8auAtF2Z0wzG74pjEoFCwOhsNqwFykaf5IgqfA2V/TGdDW72TBQWSHq+8n/+CXA==}
     engines: {node: '>=22.12'}
 
   '@modelcontextprotocol/sdk@1.32.2':
@@ -3117,17 +3098,6 @@ snapshots:
 
   '@mark1russell7/files@0.0.9': {}
 
-  '@mark1russell7/layout-contract@0.12.1(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/collections': 0.12.5(zod@4.6.7)
-      '@mark1russell7/predicates': 0.1.6
-      '@mark1russell7/rigor-generators': 0.2.10
-      '@mark1russell7/rigor-statistics': 0.2.42
-      '@mark1russell7/strategy-space': 0.1.2
-      '@mark1russell7/typeset': 0.8.1(zod@4.6.7)
-    transitivePeerDependencies:
-      - zod
-
   '@mark1russell7/ontology@0.2.0(@mark1russell7/quantity@0.5.3(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@mark1russell7/quantity': 0.5.3(zod@4.6.7)
@@ -3194,8 +3164,6 @@ snapshots:
       '@opentelemetry/semantic-conventions': 1.45.0
 
   '@mark1russell7/package-id@0.1.3': {}
-
-  '@mark1russell7/predicates@0.1.6': {}
 
   '@mark1russell7/quantity@0.4.8(zod@4.6.7)':
     dependencies:
@@ -3301,11 +3269,6 @@ snapshots:
       '@mark1russell7/files': 0.0.9
       typescript: 6.0.3
 
-  '@mark1russell7/strategy-space@0.1.2':
-    dependencies:
-      '@mark1russell7/rigor-generators': 0.2.10
-      '@mark1russell7/rigor-statistics': 0.2.42
-
   '@mark1russell7/template-cli@0.1.15':
     dependencies:
       '@clack/prompts': 1.9.0
@@ -3319,13 +3282,6 @@ snapshots:
   '@mark1russell7/text@0.0.5': {}
 
   '@mark1russell7/text@0.0.6': {}
-
-  '@mark1russell7/typeset@0.8.1(zod@4.6.7)':
-    dependencies:
-      '@mark1russell7/collections': 0.12.5(zod@4.6.7)
-      '@mark1russell7/rigor-generators': 0.2.10
-    transitivePeerDependencies:
-      - zod
 
   '@modelcontextprotocol/sdk@1.32.2(supports-color@7.2.0)(zod@4.6.7)':
     dependencies:

@@ -1,0 +1,30 @@
+{
+  "id": "function.metrograph-labs.layout-contract.ai-review",
+  "kind": "function",
+  "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.ts is an older copy of the AI review script of mark1russell7/template, and codex-review.test.ts is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. Its workflows ai-review.yml and codex-review.yml call the shared workflows.",
+    "size": "XS",
+    "acceptance": {
+      "text": "layout-contract has no copy of the AI review script: the folder scripts/ai-review and the script test:ai-review go. The two workflows keep the shared workflows.",
+      "checks": [
+        "The checks of CI pass, and only the two workflows and the two documents name codex-review."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/layout-contract at feda6be3790113ac44f127fc9a1d08faf551d94b"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.repo-structure"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.layout-contract"
+    }
+  ]
+}

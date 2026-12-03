@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys of @pairrank/desktop in mark1russell7/pairrank with the code of the home of Desktop apps on Electron",
+    "title": "Replace CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys of @pairrank/desktop in mark1russell7/pairrank with the code of the home of desktop apps on Electron",
     "home": "mark1russell7/pairrank",
     "area": "area.desktop",
     "size": "M",
@@ -16,7 +16,7 @@
         "The tests of @pairrank/desktop pass with the functions of the home."
       ]
     },
-    "why": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys of @pairrank/desktop holds code of Desktop apps on Electron, and the home of Desktop apps on Electron is mark1russell7/desktop."
+    "why": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys of @pairrank/desktop holds code of desktop apps on Electron, and the home of desktop apps on Electron is mark1russell7/desktop."
   },
   "envelope": {
     "derived": true

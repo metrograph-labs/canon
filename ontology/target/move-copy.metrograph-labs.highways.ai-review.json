@@ -1,0 +1,28 @@
+{
+  "id": "target.move-copy.metrograph-labs.highways.ai-review",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the AI review script in scripts/ai-review in metrograph-labs/highways with the code of the home of repository structure, CI and conventions",
+    "home": "metrograph-labs/highways",
+    "area": "area.repo-structure",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "highways has no copy of the AI review script: the folder scripts/ai-review and the script test:ai-review go.",
+      "checks": [
+        "The checks of CI pass, and no file of highways names codex-review."
+      ]
+    },
+    "why": "the AI review script in scripts/ai-review holds code of repository structure, CI and conventions, and the home of repository structure, CI and conventions is mark1russell7/template."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.highways.ai-review"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts in metrograph-labs/highways with the code of the home of Strategy spaces and grammars",
+    "title": "Replace rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts in metrograph-labs/highways with the code of the home of strategy spaces and grammars",
     "home": "metrograph-labs/highways",
     "area": "area.strategy-space",
     "size": "S",
@@ -15,7 +15,7 @@
         "The tests of the routers of packages/core pass with the checks of the home."
       ]
     },
-    "why": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts holds code of Strategy spaces and grammars, and the home of Strategy spaces and grammars is mark1russell7/strategy-space."
+    "why": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts holds code of strategy spaces and grammars, and the home of strategy spaces and grammars is mark1russell7/strategy-space."
   },
   "envelope": {
     "derived": true

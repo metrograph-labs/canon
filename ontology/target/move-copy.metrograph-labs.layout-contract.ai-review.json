@@ -1,0 +1,28 @@
+{
+  "id": "target.move-copy.metrograph-labs.layout-contract.ai-review",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the AI review script in scripts/ai-review in metrograph-labs/layout-contract with the code of the home of repository structure, CI and conventions",
+    "home": "metrograph-labs/layout-contract",
+    "area": "area.repo-structure",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "layout-contract has no copy of the AI review script: the folder scripts/ai-review and the script test:ai-review go. The two workflows keep the shared workflows.",
+      "checks": [
+        "The checks of CI pass, and only the two workflows and the two documents name codex-review."
+      ]
+    },
+    "why": "the AI review script in scripts/ai-review holds code of repository structure, CI and conventions, and the home of repository structure, CI and conventions is mark1russell7/template."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.layout-contract.ai-review"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace hilbertRank of packages/core/src/highways/global-order/index.ts in metrograph-labs/highways with the code of the home of Geometry and layout records",
+    "title": "Replace hilbertRank of packages/core/src/highways/global-order/index.ts in metrograph-labs/highways with the code of the home of geometry and layout records",
     "home": "metrograph-labs/highways",
     "area": "area.geometry",
     "size": "XS",
@@ -15,7 +15,7 @@
         "The tests of the strategy global-order pass with the code of the home."
       ]
     },
-    "why": "hilbertRank of packages/core/src/highways/global-order/index.ts holds code of Geometry and layout records, and the home of Geometry and layout records is metrograph-labs/layout-contract."
+    "why": "hilbertRank of packages/core/src/highways/global-order/index.ts holds code of geometry and layout records, and the home of geometry and layout records is metrograph-labs/layout-contract."
   },
   "envelope": {
     "derived": true

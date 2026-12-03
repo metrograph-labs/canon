@@ -33,7 +33,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | C28 | The notes of the map with no item ids | done | core | C3 | The notes of the map of homes name no internal item id. The import keeps each text of the map, and a data test refuses an id in a record. |
 | C30 | The cloned code with a home as targets | done | core | C10, C13 | A person read six groups of the clone report that have a home. Eleven records of true copies give eleven move-copy targets, and eight of them are claimable. A move to a planned home waits for the first package of the home. |
 | C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
-| C43 | The other cloned code with a home | open | core | C30 | A person reads three more groups of the clone report: the AI review scripts, the glob of the bundles action and `layersOf` of the Vex pilots. |
+| C43 | The other cloned code with a home | done | core | C30 | A person read three more groups of the clone report. Six records of true copies give six claimable move-copy targets. The copy in the bundles action is the code of the home, which a build writes. |
+| C59 | The clone report has no generated bundle | open | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
 | C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
 
 ## Math
@@ -73,7 +74,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | --- | --- | --- | --- | --- | --- |
 | C22 | The launch posts | open | launch | C10, C11, C16, C34 | The posts that tell other people about canon. |
 | C23 | The site with live numbers | done | site | C7, C19 | The page shows the open, claimed and done targets, the pull requests from outside and the agents, each with its data age. The browser reads GitHub, and each number links to its search. |
-| C33 | A first view of the map that a person can read | open | site | C7 | The map opens on the largest home or the home of the link, with labels that a person can read at 360 and 1280. |
+| C33 | A first view of the map that a person can read | done | site | C7 | The map opens on the largest home or the home of the link, with labels of 12 px or more at 360 and 1280. The probe of the site check holds it at each width. |
 | C34 | The proof of the fork path | done | launch | C10 | An agent with a GitHub login and no write access forked canon and opened pull request #61 with no help. Its checks waited for the approval of the maintainer, then the four gates passed. The agent page tells the steps that it found unclear. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
