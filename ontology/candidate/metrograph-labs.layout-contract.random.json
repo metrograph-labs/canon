@@ -1,0 +1,44 @@
+{
+  "id": "candidate.metrograph-labs.layout-contract.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "482944c6520709d96dd076f6fcb7a04574841c53",
+    "places": [
+      {
+        "file": "packages/layout-contract/src/hash.ts",
+        "line": 10,
+        "name": "sha256Hex"
+      },
+      {
+        "file": "packages/layout-contract/src/hash.ts",
+        "line": 20,
+        "name": "canonicalJson"
+      },
+      {
+        "file": "packages/layout-contract/src/random.ts",
+        "line": 7,
+        "name": "mulberry32"
+      },
+      {
+        "file": "packages/layout-contract/src/random.ts",
+        "line": 15,
+        "name": "fnv1a32"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.layout-contract"
+    }
+  ]
+}

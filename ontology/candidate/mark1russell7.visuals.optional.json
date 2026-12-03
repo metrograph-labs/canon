@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.visuals.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "a77785c2f46e59f625af0bf92b97d67693e22c46",
+    "places": [
+      {
+        "file": "packages/site/src/room-sample.ts",
+        "line": 66,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/site/src/thread/document.ts",
+        "line": 319,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.visuals"
+    }
+  ]
+}

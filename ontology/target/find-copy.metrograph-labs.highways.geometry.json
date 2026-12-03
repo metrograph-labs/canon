@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.highways.geometry",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Geometry and layout records in metrograph-labs/highways",
+    "home": "metrograph-labs/canon",
+    "area": "area.geometry",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Geometry and layout records in metrograph-labs/highways is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.geometry and part-of to repository.metrograph-labs.highways, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.highways.geometry: `packages/core/src/bench/links.ts:164` boxesOverlap, `packages/core/src/geom.ts:62` segmentsCross and `packages/core/src/highways/global-order/index.ts:37` hilbertRank.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.highways and area.geometry.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 3 functions with the names of Geometry and layout records in metrograph-labs/highways at the commit c9ba055a1930. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.highways"
+    },
+    {
+      "type": "about",
+      "to": "area.geometry"
+    }
+  ]
+}

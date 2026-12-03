@@ -1,0 +1,39 @@
+{
+  "id": "candidate.metrograph-labs.layout-contract.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "482944c6520709d96dd076f6fcb7a04574841c53",
+    "places": [
+      {
+        "file": "packages/joint/src/runner.ts",
+        "line": 654,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/joint/src/space.ts",
+        "line": 206,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/layout-contract/src/picture.ts",
+        "line": 104,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.layout-contract"
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "candidate.mark1russell7.system-stack.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "aa6b4844ee7a0e2a3736ee2f86d5e25f5c6905fb",
+    "places": [
+      {
+        "file": "packages/stack-hazards/src/oe417-read.ts",
+        "line": 44,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/stack-spend/src/gcp-stop.ts",
+        "line": 92,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/stack-spend/src/gcp-stop.ts",
+        "line": 128,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/stack-spend/src/values.ts",
+        "line": 6,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/stack-spend/src/values.ts",
+        "line": 11,
+        "name": "booleanOf"
+      },
+      {
+        "file": "packages/stack-tofu/src/cost.ts",
+        "line": 105,
+        "name": "numberOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.system-stack"
+    }
+  ]
+}

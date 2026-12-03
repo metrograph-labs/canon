@@ -1,0 +1,89 @@
+{
+  "id": "candidate.metrograph-labs.systems.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "af0269aac60e56c3e241c871e56faaae6cedc85d",
+    "places": [
+      {
+        "file": "packages/cells/targets/etcd-lease/lease.ts",
+        "line": 214,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/harness/image/mongo/client-mongo.mjs",
+        "line": 169,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/harness/src/driver.ts",
+        "line": 47,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/harness/src/driver.ts",
+        "line": 48,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/harness/src/egress.ts",
+        "line": 56,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/harness/src/locks.ts",
+        "line": 36,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/harness/src/queue.ts",
+        "line": 49,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/harness/src/recovery.ts",
+        "line": 122,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/harness/src/resources.ts",
+        "line": 344,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/harness/src/substrate.ts",
+        "line": 52,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/kind/src/schema.ts",
+        "line": 180,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/kind/src/schema.ts",
+        "line": 333,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/service/src/limiter/quota.ts",
+        "line": 331,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

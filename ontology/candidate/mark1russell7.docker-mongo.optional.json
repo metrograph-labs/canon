@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.docker-mongo.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "af8e8016a050791272ee9307de138b6db65bcad1",
+    "places": [
+      {
+        "file": "site/src/demo.ts",
+        "line": 76,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.docker-mongo"
+    }
+  ]
+}

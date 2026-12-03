@@ -1,0 +1,34 @@
+{
+  "id": "candidate.metrograph-labs.systems.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "af0269aac60e56c3e241c871e56faaae6cedc85d",
+    "places": [
+      {
+        "file": "packages/cells/src/scores.ts",
+        "line": 373,
+        "name": "median"
+      },
+      {
+        "file": "packages/site/scripts/accept-queue.ts",
+        "line": 60,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

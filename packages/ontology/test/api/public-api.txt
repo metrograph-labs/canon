@@ -6,7 +6,17 @@
 
 ## . (build/index.d.mts): names
 
+ATLAS_LIMIT: build/index.d.mts#ATLAS_LIMIT
+ATLAS_SCHEMA: build/index.d.mts#ATLAS_SCHEMA
+ATLAS_SOURCE_ID: build/index.d.mts#ATLAS_SOURCE_ID
+ATLAS_URL: build/index.d.mts#ATLAS_URL
 type Acceptance: build/targets.chunk.d.mts#Acceptance
+type Atlas: build/index.d.mts#Atlas
+type AtlasCopy: build/index.d.mts#AtlasCopy
+type AtlasImport: build/index.d.mts#AtlasImport
+type AtlasRead: build/index.d.mts#AtlasRead
+type AtlasRepository: build/index.d.mts#AtlasRepository
+type AtlasRow: build/index.d.mts#AtlasRow
 BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
 type BoardAction: build/index.d.mts#BoardAction
 type BoardInput: build/index.d.mts#BoardInput
@@ -23,11 +33,13 @@ type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
 type FacetDef: build/targets.chunk.d.mts#FacetDef
+GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
 type Gap: build/targets.chunk.d.mts#Gap
 type Grammar: build/targets.chunk.d.mts#Grammar
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
+IMPORT_SOURCE_IDS: build/index.d.mts#IMPORT_SOURCE_IDS
 type IssueApi: build/index.d.mts#IssueApi
 IssueApiError: build/index.d.mts#IssueApiError
 type IssueChange: build/index.d.mts#IssueChange
@@ -42,6 +54,7 @@ ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
+PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 type Problem: build/targets.chunk.d.mts#Problem
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
@@ -88,9 +101,11 @@ pathOfId: build/index.d.mts#pathOfId
 planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
 publicText: build/index.d.mts#publicText
+readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
 readOntology: build/index.d.mts#readOntology
 recordText: build/index.d.mts#recordText
+recordsFromAtlas: build/index.d.mts#recordsFromAtlas
 recordsFromHomes: build/index.d.mts#recordsFromHomes
 relationOf: build/index.d.mts#relationOf
 repositoriesOfPages: build/index.d.mts#repositoriesOfPages
@@ -110,6 +125,7 @@ type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 Gap: build/targets.chunk.d.mts#Gap
 MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
+PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 SIZES: build/targets.chunk.d.mts#SIZES
 Size: build/targets.chunk.d.mts#Size
 TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
@@ -119,6 +135,58 @@ targetId: build/targets.chunk.d.mts#targetId
 targetsOf: build/targets.chunk.d.mts#targetsOf
 
 ## Declarations
+
+### build/index.d.mts#ATLAS_LIMIT
+export declare const ATLAS_LIMIT: number;
+
+### build/index.d.mts#ATLAS_SCHEMA
+export declare const ATLAS_SCHEMA = "codeatlas/1";
+
+### build/index.d.mts#ATLAS_SOURCE_ID
+export declare const ATLAS_SOURCE_ID = "source.codeatlas";
+
+### build/index.d.mts#ATLAS_URL
+export declare const ATLAS_URL = "https://metrograph-labs.github.io/codeatlas/data/atlas.json";
+
+### build/index.d.mts#Atlas
+interface Atlas {
+  readonly repositories: readonly AtlasRepository[];
+  readonly rows: readonly AtlasRow[];
+}
+
+### build/index.d.mts#AtlasCopy
+interface AtlasCopy {
+  readonly repo: string;
+  readonly file: string;
+  readonly line: number;
+  readonly name: string;
+}
+
+### build/index.d.mts#AtlasImport
+interface AtlasImport {
+  readonly records: readonly EntityRecord[];
+  readonly skipped: readonly string[];
+}
+
+### build/index.d.mts#AtlasRead
+type AtlasRead = {
+  readonly atlas: Atlas;
+} | {
+  readonly error: string;
+};
+
+### build/index.d.mts#AtlasRepository
+interface AtlasRepository {
+  readonly repo: string;
+  readonly owner: string;
+  readonly commit: string;
+}
+
+### build/index.d.mts#AtlasRow
+interface AtlasRow {
+  readonly area: string;
+  readonly copies: readonly AtlasCopy[];
+}
 
 ### build/index.d.mts#BOARD_LIMIT
 export declare const BOARD_LIMIT = 20;
@@ -204,6 +272,9 @@ interface CliOptions {
   readonly now?: (() => number) | undefined;
 }
 
+### build/index.d.mts#GITHUB_SOURCE_ID
+export declare const GITHUB_SOURCE_ID = "source.github-repositories";
+
 ### build/index.d.mts#GRAMMAR_FILE
 export declare const GRAMMAR_FILE = "schema/grammar.json";
 
@@ -212,6 +283,7 @@ interface HomeFacts {
   readonly repositories: readonly PublicRepository[];
   readonly npm: ReadonlyMap<string, NpmFact>;
   readonly version: string;
+  readonly atlas?: AtlasRead | undefined;
 }
 
 ### build/index.d.mts#HomeImport
@@ -219,6 +291,9 @@ interface HomeImport {
   readonly records: readonly EntityRecord[];
   readonly skipped: readonly string[];
 }
+
+### build/index.d.mts#IMPORT_SOURCE_IDS
+export declare const IMPORT_SOURCE_IDS: readonly string[];
 
 ### build/index.d.mts#IssueApi
 interface IssueApi {
@@ -409,6 +484,9 @@ export declare function planWrite(root: string, records: readonly EntityRecord[]
 ### build/index.d.mts#publicText
 export declare function publicText(text: string): string;
 
+### build/index.d.mts#readAtlas
+export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
+
 ### build/index.d.mts#readHomeFacts
 export declare function readHomeFacts(homes: readonly Home[], fetch?: HomeFetch): HomeFacts;
 
@@ -417,6 +495,9 @@ export declare function readOntology(root: string): Ontology;
 
 ### build/index.d.mts#recordText
 export declare function recordText(record: EntityRecord): string;
+
+### build/index.d.mts#recordsFromAtlas
+export declare function recordsFromAtlas(atlas: Atlas, repositories: readonly PublicRepository[], mapRecords: readonly EntityRecord[]): AtlasImport;
 
 ### build/index.d.mts#recordsFromHomes
 export declare function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): HomeImport;
@@ -544,6 +625,9 @@ interface Ontology {
   readonly recordSchema: JsonSchema;
   readonly records: readonly LoadedRecord[];
 }
+
+### build/targets.chunk.d.mts#PLACES_SHOWN
+declare const PLACES_SHOWN = 5;
 
 ### build/targets.chunk.d.mts#Problem
 interface Problem {

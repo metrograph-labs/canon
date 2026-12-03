@@ -334,6 +334,59 @@
       }
     },
     {
+      "name": "candidate",
+      "parent": null,
+      "mode": "information",
+      "description": "The places in a repository where a tool finds names of an area, at one commit. Nobody examined them yet, so a candidate is not a proof of a copy. A find-copy target examines them.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "commit",
+          "places"
+        ],
+        "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The full id of the commit that the tool read."
+          },
+          "places": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Each function that the tool finds, in the order of the file and the line.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "file",
+                "line",
+                "name"
+              ],
+              "properties": {
+                "file": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The path of the file from the root of the repository."
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "The line where the function starts."
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The name of the function."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "finding",
       "parent": null,
       "mode": "information",
@@ -662,11 +715,12 @@
     },
     {
       "name": "about",
-      "description": "The target closes a gap of this record, the finding is a read of this record, or the result is a computation for this record.",
+      "description": "The target closes a gap of this record, or the finding is a read of it. The result is a computation for it, or the candidate is a place in it.",
       "from": [
         "target",
         "finding",
-        "result"
+        "result",
+        "candidate"
       ],
       "to": [
         "area",

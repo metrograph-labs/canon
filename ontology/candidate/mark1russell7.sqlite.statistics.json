@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.sqlite.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "d0f12a55f2cfde81be788e6f807924a22c4c08e9",
+    "places": [
+      {
+        "file": "packages/sqlite/scale/run.ts",
+        "line": 143,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.sqlite"
+    }
+  ]
+}

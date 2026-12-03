@@ -1,0 +1,54 @@
+{
+  "id": "candidate.mark1russell7.runner-dispatch.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "492173e0a21aa481f275177771039b27b2189107",
+    "places": [
+      {
+        "file": "packages/dispatcher/src/cli.ts",
+        "line": 165,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/dispatcher/src/probe.ts",
+        "line": 200,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/dispatcher/src/program.ts",
+        "line": 136,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/dispatcher/src/program.ts",
+        "line": 355,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/runner-dispatch/src/folder.ts",
+        "line": 123,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/runner-dispatch/src/proxmox.ts",
+        "line": 312,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.runner-dispatch"
+    }
+  ]
+}

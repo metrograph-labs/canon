@@ -67,15 +67,18 @@ These are the rules of a claim:
 
 ### The gap `find-copy`
 
-The home of this gap is canon. The map tells that a repository holds a copy of the code of an area, but no record names the code.
+The home of this gap is canon. The map of homes or the duplication atlas tells that a repository holds a copy of the code of an area. No record names the code yet.
+
+The atlas finds functions only by their names. So a record of kind `candidate` is not a proof of a copy.
 
 1. Read the main branch of the repository. Write down the full id of its last commit.
 2. Read the record `ontology/area/<area>.json`. Its `covers`, `words` and `signatures` tell what code belongs to the area.
-3. Search the repository for that code. Write down each search and its result.
-4. For each copy that you find, add a record of kind `function` in `ontology/function/`.
-5. If you find no copy, add one record of kind `finding` in `ontology/finding/`.
-6. Start `pnpm canon check`, and correct each problem that it shows.
-7. Start `pnpm canon targets --write`. The query removes the find-copy target and adds the next target.
+3. If the acceptance names a record of kind `candidate`, read it. Examine each of its places first.
+4. Search the repository for other code of the area. Write down each search and its result.
+5. For each copy that you find, add a record of kind `function` in `ontology/function/`.
+6. If you find no copy, add one record of kind `finding` in `ontology/finding/`.
+7. Start `pnpm canon check`, and correct each problem that it shows.
+8. Start `pnpm canon targets --write`. The query removes the find-copy target and adds the next target.
 
 This is a record of a copy. Its file is `ontology/function/acme.tools.median.json`:
 

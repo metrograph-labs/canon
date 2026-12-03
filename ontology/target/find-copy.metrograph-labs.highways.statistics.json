@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.highways.statistics",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Statistics in metrograph-labs/highways",
+    "home": "metrograph-labs/canon",
+    "area": "area.statistics",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Statistics in metrograph-labs/highways is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.metrograph-labs.highways, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.highways.statistics: `packages/core/scripts/case-order-verdict.ts:387` variance, `packages/core/scripts/levels.ts:127` medianOf, `packages/core/scripts/portfolio-time.ts:561` medianOf, `packages/core/scripts/promotion.ts:97` quantile, `packages/core/scripts/promotion.ts:135` bootstrap and 12 more places.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.highways and area.statistics.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 17 functions with the names of Statistics in metrograph-labs/highways at the commit c9ba055a1930. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.highways"
+    },
+    {
+      "type": "about",
+      "to": "area.statistics"
+    }
+  ]
+}

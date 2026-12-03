@@ -1,0 +1,99 @@
+{
+  "id": "candidate.metrograph-labs.packing.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b70768961b4f6516bba4aabcc825c5bef41b82a0",
+    "places": [
+      {
+        "file": "packages/packing/bench/cells.ts",
+        "line": 241,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/coverage.ts",
+        "line": 307,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/coverage.ts",
+        "line": 428,
+        "name": "wilson"
+      },
+      {
+        "file": "packages/packing/bench/coverage.ts",
+        "line": 724,
+        "name": "median"
+      },
+      {
+        "file": "packages/packing/bench/input-features.ts",
+        "line": 49,
+        "name": "variance"
+      },
+      {
+        "file": "packages/packing/bench/portfolio.ts",
+        "line": 291,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/profile.ts",
+        "line": 281,
+        "name": "median"
+      },
+      {
+        "file": "packages/packing/bench/promote.ts",
+        "line": 342,
+        "name": "bootstrapMedian"
+      },
+      {
+        "file": "packages/packing/bench/run.ts",
+        "line": 411,
+        "name": "median"
+      },
+      {
+        "file": "packages/packing/bench/run.ts",
+        "line": 1082,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/sample-space.ts",
+        "line": 1220,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/screen.ts",
+        "line": 299,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/snapshot.ts",
+        "line": 127,
+        "name": "medianOf"
+      },
+      {
+        "file": "packages/packing/bench/time-gate.ts",
+        "line": 209,
+        "name": "median"
+      },
+      {
+        "file": "packages/packing/src/measures.ts",
+        "line": 668,
+        "name": "quantile"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

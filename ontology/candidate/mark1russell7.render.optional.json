@@ -1,0 +1,59 @@
+{
+  "id": "candidate.mark1russell7.render.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "85bc15f9808ee33cb6bc86b97c1525e1f9b6bfa2",
+    "places": [
+      {
+        "file": "packages/dsl/src/expr.ts",
+        "line": 115,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/dsl/src/expr.ts",
+        "line": 124,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/node/src/engine.ts",
+        "line": 194,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/node/src/equality.ts",
+        "line": 18,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/splay/src/ops.ts",
+        "line": 11,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/viewer/src/session.ts",
+        "line": 161,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/viewer/src/typegraph.ts",
+        "line": 7,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

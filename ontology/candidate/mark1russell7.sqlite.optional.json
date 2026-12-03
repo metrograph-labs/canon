@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.sqlite.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "d0f12a55f2cfde81be788e6f807924a22c4c08e9",
+    "places": [
+      {
+        "file": "packages/sqlite/src/checked-log.ts",
+        "line": 122,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/sqlite/src/checked-log.ts",
+        "line": 337,
+        "name": "readRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.sqlite"
+    }
+  ]
+}

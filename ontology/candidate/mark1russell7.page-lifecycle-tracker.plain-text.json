@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.page-lifecycle-tracker.plain-text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "d7eccb532d4aa720d98e968b3fd8293a6267861a",
+    "places": [
+      {
+        "file": "packages/site/tooling/static-routes.ts",
+        "line": 18,
+        "name": "escapeHtml"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.page-lifecycle-tracker"
+    }
+  ]
+}

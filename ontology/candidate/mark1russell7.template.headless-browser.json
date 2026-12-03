@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.template.headless-browser",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "15e3efc03abb34ee6c016e95c92c7130510d81c4",
+    "places": [
+      {
+        "file": "packages/site-pages/src/check/browser.ts",
+        "line": 57,
+        "name": "findBrowser"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.headless-browser"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

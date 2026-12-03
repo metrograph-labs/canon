@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.lag.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "e8518ab8ac159158d9cd6239e13968f556fc1a79",
+    "places": [
+      {
+        "file": "packages/site/src/content/frontmatter.ts",
+        "line": 9,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/site/src/results/validate.ts",
+        "line": 8,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.lag"
+    }
+  ]
+}

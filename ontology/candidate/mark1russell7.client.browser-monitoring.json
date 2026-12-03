@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.client.browser-monitoring",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "020fac72e0a6b820c054ffa8480b56d44a33ef6a",
+    "places": [
+      {
+        "file": "packages/client/src/tracing/traceparent.ts",
+        "line": 108,
+        "name": "formatTraceparent"
+      },
+      {
+        "file": "packages/client/src/tracing/traceparent.ts",
+        "line": 118,
+        "name": "parseTraceparent"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.browser-monitoring"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

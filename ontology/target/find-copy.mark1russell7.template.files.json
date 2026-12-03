@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.template.files",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Paths and files on Node.js in mark1russell7/template",
+    "home": "metrograph-labs/canon",
+    "area": "area.files",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Paths and files on Node.js in mark1russell7/template is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.files and part-of to repository.mark1russell7.template, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.template.files: `.github/actions/bundles/private-names.mjs:88` globToRegExp, `.github/actions/bundles/select.mjs:139` globToRegExp, `.github/actions/changeset-check/check.ts:90` globToRegExp and `packages/conventions/src/workspace.ts:23` globToRegExp.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.template and area.files.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 4 functions with the names of Paths and files on Node.js in mark1russell7/template at the commit 15e3efc03abb. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    },
+    {
+      "type": "about",
+      "to": "area.files"
+    }
+  ]
+}

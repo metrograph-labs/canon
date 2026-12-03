@@ -1,0 +1,194 @@
+{
+  "id": "candidate.mark1russell7.client.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "020fac72e0a6b820c054ffa8480b56d44a33ef6a",
+    "places": [
+      {
+        "file": "packages/cli-kit/src/args.ts",
+        "line": 316,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/client-fs/src/files/ndjson-tail.ts",
+        "line": 146,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/client-git/src/procedures/git/files.ts",
+        "line": 38,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/client-mcp/src/transport/search-listing.ts",
+        "line": 87,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/client-mongo/src/procedures/documents.bulk.ts",
+        "line": 55,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client-mongo/src/procedures/documents.explain.ts",
+        "line": 48,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client-mongo/src/procedures/target.ts",
+        "line": 30,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client-mongo/src/procedures/watch.ts",
+        "line": 53,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client-mongo/src/storage/document-storage.ts",
+        "line": 737,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client-store/src/indexeddb/document-storage.ts",
+        "line": 150,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/client-store/src/indexeddb/document-storage.ts",
+        "line": 261,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/client-store/src/program-store/procedures.ts",
+        "line": 63,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/client/src/adapters/http/server/batch.ts",
+        "line": 111,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/client/src/adapters/websocket/shared/frame.ts",
+        "line": 20,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/client/src/adapters/websocket/shared/rpc.ts",
+        "line": 127,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/client/src/client/context.ts",
+        "line": 177,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/client/src/procedures/core/array.ts",
+        "line": 20,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/client/src/procedures/narrowing.ts",
+        "line": 88,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/client/src/procedures/ref.ts",
+        "line": 276,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/compiler/src/api.ts",
+        "line": 205,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/geo/src/image.ts",
+        "line": 104,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/geo/src/soil.ts",
+        "line": 87,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/geo/src/soil.ts",
+        "line": 94,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/geo/src/zcta.ts",
+        "line": 73,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/gh/src/billing.ts",
+        "line": 109,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/json/src/value.ts",
+        "line": 50,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/llm/src/anthropic.ts",
+        "line": 139,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/llm/src/events.ts",
+        "line": 62,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/llm/src/schema.ts",
+        "line": 36,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/npm/src/measures/registry.ts",
+        "line": 98,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/signaldb/src/codec.ts",
+        "line": 44,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "packages/site/scripts/measured-record.ts",
+        "line": 119,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/site/src/lib/program.ts",
+        "line": 29,
+        "name": "isPlainObject"
+      },
+      {
+        "file": "scripts/server-request.ts",
+        "line": 398,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

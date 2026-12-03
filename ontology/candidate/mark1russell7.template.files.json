@@ -1,0 +1,44 @@
+{
+  "id": "candidate.mark1russell7.template.files",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "15e3efc03abb34ee6c016e95c92c7130510d81c4",
+    "places": [
+      {
+        "file": ".github/actions/bundles/private-names.mjs",
+        "line": 88,
+        "name": "globToRegExp"
+      },
+      {
+        "file": ".github/actions/bundles/select.mjs",
+        "line": 139,
+        "name": "globToRegExp"
+      },
+      {
+        "file": ".github/actions/changeset-check/check.ts",
+        "line": 90,
+        "name": "globToRegExp"
+      },
+      {
+        "file": "packages/conventions/src/workspace.ts",
+        "line": 23,
+        "name": "globToRegExp"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.files"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

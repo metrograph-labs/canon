@@ -1,0 +1,64 @@
+{
+  "id": "candidate.mark1russell7.client.plain-text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "020fac72e0a6b820c054ffa8480b56d44a33ef6a",
+    "places": [
+      {
+        "file": "packages/client-server/src/manifest/typescript.ts",
+        "line": 135,
+        "name": "pascalCase"
+      },
+      {
+        "file": "packages/client-server/src/manifest/typescript.ts",
+        "line": 145,
+        "name": "camelCase"
+      },
+      {
+        "file": "packages/media/src/base64.ts",
+        "line": 20,
+        "name": "encodeBase64"
+      },
+      {
+        "file": "packages/media/src/base64.ts",
+        "line": 29,
+        "name": "decodeBase64"
+      },
+      {
+        "file": "packages/media/src/web.ts",
+        "line": 20,
+        "name": "toBase64"
+      },
+      {
+        "file": "packages/media/src/web.ts",
+        "line": 25,
+        "name": "fromBase64"
+      },
+      {
+        "file": "packages/notify/src/webhook.ts",
+        "line": 278,
+        "name": "toBase64"
+      },
+      {
+        "file": "packages/notify/src/webhook.ts",
+        "line": 285,
+        "name": "fromBase64"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

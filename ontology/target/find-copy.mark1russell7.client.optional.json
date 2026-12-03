@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.client.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in mark1russell7/client",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in mark1russell7/client is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.client, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.client.optional: `packages/cli-kit/src/args.ts:316` textOf, `packages/client-fs/src/files/ndjson-tail.ts:146` textOf, `packages/client-git/src/procedures/git/files.ts:38` textOf, `packages/client-mcp/src/transport/search-listing.ts:87` isRecord, `packages/client-mongo/src/procedures/documents.bulk.ts:55` isPlainObject and 29 more places.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.client and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 34 functions with the names of Optional values and results in mark1russell7/client at the commit 020fac72e0a6. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

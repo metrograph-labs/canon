@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.systems.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in metrograph-labs/systems",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in metrograph-labs/systems is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.systems, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.systems.optional: `packages/cells/targets/etcd-lease/lease.ts:214` textOf, `packages/harness/image/mongo/client-mongo.mjs:169` numberOf, `packages/harness/src/driver.ts:47` fieldOf, `packages/harness/src/driver.ts:48` fieldOf, `packages/harness/src/egress.ts:56` fieldOf and 8 more places.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.systems and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 13 functions with the names of Optional values and results in metrograph-labs/systems at the commit af0269aac60e. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.systems"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

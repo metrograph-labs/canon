@@ -1,0 +1,84 @@
+{
+  "id": "candidate.metrograph-labs.vex.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "76a6d5c5ca91f9d98474662dbbc3192e6bdcdbee",
+    "places": [
+      {
+        "file": "packages/compiler/bench/gate-reads.ts",
+        "line": 53,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/compiler/src/module.ts",
+        "line": 5390,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/compiler/src/scope-key.ts",
+        "line": 89,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/core/src/codec.ts",
+        "line": 29,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/core/src/codec.ts",
+        "line": 31,
+        "name": "isPlainRecord"
+      },
+      {
+        "file": "packages/domains/src/text.ts",
+        "line": 26,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/formula/src/chain.ts",
+        "line": 132,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/pilots/src/share-record.ts",
+        "line": 45,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/sheet-app/src/chart.ts",
+        "line": 70,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/sheet-app/src/doc.ts",
+        "line": 337,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/sheet-app/src/ui/Grid.tsx",
+        "line": 73,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/sheet-app/src/values.ts",
+        "line": 15,
+        "name": "numberOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.vex"
+    }
+  ]
+}

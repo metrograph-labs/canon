@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.release-train.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "27ca719ae55df7bb1b14b27d1dc870142830f277",
+    "places": [
+      {
+        "file": "packages/release-train/src/merge-gates.ts",
+        "line": 42,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.release-train"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 // The import of the map of homes of @mark1russell7/conventions into records of the ontology.
 import { type Home, reposOf } from "@mark1russell7/conventions";
+import type { AtlasRead } from "./atlas.ts";
 import { makeId, npmPackageId, npmPurl, repositoryId } from "./ids.ts";
 import type { EdgeRecord, EntityRecord } from "./types.ts";
 
@@ -41,6 +42,8 @@ export interface HomeFacts {
   readonly npm: ReadonlyMap<string, NpmFact>;
   /** The version of `@mark1russell7/conventions` that has the map. */
   readonly version: string;
+  /** The read of the duplication atlas. With no read, the import gives no candidate. */
+  readonly atlas?: AtlasRead | undefined;
 }
 
 /** The result of an import: the records, in the order of their ids, and a text for each home or repository that it left out. */

@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.netdiag.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in metrograph-labs/netdiag",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in metrograph-labs/netdiag is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.netdiag, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.netdiag.optional: `packages/netdiag/src/fact.ts:94` isRecord, `packages/netdiag/src/lookups/cymru.ts:57` readRecord, `packages/netdiag/src/tools/wifi.ts:95` numberOf, `packages/netdiag/src/tools/wifi.ts:293` isRecord and `packages/netdiag/src/tools/wifi.ts:297` textOf.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.netdiag and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 5 functions with the names of Optional values and results in metrograph-labs/netdiag at the commit 5a2a5a866978. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.netdiag"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

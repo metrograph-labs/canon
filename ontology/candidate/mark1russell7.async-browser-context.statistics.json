@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.async-browser-context.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "721c754d86200713d026e451dc27505157643ade",
+    "places": [
+      {
+        "file": "bench/browsers.ts",
+        "line": 177,
+        "name": "median"
+      },
+      {
+        "file": "bench/run.ts",
+        "line": 128,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

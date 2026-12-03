@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.room-view.geometry",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "5400c1cebc95121bd5f244d840ff393b3ee556b5",
+    "places": [
+      {
+        "file": "packages/room-view/src/exposure.ts",
+        "line": 269,
+        "name": "signedArea"
+      },
+      {
+        "file": "packages/room-view/src/exposure.ts",
+        "line": 279,
+        "name": "ringDistance"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.geometry"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.room-view"
+    }
+  ]
+}

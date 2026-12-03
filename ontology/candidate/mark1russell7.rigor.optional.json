@@ -1,0 +1,54 @@
+{
+  "id": "candidate.mark1russell7.rigor.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "24351547269ba73ccc01182a7f1b7c538dfe09c9",
+    "places": [
+      {
+        "file": "packages/bench/src/gate-line-cli.ts",
+        "line": 77,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/bench/src/stamp-gate.ts",
+        "line": 209,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/mutation/src/cut.ts",
+        "line": 247,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/mutation/src/lane.ts",
+        "line": 134,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/testkit/src/http.ts",
+        "line": 341,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/testkit/src/metamorphic.ts",
+        "line": 153,
+        "name": "isPlainObject"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.rigor"
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "id": "candidate.metrograph-labs.alerts.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "66f04904f4eddd419360cf145e0f392d966787d7",
+    "places": [
+      {
+        "file": "packages/channel-twilio/src/outage.ts",
+        "line": 448,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/format-cap/src/feed.ts",
+        "line": 67,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/format-cap/src/read.ts",
+        "line": 199,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/format-datex/src/location.ts",
+        "line": 54,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/format-datex/src/situation.ts",
+        "line": 106,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/format-datex/src/situation.ts",
+        "line": 145,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/rates/src/cap.ts",
+        "line": 133,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/source-cloudflare-radar/src/map.ts",
+        "line": 260,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/source-faa/src/status.ts",
+        "line": 66,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/source-gdelt/src/row.ts",
+        "line": 86,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/source-nws-api/src/map.ts",
+        "line": 82,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/source-osv/src/osv.ts",
+        "line": 169,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/testkit/scripts/block-watch-memory.ts",
+        "line": 28,
+        "name": "fieldOf"
+      },
+      {
+        "file": "packages/testkit/src/changed-format.ts",
+        "line": 217,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/testkit/src/seed-parts.ts",
+        "line": 9,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.alerts"
+    }
+  ]
+}
