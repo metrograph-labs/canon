@@ -218,6 +218,60 @@ describe("gatesOf", () => {
     expect(broken.property.no_read).toMatch(/not a JSON object/);
   });
 
+  describe("the marker gate: speed of the summary job (C41)", () => {
+    const MARKED = `name: Bench
+on:
+  pull_request:
+jobs:
+  timing:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pnpm --filter @acme/core run timing
+  bench-ok:
+    name: Bench OK
+    needs: [timing]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@0123abc # main
+        with:
+          needs: \${{ toJSON(needs) }}
+          gate: speed
+`;
+    // The release workflow has the word bench in a command, so the word rule takes it as a speed gate.
+    const RELEASE = `name: Release
+on:
+  push:
+    branches: [main]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pnpm -r run build --filter '!*-bench'
+`;
+    const marked = treeOf(treeAnswer({ ".github/workflows/bench.yml": "bn", ".github/workflows/release.yml": "rl", "package.json": "pa" }));
+    if ("no_read" in marked) throw new Error(marked.no_read);
+    const read = (bench: string): ReturnType<typeof gatesOf> =>
+      gatesOf(marked, new Map([[".github/workflows/bench.yml", ok(bench)], [".github/workflows/release.yml", ok(RELEASE)], ["package.json", ok(PACKAGE_ALL)]]), { checks: ["Bench OK"] });
+
+    it("takes the marked summary job as the check, and no job that the word rule finds", () => {
+      expect(read(MARKED).speed).toEqual({ exists: true, necessary: true, files: [".github/workflows/bench.yml", "package.json"], checks: ["Bench OK"] });
+    });
+
+    it("uses the word rule in a repository with no marker", () => {
+      const unmarked = MARKED.replace("          gate: speed\n", "");
+      expect(read(unmarked).speed).toMatchObject({ exists: true, files: [".github/workflows/release.yml", "package.json"], checks: ["publish"] });
+    });
+
+    it("reads a marker of another kind, or a word that is not a gate, as no speed marker", () => {
+      for (const word of ["rigs", "bench", "Speed"]) expect(read(MARKED.replace("gate: speed", `gate: ${word}`)).speed).toMatchObject({ files: [".github/workflows/release.yml", "package.json"] });
+    });
+
+    it("reads the marker of the copy of the action in the template itself", () => {
+      const local = MARKED.replace("mark1russell7/template/.github/actions/gate-summary@0123abc # main", "./.github/actions/gate-summary");
+      expect(read(local).speed).toMatchObject({ checks: ["Bench OK"] });
+    });
+  });
+
   it("follows a call of a workflow of the same repository to the check that needs the call", () => {
     const PULL_REQUEST = `name: Pull request
 on:

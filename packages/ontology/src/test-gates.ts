@@ -136,6 +136,8 @@ export function filesToRead(tree: Tree): readonly string[] {
 interface Step {
   readonly uses?: string | undefined;
   readonly run?: string | undefined;
+  /** The inputs of the action that the step uses. */
+  readonly with?: Readonly<Record<string, unknown>> | undefined;
 }
 
 /** A job of a workflow. */
@@ -177,7 +179,7 @@ function workflowOf(path: string, text: string): Workflow | NoRead {
         uses: textOf(job, "uses"),
         with: recordOf(job, "with"),
         needs: typeof needs === "string" ? [needs] : (arrayOf(job, "needs", readText) ?? []),
-        steps: arrayOf(job, "steps", (step) => (isRecord(step) ? { uses: textOf(step, "uses"), run: textOf(step, "run") } : undefined)) ?? [],
+        steps: arrayOf(job, "steps", (step) => (isRecord(step) ? { uses: textOf(step, "uses"), run: textOf(step, "run"), with: recordOf(step, "with") } : undefined)) ?? [],
       };
     }),
   };
@@ -187,6 +189,29 @@ function workflowOf(path: string, text: string): Workflow | NoRead {
 function callsTemplate(job: Job, file: string): boolean {
   const uses = job.uses ?? "";
   return (uses.startsWith("mark1russell7/template/") || uses.startsWith("./")) && new RegExp(`(^|/)\\.github/workflows/${file.replaceAll(".", "\\.")}(@|$)`).test(uses);
+}
+
+/** The paths of the action `gate-summary`: in the template, and in the copy of the template itself. */
+const GATE_SUMMARY = ["mark1russell7/template/.github/actions/gate-summary", "./.github/actions/gate-summary"];
+
+/** This function tells if a step uses the action `gate-summary` of the template, at a commit or with no ref. */
+function usesGateSummary(step: Step): boolean {
+  const uses = step.uses ?? "";
+  const at = uses.indexOf("@");
+  return GATE_SUMMARY.includes(at === -1 ? uses : uses.slice(0, at));
+}
+
+/**
+ * This function gives the kind of gate that the job marks: the input `gate` of its step `gate-summary` of the
+ * template. A job with no marker, or with a word that is not a gate, gives undefined.
+ */
+function markedGate(job: { readonly steps: readonly Step[] }): GateName | undefined {
+  for (const step of job.steps) {
+    const gate = usesGateSummary(step) ? step.with?.["gate"] : undefined;
+    const kind = GATE_NAMES.find((name) => name === gate);
+    if (kind !== undefined) return kind;
+  }
+  return undefined;
 }
 
 /** A command that starts the tests of a package. */
@@ -354,8 +379,10 @@ function factOf(parts: readonly { readonly missing: string; readonly files: read
  * - mutation: a lane file (`mutation.json`, or the input `lane` of the caller) and a job that calls `reusable-mutation.yml`.
  * - property: a package file that names `fast-check` or `@mark1russell7/rigor-testkit`. Its checks are the checks of
  *   each job that calls `reusable-ci.yml` or starts the tests, and of each job that needs such a job.
- * - speed: a package file that names `@mark1russell7/rigor-bench`, and a job that starts a bench. A bench job uses the
- *   action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command with the word `bench`.
+ * - speed: a package file that names `@mark1russell7/rigor-bench`, and a job that starts a bench. A summary job with
+ *   `gate: speed` (the marker of `gate-summary`) gives the bench jobs. With no marker in the repository, the read uses
+ *   a word rule. Then a bench job uses the action `stamp-gate`, a bin of the bench or a command with the word `bench`.
+ *   The bins are `rigor-gate-line` and `rigor-stamp`.
  * - rigs: the file `docs/rigs.json` and a job that calls `reusable-rigs.yml`.
  *
  * A file with no answer, or a file that the read cannot parse, gives a no read for each gate that needs it.
@@ -402,14 +429,18 @@ export function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | un
         ? { exists: true, files: propertyFiles, no_read: workflowFault }
         : factOf([propertyPart], testJobs.checks, rules);
 
-  const benchJobs = pickJobs(workflows, (job) => job.steps.some((step) => (step.uses ?? "").includes("/.github/actions/stamp-gate") || BENCH_COMMAND.test(step.run ?? "")));
+  // The marker is exact, so a repository with a marked summary job does not use the word rule (C41).
+  const marked = workflows.some((workflow) => workflow.jobs.some((job) => markedGate(job) === "speed"));
+  const benchJobs = pickJobs(workflows, (job) =>
+    marked ? markedGate(job) === "speed" : job.steps.some((step) => (step.uses ?? "").includes("/.github/actions/stamp-gate") || BENCH_COMMAND.test(step.run ?? "")),
+  );
   const speed: GateFact =
     (packageFault ?? workflowFault) !== undefined
       ? { no_read: packageFault ?? workflowFault ?? "" }
       : factOf(
           [
             { missing: `a package file that names \`${BENCH_PACKAGE}\` in its dependencies`, files: naming([BENCH_PACKAGE]) },
-            { missing: "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`", files: benchJobs.files },
+            { missing: "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`", files: benchJobs.files },
           ],
           benchJobs.checks,
           rules,
