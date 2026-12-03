@@ -1,0 +1,33 @@
+{
+  "id": "target.correct-map.mark1russell7.algebra.statistics",
+  "kind": "target",
+  "attrs": {
+    "gap": "correct-map",
+    "title": "Remove mark1russell7/algebra from the map of homes for Statistics",
+    "home": "mark1russell7/template",
+    "area": "area.statistics",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "The map of homes no longer names mark1russell7/algebra for Statistics.",
+      "checks": [
+        "The next import of the map gives no relation holds-copy from repository.mark1russell7.algebra to area.statistics.",
+        "`pnpm canon targets --check` passes."
+      ]
+    },
+    "why": "The finding finding.mark1russell7.algebra.statistics refutes the claim of the map that mark1russell7/algebra holds a copy of the code of Statistics. Only the maintainer changes the map."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.algebra"
+    },
+    {
+      "type": "about",
+      "to": "area.statistics"
+    }
+  ]
+}
