@@ -73,6 +73,8 @@ PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
 type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
+type ProblemRead: build/targets.chunk.d.mts#ProblemRead
+type ProblemResult: build/targets.chunk.d.mts#ProblemResult
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
@@ -112,7 +114,9 @@ decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
 fileUrl: build/index.d.mts#fileUrl
 filesToRead: build/index.d.mts#filesToRead
+findProblem: build/targets.chunk.d.mts#findProblem
 findRoot: build/index.d.mts#findRoot
+formalKeyOf: build/targets.chunk.d.mts#formalKeyOf
 gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
 gatesOf: build/index.d.mts#gatesOf
 githubIssueApi: build/index.d.mts#githubIssueApi
@@ -130,6 +134,7 @@ issueOfItem: build/index.d.mts#issueOfItem
 issueText: build/index.d.mts#issueText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
+leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
 makeId: build/index.d.mts#makeId
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
@@ -141,6 +146,7 @@ pathOfId: build/index.d.mts#pathOfId
 planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
+problemIdOf: build/targets.chunk.d.mts#problemIdOf
 publicText: build/index.d.mts#publicText
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
@@ -183,6 +189,8 @@ Size: build/targets.chunk.d.mts#Size
 TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
 TargetRecord: build/targets.chunk.d.mts#TargetRecord
 compareTargets: build/targets.chunk.d.mts#compareTargets
+leanKey: build/targets.chunk.d.mts#leanKey
+problemIdOf: build/targets.chunk.d.mts#problemIdOf
 targetId: build/targets.chunk.d.mts#targetId
 targetsOf: build/targets.chunk.d.mts#targetsOf
 
@@ -882,6 +890,22 @@ interface Problem {
   readonly message: string;
 }
 
+### build/targets.chunk.d.mts#ProblemRead
+interface ProblemRead {
+  readonly problem: EntityRecord;
+  readonly path: string;
+  readonly results: readonly ProblemResult[];
+}
+
+### build/targets.chunk.d.mts#ProblemResult
+interface ProblemResult {
+  readonly id: string;
+  readonly path: string;
+  readonly scope: string;
+  readonly full: boolean;
+  readonly about: readonly string[];
+}
+
 ### build/targets.chunk.d.mts#RelationKindDef
 interface RelationKindDef {
   readonly name: string;
@@ -932,6 +956,18 @@ interface TestGates {
 
 ### build/targets.chunk.d.mts#compareTargets
 declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
+
+### build/targets.chunk.d.mts#findProblem
+declare function findProblem(ontology: Ontology, name: string): ProblemRead | undefined;
+
+### build/targets.chunk.d.mts#formalKeyOf
+declare function formalKeyOf(record: EntityRecord): string | undefined;
+
+### build/targets.chunk.d.mts#leanKey
+declare function leanKey(name: string): string;
+
+### build/targets.chunk.d.mts#problemIdOf
+declare function problemIdOf(records: Iterable<EntityRecord>, name: string): string | undefined;
 
 ### build/targets.chunk.d.mts#targetId
 declare function targetId(gap: Gap, subject: string): string;
