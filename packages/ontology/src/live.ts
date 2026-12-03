@@ -4,9 +4,12 @@
 import { arrayOf, readArray, recordOf, textOf } from "@mark1russell7/optional/read";
 import { TARGET_LABEL } from "./board.ts";
 import { ONTOLOGY_REPOSITORY } from "./targets.ts";
-import { teamLogins } from "./team.ts";
+import { TEAM, teamLogins } from "./team.ts";
 
 export { TEAM, type TeamAccount, type TeamKind, teamLogins } from "./team.ts";
+
+/** The logins of the people of `TEAM`, in order. A test account and an app of the team are not in this list. */
+export const MAINTAINERS: readonly string[] = teamLogins(TEAM.filter((account) => account.kind === "person"));
 
 /** The base of the REST API of GitHub. */
 export const GITHUB_API = "https://api.github.com";

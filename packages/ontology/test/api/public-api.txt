@@ -213,6 +213,7 @@ LIVE_PAGES: build/live.d.mts#LIVE_PAGES
 LiveItems: build/live.d.mts#LiveItems
 LiveList: build/live.d.mts#LiveList
 LiveNumbers: build/live.d.mts#LiveNumbers
+MAINTAINERS: build/live.d.mts#MAINTAINERS
 OutsideNumbers: build/live.d.mts#OutsideNumbers
 TEAM: build/live.d.mts#TEAM
 type TeamAccount: build/live.d.mts#TeamAccount
@@ -859,6 +860,9 @@ export interface LiveNumbers {
   readonly agents: readonly string[];
   readonly complete: boolean;
 }
+
+### build/live.d.mts#MAINTAINERS
+export declare const MAINTAINERS: readonly string[];
 
 ### build/live.d.mts#OutsideNumbers
 export interface OutsideNumbers {

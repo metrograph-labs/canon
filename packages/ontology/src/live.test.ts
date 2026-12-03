@@ -1,6 +1,6 @@
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { boardNumbersOf, LIVE_PAGE, LIVE_PAGES, liveNumbersOf, liveUrl, outsideNumbersOf, readLive, TEAM, teamLogins } from "./live.ts";
+import { boardNumbersOf, LIVE_PAGE, LIVE_PAGES, liveNumbersOf, liveUrl, MAINTAINERS, outsideNumbersOf, readLive, TEAM, teamLogins } from "./live.ts";
 
 /** This function gives a user of GitHub. */
 const user = (login: string, type = "User"): Record<string, unknown> => ({ login, type });
@@ -159,6 +159,7 @@ describe("outsideNumbersOf", () => {
 
   it("keeps each login of the team file once, with a reason", () => {
     expect(teamLogins()).toHaveLength(TEAM.length);
+    expect(MAINTAINERS).toEqual(["mark1russell7"]);
     expect(TEAM.every((account) => account.why.length > 0 && account.login === account.login.trim())).toBe(true);
     expect(TEAM.filter((account) => account.kind === "app").every((account) => account.login.endsWith("[bot]"))).toBe(true);
   });
