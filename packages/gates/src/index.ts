@@ -1,4 +1,4 @@
-// The gates of canon that are not gates of the template.
+// The gates of canon that are not gates of the template, and the runs of the contributions (roadmap C19).
 export {
   checkPullRequest,
   EXEMPT_BRANCH_PREFIXES,
@@ -43,3 +43,30 @@ export {
   type CommandVerdict,
   type RunOptions,
 } from "./commands.ts";
+export {
+  EXPORT_BATCH,
+  EXPORT_PAGES,
+  exportRuns,
+  readClaims,
+  readRunPages,
+  readRuns,
+  runOf,
+  RUN_ID_VERSION,
+  RUNS_REPOSITORY,
+  RUNS_SERVICE,
+  RunsReadError,
+  spanIdOf,
+  spansOf,
+  traceIdOf,
+  tracesOf,
+  type ExportCount,
+  type ExportEffects,
+  type Run,
+  type RunResult,
+  type RunSpan,
+  type RunsClient,
+  type RunsRead,
+  type SpanKind,
+  type SpanStatus,
+} from "./runs.ts";
+export { githubClient, siteRuns, sinkOf, StoreError } from "./runs-io.ts";

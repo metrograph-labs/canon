@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
-import { defineConfig } from "vite";
+import { siteRuns } from "@canon/gates";
+import { defineConfig, type Plugin } from "vite";
+import { RUNS_FILE } from "./src/runs-file.ts";
 
 // The Pages workflow sets SITE_BASE to "/canon". A local build uses the root.
 const site = process.env["SITE_BASE"];
@@ -17,8 +19,25 @@ function mapCommit(): { sha: string; at: string } | null {
   }
 }
 
+/**
+ * This plugin writes the file of the contribution runs into the build (roadmap C19). The build reads the runs from
+ * GitHub with `GITHUB_TOKEN`. With no token, or when GitHub refuses the read, the file has no runs and a note.
+ */
+function runsFile(): Plugin {
+  return {
+    name: "canon-runs",
+    apply: "build",
+    async generateBundle() {
+      const read = await siteRuns(process.env);
+      if (read.note !== undefined) this.warn(read.note);
+      this.emitFile({ type: "asset", fileName: RUNS_FILE, source: JSON.stringify(read) });
+    },
+  };
+}
+
 export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
   build: { target: "es2022" },
   define: { __MAP_COMMIT__: JSON.stringify(mapCommit()) },
+  plugins: [runsFile()],
 });

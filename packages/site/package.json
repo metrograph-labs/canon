@@ -13,6 +13,7 @@
     "build": "vite build"
   },
   "devDependencies": {
+    "@canon/gates": "workspace:*",
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/site-pages": "^0.8.14",
     "@types/node": "^26.6.5",
@@ -25,6 +26,7 @@
     "@mark1russell7/canon-ontology": "workspace:*",
     "@mark1russell7/layout-contract": "^0.12.1",
     "@mark1russell7/optional": "^1.6.0",
+    "@mark1russell7/rigor-statistics": "^0.2.42",
     "@mark1russell7/text": "^0.0.31",
     "ireko": "^0.2.9"
   }

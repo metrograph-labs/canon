@@ -1,5 +1,5 @@
 {
-  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. check:conventions parses the roadmap on each pull request (roadmap-parses).",
+  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. check:conventions parses the roadmap on each pull request (roadmap-parses). The build gets GITHUB_TOKEN to read the contribution runs (roadmap C19).",
   "build": "pnpm --filter @canon/site run build",
   "out": "packages/site/dist",
   "env": { "SITE_BASE": "/{repo}" },
@@ -7,5 +7,6 @@
   "site-name": "canon",
   "roadmap": "docs/ROADMAP.md",
   "site-check": true,
-  "site-check-pages": "/,/releases/,/status/"
+  "site-check-pages": "/,/releases/,/status/",
+  "github-token": true
 }
