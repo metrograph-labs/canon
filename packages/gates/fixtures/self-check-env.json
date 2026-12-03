@@ -9,7 +9,7 @@
     "run": [
       "node",
       "-e",
-      "const fs = require(\"node:fs\"); const os = require(\"node:os\"); const home = process.env.HOME; process.stdout.write(JSON.stringify({ names: Object.keys(process.env).sort(), homeIsNew: home !== os.userInfo().homedir, homeIsEmpty: fs.readdirSync(home).length === 0 }) + \"\n\");"
+      "const fs = require(\"node:fs\"); const os = require(\"node:os\"); const home = process.env.HOME; process.stdout.write(JSON.stringify({ names: Object.keys(process.env).sort(), homeIsNew: home !== os.userInfo().homedir, homeIsEmpty: fs.readdirSync(home).length === 0 }) + \"\\n\");"
     ],
     "seed": "self-check-env",
     "limitSeconds": 120,
