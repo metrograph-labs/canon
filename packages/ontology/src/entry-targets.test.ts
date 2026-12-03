@@ -35,3 +35,21 @@ describe("the entry ./targets", () => {
     expect(pkg.publishConfig.exports["./targets"]?.default).toBe("./build/targets.mjs");
   });
 });
+
+describe("the entry ./live", () => {
+  it("imports no module of Node.js, so a page in a browser can read the live numbers", () => {
+    const modules = [...importsOf("./live.ts")];
+    expect(modules).toContain("./board.ts");
+    expect(modules.filter((name) => name.startsWith("node:") || name === "./load.ts" || name === "./cli.ts" || name === "./github.ts")).toEqual([]);
+  });
+
+  it("is in the exports of the workspace, of the package on npm and of the build", () => {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+      exports: Record<string, unknown>;
+      publishConfig: { exports: Record<string, { default: string }> };
+    };
+    expect(pkg.exports["./live"]).toBe("./src/live.ts");
+    expect(pkg.publishConfig.exports["./live"]?.default).toBe("./build/live.mjs");
+    expect(readFileSync(new URL("../tsdown.config.ts", import.meta.url), "utf8")).toContain('"src/live.ts"');
+  });
+});

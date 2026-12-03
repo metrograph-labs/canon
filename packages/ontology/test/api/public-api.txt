@@ -193,6 +193,24 @@ problemIdOf: build/targets.chunk.d.mts#problemIdOf
 targetId: build/targets.chunk.d.mts#targetId
 targetsOf: build/targets.chunk.d.mts#targetsOf
 
+## ./live (build/live.d.mts): names
+
+BoardNumbers: build/live.d.mts#BoardNumbers
+GITHUB_API: build/live.d.mts#GITHUB_API
+INSIDE_ASSOCIATIONS: build/live.d.mts#INSIDE_ASSOCIATIONS
+LIVE_PAGE: build/live.d.mts#LIVE_PAGE
+LIVE_PAGES: build/live.d.mts#LIVE_PAGES
+LiveItems: build/live.d.mts#LiveItems
+LiveList: build/live.d.mts#LiveList
+LiveNumbers: build/live.d.mts#LiveNumbers
+MAINTAINERS: build/live.d.mts#MAINTAINERS
+OutsideNumbers: build/live.d.mts#OutsideNumbers
+boardNumbersOf: build/live.d.mts#boardNumbersOf
+liveNumbersOf: build/live.d.mts#liveNumbersOf
+liveUrl: build/live.d.mts#liveUrl
+outsideNumbersOf: build/live.d.mts#outsideNumbersOf
+readLive: build/live.d.mts#readLive
+
 ## Declarations
 
 ### build/index.d.mts#ATLAS_LIMIT
@@ -754,6 +772,71 @@ export declare function treeUrl(repository: GateRepository): string;
 
 ### build/index.d.mts#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
+
+### build/live.d.mts#BoardNumbers
+export interface BoardNumbers {
+  readonly open: number;
+  readonly claimed: number;
+  readonly done: number;
+  readonly claimers: readonly string[];
+}
+
+### build/live.d.mts#GITHUB_API
+export declare const GITHUB_API = "https://api.github.com";
+
+### build/live.d.mts#INSIDE_ASSOCIATIONS
+export declare const INSIDE_ASSOCIATIONS: readonly string[];
+
+### build/live.d.mts#LIVE_PAGE
+export declare const LIVE_PAGE = 100;
+
+### build/live.d.mts#LIVE_PAGES
+export declare const LIVE_PAGES = 10;
+
+### build/live.d.mts#LiveItems
+export interface LiveItems {
+  readonly items: readonly unknown[];
+  readonly complete: boolean;
+}
+
+### build/live.d.mts#LiveList
+export type LiveList = "issues" | "pulls";
+
+### build/live.d.mts#LiveNumbers
+export interface LiveNumbers {
+  readonly board: BoardNumbers;
+  readonly outside: OutsideNumbers;
+  readonly agents: readonly string[];
+  readonly complete: boolean;
+}
+
+### build/live.d.mts#MAINTAINERS
+export declare const MAINTAINERS: readonly string[];
+
+### build/live.d.mts#OutsideNumbers
+export interface OutsideNumbers {
+  readonly open: number;
+  readonly merged: number;
+  readonly closed: number;
+  readonly authors: readonly string[];
+  readonly inside: readonly string[];
+  readonly bots: readonly string[];
+}
+
+### build/live.d.mts#boardNumbersOf
+export declare function boardNumbersOf(items: readonly unknown[]): BoardNumbers;
+
+### build/live.d.mts#liveNumbersOf
+export declare function liveNumbersOf(issues: LiveItems, pulls: LiveItems, maintainers?: readonly string[]): LiveNumbers;
+
+### build/live.d.mts#liveUrl
+export declare function liveUrl(list: LiveList, page: number, repository?: string): string;
+
+### build/live.d.mts#outsideNumbersOf
+export declare function outsideNumbersOf(items: readonly unknown[], maintainers?: readonly string[]): OutsideNumbers;
+
+### build/live.d.mts#readLive
+export declare function readLive(list: LiveList, get: (url: string) => Promise<unknown>, repository?: string): Promise<LiveItems>;
 
 ### build/targets.chunk.d.mts#Acceptance
 interface Acceptance {
