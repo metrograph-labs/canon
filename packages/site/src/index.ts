@@ -6,7 +6,7 @@ import type { Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology/targ
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
-import { detailOf, filterTargets, GAP_WORDS, issuesUrl, shortName, targetCounts, titleOf, type TargetFilter } from "./model.ts";
+import { detailOf, filterTargets, GAP_WORDS, issuesUrl, partialResultsOf, shortName, targetCounts, titleOf, type TargetFilter } from "./model.ts";
 
 /** The number of targets that the board shows before the button "Show more targets". */
 const PAGE = 24;
@@ -129,6 +129,19 @@ function card(target: TargetRecord): HTMLElement {
       h("a", { href: issuesUrl(target), rel: "noopener" }, "Issue"),
     ),
     h("details", {}, h("summary", {}, "Why and the checks"), h("p", {}, attrs.why), h("ul", {}, attrs.acceptance.checks.map((check) => h("li", {}, check)))),
+    partialResults(target),
+  );
+}
+
+/** The results that settle only a part of the problem: the target stays open, and each result opens in the details. */
+function partialResults(target: TargetRecord): HTMLElement | undefined {
+  const results = partialResultsOf(canon, target);
+  if (results.length === 0) return undefined;
+  return h(
+    "details",
+    {},
+    h("summary", {}, `Partial results (${String(results.length)})`),
+    h("ul", {}, results.map((result) => h("li", {}, h("button", { "type": "button", "class": "link", "data-id": result.id }, result.name), `: ${result.summary}`))),
   );
 }
 

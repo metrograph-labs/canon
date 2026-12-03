@@ -6,7 +6,7 @@
     "title": "Compute The integer complexity of powers of 2",
     "home": "mark1russell7/algebra",
     "size": "M",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes compute integer complexity ||n|| by dynamic programming / known algorithms and check 2^n. The certificate: ledger of n; a counterexample is an explicit expression with fewer than 2n ones (cheap check), and each result has a certificate of the kind ledger.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The integer complexity of powers of 2 is open, and a computation helps: compute integer complexity ||n|| by dynamic programming / known algorithms and check 2^n. The certificate: ledger of n; a counterexample is an explicit expression with fewer than 2n ones (cheap check)",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "The integer complexity of powers of 2 is open, and a computation helps: compute integer complexity ||n|| by dynamic programming / known algorithms and check 2^n. The certificate: ledger of n; a counterexample is an explicit expression with fewer than 2n ones (cheap check)"
   },
   "envelope": {
     "derived": true

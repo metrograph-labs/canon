@@ -1,0 +1,60 @@
+{
+  "id": "result.mark1russell7.algebra.erdos-straus-cover-840",
+  "kind": "result",
+  "attrs": {
+    "summary": "Polynomial families give 4/n = 1/x + 1/y + 1/z with 0 < x < y < z for each n ≥ 3 in 834 classes modulo 840. 6 classes stay open. This is a known result, checked again by machine.",
+    "scope": {
+      "variable": "n",
+      "from": "3",
+      "modulus": 840,
+      "except": [
+        1,
+        121,
+        169,
+        289,
+        361,
+        529
+      ]
+    },
+    "repository": "mark1russell7/algebra",
+    "commit": "91404f9dde3268de35fdb5191a1352c2f39dfe56",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "cover"
+    ],
+    "input": {
+      "numerator": "4",
+      "least": "3",
+      "distinct": true,
+      "modulus": "840",
+      "limit": 60
+    },
+    "limitSeconds": 300,
+    "output": {
+      "sha256": "18f0089d47b8805872df464ffb9bb821d7f77b62bfb07ebeee1811e08e142505",
+      "bytes": 134827
+    },
+    "check": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "check-cover",
+      "{\"numerator\":\"4\",\"least\":\"3\",\"distinct\":true,\"modulus\":\"840\",\"open\":[\"1\",\"121\",\"169\",\"289\",\"361\",\"529\"]}"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "The run 47116259838 of the workflow unit-fractions.yml of mark1russell7/algebra at the commit, and a read of its artifact"
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-242.erdos-242"
+    },
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.unit-fractions"
+    }
+  ]
+}

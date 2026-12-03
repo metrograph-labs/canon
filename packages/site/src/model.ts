@@ -118,7 +118,6 @@ const REVERSE: Readonly<Record<string, string>> = {
   "home-of": "has its home in",
   "holds-copy": "has a copy in",
   "needs": "is needed by",
-  "about": "has the target",
   "planned-in": "plans",
   "depends-on": "is a dependency of",
   "clone-of": "has the clone",
@@ -137,6 +136,12 @@ export interface Detail {
 /** The fields of the attributes that the details show as facts, in this order. */
 const FACTS: readonly string[] = ["covers", "summary", "statement", "note", "state", "status", "field", "entry", "size", "computation", "gap", "home", "why"];
 
+/** The words of a relation in the reverse direction. A target, a finding, a result and a candidate are each about a record. */
+function reverseWords(canon: Canon, type: string, from: string): string {
+  if (type === "about") return `has the ${canon.byId.get(from)?.kind ?? "record"}`;
+  return REVERSE[type] ?? `${type} (from)`;
+}
+
 /** This function gives the details of a record, or undefined for an id with no record. */
 export function detailOf(canon: Canon, id: string): Detail | undefined {
   const record = canon.byId.get(id);
@@ -151,7 +156,7 @@ export function detailOf(canon: Canon, id: string): Detail | undefined {
   const relation = (words: string, other: string): Relation => ({ words, id: other, title: titleOf(canon, other), kind: canon.byId.get(other)?.kind ?? "unknown" });
   const relations = [
     ...(record.edges ?? []).map((edge) => relation(edge.type, edge.to)),
-    ...(canon.incoming.get(id) ?? []).map((edge) => relation(REVERSE[edge.type] ?? `${edge.type} (from)`, edge.from)),
+    ...(canon.incoming.get(id) ?? []).map((edge) => relation(reverseWords(canon, edge.type, edge.from), edge.from)),
   ];
   return { id, kind: record.kind, title: titleOf(canon, id), facts, relations };
 }
@@ -222,6 +227,18 @@ export const GAP_WORDS: Readonly<Record<Gap, string>> = {
   "compute-problem": "Compute a problem",
   "test-gate": "Add a test gate",
 };
+
+/** A result of a target that settles only a part of the scope of its problem. */
+export interface PartialResult {
+  readonly id: string;
+  readonly name: string;
+  readonly summary: string;
+}
+
+/** This function gives the partial results of a target, in the order of the target, with the name and the summary of each. */
+export function partialResultsOf(canon: Canon, target: TargetRecord): PartialResult[] {
+  return (target.attrs.partial ?? []).map((id) => ({ id, name: shortName(canon, id), summary: textOf(canon.byId.get(id)?.attrs, "summary") ?? "" }));
+}
 
 /** The address of the issues of a target on GitHub: a search of the issues with the label target and the id. */
 export function issuesUrl(target: TargetRecord): string {

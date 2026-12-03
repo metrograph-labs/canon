@@ -17,8 +17,7 @@
     },
     "why": "Erdős problem 203: composite values of 2^k 3^l m + 1 is open, and a computation helps: search for a covering system of congruences for the two-parameter family. The certificate: witness: the covering (moduli and residues) and m by CRT, cheap to check",
     "after": [
-      "target.first-package.external-solvers",
-      "target.build-function.mark1russell7.algebra.integer-modular"
+      "target.first-package.external-solvers"
     ]
   },
   "envelope": {

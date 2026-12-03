@@ -230,7 +230,8 @@ describe("targetsOf", () => {
     expect(checkOntology(withResults)).toEqual([]);
     const target = byId(targetsOf(withResults)).get("target.compute-problem.acme.mean-bound");
     expect(target?.attrs.partial).toEqual(["result.acme.up-to-1000"]);
-    expect(target?.attrs.why).toMatch(/1 result settles only a part of its scope\.$/);
+    // The computation text has no full stop, so the why gives one before the next sentence.
+    expect(target?.attrs.why).toMatch(/a search\. 1 result settles only a part of its scope\.$/);
     expect(targets.get("target.compute-problem.acme.mean-bound")?.attrs).not.toHaveProperty("partial");
   });
 

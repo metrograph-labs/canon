@@ -6,7 +6,7 @@
     "title": "Compute The Dedekind number M(10)",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes exact enumeration/counting of monotone Boolean functions of 10 variables. The certificate: re-runnable deterministic computation with a hash; two independent methods agree, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The Dedekind number M(10) is open, and a computation helps: exact enumeration/counting of monotone Boolean functions of 10 variables. The certificate: re-runnable deterministic computation with a hash; two independent methods agree",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "The Dedekind number M(10) is open, and a computation helps: exact enumeration/counting of monotone Boolean functions of 10 variables. The certificate: re-runnable deterministic computation with a hash; two independent methods agree"
   },
   "envelope": {
     "derived": true

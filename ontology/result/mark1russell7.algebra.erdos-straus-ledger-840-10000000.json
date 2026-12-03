@@ -1,0 +1,69 @@
+{
+  "id": "result.mark1russell7.algebra.erdos-straus-ledger-840-10000000",
+  "kind": "result",
+  "attrs": {
+    "summary": "The ledger gives a triple with 0 < x < y < z for each n from 3 to 10,000,000 in the 6 open classes modulo 840: 71,429 lines. This range is known, and the check examines each triple again.",
+    "scope": {
+      "variable": "n",
+      "from": "3",
+      "to": "10000000",
+      "modulus": 840,
+      "residues": [
+        1,
+        121,
+        169,
+        289,
+        361,
+        529
+      ]
+    },
+    "repository": "mark1russell7/algebra",
+    "commit": "91404f9dde3268de35fdb5191a1352c2f39dfe56",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "ledger"
+    ],
+    "input": {
+      "numerator": "4",
+      "least": "3",
+      "distinct": true,
+      "modulus": "840",
+      "open": [
+        "1",
+        "121",
+        "169",
+        "289",
+        "361",
+        "529"
+      ],
+      "last": "10000000"
+    },
+    "limitSeconds": 300,
+    "output": {
+      "sha256": "704d699efb260025165beed0573aa7e7fc42c4f246259d20839e04e17b96ba1f",
+      "bytes": 3774795
+    },
+    "check": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "check-ledger",
+      "{\"numerator\":\"4\",\"least\":\"3\",\"distinct\":true,\"modulus\":\"840\",\"open\":[\"1\",\"121\",\"169\",\"289\",\"361\",\"529\"],\"last\":\"10000000\"}"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "The run 47116259838 of the workflow unit-fractions.yml of mark1russell7/algebra at the commit, and a read of its artifact"
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-242.erdos-242"
+    },
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.unit-fractions"
+    }
+  ]
+}

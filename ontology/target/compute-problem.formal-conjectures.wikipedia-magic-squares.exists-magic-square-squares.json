@@ -6,7 +6,7 @@
     "title": "Compute A 3 by 3 magic square of squares",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search over parametrized families. The certificate: witness: the 9 entries, trivial check, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "A 3 by 3 magic square of squares is open, and a computation helps: search over parametrized families. The certificate: witness: the 9 entries, trivial check",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "A 3 by 3 magic square of squares is open, and a computation helps: search over parametrized families. The certificate: witness: the 9 entries, trivial check"
   },
   "envelope": {
     "derived": true

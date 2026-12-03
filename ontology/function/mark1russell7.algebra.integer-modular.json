@@ -3,21 +3,13 @@
   "kind": "function",
   "attrs": {
     "name": "modPow, modInverse, crt",
-    "summary": "Modular arithmetic on bigint: a power, an inverse and the Chinese remainder theorem, in the planned package @mark1russell7/integer.",
-    "state": "planned",
-    "entry": "@mark1russell7/integer",
-    "size": "S",
-    "acceptance": {
-      "text": "The package @mark1russell7/integer gives modPow, modInverse and crt on bigint, with the exact result for each input.",
-      "checks": [
-        "For 1,000 seeded inputs, modPow agrees with repeated multiplication, and modInverse(a, m) times a is 1 modulo m.",
-        "crt gives the least non-negative solution, and it gives no solution for moduli whose residues do not agree."
-      ]
-    }
+    "summary": "Modular arithmetic on bigint: a power, an inverse and the Chinese remainder theorem, in the package @mark1russell7/integer.",
+    "state": "exists",
+    "entry": "@mark1russell7/integer"
   },
   "envelope": {
-    "observed_at": "2026-12-03T06:00:00Z",
-    "attribution": "A survey of the open statements of formal-conjectures that a computation can help to settle"
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "A read of the commit 91404f9 of mark1russell7/algebra"
   },
   "edges": [
     {
@@ -25,7 +17,7 @@
       "to": "area.exact-math"
     },
     {
-      "type": "planned-in",
+      "type": "part-of",
       "to": "repository.mark1russell7.algebra"
     }
   ]
