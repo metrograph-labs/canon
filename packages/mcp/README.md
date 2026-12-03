@@ -1,0 +1,74 @@
+# @mark1russell7/canon-mcp
+
+[![npm](https://img.shields.io/npm/v/@mark1russell7/canon-mcp?color=2346c4&label=npm)](https://www.npmjs.com/package/@mark1russell7/canon-mcp)
+
+This package is the server of the Model Context Protocol (MCP) of [canon](https://github.com/metrograph-labs/canon). It gives the targets, the claims, the rules and the check of the records as tools for an agent.
+
+Each tool reads a clone of canon. Pull the clone to get the new targets.
+
+## Connect your agent
+
+Clone canon first:
+
+```bash
+git clone https://github.com/metrograph-labs/canon.git
+```
+
+Then add the server to your agent. For Claude Code:
+
+```bash
+claude mcp add canon -- npx -y @mark1russell7/canon-mcp --root /path/to/canon
+```
+
+For a client with a JSON configuration:
+
+```json
+{
+  "mcpServers": {
+    "canon": {
+      "command": "npx",
+      "args": ["-y", "@mark1russell7/canon-mcp", "--root", "/path/to/canon"],
+      "env": { "GITHUB_TOKEN": "<a token that can write comments on issues>" }
+    }
+  }
+}
+```
+
+The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` or `GH_TOKEN`. The other tools need no token.
+
+## The tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_targets` | It gives the targets, the claimable targets first. Filters: `claimable`, `gap`, `home`, `area`, `max_size` and `limit`. |
+| `get_target` | It gives one target: the acceptance with its checks, the reason, the targets that come first and the line of the pull request. |
+| `claim` | It writes `/claim` on the issue of a target, or `/unclaim` with `release`. The bot of the repository answers on the issue. |
+| `rules` | It gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it. |
+| `check` | It checks each record of the clone against the grammar. Use it after you change a record. |
+
+A target with no open issue needs no claim. Its pull request is the claim: write the line `Target: <id>` in the body.
+
+## Options
+
+| Option | What it does |
+| --- | --- |
+| `--root <folder>` | It gives the root of the clone. The variable `CANON_ROOT` does the same. The default is the clone that contains the working folder. |
+| `--help` | It shows the help. |
+| `--version` | It shows the version. |
+
+The package needs Node.js 22 or later.
+
+## Use it in code
+
+```typescript
+import { createMcpServer } from "@mark1russell7/canon-mcp";
+
+const server = createMcpServer({ root: "/path/to/canon" });
+await server.connect(transport);
+```
+
+`transport` is a transport of the MCP SDK, for example the `InMemoryTransport` of a test.
+
+## License
+
+MIT

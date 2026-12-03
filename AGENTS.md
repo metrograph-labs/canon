@@ -184,4 +184,10 @@ Give your agent this instruction:
 
 > Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.
 
-A server of the Model Context Protocol is planned. It will give the targets and the checks as tools.
+Or connect the server of the Model Context Protocol. It gives the targets, the claims, the rules and the check as tools:
+
+```bash
+claude mcp add canon -- npx -y @mark1russell7/canon-mcp --root /path/to/canon
+```
+
+The [page of the package](packages/mcp/README.md) tells how to connect other agents.

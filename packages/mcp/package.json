@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json.schemastore.org/package",
+  "name": "@mark1russell7/canon-mcp",
+  "version": "0.0.0",
+  "description": "The MCP server of canon: the targets, the claims, the rules and the check of the records as tools for an agent.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "canon",
+    "targets",
+    "ai-agent",
+    "open-source"
+  ],
+  "homepage": "https://github.com/metrograph-labs/canon/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/metrograph-labs/canon/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/metrograph-labs/canon.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT",
+  "author": "Mark Russell (https://github.com/mark1russell7)",
+  "type": "module",
+  "main": "./src/index.ts",
+  "bin": {
+    "canon-mcp": "./src/cli.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "build",
+    "!build/cli.d.mts",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "main": "./build/index.mjs",
+    "types": "./build/index.d.mts",
+    "bin": {
+      "canon-mcp": "./build/cli.mjs"
+    },
+    "exports": {
+      ".": {
+        "types": "./build/index.d.mts",
+        "default": "./build/index.mjs"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@mark1russell7/canon-ontology": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@procedures/client": "^0.69.9",
+    "@procedures/gh": "^0.69.9",
+    "@procedures/mcp-server": "^0.69.9",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@mark1russell7/cue": "^2.0.0",
+    "@types/node": "^26.6.5",
+    "@vitest/coverage-v8": "^5.0.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.3",
+    "tsdown": "^0.23.8"
+  }
+}

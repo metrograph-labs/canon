@@ -24,6 +24,7 @@ A record that comes from the map of homes changes only when the map changes. The
 | `ontology/` | The records. The folder of each kind holds the records of that kind. |
 | `ontology/target/` | The output of the target query. Do not change these files by hand. |
 | `packages/ontology/` | The check, the import of the map, the target query and the target board. |
+| `packages/mcp/` | The server of the Model Context Protocol: the targets, the claims, the rules and the check as tools. |
 | `packages/site/` | The site. |
 
 ## Commands
