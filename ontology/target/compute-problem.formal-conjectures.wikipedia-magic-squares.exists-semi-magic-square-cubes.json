@@ -6,7 +6,7 @@
     "title": "Compute A 3 by 3 semi-magic square of cubes",
     "home": "mark1russell7/algebra",
     "size": "M",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search. The certificate: witness: the 9 entries, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "A 3 by 3 semi-magic square of cubes is open, and a computation helps: search. The certificate: witness: the 9 entries",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "A 3 by 3 semi-magic square of cubes is open, and a computation helps: search. The certificate: witness: the 9 entries"
   },
   "envelope": {
     "derived": true

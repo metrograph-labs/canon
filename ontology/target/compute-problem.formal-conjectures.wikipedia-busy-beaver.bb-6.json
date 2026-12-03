@@ -6,7 +6,7 @@
     "title": "Compute The busy beaver number BB(6)",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5), and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The busy beaver number BB(6) is open, and a computation helps: enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5)",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "The busy beaver number BB(6) is open, and a computation helps: enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5)"
   },
   "envelope": {
     "derived": true

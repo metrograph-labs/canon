@@ -6,7 +6,7 @@
     "title": "Compute The least multiple with digits 0 and 1 (OEIS A004290)",
     "home": "mark1russell7/algebra",
     "size": "S",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The least multiple with digits 0 and 1 (OEIS A004290) is open, and a computation helps: finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "The least multiple with digits 0 and 1 (OEIS A004290) is open, and a computation helps: finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done"
   },
   "envelope": {
     "derived": true

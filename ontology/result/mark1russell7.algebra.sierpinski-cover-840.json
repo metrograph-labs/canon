@@ -1,0 +1,63 @@
+{
+  "id": "result.mark1russell7.algebra.sierpinski-cover-840",
+  "kind": "result",
+  "attrs": {
+    "summary": "Polynomial families give 5/n = 1/x + 1/y + 1/z with positive integers x, y and z for each n ≥ 2 in 831 classes modulo 840. 9 classes stay open. This is a known result, checked again by machine.",
+    "scope": {
+      "variable": "n",
+      "from": "2",
+      "modulus": 840,
+      "except": [
+        1,
+        121,
+        181,
+        211,
+        331,
+        361,
+        421,
+        571,
+        601
+      ]
+    },
+    "repository": "mark1russell7/algebra",
+    "commit": "91404f9dde3268de35fdb5191a1352c2f39dfe56",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "cover"
+    ],
+    "input": {
+      "numerator": "5",
+      "least": "2",
+      "distinct": false,
+      "modulus": "840",
+      "limit": 60
+    },
+    "limitSeconds": 300,
+    "output": {
+      "sha256": "f1d525716b2d86049d599fa45e8f6b6efbafc47ef2ebaa4a65fd4f83ee8503a1",
+      "bytes": 115218
+    },
+    "check": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "check-cover",
+      "{\"numerator\":\"5\",\"least\":\"2\",\"distinct\":false,\"modulus\":\"840\",\"open\":[\"1\",\"121\",\"181\",\"211\",\"331\",\"361\",\"421\",\"571\",\"601\"]}"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "The run 47116410214 of the workflow unit-fractions.yml of mark1russell7/algebra at the commit, and a read of its artifact"
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture"
+    },
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.unit-fractions"
+    }
+  ]
+}

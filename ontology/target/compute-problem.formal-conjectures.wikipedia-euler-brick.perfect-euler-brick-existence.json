@@ -6,7 +6,7 @@
     "title": "Compute A perfect Euler brick",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes counterexample/witness search over Euler bricks. The certificate: witness: (a, b, c), trivial check; ledger of edge ranges, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "A perfect Euler brick is open, and a computation helps: counterexample/witness search over Euler bricks. The certificate: witness: (a, b, c), trivial check; ledger of edge ranges",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "A perfect Euler brick is open, and a computation helps: counterexample/witness search over Euler bricks. The certificate: witness: (a, b, c), trivial check; ledger of edge ranges"
   },
   "envelope": {
     "derived": true

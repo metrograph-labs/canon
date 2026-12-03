@@ -354,6 +354,9 @@ function findCopy(graph: Graph): Draft[] {
   return drafts;
 }
 
+/** A text that ends with this pattern ends a sentence, so the next sentence needs no full stop before it. */
+const STOP = /[.!?]$/;
+
 /** Rule first-release: each package that is in its repository but not in the registry gives a target to release it. */
 function firstRelease(graph: Graph): Draft[] {
   const drafts: Draft[] = [];
@@ -504,7 +507,7 @@ function computeProblem(graph: Graph): Draft[] {
           "`pnpm canon check` passes.",
         ],
       },
-      why: `${title} is open, and a computation helps: ${graph.text(id, "computation")}${partial.length > 0 ? ` ${countOf(partial.length, "result")} ${partial.length === 1 ? "settles" : "settle"} only a part of its scope.` : ""}`,
+      why: `${title} is open, and a computation helps: ${graph.text(id, "computation")}${partial.length > 0 ? `${STOP.test(graph.text(id, "computation")) ? "" : "."} ${countOf(partial.length, "result")} ${partial.length === 1 ? "settles" : "settle"} only a part of its scope.` : ""}`,
       ...(after.length > 0 ? { after } : {}),
       ...(partial.length > 0 ? { partial } : {}),
     });

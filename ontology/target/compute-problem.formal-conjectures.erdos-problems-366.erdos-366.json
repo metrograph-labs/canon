@@ -6,7 +6,7 @@
     "title": "Compute Erdős problem 366: 2-full and 3-full neighbors",
     "home": "mark1russell7/algebra",
     "size": "M",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Erdős problem 366: 2-full and 3-full neighbors is open, and a computation helps: search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "Erdős problem 366: 2-full and 3-full neighbors is open, and a computation helps: search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1"
   },
   "envelope": {
     "derived": true

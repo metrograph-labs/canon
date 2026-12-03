@@ -6,7 +6,7 @@
     "title": "Compute Sums of three cubes",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search for representations of the open n < 1000 (114, 390, 627, 633, 732, 921, 975). The certificate: witness: (x, y, z) with x^3+y^3+z^3 = n, trivial check, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Sums of three cubes is open, and a computation helps: search for representations of the open n < 1000 (114, 390, 627, 633, 732, 921, 975). The certificate: witness: (x, y, z) with x^3+y^3+z^3 = n, trivial check",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "Sums of three cubes is open, and a computation helps: search for representations of the open n < 1000 (114, 390, 627, 633, 732, 921, 975). The certificate: witness: (x, y, z) with x^3+y^3+z^3 = n, trivial check"
   },
   "envelope": {
     "derived": true

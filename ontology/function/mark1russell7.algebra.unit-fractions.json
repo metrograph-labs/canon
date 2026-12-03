@@ -1,0 +1,24 @@
+{
+  "id": "function.mark1russell7.algebra.unit-fractions",
+  "kind": "function",
+  "attrs": {
+    "name": "classCover, checkCover, ledger, checkLedger",
+    "summary": "K/n = 1/x + 1/y + 1/z: polynomial families for the classes of n modulo M, a ledger of a triple for each n of the open classes, and their exact checks.",
+    "state": "exists",
+    "entry": "@mark1russell7/integer/unit-fractions"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "A read of the commit 91404f9 of mark1russell7/algebra"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.algebra"
+    }
+  ]
+}

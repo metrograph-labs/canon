@@ -6,7 +6,7 @@
     "title": "Compute A taxicab number for fifth powers",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "A taxicab number for fifth powers is open, and a computation helps: search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
-    ]
+    "why": "A taxicab number for fifth powers is open, and a computation helps: search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds"
   },
   "envelope": {
     "derived": true

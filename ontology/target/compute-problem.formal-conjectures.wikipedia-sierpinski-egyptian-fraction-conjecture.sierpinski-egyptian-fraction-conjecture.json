@@ -6,7 +6,7 @@
     "title": "Compute Sierpinski: 5/n as three unit fractions",
     "home": "mark1russell7/algebra",
     "size": "M",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes finite check of the classes not covered by polynomial identities. The certificate: ledger with a triple for each n, and each result has a certificate of the kind ledger.",
       "checks": [
@@ -15,9 +15,10 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Sierpinski: 5/n as three unit fractions is open, and a computation helps: finite check of the classes not covered by polynomial identities. The certificate: ledger with a triple for each n",
-    "after": [
-      "target.build-function.mark1russell7.algebra.integer-modular"
+    "why": "Sierpinski: 5/n as three unit fractions is open, and a computation helps: finite check of the classes not covered by polynomial identities. The certificate: ledger with a triple for each n. 2 results settle only a part of its scope.",
+    "partial": [
+      "result.mark1russell7.algebra.sierpinski-cover-840",
+      "result.mark1russell7.algebra.sierpinski-ledger-840-10000000"
     ]
   },
   "envelope": {

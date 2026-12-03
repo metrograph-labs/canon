@@ -1,0 +1,75 @@
+{
+  "id": "result.mark1russell7.algebra.sierpinski-ledger-840-10000000",
+  "kind": "result",
+  "attrs": {
+    "summary": "The ledger gives a triple with positive integers x, y and z for each n from 2 to 10,000,000 in the 9 open classes modulo 840: 107,144 lines. This range is known, and the check examines each triple again.",
+    "scope": {
+      "variable": "n",
+      "from": "2",
+      "to": "10000000",
+      "modulus": 840,
+      "residues": [
+        1,
+        121,
+        181,
+        211,
+        331,
+        361,
+        421,
+        571,
+        601
+      ]
+    },
+    "repository": "mark1russell7/algebra",
+    "commit": "91404f9dde3268de35fdb5191a1352c2f39dfe56",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "ledger"
+    ],
+    "input": {
+      "numerator": "5",
+      "least": "2",
+      "distinct": false,
+      "modulus": "840",
+      "open": [
+        "1",
+        "121",
+        "181",
+        "211",
+        "331",
+        "361",
+        "421",
+        "571",
+        "601"
+      ],
+      "last": "10000000"
+    },
+    "limitSeconds": 300,
+    "output": {
+      "sha256": "39870dcd0b8acee9acdb22223306c45872a1db398143787facc2a639ff7cdd72",
+      "bytes": 5626204
+    },
+    "check": [
+      "node",
+      "packages/integer/scripts/unit-fractions.ts",
+      "check-ledger",
+      "{\"numerator\":\"5\",\"least\":\"2\",\"distinct\":false,\"modulus\":\"840\",\"open\":[\"1\",\"121\",\"181\",\"211\",\"331\",\"361\",\"421\",\"571\",\"601\"],\"last\":\"10000000\"}"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T13:52:22Z",
+    "attribution": "The run 47116410214 of the workflow unit-fractions.yml of mark1russell7/algebra at the commit, and a read of its artifact"
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture"
+    },
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.unit-fractions"
+    }
+  ]
+}

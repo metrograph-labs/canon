@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, issuesUrl, NO_HOME, relatedBoxes, shortName, targetCounts } from "./model.ts";
+import { canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, issuesUrl, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -58,6 +58,22 @@ describe("the details of a record", () => {
     expect(detail?.relations.filter((relation) => relation.words === "part-of")).toHaveLength((record?.edges ?? []).filter((edge) => edge.type === "part-of").length);
     const area = record?.edges?.find((edge) => edge.type === "covers")?.to ?? "";
     expect(detailOf(canon, area)?.relations.some((relation) => relation.words === "is covered by" && relation.id === record?.id)).toBe(true);
+  });
+
+  it("lists the partial results of a target, and gives the reverse of about with the kind of its record", () => {
+    const withPartial = canon.targets.filter((target) => (target.attrs.partial ?? []).length > 0);
+    expect(withPartial.length, "the records have a target with a partial result").toBeGreaterThan(0);
+    for (const target of withPartial) {
+      const results = partialResultsOf(canon, target);
+      expect(results.map((result) => result.id)).toEqual(target.attrs.partial);
+      for (const result of results) expect([canon.byId.get(result.id)?.kind, result.summary.length > 0]).toEqual(["result", true]);
+      const problem = target.edges?.find((edge) => edge.type === "about")?.to ?? "";
+      const words = new Map(detailOf(canon, problem)?.relations.map((relation) => [relation.id, relation.words]));
+      expect(words.get(target.id)).toBe("has the target");
+      for (const result of results) expect(words.get(result.id)).toBe("has the result");
+    }
+    const whole = canon.targets.find((target) => target.attrs.partial === undefined);
+    expect(whole === undefined ? [] : partialResultsOf(canon, whole)).toEqual([]);
   });
 
   it("gives a link only for an https address", () => {
