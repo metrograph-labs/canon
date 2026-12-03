@@ -1,5 +1,5 @@
 // The target gate: each pull request names the target or the roadmap item that it closes.
-// This module imports only modules of Node.js, so CI starts it with no install.
+// This module imports only modules of Node.js.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 

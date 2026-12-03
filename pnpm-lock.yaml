@@ -238,6 +238,10 @@ importers:
         version: 2.9.1
 
   packages/gates:
+    dependencies:
+      '@mark1russell7/text':
+        specifier: ^0.0.30
+        version: 0.0.30
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0

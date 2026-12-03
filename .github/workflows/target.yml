@@ -19,7 +19,7 @@ jobs:
   target:
     name: Target named
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       # The known ids and the gate come from the base branch
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -28,18 +28,27 @@ jobs:
           path: base
           persist-credentials: false
       # Only the pull request that adds the gate finds no gate on the base branch. It starts the gate of its own head.
-      - if: hashFiles('base/packages/gates/src/pr-target-main.ts') == ''
+      - if: hashFiles('base/packages/gates/package.json') == ''
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: head
           persist-credentials: false
-          sparse-checkout: packages/gates/src
+          sparse-checkout: packages/gates
+      - id: gate
+        name: Choose the checkout of the gate
+        run: |
+          if [ -f base/packages/gates/package.json ]; then echo "dir=base" >> "$GITHUB_OUTPUT"; else echo "dir=head" >> "$GITHUB_OUTPUT"; fi
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ede83e76f3623ef32644ad9584bfdd40de224f40 # main
+        with:
+          package-json-file: ${{ steps.gate.outputs.dir }}/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-      # The gate imports only modules of Node.js, so the job installs nothing
+      # The install takes only the dependencies of the gate
+      - name: Install the gate
+        working-directory: ${{ steps.gate.outputs.dir }}
+        run: pnpm install --frozen-lockfile --filter @canon/gates
       - name: Examine the target of the pull request
-        run: |
-          gate=base/packages/gates/src/pr-target-main.ts
-          if [ ! -f "$gate" ]; then gate=head/packages/gates/src/pr-target-main.ts; fi
-          node "$gate" base
+        env:
+          GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/pr-target-main.ts
+        run: node "$GATE" base

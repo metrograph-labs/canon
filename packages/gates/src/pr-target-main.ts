@@ -1,6 +1,8 @@
 // The entry of the target gate in CI. It reads the event of the pull request and the known ids of a checkout.
 // Usage: node packages/gates/src/pr-target-main.ts <root of the checkout of the base branch>
 import { appendFileSync, readFileSync } from "node:fs";
+import { escapeWorkflowData } from "@mark1russell7/text";
+import { createPrinter } from "@mark1russell7/text/print";
 import { checkPullRequest, readKnownIds, reportOf, type PullRequestFacts } from "./pr-target.ts";
 
 interface PullRequestEvent {
@@ -12,10 +14,11 @@ interface PullRequestEvent {
   };
 }
 
+const printer = createPrinter({ out: process.stdout, err: process.stderr });
 const eventPath = process.env["GITHUB_EVENT_PATH"];
 const root = process.argv[2] ?? ".";
 if (eventPath === undefined) {
-  console.error("GITHUB_EVENT_PATH is not set. Start this gate in a workflow of a pull request.");
+  printer.error("GITHUB_EVENT_PATH is not set. Start this gate in a workflow of a pull request.");
   process.exit(2);
 }
 const event = JSON.parse(readFileSync(eventPath, "utf8")) as PullRequestEvent;
@@ -31,8 +34,8 @@ const facts: PullRequestFacts = {
 };
 const result = checkPullRequest(facts, readKnownIds(root));
 const report = reportOf(result);
-console.log(report);
+printer.line(report);
 const summary = process.env["GITHUB_STEP_SUMMARY"];
 if (summary !== undefined) appendFileSync(summary, `${report}\n`);
-for (const problem of result.problems) console.log(`::error::${problem}`);
+for (const problem of result.problems) printer.line(`::error::${escapeWorkflowData(problem)}`);
 process.exitCode = result.verdict === "refused" ? 1 : 0;
