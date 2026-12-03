@@ -1,0 +1,26 @@
+{
+  "id": "function.mark1russell7.geo.record-check",
+  "kind": "function",
+  "attrs": {
+    "name": "isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts",
+    "summary": "Two copies of isRecord of the entry /read of @mark1russell7/optional. Each one has the same test: an object that is not null and not an array.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "geo imports isRecord from @mark1russell7/optional/read, and roads.ts and geojson.ts have no record check of their own.",
+      "checks": [
+        "The files packages/geo/src/roads.ts and packages/geo/src/geojson.ts define no isRecord and no isObject.",
+        "packages/geo/package.json depends on version 1.3.0 or later of @mark1russell7/optional, which has the entry /read.",
+        "The tests of the geo package pass with isRecord of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T15:22:55Z",
+    "attribution": "A read of mark1russell7/geo at 8d2ef725262d9af8381c910ff85b10a8d5c7d80f"
+  },
+  "edges": [
+    { "type": "holds-copy", "to": "area.optional" },
+    { "type": "part-of", "to": "repository.mark1russell7.geo" }
+  ]
+}

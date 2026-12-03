@@ -1,0 +1,30 @@
+{
+  "id": "target.move-copy.mark1russell7.geo.record-check",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts in mark1russell7/geo with the code of the home of Optional values and results",
+    "home": "mark1russell7/geo",
+    "area": "area.optional",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "geo imports isRecord from @mark1russell7/optional/read, and roads.ts and geojson.ts have no record check of their own.",
+      "checks": [
+        "The files packages/geo/src/roads.ts and packages/geo/src/geojson.ts define no isRecord and no isObject.",
+        "packages/geo/package.json depends on version 1.3.0 or later of @mark1russell7/optional, which has the entry /read.",
+        "The tests of the geo package pass with isRecord of the home."
+      ]
+    },
+    "why": "isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts holds code of Optional values and results, and the home of Optional values and results is mark1russell7/optional."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.geo.record-check"
+    }
+  ]
+}
