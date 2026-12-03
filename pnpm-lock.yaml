@@ -322,6 +322,9 @@ importers:
       '@mark1russell7/package-id':
         specifier: ^0.1.3
         version: 0.1.3
+      '@mark1russell7/rigor-statistics':
+        specifier: ^0.2.42
+        version: 0.2.42
       '@mark1russell7/text':
         specifier: ^0.0.30
         version: 0.0.30
@@ -344,6 +347,9 @@ importers:
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.10
+        version: 0.2.10
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11

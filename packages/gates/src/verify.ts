@@ -1,4 +1,5 @@
-// The verify gate: CI runs each result record again and compares the hash of its output (roadmap C15).
+// The verify gate: CI runs each result record again and compares the hash of its output (roadmap C15). The check
+// command of a record then examines the output again (roadmap C16).
 // The core is pure: the checkout, the start of each command and the clock come from the caller.
 import { isRecord } from "@mark1russell7/optional/read";
 import { canonicalJson, sha256Hex } from "@mark1russell7/rigor-generators";
@@ -22,6 +23,8 @@ export interface ResultRecord {
   readonly seed: string | undefined;
   readonly limitSeconds: number;
   readonly output: { readonly sha256: string; readonly bytes: number };
+  /** The command that examines the output again, with the output on its standard input, or `undefined`. */
+  readonly check?: readonly string[] | undefined;
 }
 
 /** The outcome of one command. */
@@ -42,7 +45,8 @@ export interface CommandOutcome {
 export interface CommandRequest {
   readonly argv: readonly string[];
   readonly cwd: string;
-  readonly input: string | undefined;
+  /** The bytes of standard input: a text as UTF-8, the bytes of an output, or `undefined` for an empty input. */
+  readonly input: string | Uint8Array | undefined;
   readonly env: Readonly<Record<string, string>>;
   readonly timeoutMs: number;
 }
@@ -60,8 +64,9 @@ export interface Runner {
 export interface ResultVerdict {
   readonly id: string;
   /**
-   * `verified`: the output has the hash and the size of the record. `differs`: the output has another hash or size.
-   * `failed`: the checkout, the setup or the run failed. `timed-out`: the run passed its time limit.
+   * `verified`: the output has the hash and the size of the record, and the check command passes. `differs`: the
+   * output has another hash or size. `failed`: the checkout, the setup, the run or the check failed. `timed-out`: a
+   * command passed the time limit.
    */
   readonly verdict: "verified" | "differs" | "failed" | "timed-out";
   /** One sentence for the report. */
@@ -117,7 +122,9 @@ export function parseResultRecord(text: string, path: string): ResultRecord {
   const bytesValue = isRecord(output) ? output["bytes"] : undefined;
   const bytes = Number.isInteger(bytesValue) && (bytesValue as number) >= 0 ? (bytesValue as number) : fail("output.bytes", "a count of bytes");
   const input = "input" in attrs ? canonicalJson(attrs["input"]) : undefined;
-  return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes } };
+  const checkValue = attrs["check"];
+  const check = checkValue === undefined ? undefined : isArgv(checkValue) ? checkValue : fail("check", "an argv");
+  return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes }, ...(check === undefined ? {} : { check }) };
 }
 
 /** The environment of each command: the seed, and a fixed time zone and locale, so the run depends on less of the host. */
@@ -137,7 +144,9 @@ function lastLine(text: string): string {
 
 /**
  * This function starts one result again. It checks out the code, and starts each setup command and then the run in the
- * time limit of the record. Then it compares the hash and the size of the output with the record.
+ * time limit of the record. Then it compares the hash and the size of the output with the record. When they agree and
+ * the record has a check command, the check gets the output on its standard input in the time that is left. The result
+ * is verified only when the check gives the exit code 0.
  */
 export async function verifyResult(record: ResultRecord, runner: Runner): Promise<ResultVerdict> {
   const id = record.id;
@@ -168,7 +177,16 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   if (run.truncated) return { id, verdict: "failed", detail: "The output of the run is longer than the limit of the gate." };
   const got = { sha256: sha256Hex(run.stdout), bytes: run.stdout.length };
   if (got.sha256 === record.output.sha256 && got.bytes === record.output.bytes) {
-    return { id, verdict: "verified", detail: `The output has the hash of the record (${String(got.bytes)} bytes).`, got };
+    const same = `The output has the hash of the record (${String(got.bytes)} bytes)`;
+    if (record.check === undefined) return { id, verdict: "verified", detail: `${same}.`, got };
+    const what = `The check (${words(record.check)})`;
+    const timeoutMs = left();
+    if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} did not start: the time limit of ${String(record.limitSeconds)} s ended.`, got };
+    const check = await runner.run({ argv: record.check, cwd, input: run.stdout, env, timeoutMs });
+    if (check.timedOut) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} passed the time limit of ${String(record.limitSeconds)} s.`, got };
+    if (check.error !== undefined) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} did not start: ${check.error}`, got };
+    if (check.exitCode !== 0) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} ended with code ${String(check.exitCode)}: ${lastLine(check.stderr)}`, got };
+    return { id, verdict: "verified", detail: `${same}, and ${what.toLowerCase()} passes.`, got };
   }
   return {
     id,

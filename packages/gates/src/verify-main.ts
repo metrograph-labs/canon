@@ -32,8 +32,10 @@ const runner: Runner = {
   },
   async run(request: CommandRequest): Promise<CommandOutcome> {
     const [program, ...args] = request.argv;
+    // The bytes of an output go to a check command as a Buffer over the same memory, with no copy.
+    const input = request.input instanceof Uint8Array ? Buffer.from(request.input.buffer, request.input.byteOffset, request.input.byteLength) : request.input;
     // The encoding base64 keeps each byte of the output, so the hash is the hash of the bytes.
-    const result = await runCommand(program ?? "", { args, cwd: request.cwd, input: request.input, env: request.env, timeout: request.timeoutMs, encoding: "base64" });
+    const result = await runCommand(program ?? "", { args, cwd: request.cwd, input, env: request.env, timeout: request.timeoutMs, encoding: "base64" });
     return {
       exitCode: result.exitCode,
       stdout: Buffer.from(result.stdout, "base64"),

@@ -3,7 +3,7 @@ import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
+import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
 
@@ -20,6 +20,31 @@ function repository(name: string, edges: readonly EdgeRecord[] = []): EntityReco
 }
 
 const homeOf = (state = "published"): EdgeRecord => ({ type: "home-of", to: "area.statistics", qualifiers: { state } });
+
+/** A result record about `about`, with the fields that the grammar needs and the scope `scope`. */
+function resultAbout(name: string, about: readonly string[], scope?: unknown, envelope?: Envelope): EntityRecord {
+  return {
+    id: `result.acme.${name}`,
+    kind: "result",
+    attrs: {
+      summary: `The result ${name}.`,
+      ...(scope === undefined ? {} : { scope }),
+      repository: "acme/rigor",
+      commit: "0".repeat(40),
+      runtime: "node-26",
+      run: ["node", "main.js"],
+      limitSeconds: 60,
+      output: { sha256: "0".repeat(64), bytes: 1 },
+      check: ["node", "check.js"],
+    },
+    ...(envelope === undefined ? {} : { envelope }),
+    edges: about.map((to) => ({ type: "about", to })),
+  };
+}
+
+function problemWith(scope?: unknown): EntityRecord {
+  return { id: "problem.acme.cover", kind: "problem", attrs: { title: "a cover", statement: "Cover each n.", status: "open", ...(scope === undefined ? {} : { scope }) } };
+}
 
 /** This function gives the paths and the texts of the problems of a set of records. */
 function problemsOf(records: readonly EntityRecord[], paths?: Readonly<Record<string, string>>): readonly string[] {
@@ -89,5 +114,40 @@ describe("checkOntology", () => {
 
   it("refuses an id that does not start with its kind", () => {
     expect(problemsOf([{ ...source, id: "area.map" }]).length).toBeGreaterThan(0);
+  });
+});
+
+describe("checkOntology and the scopes of the results", () => {
+  const all = { variable: "n", from: "3" };
+
+  it("accepts a result and a problem with scopes of the same variable", () => {
+    expect(problemsOf([problemWith(all), resultAbout("part", ["problem.acme.cover"], { ...all, to: "1000" })])).toEqual([]);
+  });
+
+  it("needs a scope on a result about a problem, and once on the problem", () => {
+    expect(problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"])])).toEqual([
+      "ontology/result/acme.r.json: The result is about problem.acme.cover, so it has a scope.",
+    ]);
+    const twice = problemsOf([problemWith(), resultAbout("r1", ["problem.acme.cover"], all), resultAbout("r2", ["problem.acme.cover"], all)]);
+    expect(twice).toEqual(["ontology/problem/acme.cover.json: The result result.acme.r1 is about the problem, so the problem has a scope."]);
+  });
+
+  it("needs no scope on a superseded result", () => {
+    const old = resultAbout("old", ["problem.acme.cover"], undefined, { superseded_by: "result.acme.new" });
+    expect(problemsOf([problemWith(all), old, resultAbout("new", ["problem.acme.cover"], all)])).toEqual([]);
+  });
+
+  it("refuses another variable, a residue that is too large and an empty scope", () => {
+    expect(problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"], { variable: "m", from: "3" })])).toEqual([
+      "ontology/result/acme.r.json: The scope of the result has the variable m, and the scope of problem.acme.cover has n.",
+    ]);
+    expect(problemsOf([problemWith({ ...all, modulus: 4, residues: [4] })]).join(" ")).toMatch(/not a residue from 0 to 3/);
+    expect(problemsOf([problemWith({ variable: "n", from: "2", to: "2", modulus: 2, residues: [1] })])).toEqual([
+      "ontology/problem/acme.cover.json: The scope has no value: no value from from to to is in its classes.",
+    ]);
+  });
+
+  it("refuses a scope with a modulus and no classes in the grammar", () => {
+    expect(problemsOf([problemWith({ ...all, modulus: 4 })]).join(" ")).toMatch(/oneOf|one of residues and except/);
   });
 });

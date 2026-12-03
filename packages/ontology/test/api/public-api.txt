@@ -80,7 +80,9 @@ RIGS_FILE: build/index.d.mts#RIGS_FILE
 RULES_PAGE: build/index.d.mts#RULES_PAGE
 type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
 type ResultClaim: build/index.d.mts#ResultClaim
+SCOPE_MODULUS_LIMIT: build/index.d.mts#SCOPE_MODULUS_LIMIT
 SIZES: build/targets.chunk.d.mts#SIZES
+type Scope: build/index.d.mts#Scope
 type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
@@ -95,10 +97,12 @@ type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
 applyBoard: build/index.d.mts#applyBoard
 applyPlan: build/index.d.mts#applyPlan
+canonicalScope: build/index.d.mts#canonicalScope
 checkMatches: build/index.d.mts#checkMatches
 checkOntology: build/index.d.mts#checkOntology
 claimCommandOf: build/index.d.mts#claimCommandOf
 claimEnd: build/index.d.mts#claimEnd
+claimFails: build/index.d.mts#claimFails
 claimTimeOf: build/index.d.mts#claimTimeOf
 cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
@@ -113,7 +117,9 @@ gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
 gatesOf: build/index.d.mts#gatesOf
 githubIssueApi: build/index.d.mts#githubIssueApi
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
+hasFullScope: build/index.d.mts#hasFullScope
 idPart: build/index.d.mts#idPart
+inScope: build/index.d.mts#inScope
 isEmptyPlan: build/index.d.mts#isEmptyPlan
 isExpired: build/index.d.mts#isExpired
 isKindIn: build/index.d.mts#isKindIn
@@ -139,6 +145,7 @@ publicText: build/index.d.mts#publicText
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
 readOntology: build/index.d.mts#readOntology
+readScope: build/index.d.mts#readScope
 readTestGates: build/index.d.mts#readTestGates
 recordText: build/index.d.mts#recordText
 recordsFromAtlas: build/index.d.mts#recordsFromAtlas
@@ -150,6 +157,9 @@ repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 resultClaimsOf: build/index.d.mts#resultClaimsOf
 rulesUrl: build/index.d.mts#rulesUrl
 runCli: build/index.d.mts#runCli
+sameScope: build/index.d.mts#sameScope
+scopeOf: build/index.d.mts#scopeOf
+scopeText: build/index.d.mts#scopeText
 targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetsOf: build/targets.chunk.d.mts#targetsOf
@@ -320,7 +330,7 @@ interface ClaimInput {
 }
 
 ### build/index.d.mts#ClaimState
-type ClaimState = "checked" | "not checked";
+type ClaimState = "checked" | "partial" | "not checked";
 
 ### build/index.d.mts#CliOptions
 interface CliOptions {
@@ -486,6 +496,19 @@ interface ResultClaim {
   readonly status?: string | undefined;
   readonly state: ClaimState;
   readonly results: readonly string[];
+  readonly full: readonly string[];
+}
+
+### build/index.d.mts#SCOPE_MODULUS_LIMIT
+export declare const SCOPE_MODULUS_LIMIT = 1e6;
+
+### build/index.d.mts#Scope
+interface Scope {
+  readonly variable: string;
+  readonly from: bigint;
+  readonly to: bigint | undefined;
+  readonly modulus: number;
+  readonly residues: readonly number[];
 }
 
 ### build/index.d.mts#TARGET_LABEL
@@ -524,6 +547,9 @@ export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[
 ### build/index.d.mts#applyPlan
 export declare function applyPlan(root: string, plan: WritePlan): void;
 
+### build/index.d.mts#canonicalScope
+export declare function canonicalScope(scope: Scope): Scope | undefined;
+
 ### build/index.d.mts#checkMatches
 export declare function checkMatches(pattern: string, name: string): boolean;
 
@@ -535,6 +561,9 @@ export declare function claimCommandOf(comment: string): ClaimCommand | undefine
 
 ### build/index.d.mts#claimEnd
 export declare function claimEnd(claimedAt: number): string;
+
+### build/index.d.mts#claimFails
+export declare function claimFails(claim: ResultClaim): boolean;
 
 ### build/index.d.mts#claimTimeOf
 export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
@@ -577,8 +606,14 @@ export declare function githubIssueApi(client: Pick<RestClient, "request">, repo
 ### build/index.d.mts#githubRepositoryOf
 export declare function githubRepositoryOf(url: string): string | undefined;
 
+### build/index.d.mts#hasFullScope
+export declare function hasFullScope(result: EntityRecord | undefined, problem: EntityRecord | undefined): boolean;
+
 ### build/index.d.mts#idPart
 export declare function idPart(name: string): string;
+
+### build/index.d.mts#inScope
+export declare function inScope(scope: Scope, value: bigint): boolean;
 
 ### build/index.d.mts#isEmptyPlan
 export declare function isEmptyPlan(plan: WritePlan): boolean;
@@ -659,6 +694,9 @@ export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch):
 ### build/index.d.mts#readOntology
 export declare function readOntology(root: string): Ontology;
 
+### build/index.d.mts#readScope
+export declare function readScope(value: unknown): Scope | string;
+
 ### build/index.d.mts#readTestGates
 export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
 
@@ -691,6 +729,15 @@ export declare function rulesUrl(repository: GateRepository): string;
 
 ### build/index.d.mts#runCli
 export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
+
+### build/index.d.mts#sameScope
+export declare function sameScope(a: Scope, b: Scope): boolean;
+
+### build/index.d.mts#scopeOf
+export declare function scopeOf(record: EntityRecord | undefined): Scope | undefined;
+
+### build/index.d.mts#scopeText
+export declare function scopeText(scope: Scope): string;
 
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
@@ -866,6 +913,7 @@ type TargetAttrs = {
   readonly acceptance: Acceptance;
   readonly why: string;
   readonly after?: readonly string[];
+  readonly partial?: readonly string[];
 };
 
 ### build/targets.chunk.d.mts#TargetRecord

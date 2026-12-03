@@ -85,7 +85,7 @@ describe("the MCP server of canon", () => {
     expect(claimable, "the clone has a claimable target").toBeDefined();
     const client = await connect();
     const { target } = (await call(client, "get_target", { id: claimable?.id })) as { target: Record<string, unknown> };
-    expect(target).toMatchObject({ id: claimable?.id, claimable: true, pull_request_line: `Target: ${claimable?.id ?? ""}` });
+    expect(target).toMatchObject({ id: claimable?.id, claimable: true, pull_request_line: `Target: ${claimable?.id ?? ""}`, partial: [] });
     expect(String(target["record"])).toMatch(/^ontology\/target\/.+\.json$/);
     const missing = await client.callTool({ name: "get_target", arguments: { id: "target.none" } });
     expect(missing.isError).toBe(true);

@@ -2,7 +2,7 @@
   "id": "result.canon.self-check",
   "kind": "result",
   "attrs": {
-    "summary": "The self-check of the verify gate. The run reads a file of the commit, the input and the seed, and writes one line of JSON.",
+    "summary": "The self-check of the verify gate. The run reads a file of the commit, the input and the seed, and writes one line of JSON. The check reads that line again.",
     "repository": "metrograph-labs/canon",
     "commit": "44b9734edc9042f81b40256002afe97b6ce50b8a",
     "runtime": "node-26",
@@ -19,6 +19,12 @@
     "output": {
       "sha256": "28804a92f2886685ec3b253e6b86bc1bac3960fe7f4f1904e52d71bf9a86ba32",
       "bytes": 125
-    }
+    },
+    "check": [
+      "node",
+      "-e",
+      "const fs = require(\"node:fs\"); const out = JSON.parse(fs.readFileSync(0, \"utf8\")); const n = Number(process.argv[1]); const ok = /^[0-9a-f]{64}$/.test(out.grammar) && out.seed === process.env.CANON_SEED && out.squares.length === n && out.squares.every((v, i) => v === i * i); if (!ok) { console.error(\"The output is not the squares from 0 to n - 1 with the seed.\"); process.exit(1); }",
+      "6"
+    ]
   }
 }

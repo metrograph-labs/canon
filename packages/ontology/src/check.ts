@@ -3,6 +3,7 @@ import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.
 import formats from "ajv-formats";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
+import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 
 /** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
@@ -93,6 +94,41 @@ function checkEnvelope(envelope: Envelope | undefined, what: string, path: strin
 }
 
 /** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */
+/**
+ * This function examines the scopes (roadmap C16). Each scope is valid and not empty. A live result about a problem has
+ * a scope, and the problem has a scope of the same variable. So the rule of the results can compare the two scopes.
+ */
+function checkScopes(ontology: Ontology, problems: Problem[]): void {
+  const scopes = new Map<string, Scope>();
+  const records = new Map(ontology.records.map((entry) => [entry.record.id, entry]));
+  for (const { path, record } of ontology.records) {
+    const value = record.attrs["scope"];
+    if (value === undefined) continue;
+    const scope = readScope(value);
+    if (typeof scope === "string") problems.push({ path, message: scope });
+    else if (canonicalScope(scope) === undefined) problems.push({ path, message: "The scope has no value: no value from from to to is in its classes." });
+    else scopes.set(record.id, scope);
+  }
+  const named = new Set<string>();
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "result" || !isLive(record)) continue;
+    for (const edge of record.edges ?? []) {
+      const problem = records.get(edge.to);
+      if (edge.type !== "about" || !isLive(edge) || problem?.record.kind !== "problem") continue;
+      if (record.attrs["scope"] === undefined) problems.push({ path, message: `The result is about ${edge.to}, so it has a scope.` });
+      if (problem.record.attrs["scope"] === undefined && !named.has(edge.to)) {
+        named.add(edge.to);
+        problems.push({ path: problem.path, message: `The result ${record.id} is about the problem, so the problem has a scope.` });
+      }
+      const own = scopes.get(record.id);
+      const theirs = scopes.get(edge.to);
+      if (own !== undefined && theirs !== undefined && own.variable !== theirs.variable) {
+        problems.push({ path, message: `The scope of the result has the variable ${own.variable}, and the scope of ${edge.to} has ${theirs.variable}.` });
+      }
+    }
+  }
+}
+
 function keyOf(edge: Edge, key: readonly string[]): string {
   return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
 }
@@ -170,5 +206,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
     }
     else facts.set(fact, edge.from);
   }
+  checkScopes(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

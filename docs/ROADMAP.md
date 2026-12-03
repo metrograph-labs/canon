@@ -39,7 +39,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C14 | The math targets | done | math | C4 | Open statements that need a computation become problem records, each with the areas that it needs. |
 | C15 | The verify gate | done | gates | C8 | CI starts each result again, and gets the same hash of its output. The record kind `result` and the workflow `Verify` give v0. A claim with no result record has the state `not checked`, and it does not merge. |
 | C39 | The verify gate gives `PATH` and a temporary `HOME` to the setup of a result | open | gates | C15 | The setup commands of a result record get the `PATH` of the host and a new empty `HOME`, so a setup can install the packages of its program. The run keeps no `PATH` and no `HOME`. Until then, the program of a result starts with `node` and no install. |
-| C16 | The first math results | in progress | math | C14, C15 | Two or three math targets close through the gates, from the target to the verified result. |
+| C16 | The first math results | in progress | math | C14, C15 | The first math results go through the gates, from the target to the verified result. Each claim has a scope. A result for a part of the values of a problem is partial, and its target stays open. |
 
 ## Engine and harness
 

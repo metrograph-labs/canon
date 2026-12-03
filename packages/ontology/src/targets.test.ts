@@ -4,7 +4,7 @@ import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { compareTargets, ONTOLOGY_REPOSITORY, PLACES_SHOWN, type TargetRecord, targetId, targetsOf } from "./targets.ts";
-import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
+import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
 
@@ -14,6 +14,28 @@ function ontologyOf(records: readonly EntityRecord[]): Ontology {
 }
 
 const acceptance = { text: "The function exists.", checks: ["A test calls it."] };
+
+/** A result record about `about`, with the fields that the grammar needs and the scope `scope`. */
+function resultAbout(name: string, about: readonly string[], scope?: unknown, envelope?: Envelope): EntityRecord {
+  return {
+    id: `result.acme.${name}`,
+    kind: "result",
+    attrs: {
+      summary: `The result ${name}.`,
+      ...(scope === undefined ? {} : { scope }),
+      repository: "acme/rigor",
+      commit: "0".repeat(40),
+      runtime: "node-26",
+      run: ["node", "main.js"],
+      limitSeconds: 60,
+      output: { sha256: "0".repeat(64), bytes: 1 },
+      check: ["node", "check.js"],
+    },
+    ...(envelope === undefined ? {} : { envelope }),
+    edges: about.map((to) => ({ type: "about", to })),
+  };
+}
+
 
 function repository(name: string, exists: boolean, edges: readonly EdgeRecord[] = []): EntityRecord {
   return { id: `repository.acme.${name}`, kind: "repository", attrs: { owner: "acme", name, url: `https://github.com/acme/${name}`, exists }, edges };
@@ -194,6 +216,22 @@ describe("targetsOf", () => {
 
   it("gives a claimable problem in the home of the area that it needs", () => {
     expect(targets.get("target.compute-problem.acme.mean-bound")?.attrs).toMatchObject({ home: "acme/rigor", claimable: true });
+  });
+
+  it("lists the live results of another scope on a compute-problem target, and keeps the target open", () => {
+    const all = { variable: "n", from: "3" };
+    const scoped = records.map((record) => (record.id === "problem.acme.mean-bound" ? { ...record, attrs: { ...record.attrs, scope: all } } : record));
+    const withResults = ontologyOf([
+      ...scoped,
+      resultAbout("up-to-1000", ["problem.acme.mean-bound"], { ...all, to: "1000" }),
+      resultAbout("each-n", ["problem.acme.mean-bound"], all),
+      resultAbout("old", ["problem.acme.mean-bound"], { ...all, to: "100" }, { superseded_by: "result.acme.up-to-1000" }),
+    ]);
+    expect(checkOntology(withResults)).toEqual([]);
+    const target = byId(targetsOf(withResults)).get("target.compute-problem.acme.mean-bound");
+    expect(target?.attrs.partial).toEqual(["result.acme.up-to-1000"]);
+    expect(target?.attrs.why).toMatch(/1 result settles only a part of its scope\.$/);
+    expect(targets.get("target.compute-problem.acme.mean-bound")?.attrs).not.toHaveProperty("partial");
   });
 
   it("puts a problem after the first package of each area with a planned home, in any order of its needs", () => {

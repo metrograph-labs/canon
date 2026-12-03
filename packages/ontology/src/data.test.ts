@@ -6,7 +6,7 @@ import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { publicText } from "./homes.ts";
 import { readOntology } from "./load.ts";
-import { resultClaimsOf } from "./results.ts";
+import { claimFails, resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -39,8 +39,8 @@ describe("the data of the repository", () => {
     expect([...files].sort(byId)).toEqual([...targetsOf(ontology)].sort(byId));
   });
 
-  it("has a result record for each claim: a solved or disproved problem and each solves relation", () => {
-    expect(resultClaimsOf(ontology).filter((claim) => claim.state === "not checked")).toEqual([]);
+  it("has a result record of the necessary scope for each claim: a solved or disproved problem and each solves relation", () => {
+    expect(resultClaimsOf(ontology).filter(claimFails)).toEqual([]);
   });
 
   it("has no text that names an item of a roadmap", () => {
