@@ -1,0 +1,21 @@
+{
+  "id": "result.canon.self-check-env",
+  "kind": "result",
+  "attrs": {
+    "summary": "The self-check of the environment of a run. The run writes the names of its variables, and if its HOME is new and empty. A variable of the runner changes the hash.",
+    "repository": "metrograph-labs/canon",
+    "commit": "44b9734edc9042f81b40256002afe97b6ce50b8a",
+    "runtime": "node-26",
+    "run": [
+      "node",
+      "-e",
+      "const fs = require(\"node:fs\"); const os = require(\"node:os\"); const home = process.env.HOME; process.stdout.write(JSON.stringify({ names: Object.keys(process.env).sort(), homeIsNew: home !== os.userInfo().homedir, homeIsEmpty: fs.readdirSync(home).length === 0 }) + \"\n\");"
+    ],
+    "seed": "self-check-env",
+    "limitSeconds": 120,
+    "output": {
+      "sha256": "0f0c1d398ca03a7547be8b6788cb43bc62c5d9b893a0e2d81e4fa556a0df0af8",
+      "bytes": 89
+    }
+  }
+}

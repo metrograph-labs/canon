@@ -89,6 +89,19 @@ jobs:
             exit 1
           fi
           grep -q "ended with code 3" "$RUNNER_TEMP/changed-check.txt"
+      # The environment of a run (roadmap C39): each command gets only PATH, a new empty HOME, TZ, LC_ALL and the seed. A
+      # variable of the runner changes the hash of the output, and the gate refuses it. Only the pull request that adds
+      # this self-check finds no fixture on the base branch. It starts the gate of its own head.
+      - name: Self-check, the environment of a run
+        env:
+          DIR: ${{ steps.gate.outputs.dir }}
+        run: |
+          dir="$DIR"
+          if [ ! -f "$dir/packages/gates/fixtures/self-check-env.json" ]; then
+            dir=data
+            (cd data && pnpm install --frozen-lockfile --filter @canon/gates)
+          fi
+          node "$dir/packages/gates/src/verify-main.ts" "$dir/packages/gates/fixtures/self-check-env.json"
       # The time gate of a record (roadmap C38): observed_at is not later than the time when GitHub got the pull request,
       # plus 2 minutes, and not earlier than the commit that the record reads. GitHub sets updated_at of the event, and a
       # client cannot set it. Only the pull request that adds this gate finds no time gate on the base branch. It starts

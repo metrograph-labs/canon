@@ -15,10 +15,15 @@ function lastLine(text: string): string {
   return lines[lines.length - 1] ?? "";
 }
 
-/** The real effects: a shallow fetch of one commit into a new folder, and each command with no shell. */
+const temp = process.env["RUNNER_TEMP"] ?? tmpdir();
+
+/**
+ * The real effects: a shallow fetch of one commit into a new folder, and each command with no shell. A command gets only
+ * the variables of its request (`inheritEnv: false`), so the variables of the runner do not reach the code of a result.
+ */
 const runner: Runner = {
   async checkout(repository, commit, timeoutMs) {
-    const dir = mkdtempSync(join(process.env["RUNNER_TEMP"] ?? tmpdir(), "canon-result-"));
+    const dir = mkdtempSync(join(temp, "canon-result-"));
     const steps = [
       ["init", "-q", dir],
       ["-C", dir, "fetch", "-q", "--depth", "1", `https://github.com/${repository}.git`, commit],
@@ -30,12 +35,14 @@ const runner: Runner = {
     }
     return dir;
   },
+  home: () => Promise.resolve(mkdtempSync(join(temp, "canon-home-"))),
+  path: process.env["PATH"] ?? "",
   async run(request: CommandRequest): Promise<CommandOutcome> {
     const [program, ...args] = request.argv;
     // The bytes of an output go to a check command as a Buffer over the same memory, with no copy.
     const input = request.input instanceof Uint8Array ? Buffer.from(request.input.buffer, request.input.byteOffset, request.input.byteLength) : request.input;
     // The encoding base64 keeps each byte of the output, so the hash is the hash of the bytes.
-    const result = await runCommand(program ?? "", { args, cwd: request.cwd, input, env: request.env, timeout: request.timeoutMs, encoding: "base64" });
+    const result = await runCommand(program ?? "", { args, cwd: request.cwd, input, env: request.env, inheritEnv: false, timeout: request.timeoutMs, encoding: "base64" });
     return {
       exitCode: result.exitCode,
       stdout: Buffer.from(result.stdout, "base64"),

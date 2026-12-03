@@ -55,6 +55,11 @@ export interface CommandRequest {
 export interface Runner {
   /** This function gives a new folder with the code of `repository` at `commit`, or throws. */
   checkout(repository: string, commit: string, timeoutMs: number): Promise<string>;
+  /** This function gives a new empty folder, the `HOME` of the commands of one result, or throws. */
+  home(): Promise<string>;
+  /** The value of `PATH` of the host. The commands find their programs in it. */
+  readonly path: string;
+  /** This function starts one command. Its environment is exactly `env`, with no other variable of the host. */
   run(request: CommandRequest): Promise<CommandOutcome>;
   /** The time in milliseconds. */
   now(): number;
@@ -127,9 +132,13 @@ export function parseResultRecord(text: string, path: string): ResultRecord {
   return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes }, ...(check === undefined ? {} : { check }) };
 }
 
-/** The environment of each command: the seed, and a fixed time zone and locale, so the run depends on less of the host. */
-export function runEnvironment(record: ResultRecord): Record<string, string> {
-  return { ...(record.seed === undefined ? {} : { CANON_SEED: record.seed }), TZ: "UTC", LC_ALL: "C" };
+/**
+ * This function gives the environment of each command of a result. The environment has the `PATH` of the host, a new
+ * empty `HOME`, a fixed time zone and locale, and the seed. A command gets no other variable of the host. So a setup
+ * can install packages, and the output does not depend on the variables of the runner.
+ */
+export function runEnvironment(record: ResultRecord, host: { readonly path: string; readonly home: string }): Record<string, string> {
+  return { ...(record.seed === undefined ? {} : { CANON_SEED: record.seed }), HOME: host.home, LC_ALL: "C", PATH: host.path, TZ: "UTC" };
 }
 
 function words(argv: readonly string[]): string {
@@ -158,7 +167,13 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   } catch (error) {
     return { id, verdict: "failed", detail: `The checkout of ${record.repository} at ${record.commit} failed: ${error instanceof Error ? error.message : String(error)}` };
   }
-  const env = runEnvironment(record);
+  let home: string;
+  try {
+    home = await runner.home();
+  } catch (error) {
+    return { id, verdict: "failed", detail: `The gate did not make a new HOME folder: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const env = runEnvironment(record, { path: runner.path, home });
   const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly what: string }[] = [
     ...record.setup.map((argv, index) => ({ argv, input: undefined, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
     { argv: record.run, input: record.input, what: `The run (${words(record.run)})` },
