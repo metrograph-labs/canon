@@ -12,17 +12,21 @@
   },
   "devDependencies": {
     "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/otel-sink": "^0.4.2",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
   "dependencies": {
+    "@mark1russell7/canon-ontology": "workspace:*",
     "@mark1russell7/collections": "^0.12.5",
     "@mark1russell7/optional": "^1.6.0",
+    "@mark1russell7/otel-ts": "^0.16.1",
     "@mark1russell7/rigor-bench": "^0.3.24",
     "@mark1russell7/rigor-generators": "^0.2.10",
-    "@mark1russell7/text": "^0.0.31",
+    "@mark1russell7/text": "^0.0.32",
+    "@procedures/gh": "^0.69.9",
     "@procedures/shell": "^0.69.10"
   }
 }
