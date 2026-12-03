@@ -27,6 +27,15 @@ pnpm canon targets
 
 `pnpm canon targets` shows each target. The claimable targets come first, and the smaller targets come before the larger.
 
+If you have no write access to canon, make a fork in the folder `canon`. Then push your branch to the fork:
+
+```sh
+gh repo fork --remote --remote-name fork
+git push -u fork <your branch>
+```
+
+Open the pull request from the fork against the branch `main` of `metrograph-labs/canon`.
+
 ## 1. Choose a target
 
 Choose a target with `claimable: true`. You can find the targets in three places:
@@ -69,7 +78,13 @@ These are the rules of a claim:
 - You can have one claim at a time.
 - A claim stops after 48 hours with no open pull request. Then another contributor can claim the target.
 - To stop your claim, write a comment that starts with `/unclaim`.
+- The board has 20 open issues or fewer, so most claimable targets have no issue.
 - A target with no issue needs no claim. The pull request is the claim.
+- Before you start a target with no issue, look for an open pull request that names it:
+
+  ```sh
+  gh pr list -R metrograph-labs/canon --search "<the id of the target>"
+  ```
 
 ## 3. Do the work
 
@@ -79,11 +94,13 @@ The home of this gap is canon. The map of homes or the duplication atlas tells t
 
 The atlas finds functions only by their names. So a record of kind `candidate` is not a proof of a copy.
 
+A copy gives the same result as a function of the home for each input. Code that also does other work is not a copy. Name that code in the body of the pull request, and the maintainer decides.
+
 1. Read the main branch of the repository. Write down the full id of its last commit.
 2. Read the record `ontology/area/<area>.json`. Its `covers`, `words` and `signatures` tell what code belongs to the area.
 3. If the acceptance names a record of kind `candidate`, read it. Examine each of its places first.
-4. Search the repository for other code of the area. Write down each search and its result.
-5. For each copy that you find, add a record of kind `function` in `ontology/function/`.
+4. Search the repository for other code of the area. Write down each search and its result in the body of the pull request.
+5. For each function of the home that the repository copies, add a record of kind `function` in `ontology/function/`. When the repository has two copies of the same function, one record names the two places.
 6. If you find no copy, add one record of kind `finding` in `ontology/finding/`.
 7. Start `pnpm canon check`, and correct each problem that it shows.
 8. Start `pnpm canon targets --write`. The query removes the find-copy target and adds the next target.
@@ -231,6 +248,7 @@ CI starts the same gates and more. A pull request merges only when each necessar
 
 - The necessary checks are `CI OK`, `Security OK`, `Target named` and `Results verified`. No review is necessary.
 - A contributor with no write access to canon cannot merge. The maintainer merges the pull request after each necessary check passes.
+- The checks of the first pull request from a fork wait for the maintainer. Until the maintainer approves them, GitHub shows them as `action_required`.
 - If the maintainer asks for a change, push the change to the same branch. Then the checks start again.
 - A contributor with write access merges their own pull request after each necessary check passes.
 - A pull request in a home repository obeys the rules of that repository.

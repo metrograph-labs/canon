@@ -67,7 +67,9 @@ describe("canonicalScope", () => {
         expect(window(s).some((v) => inScope(s, v))).toBe(false);
         continue;
       }
-      for (const v of window(s)) expect(inScope(c, v)).toBe(inScope(s, v));
+      // One compare for each case: an expect for each value of the window takes seconds on a slow computer
+      const values = window(s);
+      expect(values.filter((v) => inScope(c, v))).toEqual(values.filter((v) => inScope(s, v)));
       expect(s.modulus % c.modulus).toBe(0);
       expect(inScope(s, c.from)).toBe(true);
       if (c.to !== undefined) expect(inScope(s, c.to)).toBe(true);
