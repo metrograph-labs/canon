@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.splay-react",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "splay-react",
+    "url": "https://github.com/mark1russell7/splay-react",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "source.github-repositories",
+  "kind": "source",
+  "attrs": {
+    "title": "The lists of the public repositories of each owner on GitHub",
+    "url": "https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user"
+  }
+}

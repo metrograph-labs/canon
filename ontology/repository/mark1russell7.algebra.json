@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "algebra",
     "url": "https://github.com/mark1russell7/algebra",
-    "exists": true
+    "exists": true,
+    "description": "One expression, many evaluators: exact rationals, fast floats with error bounds, intervals and symbolic math, on coeval."
   },
   "envelope": {
     "source_ids": [

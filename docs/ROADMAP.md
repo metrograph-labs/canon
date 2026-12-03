@@ -23,7 +23,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | --- | --- | --- | --- | --- | --- |
 | C11 | The server of the Model Context Protocol | open | agents | C4 | An agent connects with one line, and gets the targets, the claim and the checks as tools. |
 | C12 | The connection to the lefttosolve board | open | agents | C11 | The tools of canon work for the agents of the lefttosolve board. |
-| C13 | All public repositories in the ontology | open | core | C3 | Each class of copied functions becomes a target that moves the copies into their home. |
+| C13 | All public repositories in the ontology | in progress | core | C3 | Each public repository is a record. Next, the copies that the duplication atlas finds become evidence for the find-copy targets. |
 | C26 | The import on a schedule | open | core | C3 | A scheduled workflow starts the import through polite fetches, and opens a pull request when the data changes. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
@@ -41,7 +41,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C17 | The choice of the ontology engine | waiting | core | | The maintainer decides which engine of ontologies becomes the public core of canon. |
-| C18 | The data on the ontology engine | open | core | C17, C3 | The data of v0 loads into the engine with no loss. |
+| C29 | The general ontology engine | open | core | C17 | The general engine of the ontology moves to the package `@mark1russell7/ontology` in the public repository `metrograph-labs/ontology`. |
+| C18 | The data on the ontology engine | open | core | C17, C3, C29 | The data of v0 loads into the engine with no loss. `@mark1russell7/canon-ontology` then keeps only the kinds of canon, as an add-on of the engine. |
 | C19 | A trace for each agent run | open | harness | C10 | Each run of an agent gives an OpenTelemetry trace. The site shows each run with its time and its result. |
 | C20 | The test gates of each contribution | open | harness | C8 | Mutation scores, property tests and speed gates become necessary checks before a merge. |
 | C21 | Safe local agent runs | open | harness | C10 | The parts of the agent harness and the memory limits of each local run are records. |

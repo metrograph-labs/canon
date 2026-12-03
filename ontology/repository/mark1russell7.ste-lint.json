@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "ste-lint",
     "url": "https://github.com/mark1russell7/ste-lint",
-    "exists": true
+    "exists": true,
+    "description": "A linter for the writing rules of ASD-STE100 Simplified Technical English in Markdown, MDX and TypeScript doc comments"
   },
   "envelope": {
     "source_ids": [

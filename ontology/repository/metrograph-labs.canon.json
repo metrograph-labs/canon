@@ -5,10 +5,12 @@
     "owner": "metrograph-labs",
     "name": "canon",
     "url": "https://github.com/metrograph-labs/canon",
-    "exists": true
+    "exists": true,
+    "description": "An open ontology of canonical code: each kind of thing has one home repository, and each agent can join it."
   },
   "envelope": {
-    "observed_at": "2026-12-03T06:00:00Z",
-    "attribution": "A read of the main branch of each repository and of npm"
+    "source_ids": [
+      "source.github-repositories"
+    ]
   }
 }

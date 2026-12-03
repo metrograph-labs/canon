@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "page-lifecycle-tracker",
     "url": "https://github.com/mark1russell7/page-lifecycle-tracker",
-    "exists": true
+    "exists": true,
+    "description": "The Page Lifecycle API state of a web page (active, passive, hidden, frozen, terminated) for monitoring and telemetry libraries: one shared tracker, observers before exporters, back/forward cache restores."
   },
   "envelope": {
     "source_ids": [

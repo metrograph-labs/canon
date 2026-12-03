@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "lag",
     "url": "https://github.com/mark1russell7/lag",
-    "exists": true
+    "exists": true,
+    "description": "Main-thread lag monitoring for browser apps: event loop lag, long tasks, Long Animation Frames, hangs, INP and Web Vitals from real users, as OpenTelemetry metrics, events and traces."
   },
   "envelope": {
     "source_ids": [

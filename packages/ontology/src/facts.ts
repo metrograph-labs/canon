@@ -27,10 +27,12 @@ export function repositoriesOfPages(answers: ReturnType<HomeFetch>): readonly Pu
       const url = `https://api.github.com/users/${owner.login}/repos?type=owner&per_page=100&page=${String(page)}`;
       const answer = answers.get(url);
       if (answer === undefined || "error" in answer) throw new Error(`GitHub gave no list of the repositories of ${owner.login}: ${answer?.error ?? "no answer"}`);
-      const list = JSON.parse(answer.text) as readonly { name: string; owner: { login: string }; html_url: string; private: boolean }[];
+      const list = JSON.parse(answer.text) as readonly { name: string; owner: { login: string }; html_url: string; private: boolean; fork?: boolean; archived?: boolean; description?: string | null }[];
       if (page === REPOSITORY_PAGES && list.length === 100) throw new Error(`${owner.login} has more than ${String(REPOSITORY_PAGES * 100)} repositories: increase REPOSITORY_PAGES.`);
       for (const item of list) {
-        if (!item.private) repositories.push({ owner: item.owner.login, name: item.name, url: item.html_url });
+        if (!item.private) {
+          repositories.push({ owner: item.owner.login, name: item.name, url: item.html_url, description: item.description ?? undefined, fork: item.fork === true, archived: item.archived === true });
+        }
       }
       if (list.length < 100) break;
     }

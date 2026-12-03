@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.meds",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "Meds",
+    "url": "https://github.com/mark1russell7/Meds",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "packing",
     "url": "https://github.com/metrograph-labs/packing",
-    "exists": true
+    "exists": true,
+    "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI."
   },
   "envelope": {
     "source_ids": [

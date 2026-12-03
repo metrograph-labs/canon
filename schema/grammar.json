@@ -1,6 +1,6 @@
 {
   "$comment": "The grammar of the canon ontology: each kind of record and each kind of relation. The shapes follow an ontology engine with kinds, relation kinds, facets and an envelope of lineage, so the engine can load this data with no loss. The attributes of a kind and the qualifiers of a relation are JSON Schema 2020-12.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "idPattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
   "namePattern": "^[a-z0-9][a-z0-9-]*$",
   "facets": [],
@@ -125,6 +125,11 @@
           "exists": {
             "type": "boolean",
             "description": "False for a planned repository that nobody has made yet."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The purpose of the repository, as its owner wrote it on GitHub."
           }
         }
       }

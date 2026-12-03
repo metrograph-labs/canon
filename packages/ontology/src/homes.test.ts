@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { npmFactOf, repositoriesOfPages, repositoryPageUrls } from "./facts.ts";
-import { githubRepositoryOf, type HomeFacts, MAP_SOURCE_ID, publicText, recordsFromHomes } from "./homes.ts";
+import { GITHUB_SOURCE_ID, githubRepositoryOf, type HomeFacts, MAP_SOURCE_ID, publicText, recordsFromHomes } from "./homes.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { EntityRecord } from "./types.ts";
@@ -18,7 +18,10 @@ const facts: HomeFacts = {
   repositories: [
     { owner: "metrograph-labs", name: "rigor", url: "https://github.com/metrograph-labs/rigor" },
     { owner: "mark1russell7", name: "app", url: "https://github.com/mark1russell7/app" },
-    { owner: "mark1russell7", name: "client", url: "https://github.com/mark1russell7/client" },
+    { owner: "mark1russell7", name: "client", url: "https://github.com/mark1russell7/client", description: " Procedures as data. " },
+    { owner: "mark1russell7", name: "tool", url: "https://github.com/mark1russell7/tool", description: "A small tool." },
+    { owner: "mark1russell7", name: "copy", url: "https://github.com/mark1russell7/copy", fork: true },
+    { owner: "mark1russell7", name: "old", url: "https://github.com/mark1russell7/old", archived: true, description: "" },
   ],
   npm: new Map([
     ["@mark1russell7/rigor-statistics", { published: true, repository: "mark1russell7/rigor" }],
@@ -79,9 +82,22 @@ describe("recordsFromHomes", () => {
     expect(records.get("area.names")?.attrs["note"]).toBe("It is planned.");
   });
 
-  it("names the map as the source of each record", () => {
-    const sourced = result.records.filter((record: EntityRecord) => record.id !== MAP_SOURCE_ID);
+  it("names the map as the source of each record of the map", () => {
+    const sourced = result.records.filter((record: EntityRecord) => record.kind !== "source" && record.id !== "repository.mark1russell7.tool");
     expect(sourced.every((record) => record.envelope?.source_ids?.includes(MAP_SOURCE_ID) === true)).toBe(true);
+  });
+
+  it("gives a record to each public repository that is not a fork and not archived, with its description", () => {
+    expect(records.get("repository.mark1russell7.tool")).toMatchObject({ attrs: { exists: true, description: "A small tool." }, envelope: { source_ids: [GITHUB_SOURCE_ID] } });
+    expect(records.get("repository.mark1russell7.tool")?.edges).toBeUndefined();
+    expect(records.has("repository.mark1russell7.copy")).toBe(false);
+    expect(records.has("repository.mark1russell7.old")).toBe(false);
+    expect(records.get(GITHUB_SOURCE_ID)?.kind).toBe("source");
+  });
+
+  it("keeps the source of the map for a repository that the map also names, and trims its description", () => {
+    expect(records.get("repository.mark1russell7.client")).toMatchObject({ attrs: { description: "Procedures as data." }, envelope: { source_ids: [MAP_SOURCE_ID] } });
+    expect(records.get("repository.mark1russell7.names")?.attrs["description"]).toBeUndefined();
   });
 });
 
@@ -137,10 +153,14 @@ describe("the readers of the live facts", () => {
 
   it("keeps only the public repositories, and throws when a page is missing", () => {
     const urls = repositoryPageUrls();
-    const page = (items: readonly { name: string; private: boolean }[], login: string): HomeAnswer =>
+    const page = (items: readonly { name: string; private: boolean; fork?: boolean; description?: string | null }[], login: string): HomeAnswer =>
       ok(JSON.stringify(items.map((item) => ({ ...item, owner: { login }, html_url: `https://github.com/${login}/${item.name}` }))));
-    const answers = new Map(urls.filter((url) => url.endsWith("page=1")).map((url) => [url, page([{ name: "open", private: false }, { name: "closed", private: true }], url.split("/")[4] ?? "")]));
-    expect(repositoriesOfPages(answers).map((repository) => repository.name)).toEqual(["open", "open"]);
+    const items = [{ name: "open", private: false, description: null }, { name: "closed", private: true }, { name: "fork", private: false, fork: true, description: "A fork." }];
+    const answers = new Map(urls.filter((url) => url.endsWith("page=1")).map((url) => [url, page(items, url.split("/")[4] ?? "")]));
+    const repositories = repositoriesOfPages(answers);
+    expect(repositories.map((repository) => repository.name)).toEqual(["open", "fork", "open", "fork"]);
+    expect(repositories[0]).toMatchObject({ description: undefined, fork: false, archived: false });
+    expect(repositories[1]).toMatchObject({ description: "A fork.", fork: true });
     expect(() => repositoriesOfPages(new Map())).toThrow(/no list/);
   });
 });

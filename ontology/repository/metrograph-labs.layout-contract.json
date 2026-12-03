@@ -5,7 +5,8 @@
     "owner": "metrograph-labs",
     "name": "layout-contract",
     "url": "https://github.com/metrograph-labs/layout-contract",
-    "exists": true
+    "exists": true,
+    "description": "The shared contract of the packing and highways layout engines: geometry, records, tolerances and converters."
   },
   "envelope": {
     "source_ids": [

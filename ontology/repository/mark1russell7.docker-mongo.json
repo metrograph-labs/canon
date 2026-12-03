@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.docker-mongo",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "docker-mongo",
+    "url": "https://github.com/mark1russell7/docker-mongo",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

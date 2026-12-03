@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.docker-sqlite",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "docker-sqlite",
+    "url": "https://github.com/mark1russell7/docker-sqlite",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

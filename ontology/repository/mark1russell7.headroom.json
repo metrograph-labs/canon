@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "headroom",
     "url": "https://github.com/mark1russell7/headroom",
-    "exists": true
+    "exists": true,
+    "description": "Keeps the memory and processors of one computer free enough for the jobs on it: observe, lease, enforce."
   },
   "envelope": {
     "source_ids": [

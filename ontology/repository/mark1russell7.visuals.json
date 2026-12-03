@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "visuals",
     "url": "https://github.com/mark1russell7/visuals",
-    "exists": true
+    "exists": true,
+    "description": "Viewers of records in the browser: 3D scenes, plans, maps and globes, with picking, themes and fallbacks."
   },
   "envelope": {
     "source_ids": [

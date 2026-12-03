@@ -5,7 +5,8 @@
     "owner": "mark1russell7",
     "name": "runner-dispatch",
     "url": "https://github.com/mark1russell7/runner-dispatch",
-    "exists": true
+    "exists": true,
+    "description": "One-job CI runners for trusted jobs: a source of queued jobs, trust rules as data, and a provider that makes one machine for one job."
   },
   "envelope": {
     "source_ids": [
