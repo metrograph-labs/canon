@@ -12,7 +12,7 @@ import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { resultClaimsOf } from "./results.ts";
+import { claimFails, resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
@@ -27,9 +27,9 @@ Commands:
   targets --json     Give the targets as JSON.
   targets --write    Write the targets to ontology/target/.
   targets --check    Exit code 1 when the files of ontology/target/ do not agree with the query.
-  results            Show each claim that needs a result record, and its state: checked or not checked.
+  results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
-  results --check    Exit code 1 when a claim is not checked.
+  results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
   import             Read the map of homes and the live facts, and write the records of the map.
   board              Show the changes that make the target board agree with the target query.
   board --apply      Make the changes: open, change and close the issues of the board.
@@ -78,16 +78,16 @@ function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string
     printer.json(claims);
     return 0;
   }
-  const open = claims.filter((claim) => claim.state === "not checked");
+  const open = claims.filter(claimFails);
   if (claims.length > 0) {
     printer.table(
       claims.map((claim) => [claim.state, claim.kind === "status" ? (claim.status ?? "") : `solved by ${claim.function ?? ""}`, claim.problem, claim.results.join(", ")]),
       { head: ["state", "claim", "problem", "results"] },
     );
   }
-  const total = `${String(claims.length - open.length)} of ${String(claims.length)} claims have a result record.`;
+  const total = `${String(claims.length - open.length)} of ${String(claims.length)} claims have a result record of the necessary scope.`;
   if (flags.has("--check") && open.length > 0) {
-    printer.status("fail", `${total} Add a record of kind result for each claim that is not checked.`);
+    printer.status("fail", `${total} Add a result for each claim that is not checked. A status claim needs a result with the scope of its problem.`);
     return 1;
   }
   printer.status(open.length === 0 ? "ok" : "info", total);

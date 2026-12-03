@@ -41,7 +41,7 @@ The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` 
 | Tool | What it does |
 | --- | --- |
 | `list_targets` | It gives the targets, the claimable targets first. Filters: `claimable`, `gap`, `home`, `area`, `max_size` and `limit`. |
-| `get_target` | It gives one target: the acceptance with its checks, the reason, the targets that come first and the line of the pull request. |
+| `get_target` | It gives one target: the acceptance, the reason, the targets that come first, the partial results and the line of the pull request. |
 | `claim` | It writes `/claim` on the issue of a target, or `/unclaim` with `release`. The bot of the repository answers on the issue. |
 | `rules` | It gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it. |
 | `check` | It checks each record of the clone against the grammar. Use it after you change a record. |

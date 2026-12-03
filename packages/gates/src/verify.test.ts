@@ -54,6 +54,7 @@ describe("parseResultRecord", () => {
     expect(parsed.seed).toBe("self-check");
     expect(parsed.setup).toEqual([]);
     expect(parsed.run[0]).toBe("node");
+    expect(parsed.check?.slice(0, 2)).toEqual(["node", "-e"]);
   });
 
   it("refuses a runtime that the gate does not give, a short commit id and a record with no run", () => {
@@ -62,6 +63,8 @@ describe("parseResultRecord", () => {
     expect(() => parseResultRecord(variant({ runtime: "python-3" }), "a.json")).toThrow(/runtime/);
     expect(() => parseResultRecord(variant({ commit: "44b9734" }), "a.json")).toThrow(/commit/);
     expect(() => parseResultRecord(variant({ run: [] }), "a.json")).toThrow(/run/);
+    expect(() => parseResultRecord(variant({ check: "node check.js" }), "a.json")).toThrow(/check/);
+    expect(parseResultRecord(variant({ check: undefined }), "a.json")).not.toHaveProperty("check");
     expect(() => parseResultRecord("{", "a.json")).toThrow(ResultRecordError);
     expect(() => parseResultRecord(JSON.stringify({ ...base, kind: "finding" }), "a.json")).toThrow(/kind result/);
   });
@@ -116,6 +119,51 @@ describe("verifyResult", () => {
     expect((await verifyResult(record("x"), noCode)).detail).toContain("not our ref");
     expect((await verifyResult(record("x"), fakeRunner(() => outcome("", { exitCode: 1, error: "spawn nodee ENOENT" })))).detail).toContain("ENOENT");
     expect((await verifyResult(record("x"), fakeRunner(() => outcome("x", { truncated: true })))).verdict).toBe("failed");
+  });
+});
+
+describe("verifyResult with a check command", () => {
+  const output = new Uint8Array([0x31, 0x20, 0x32, 0x0a, 0xff]);
+  const checked = (more: Partial<ResultRecord> = {}): ResultRecord => record(output, { check: ["node", "check.js", "--strict"], seed: "s2", ...more });
+  const isCheck = (request: CommandRequest): boolean => request.argv[1] === "check.js";
+
+  it("gives the bytes of the output to the check, in the same folder and environment, and gives verified on code 0", async () => {
+    const runner = fakeRunner(() => outcome(output));
+    const verdict = await verifyResult(checked(), runner);
+    expect(verdict.verdict).toBe("verified");
+    expect(verdict.detail).toContain("the check (node check.js --strict) passes");
+    const [run, check] = runner.requests;
+    expect(check?.argv).toEqual(["node", "check.js", "--strict"]);
+    expect(check?.input).toEqual(output);
+    expect([check?.cwd, check?.env]).toEqual([run?.cwd, run?.env]);
+  });
+
+  it("gives failed with the last line of standard error when the check fails", async () => {
+    const runner = fakeRunner((r) => (isCheck(r) ? outcome("", { exitCode: 1, stderr: "line 2\nThe triple of n = 7 is not a solution." }) : outcome(output)));
+    const verdict = await verifyResult(checked(), runner);
+    expect(verdict.verdict).toBe("failed");
+    expect(verdict.detail).toContain("ended with code 1: The triple of n = 7 is not a solution.");
+    expect(verdict.got).toEqual({ sha256: sha(output), bytes: output.length });
+  });
+
+  it("starts no check when the output differs, so a check cannot hide a changed output", async () => {
+    const runner = fakeRunner((r) => (isCheck(r) ? outcome("") : outcome("other")));
+    expect((await verifyResult(checked(), runner)).verdict).toBe("differs");
+    expect(runner.requests.some(isCheck)).toBe(false);
+  });
+
+  it("gives the check only the time that the run leaves", async () => {
+    // The run takes 1.5 s of a limit of 2 s, so the check gets 0.5 s.
+    const runner = fakeRunner(() => outcome(output), { stepMs: 1500 });
+    await verifyResult(checked({ limitSeconds: 2 }), runner);
+    expect(runner.requests.find(isCheck)?.timeoutMs).toBe(500);
+    const late = fakeRunner(() => outcome(output), { stepMs: 2000 });
+    expect((await verifyResult(checked({ limitSeconds: 2 }), late)).verdict).toBe("timed-out");
+    expect(late.requests.some(isCheck)).toBe(false);
+    const slow = fakeRunner((r) => (isCheck(r) ? outcome("", { timedOut: true }) : outcome(output)));
+    expect((await verifyResult(checked(), slow)).verdict).toBe("timed-out");
+    const missing = fakeRunner((r) => (isCheck(r) ? outcome("", { exitCode: 1, error: "spawn node ENOENT" }) : outcome(output)));
+    expect((await verifyResult(checked(), missing)).detail).toContain("did not start: spawn node ENOENT");
   });
 });
 

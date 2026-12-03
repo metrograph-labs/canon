@@ -1,5 +1,5 @@
-// The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes and the
-// target query.
+// The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes, the
+// scopes of the claims and the target query.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
 export { checkOntology } from "./check.ts";
@@ -12,7 +12,8 @@ export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./gram
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, publicText, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, readOntology } from "./load.ts";
-export { CLAIM_STATUSES, type ClaimState, type ResultClaim, resultClaimsOf } from "./results.ts";
+export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
+export { canonicalScope, inScope, readScope, sameScope, type Scope, SCOPE_MODULUS_LIMIT, scopeText } from "./scope.ts";
 export { type Acceptance, compareTargets, type Gap, NECESSARY_GATES, type NecessaryGate, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
 export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";

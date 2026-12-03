@@ -74,6 +74,25 @@ jobs:
             exit 1
           fi
           grep -q "differs" "$RUNNER_TEMP/changed-hash.txt"
+      # The check command of a record (roadmap C16). Only the pull request that adds the check command finds a self-check
+      # with no check on the base branch. This step then has no check to change, and it stops.
+      - name: Self-check, a check command that fails
+        env:
+          GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
+          FIXTURE: ${{ steps.gate.outputs.dir }}/packages/gates/fixtures/self-check.json
+        run: |
+          if ! node -e 'process.exit(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).attrs.check === undefined ? 1 : 0)' "$FIXTURE"; then
+            echo "The self-check of the base branch has no check command."
+            exit 0
+          fi
+          changed="$RUNNER_TEMP/changed-check.json"
+          node -e 'const fs = require("node:fs"); const r = JSON.parse(fs.readFileSync(process.argv[1], "utf8")); r.attrs.check = ["node", "-e", "process.exit(3)"]; fs.writeFileSync(process.argv[2], JSON.stringify(r));' "$FIXTURE" "$changed"
+          if node "$GATE" "$changed" > "$RUNNER_TEMP/changed-check.txt"; then
+            cat "$RUNNER_TEMP/changed-check.txt"
+            echo "::error::The gate verified a record with a check command that fails."
+            exit 1
+          fi
+          grep -q "ended with code 3" "$RUNNER_TEMP/changed-check.txt"
       # The time gate of a record (roadmap C38): observed_at is not later than the time when GitHub got the pull request,
       # plus 2 minutes, and not earlier than the commit that the record reads. GitHub sets updated_at of the event, and a
       # client cannot set it. Only the pull request that adds this gate finds no time gate on the base branch. It starts

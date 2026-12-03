@@ -3,6 +3,7 @@ import { arrayOf, booleanOf, numberOf, readArray, readText, recordOf, textOf } f
 import { countOf, listOf } from "@mark1russell7/text/english";
 import { edgesOf, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
+import { hasFullScope } from "./results.ts";
 import type { Edge, EntityRecord, GateName, Ontology } from "./types.ts";
 
 export type { EdgeRecord, EntityRecord } from "./types.ts";
@@ -53,6 +54,8 @@ export type TargetAttrs = {
   readonly why: string;
   /** The ids of the targets that come first. */
   readonly after?: readonly string[];
+  /** The ids of the live results about the problem of the target that do not have the scope of the problem. */
+  readonly partial?: readonly string[];
 };
 
 /** A record of kind target. */
@@ -474,6 +477,15 @@ function computeProblem(graph: Graph): Draft[] {
       }
     }
     const ready = place !== undefined && live;
+    // A result of a different scope is a record on the target, and the target stays open (roadmap C16).
+    const partial = graph
+      .in(id, "about")
+      .map((edge) => edge.from)
+      .filter((from) => {
+        const result = graph.byId.get(from);
+        return result?.kind === "result" && isLive(result) && !hasFullScope(result, record);
+      })
+      .sort();
     const title = graph.text(id, "title");
     const certificate = graph.text(id, "certificate") || "witness";
     const { size = "M", acceptance } = workOf(record);
@@ -492,8 +504,9 @@ function computeProblem(graph: Graph): Draft[] {
           "`pnpm canon check` passes.",
         ],
       },
-      why: `${title} is open, and a computation helps: ${graph.text(id, "computation")}`,
+      why: `${title} is open, and a computation helps: ${graph.text(id, "computation")}${partial.length > 0 ? ` ${countOf(partial.length, "result")} ${partial.length === 1 ? "settles" : "settle"} only a part of its scope.` : ""}`,
       ...(after.length > 0 ? { after } : {}),
+      ...(partial.length > 0 ? { partial } : {}),
     });
   }
   return drafts;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { resultClaimsOf } from "./results.ts";
+import { claimFails, resultClaimsOf } from "./results.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -17,6 +17,14 @@ function problem(name: string, status: string, envelope?: Envelope): EntityRecor
 
 function fn(name: string, edges: readonly EdgeRecord[]): EntityRecord {
   return { id: `function.acme.tools.${name}`, kind: "function", attrs: { name, summary: `The function ${name}.` }, edges };
+}
+
+/** The scope of a statement for each n ≥ 3, and the scope of a result up to 1000 only. */
+const ALL = { variable: "n", from: "3" };
+const UP_TO_1000 = { variable: "n", from: "3", to: "1000" };
+
+function scoped(record: EntityRecord, scope: unknown): EntityRecord {
+  return { ...record, attrs: { ...record.attrs, scope } };
 }
 
 function result(name: string, about: readonly string[], envelope?: Envelope): EntityRecord {
@@ -36,13 +44,39 @@ describe("resultClaimsOf", () => {
 
   it("marks a solved problem with no result as not checked", () => {
     expect(resultClaimsOf(ontologyOf([problem("a", "solved")]))).toEqual([
-      { kind: "status", problem: "problem.acme.a", status: "solved", state: "not checked", results: [] },
+      { kind: "status", problem: "problem.acme.a", status: "solved", state: "not checked", results: [], full: [] },
     ]);
   });
 
-  it("marks a disproved problem with a result about it as checked", () => {
-    const claims = resultClaimsOf(ontologyOf([problem("a", "disproved"), result("r2", ["problem.acme.a"]), result("r1", ["problem.acme.a"])]));
-    expect(claims).toEqual([{ kind: "status", problem: "problem.acme.a", status: "disproved", state: "checked", results: ["result.acme.r1", "result.acme.r2"] }]);
+  it("marks a disproved problem as checked with a result of the scope of the problem", () => {
+    const records = [scoped(problem("a", "disproved"), ALL), scoped(result("r2", ["problem.acme.a"]), ALL), scoped(result("r1", ["problem.acme.a"]), UP_TO_1000)];
+    expect(resultClaimsOf(ontologyOf(records))).toEqual([
+      { kind: "status", problem: "problem.acme.a", status: "disproved", state: "checked", results: ["result.acme.r1", "result.acme.r2"], full: ["result.acme.r2"] },
+    ]);
+  });
+
+  it("marks a solved problem as partial when each result has a smaller scope, and the claim fails", () => {
+    const records = [scoped(problem("a", "solved"), ALL), scoped(result("r", ["problem.acme.a"]), UP_TO_1000)];
+    const [claim] = resultClaimsOf(ontologyOf(records));
+    expect([claim?.state, claim?.full]).toEqual(["partial", []]);
+    expect(claim === undefined ? false : claimFails(claim)).toBe(true);
+  });
+
+  it("gives partial for a result or a problem with no scope, so such a result cannot close a problem", () => {
+    const noResultScope = resultClaimsOf(ontologyOf([scoped(problem("a", "solved"), ALL), result("r", ["problem.acme.a"])]));
+    const noProblemScope = resultClaimsOf(ontologyOf([problem("a", "solved"), scoped(result("r", ["problem.acme.a"]), ALL)]));
+    const badScope = resultClaimsOf(ontologyOf([scoped(problem("a", "solved"), ALL), scoped(result("r", ["problem.acme.a"]), { variable: "n", from: "three" })]));
+    expect([noResultScope[0]?.state, noProblemScope[0]?.state, badScope[0]?.state]).toEqual(["partial", "partial", "partial"]);
+  });
+
+  it("compares the sets of the scopes, not their texts", () => {
+    // Each class modulo 4 is in these scopes, so the first is n ≥ 2 and the second is n ≥ 3, the scope of the problem.
+    // Only an equal scope closes a problem: a larger scope is a different claim, and it can be false.
+    const fromTwo = { variable: "n", from: "2", modulus: 4, residues: [3, 0, 1, 2] };
+    const records = [scoped(problem("a", "solved"), ALL), scoped(result("r", ["problem.acme.a"]), fromTwo)];
+    expect(resultClaimsOf(ontologyOf(records))[0]?.state).toBe("partial");
+    const same = { variable: "n", from: "3", modulus: 4, residues: [3, 0, 1, 2] };
+    expect(resultClaimsOf(ontologyOf([scoped(problem("a", "solved"), ALL), scoped(result("r", ["problem.acme.a"]), same)]))[0]?.state).toBe("checked");
   });
 
   it("counts only live results and live problems", () => {
@@ -59,10 +93,17 @@ describe("resultClaimsOf", () => {
   it("checks a solves claim only with a result about the function and the problem", () => {
     const solves = fn("search", [{ type: "solves", to: "problem.acme.a" }]);
     const onlyProblem = resultClaimsOf(ontologyOf([problem("a", "open"), solves, result("r", ["problem.acme.a"])]));
-    expect(onlyProblem).toEqual([{ kind: "solves", problem: "problem.acme.a", function: "function.acme.tools.search", state: "not checked", results: [] }]);
-    const both = resultClaimsOf(ontologyOf([problem("a", "open"), solves, result("r", ["problem.acme.a", "function.acme.tools.search"])]));
+    expect(onlyProblem).toEqual([{ kind: "solves", problem: "problem.acme.a", function: "function.acme.tools.search", state: "not checked", results: [], full: [] }]);
+    const both = resultClaimsOf(ontologyOf([scoped(problem("a", "open"), ALL), solves, scoped(result("r", ["problem.acme.a", "function.acme.tools.search"]), ALL)]));
     expect(both[0]?.state).toBe("checked");
     expect(both[0]?.results).toEqual(["result.acme.r"]);
+  });
+
+  it("keeps a partial solves claim true: a function can solve a part of a problem", () => {
+    const solves = fn("search", [{ type: "solves", to: "problem.acme.a" }]);
+    const [claim] = resultClaimsOf(ontologyOf([scoped(problem("a", "open"), ALL), solves, scoped(result("r", ["problem.acme.a", "function.acme.tools.search"]), UP_TO_1000)]));
+    expect(claim?.state).toBe("partial");
+    expect(claim === undefined ? true : claimFails(claim)).toBe(false);
   });
 
   it("orders the claims by problem, then kind, then function", () => {
@@ -78,6 +119,9 @@ describe("resultClaimsOf", () => {
   });
 
   it("gives a list for the records of the repository", () => {
-    for (const claim of resultClaimsOf(base)) expect(claim.state === "checked").toBe(claim.results.length > 0);
+    for (const claim of resultClaimsOf(base)) {
+      expect(claim.full.every((id) => claim.results.includes(id))).toBe(true);
+      expect(claim.state).toBe(claim.full.length > 0 ? "checked" : claim.results.length > 0 ? "partial" : "not checked");
+    }
   });
 });

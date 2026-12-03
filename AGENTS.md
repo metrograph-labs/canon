@@ -174,10 +174,29 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
 3. Give the input as `input`, and the seed as `seed`. The program reads the seed from `CANON_SEED`.
 4. Write each command as an argv list. The gate starts each command with no shell.
 5. Start the run on Node.js 26. Put the SHA-256 and the byte count of standard output in `output`.
-6. Add the relation `about` to the problem. For a `solves` claim, also add `about` to the function.
-7. Start `pnpm canon results`. The claim has the state `checked`.
+6. Add a `check` command when your home has one. The gate writes the output to its standard input, and it must exit with code 0.
+7. Give the values that the result settles as `scope`. The problem also has a `scope`: the values of its statement.
+8. Add the relation `about` to the problem. For a `solves` claim, also add `about` to the function.
+9. Start `pnpm canon results`. The claim has the state `checked` or `partial`.
 
-The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` runs each new or changed result record. A record with another hash does not merge. A solved or disproved problem, or a `solves` relation, with no result record does not merge.
+The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` starts each new or changed result record again. A record with another hash, or with a check that fails, does not merge. A solved or disproved problem, or a `solves` relation, with no result record does not merge.
+
+#### The scope of a result
+
+A scope is a set of values of one integer variable. It has `variable` and `from`, and optionally `to`. It can also have a `modulus` with `residues` or `except`.
+
+```json
+{ "variable": "n", "from": "3", "to": "10000000", "modulus": 840, "residues": [1, 121, 169, 289, 361, 529] }
+```
+
+- A claim is `checked` only when a result has the same set of values as the scope of the problem.
+- A result with a different scope is `partial`. The target of the problem shows it, and the target stays open.
+- A solved or disproved problem with only partial results does not merge.
+- A function can solve a part of a problem, so a partial `solves` claim can merge.
+
+#### Known results
+
+Most result records check a known theorem again by machine. Then the summary of the record tells this in plain words. For example: "These are known results, checked again by machine. They are not new mathematics." A summary that claims new mathematics names the source of the claim.
 
 ### The gaps that the maintainer closes
 
