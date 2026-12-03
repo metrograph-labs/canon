@@ -16,7 +16,7 @@ export function repositoryPageUrls(): readonly string[] {
 
 /** This function gives the URL of the latest version of an npm package in the registry. */
 export function npmLatestUrl(name: string): string {
-  return `https://registry.npmjs.org/${name.replace("/", "%2f")}/latest`;
+  return `https://registry.npmjs.org/${name.replaceAll("/", "%2f")}/latest`;
 }
 
 /** This function reads the public repositories of the answers of the pages. It throws when a page has no answer, or the last page is full. */

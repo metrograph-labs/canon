@@ -46,7 +46,7 @@ const ENVELOPE = { source_ids: [MAP_SOURCE_ID] } as const;
  */
 export function publicText(text: string): string {
   return text
-    .replace(/\s*Planned as item [A-Z]+[0-9]+\./g, "")
+    .replace(/\s?Planned as item [A-Z]+[0-9]+\./g, "")
     .replace(/\bthe program [A-Z]+[0-9]+ of\b/g, "the roadmap of")
     .replace(/ \((?:[A-Z]{1,3}-?[0-9]{1,4}|[0-9]{1,2}-[0-9]{1,2})\)/g, "")
     .trim();
@@ -54,8 +54,15 @@ export function publicText(text: string): string {
 
 /** This function gives the repository `owner/name` of a repository URL of npm, or undefined when it is not on GitHub. */
 export function githubRepositoryOf(url: string): string | undefined {
-  const match = /github\.com[/:]([^/\s]+)\/([^/\s#]+?)(?:\.git)?(?:[/#].*)?$/i.exec(url);
-  return match === null ? undefined : `${match[1] ?? ""}/${match[2] ?? ""}`.toLowerCase();
+  const lower = url.toLowerCase();
+  const host = "github.com";
+  const at = lower.indexOf(host);
+  const separator = lower.charAt(at + host.length);
+  if (at < 0 || (separator !== "/" && separator !== ":")) return undefined;
+  const [owner = "", rest = ""] = lower.slice(at + host.length + 1).split("/");
+  const name = (rest.split("#")[0] ?? "").replace(/\.git$/, "");
+  if (owner === "" || name === "" || /\s/.test(owner + name)) return undefined;
+  return `${owner}/${name}`;
 }
 
 /** The records of an import while it runs, by id. A second record with the same id adds its edges to the first. */

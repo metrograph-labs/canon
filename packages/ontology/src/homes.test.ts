@@ -103,6 +103,21 @@ describe("githubRepositoryOf", () => {
     expect(githubRepositoryOf("git+https://github.com/Mark1Russell7/Text.git")).toBe("mark1russell7/text");
     expect(githubRepositoryOf("git@github.com:acme/tool.git")).toBe("acme/tool");
     expect(githubRepositoryOf("https://github.com/acme/tool/tree/main/packages/a")).toBe("acme/tool");
+    expect(githubRepositoryOf("git+https://github.com/acme/tool.git#main")).toBe("acme/tool");
+  });
+
+  it("gives undefined for a URL with no owner or no name", () => {
+    expect(githubRepositoryOf("https://github.com/acme")).toBeUndefined();
+    expect(githubRepositoryOf("https://github.com/")).toBeUndefined();
+    expect(githubRepositoryOf("https://github.company.example/acme/tool")).toBeUndefined();
+  });
+
+  it("reads a long text with no backtracking, so a hostile URL cannot stop the import", () => {
+    const hostile = `github.com/${"github.com:!".repeat(50_000)}`;
+    const started = performance.now();
+    githubRepositoryOf(hostile);
+    publicText(`${" ".repeat(50_000)}x`);
+    expect(performance.now() - started).toBeLessThan(1_000);
   });
 
   it("gives undefined for a repository that is not on GitHub", () => {
