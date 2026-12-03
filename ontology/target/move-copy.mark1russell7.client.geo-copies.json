@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace greatCircleKm and the geohash functions of @procedures/geo in mark1russell7/client with the code of the home of Places on the Earth",
+    "title": "Replace greatCircleKm and the geohash functions of @procedures/geo in mark1russell7/client with the code of the home of places on the Earth",
     "home": "mark1russell7/client",
     "area": "area.geography",
     "size": "S",
@@ -16,7 +16,7 @@
         "No file of the client repository imports a removed name."
       ]
     },
-    "why": "greatCircleKm and the geohash functions of @procedures/geo holds code of Places on the Earth, and the home of Places on the Earth is mark1russell7/geo."
+    "why": "greatCircleKm and the geohash functions of @procedures/geo holds code of places on the Earth, and the home of places on the Earth is mark1russell7/geo."
   },
   "envelope": {
     "derived": true

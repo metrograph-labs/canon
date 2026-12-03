@@ -3,13 +3,13 @@
   "kind": "target",
   "attrs": {
     "gap": "find-copy",
-    "title": "Find the code of Statistics in metrograph-labs/highways",
+    "title": "Find the code of statistics in metrograph-labs/highways",
     "home": "metrograph-labs/canon",
     "area": "area.statistics",
     "size": "M",
     "claimable": true,
     "acceptance": {
-      "text": "Each copy of the code of Statistics in metrograph-labs/highways is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "text": "Each copy of the code of statistics in metrograph-labs/highways is a record of canon, or a finding with its evidence shows that there is no copy.",
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.metrograph-labs.highways, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 17 functions with the names of Statistics in metrograph-labs/highways at the commit c82b9f170a77. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 17 functions with the names of statistics in metrograph-labs/highways at the commit c82b9f170a77. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

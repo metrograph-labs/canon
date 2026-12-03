@@ -184,13 +184,13 @@ describe("targetsOf", () => {
       expect(many?.attrs.acceptance.checks).toContain(
         "The read examines each place of candidate.acme.lib.statistics: `src/stats.ts:1` mean0, `src/stats.ts:2` mean1, `src/stats.ts:3` mean2, `src/stats.ts:4` mean3, `src/stats.ts:5` mean4 and 2 more places.",
       );
-      expect(many?.attrs.why).toBe("The duplication atlas finds 7 functions with the names of The area statistics in acme/lib at the commit aaaaaaaaaaaa. A match of names is not a proof of a copy, so an agent reads the code.");
+      expect(many?.attrs.why).toBe("The duplication atlas finds 7 functions with the names of the area statistics in acme/lib at the commit aaaaaaaaaaaa. A match of names is not a proof of a copy, so an agent reads the code.");
     });
 
     it("gives one target for a claim of the map and a candidate of the same pair", () => {
       const targets = run(candidate("tool", 2));
       expect([...targets.keys()].filter((id) => id.includes("acme.tool"))).toEqual(["target.find-copy.acme.tool.statistics"]);
-      expect(targets.get("target.find-copy.acme.tool.statistics")?.attrs).toMatchObject({ size: "S", why: expect.stringContaining("The map of homes names acme/tool for The area statistics, and the duplication atlas finds 2 functions") });
+      expect(targets.get("target.find-copy.acme.tool.statistics")?.attrs).toMatchObject({ size: "S", why: expect.stringContaining("The map of homes names acme/tool for the area statistics, and the duplication atlas finds 2 functions") });
     });
 
     it("gives no target for a candidate that a finding refutes, and no correct-map target", () => {
@@ -206,6 +206,15 @@ describe("targetsOf", () => {
 
   it("gives a find-home target for an area with no home, and only the maintainer can close it", () => {
     expect(targets.get("target.find-home.primes")?.attrs).toMatchObject({ gap: "find-home", claimable: false });
+  });
+
+  // A title of an area in the map can start with a word that is also a private name. A small first letter inside a
+  // sentence keeps that word out of the derived texts, and it is the usual form of a title inside a sentence.
+  it("writes the title of an area with a small first letter inside a sentence, except an acronym", () => {
+    expect(targets.get("target.find-copy.acme.tool.statistics")?.attrs.title).toBe("Find the code of the area statistics in acme/tool");
+    expect(targets.get("target.find-home.primes")?.attrs).toMatchObject({ title: "Choose a home for the area primes", why: "The area primes has no home. Only the maintainer chooses a home." });
+    const acronym = records.map((record) => (record.id === "area.primes" ? { ...record, attrs: { ...record.attrs, title: "CI runners" } } : record));
+    expect(byId(targetsOf(ontologyOf(acronym))).get("target.find-home.primes")?.attrs.title).toBe("Choose a home for CI runners");
   });
 
   it("puts a problem after the home of each area that it needs", () => {

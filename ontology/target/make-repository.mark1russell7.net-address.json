@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "make-repository",
-    "title": "Make the repository mark1russell7/net-address for Network names and addresses",
+    "title": "Make the repository mark1russell7/net-address for network names and addresses",
     "home": "mark1russell7/net-address",
     "area": "area.network-names",
     "size": "S",
@@ -14,7 +14,7 @@
         "The next import of the map gives `exists: true` for the repository."
       ]
     },
-    "why": "mark1russell7/net-address is the home of Network names and addresses, but it does not exist. Only the maintainer makes a repository."
+    "why": "mark1russell7/net-address is the home of network names and addresses, but it does not exist. Only the maintainer makes a repository."
   },
   "envelope": {
     "derived": true

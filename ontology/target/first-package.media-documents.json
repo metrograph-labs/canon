@@ -3,18 +3,18 @@
   "kind": "target",
   "attrs": {
     "gap": "first-package",
-    "title": "Make the first package of File uploads and media documents in mark1russell7/client",
+    "title": "Make the first package of file uploads and media documents in mark1russell7/client",
     "home": "mark1russell7/client",
     "area": "area.media-documents",
     "size": "M",
     "claimable": false,
     "acceptance": {
-      "text": "mark1russell7/client has a package for File uploads and media documents.",
+      "text": "mark1russell7/client has a package for file uploads and media documents.",
       "checks": [
         "The next import of the map gives a package that covers the area."
       ]
     },
-    "why": "mark1russell7/client is the planned home of File uploads and media documents, and no package covers it. A new package needs the maintainer."
+    "why": "mark1russell7/client is the planned home of file uploads and media documents, and no package covers it. A new package needs the maintainer."
   },
   "envelope": {
     "derived": true

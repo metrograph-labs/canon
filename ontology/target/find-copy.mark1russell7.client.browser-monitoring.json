@@ -3,13 +3,13 @@
   "kind": "target",
   "attrs": {
     "gap": "find-copy",
-    "title": "Find the code of Observability and context in mark1russell7/client",
+    "title": "Find the code of observability and context in mark1russell7/client",
     "home": "metrograph-labs/canon",
     "area": "area.browser-monitoring",
     "size": "S",
     "claimable": true,
     "acceptance": {
-      "text": "Each copy of the code of Observability and context in mark1russell7/client is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "text": "Each copy of the code of observability and context in mark1russell7/client is a record of canon, or a finding with its evidence shows that there is no copy.",
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.browser-monitoring and part-of to repository.mark1russell7.client, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of Observability and context in mark1russell7/client at the commit b5620f291132. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of observability and context in mark1russell7/client at the commit b5620f291132. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

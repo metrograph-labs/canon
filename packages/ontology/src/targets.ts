@@ -134,6 +134,18 @@ class Graph {
     if (kind === "area") return this.text(id, "title");
     return this.text(id, "name") || id;
   }
+
+  /**
+   * This function gives the name of a record inside a sentence. An area gives its title with a small first letter, so
+   * "Paths and files on Node.js" becomes "paths and files on Node.js". A first word with a second capital, for example "CI"
+   * or "OpenTelemetry", keeps its form.
+   */
+  phrase(id: string): string {
+    const label = this.label(id);
+    const first = label.split(" ")[0] ?? "";
+    if (kindOfId(id) !== "area" || first.slice(1) !== first.slice(1).toLowerCase()) return label;
+    return label.charAt(0).toLowerCase() + label.slice(1);
+  }
 }
 
 /** This function gives the id of a target from its gap and the id of its subject. */
@@ -212,7 +224,7 @@ function moveCopy(graph: Graph): Draft[] {
       ...(home.state === "planned" ? [targetId("first-package", edge.to)] : []),
     ];
     const ready = home.state === "published" || home.state === "unpublished";
-    const area = graph.label(edge.to);
+    const area = graph.phrase(edge.to);
     const copy = graph.label(edge.from);
     const homeSlug = graph.slug(home.repository);
     const areaName = edge.to.slice("area.".length);
@@ -322,7 +334,7 @@ function findCopy(graph: Graph): Draft[] {
     const home = graph.homeOf(areaId);
     if (home === undefined || home.repository === repository || finer.has(key)) continue;
     if (graph.finding("holds-copy", "refuted", [repository, areaId]) !== undefined) continue;
-    const area = graph.label(areaId);
+    const area = graph.phrase(areaId);
     const copy = graph.label(repository);
     const places = placesOf(candidate);
     const commit = typeof candidate?.attrs["commit"] === "string" ? candidate.attrs["commit"] : "";
@@ -394,7 +406,7 @@ function firstPackageAndRepository(graph: Graph): Draft[] {
   const drafts: Draft[] = [];
   for (const edge of graph.all("home-of")) {
     const repository = graph.byId.get(edge.from);
-    const area = graph.label(edge.to);
+    const area = graph.phrase(edge.to);
     const slug = graph.slug(edge.from);
     if (repository?.attrs["exists"] === false) {
       drafts.push({
@@ -434,7 +446,7 @@ function findHome(graph: Graph): Draft[] {
   const mapRepository = graph.repositoryOf(npmPackageId(MAP_PACKAGE));
   for (const [id, record] of graph.byId) {
     if (record.kind !== "area" || graph.in(id, "home-of").length > 0) continue;
-    const area = graph.label(id);
+    const area = graph.phrase(id);
     drafts.push({
       subject: id,
       gap: "find-home",
@@ -447,7 +459,7 @@ function findHome(graph: Graph): Draft[] {
         text: `The map of homes has a row for ${area}, with its home repository and its packages.`,
         checks: ["The next import of the map gives the relation home-of to the area.", "`pnpm canon check` passes."],
       },
-      why: `${area} has no home. Only the maintainer chooses a home.`,
+      why: `${graph.label(id)} has no home. Only the maintainer chooses a home.`,
     });
   }
   return drafts;

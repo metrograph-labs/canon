@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace idPart in metrograph-labs/canon with the code of the home of Plain text helpers",
+    "title": "Replace idPart in metrograph-labs/canon with the code of the home of plain text helpers",
     "home": "metrograph-labs/canon",
     "area": "area.plain-text",
     "size": "XS",
@@ -15,7 +15,7 @@
         "src/ids.ts of @mark1russell7/canon-ontology has no case conversion of its own."
       ]
     },
-    "why": "idPart holds code of Plain text helpers, and the home of Plain text helpers is mark1russell7/text.",
+    "why": "idPart holds code of plain text helpers, and the home of plain text helpers is mark1russell7/text.",
     "after": [
       "target.build-function.mark1russell7.text.case"
     ]

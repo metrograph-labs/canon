@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.vex.ireko-layers",
+  "kind": "function",
+  "attrs": {
+    "name": "the layers code of packages/pilots/src/ireko-layers.ts",
+    "summary": "layersOf, orderOf and layersArrange copy the strategy layers of ireko, and the tests take them as the reference of LAYERS_PROGRAM. layersOf is equal except the names of the variables. The root of ireko 0.2.11 exports the strategy as layersStrategy.",
+    "size": "S",
+    "acceptance": {
+      "text": "The tests of the pilot compare LAYERS_PROGRAM with layersStrategy of ireko, which @vex/pilots gets as a devDependency. layersOf, orderOf and layersArrange go from the pilot.",
+      "checks": [
+        "The tests of the pilot pass, with the same bits as before.",
+        "The test of a sum that is not finite stays, with the result of ireko."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/vex at 293d6bdbdb8552a06f38513f53fb5f2da9a43f67"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.graph-layout"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.vex"
+    }
+  ]
+}

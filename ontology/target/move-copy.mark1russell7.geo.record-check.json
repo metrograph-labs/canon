@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts in mark1russell7/geo with the code of the home of Optional values and results",
+    "title": "Replace isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts in mark1russell7/geo with the code of the home of optional values and results",
     "home": "mark1russell7/geo",
     "area": "area.optional",
     "size": "XS",
@@ -16,7 +16,7 @@
         "The tests of the geo package pass with isRecord of the home."
       ]
     },
-    "why": "isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts holds code of Optional values and results, and the home of Optional values and results is mark1russell7/optional."
+    "why": "isRecord of packages/geo/src/roads.ts and isObject of packages/geo/src/geojson.ts holds code of optional values and results, and the home of optional values and results is mark1russell7/optional."
   },
   "envelope": {
     "derived": true

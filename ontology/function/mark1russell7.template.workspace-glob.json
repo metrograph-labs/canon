@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.template.workspace-glob",
+  "kind": "function",
+  "attrs": {
+    "name": "the glob of packages/conventions/src/workspace.ts and its two bundles",
+    "summary": "A glob of its own in @mark1russell7/conventions. pnpm build:actions puts it in select.mjs (line 139) and private-names.mjs (line 88). select.ts imports the glob of @mark1russell7/files, so select.mjs holds both. source and alternatives of select.mjs are the code of the home in the bundle, not a copy.",
+    "size": "S",
+    "acceptance": {
+      "text": "workspace.ts of conventions takes globToRegExp from @mark1russell7/files/glob, which conventions gets as a dependency. After pnpm build:actions, the two bundles hold only the glob of the home.",
+      "checks": [
+        "The tests of conventions pass, and each workspace glob of the tests matches the same folders as before.",
+        "The home also matches a set such as [abc]. A test shows that no workspace glob of the template has one."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of mark1russell7/template at e75b8323603b57c29456267b4dd5e9e3991ea3cb"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.files"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

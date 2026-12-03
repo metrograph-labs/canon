@@ -1,0 +1,30 @@
+{
+  "id": "function.metrograph-labs.highways.ai-review",
+  "kind": "function",
+  "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.ts is an older copy of the AI review script of mark1russell7/template, and codex-review.test.ts is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. highways has no workflow of the AI review, and only the script test:ai-review starts the test.",
+    "size": "XS",
+    "acceptance": {
+      "text": "highways has no copy of the AI review script: the folder scripts/ai-review and the script test:ai-review go.",
+      "checks": [
+        "The checks of CI pass, and no file of highways names codex-review."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/highways at 8e8c432ff86a5763c3ae25328e357a9430c0c3d3"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.repo-structure"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

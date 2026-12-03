@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.mark1russell7.template.changeset-glob",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the glob of .github/actions/changeset-check/check.ts in mark1russell7/template with the code of the home of paths and files on Node.js",
+    "home": "mark1russell7/template",
+    "area": "area.files",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "The changeset check takes globToRegExp of @mark1russell7/files/glob. The action starts a bundle that pnpm build:actions writes, as the bundles action does.",
+      "checks": [
+        "The tests of the changeset check pass.",
+        "Each glob of changeset-ignore and release-ignore in the tests matches the same paths as before."
+      ]
+    },
+    "why": "the glob of .github/actions/changeset-check/check.ts holds code of paths and files on Node.js, and the home of paths and files on Node.js is mark1russell7/files."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.template.changeset-glob"
+    }
+  ]
+}

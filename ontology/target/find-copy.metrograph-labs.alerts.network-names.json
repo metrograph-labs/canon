@@ -3,13 +3,13 @@
   "kind": "target",
   "attrs": {
     "gap": "find-copy",
-    "title": "Find the code of Network names and addresses in metrograph-labs/alerts",
+    "title": "Find the code of network names and addresses in metrograph-labs/alerts",
     "home": "metrograph-labs/canon",
     "area": "area.network-names",
     "size": "S",
     "claimable": false,
     "acceptance": {
-      "text": "Each copy of the code of Network names and addresses in metrograph-labs/alerts is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "text": "Each copy of the code of network names and addresses in metrograph-labs/alerts is a record of canon, or a finding with its evidence shows that there is no copy.",
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.network-names and part-of to repository.metrograph-labs.alerts, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
@@ -17,7 +17,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The map of homes names metrograph-labs/alerts for Network names and addresses, but no record names the code of the copy."
+    "why": "The map of homes names metrograph-labs/alerts for network names and addresses, but no record names the code of the copy."
   },
   "envelope": {
     "derived": true

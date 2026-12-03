@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts in metrograph-labs/packing with the code of the home of Seeded random and generated inputs",
+    "title": "Replace the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts in metrograph-labs/packing with the code of the home of seeded random and generated inputs",
     "home": "metrograph-labs/packing",
     "area": "area.random",
     "size": "XS",
@@ -14,7 +14,7 @@
         "The bench coverage and the tests of the site give the same values as before for each seed."
       ]
     },
-    "why": "the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts holds code of Seeded random and generated inputs, and the home of Seeded random and generated inputs is mark1russell7/rigor."
+    "why": "the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts holds code of seeded random and generated inputs, and the home of seeded random and generated inputs is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true
