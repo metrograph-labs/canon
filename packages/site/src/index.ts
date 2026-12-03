@@ -6,6 +6,7 @@ import { type Gap, problemIdOf, type Size, type TargetRecord } from "@mark1russe
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
+import { mountLive } from "./live-view.ts";
 import { detailOf, filterTargets, GAP_WORDS, issuesUrl, partialResultsOf, shortName, targetCounts, titleOf, type TargetFilter } from "./model.ts";
 
 /** The number of targets that the board shows before the button "Show more targets". */
@@ -31,6 +32,9 @@ byId("counts").replaceChildren(
     [all.claimable, `claimable targets of ${all.total}`],
   ].map(([value, words]) => h("li", {}, h("strong", {}, String(value)), " ", String(words))),
 );
+
+// The live numbers of GitHub, and the age of the map (roadmap C23).
+mountLive({ tiles: byId("live-tiles"), status: byId("live-status"), again: byId<HTMLButtonElement>("live-again"), mapAge: byId("map-age") }, __MAP_COMMIT__);
 
 // The details of a record.
 const detail = byId("detail");

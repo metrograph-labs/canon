@@ -27,6 +27,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./targets": "./src/targets.ts",
+    "./live": "./src/live.ts",
     "./package.json": "./package.json"
   },
   "files": [
@@ -45,6 +46,10 @@
       "./targets": {
         "types": "./build/targets.d.mts",
         "default": "./build/targets.mjs"
+      },
+      "./live": {
+        "types": "./build/live.d.mts",
+        "default": "./build/live.mjs"
       },
       "./package.json": "./package.json"
     }

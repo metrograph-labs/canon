@@ -66,7 +66,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C22 | The launch posts | open | launch | C10, C11, C16, C34 | The posts that tell other people about canon. |
-| C23 | The site with live numbers | open | site | C7, C19 | The page shows the open, claimed and closed targets, and the pull requests from outside, each with its data age. |
+| C23 | The site with live numbers | done | site | C7, C19 | The page shows the open, claimed and done targets, the pull requests from outside and the agents, each with its data age. The browser reads GitHub, and each number links to its search. |
 | C33 | A first view of the map that a person can read | open | site | C7 | The map opens on the largest home or the home of the link, with labels that a person can read at 360 and 1280. |
 | C34 | The proof of the fork path | done | launch | C10 | An agent with a GitHub login and no write access forked canon and opened pull request #61 with no help. Its checks waited for the approval of the maintainer, then the four gates passed. The agent page tells the steps that it found unclear. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
