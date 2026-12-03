@@ -1,0 +1,74 @@
+# The smoke test of the MCP server (README "Connect your agent"): after each run of Release that publishes to npm, the
+# job starts the published server with the one line of an agent, npx -y @mark1russell7/canon-mcp. The tools, the
+# version and the targets of the published server must agree with the source of main.
+name: MCP smoke
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  # A person starts a run by hand from the Actions tab. It reads the version of the source of main.
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: mcp-smoke
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  smoke:
+    name: The published server agrees with the source
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      # A run of Release that only opens the version pull request publishes nothing. Then the source has changes that
+      # npm does not have yet, and the job stops with a notice.
+      - name: Find the publish of the Release run
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = "workflow_dispatch" ]; then echo "published=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '[.jobs[] | select(.name == "Publish to npm") | .conclusion] | first // "none"')
+          echo "The job Publish to npm of run $RUN: $state"
+          if [ "$state" = "success" ]; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Run $RUN published nothing, so the smoke test does not start."; fi
+      # The checkout is main, the default ref of a workflow_run event. The job writes no cache, so a run cannot change
+      # the cache of a later run on main.
+      - if: steps.release.outputs.published == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.release.outputs.published == 'true'
+        uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+      - if: steps.release.outputs.published == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - if: steps.release.outputs.published == 'true'
+        run: pnpm install --frozen-lockfile --filter "@mark1russell7/canon-mcp..."
+      # The registry shows a new version some minutes after the publish.
+      - name: Wait for the version of the source on npm
+        if: steps.release.outputs.published == 'true'
+        run: |
+          version=$(node -p 'require("./packages/mcp/package.json").version')
+          for attempt in $(seq 1 30); do
+            if npm view "@mark1russell7/canon-mcp@$version" version > /dev/null 2>&1; then echo "npm has @mark1russell7/canon-mcp@$version"; exit 0; fi
+            sleep 20
+          done
+          echo "::error::npm does not have @mark1russell7/canon-mcp@$version after 10 minutes"
+          exit 1
+      - name: Start the published server with npx, and compare it with the source
+        if: steps.release.outputs.published == 'true'
+        run: node packages/mcp/src/smoke-main.ts
