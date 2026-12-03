@@ -175,4 +175,12 @@ describe("the options of canon-mcp", () => {
     expect(() => optionsOf(["--port", "1"], {}, root)).toThrow(UsageError);
     expect(() => optionsOf(["--root", "/"], {}, root)).toThrow(/not in a clone of canon/);
   });
+
+  // An old clone has no grammar file, and the first text did not tell the user to pull (a finding of the release check)
+  it("tells the file that it looks for, and the two fixes: pull an old clone or clone the repository", () => {
+    expect(() => optionsOf([], {}, "/")).toThrow(
+      'the working folder is not in a clone of canon: no folder above it has schema/grammar.json. Pull an old clone, or clone https://github.com/metrograph-labs/canon. Then give --root <the clone> or CANON_ROOT.',
+    );
+    expect(() => optionsOf([], { CANON_ROOT: "/" }, root)).toThrow(/^the folder "\/" is not in a clone of canon: .* Pull an old clone/);
+  });
 });

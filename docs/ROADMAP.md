@@ -69,4 +69,5 @@ This file is the plan of canon. The Status page of the site reads it.
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
 | C45 | No AI review in canon | done | gates | C34 | Canon has no AI review workflow. A pull request from a fork gets no API key, and no necessary check is a review. |
 | C46 | Each test is fast on a slow computer | open | gates | C34 | A test that takes 1 second in CI can pass the limit of 5 seconds on the computer of a contributor. A gate fails a test that takes more than a part of the limit in CI. |
+| C47 | The server tells how to fix an old clone | done | mcp | C11 | A folder with no `schema/grammar.json` above it gives an error that names the file. The error tells the user to pull an old clone or to clone canon. |
 | C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
