@@ -1,11 +1,12 @@
 // The gates of the data of the repository: the records agree with the grammar, the target files agree with the target
-// query, and no text names an item of a roadmap. CI starts these tests on each pull request.
+// query, each claim has a result record, and no text names an item of a roadmap. CI starts these tests on each pull request.
 import { createPrinter } from "@mark1russell7/text/print";
 import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { publicText } from "./homes.ts";
 import { readOntology } from "./load.ts";
+import { resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -38,6 +39,10 @@ describe("the data of the repository", () => {
     expect([...files].sort(byId)).toEqual([...targetsOf(ontology)].sort(byId));
   });
 
+  it("has a result record for each claim: a solved or disproved problem and each solves relation", () => {
+    expect(resultClaimsOf(ontology).filter((claim) => claim.state === "not checked")).toEqual([]);
+  });
+
   it("has no text that names an item of a roadmap", () => {
     const changed = ontology.records.flatMap(({ path, record }) => textsOf(record.attrs).filter((text) => publicText(text) !== text.trim()).map((text) => `${path}: ${text}`));
     expect(changed).toEqual([]);
@@ -48,6 +53,13 @@ describe("runCli", () => {
   it("passes the check and the target gate of the repository", async () => {
     expect((await run("check")).code).toBe(0);
     expect(await run("targets", "--check")).toMatchObject({ code: 0 });
+  });
+
+  it("passes the result gate, and gives the claims as JSON", async () => {
+    expect((await run("results", "--check")).code).toBe(0);
+    const { code, out } = await run("results", "--json");
+    expect(code).toBe(0);
+    expect(JSON.parse(out)).toEqual(JSON.parse(JSON.stringify(resultClaimsOf(ontology))));
   });
 
   it("gives the targets as JSON", async () => {

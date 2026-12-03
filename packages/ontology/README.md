@@ -33,7 +33,7 @@ const targets = targetsOf(ontology);
 
 ## The command line
 
-In a clone of canon, `pnpm canon check` checks the records, and `pnpm canon targets` shows the targets.
+In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets` shows the targets, and `pnpm canon results` shows the state of each claim.
 
 ## License
 
