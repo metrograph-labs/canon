@@ -6,7 +6,117 @@
     "name": "packing",
     "url": "https://github.com/metrograph-labs/packing",
     "exists": true,
-    "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI."
+    "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Coverage method OK",
+        "Portfolio sets OK",
+        "Promotion OK",
+        "Security OK",
+        "Skyline width OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": false,
+          "missing": [
+            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/adversary.yml",
+            ".github/workflows/bench-smoke.yml",
+            ".github/workflows/bench.yml",
+            ".github/workflows/binary-height.yml",
+            ".github/workflows/circles.yml",
+            ".github/workflows/claims-time.yml",
+            ".github/workflows/coverage-method.yml",
+            ".github/workflows/coverage-nightly.yml",
+            ".github/workflows/exact.yml",
+            ".github/workflows/gp-score.yml",
+            ".github/workflows/near-rects.yml",
+            ".github/workflows/output-rows.yml",
+            ".github/workflows/paired-time.yml",
+            ".github/workflows/paired.yml",
+            ".github/workflows/portfolio-sets.yml",
+            ".github/workflows/predicates.yml",
+            ".github/workflows/profile.yml",
+            ".github/workflows/promotion.yml",
+            ".github/workflows/raster-nofit.yml",
+            ".github/workflows/site-check.yml",
+            ".github/workflows/site-data.yml",
+            ".github/workflows/size-gate.yml",
+            ".github/workflows/skyline-equal.yml",
+            ".github/workflows/skyline-width.yml",
+            ".github/workflows/time-gate.yml",
+            ".github/workflows/treemap-literature.yml",
+            "packages/packing/package.json"
+          ],
+          "checks": [
+            "Coverage method OK",
+            "Portfolio sets OK",
+            "Promotion OK",
+            "Skyline width OK",
+            "arm (${{ matrix.arm }}, ${{ matrix.seed }})",
+            "base",
+            "bench",
+            "budget",
+            "changes",
+            "circles",
+            "dump (${{ matrix.name }})",
+            "equal",
+            "exact",
+            "gate (${{ matrix.gate }})",
+            "grid / *",
+            "held-out",
+            "merge",
+            "paired",
+            "paired-time (${{ matrix.claim }}, ${{ matrix.corpus }}, run ${{ matrix.run }})",
+            "paired-time (run ${{ matrix.run }})",
+            "plan",
+            "profile",
+            "promotion",
+            "publish",
+            "read",
+            "render",
+            "repeat",
+            "report",
+            "retry (${{ matrix.gate }})",
+            "rows",
+            "run (${{ matrix.strategy }})",
+            "sample (${{ matrix.shard }})",
+            "search",
+            "search-v2",
+            "sets",
+            "size",
+            "smoke",
+            "snapshot",
+            "tie-move",
+            "time",
+            "verdict"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

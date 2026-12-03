@@ -6,7 +6,49 @@
     "name": "optional",
     "url": "https://github.com/mark1russell7/optional",
     "exists": true,
-    "description": "A value that is present or absent, and Result (a value or an error), with the functor and monad laws as tests; typed reads of unknown values."
+    "description": "A value that is present or absent, and Result (a value or an error), with the functor and monad laws as tests; typed reads of unknown values.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "missing": [
+            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

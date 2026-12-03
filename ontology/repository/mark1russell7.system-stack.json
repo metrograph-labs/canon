@@ -6,7 +6,64 @@
     "name": "system-stack",
     "url": "https://github.com/mark1russell7/system-stack",
     "exists": true,
-    "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records."
+    "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "Bench OK",
+        "CI OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/stack-endurance/package.json",
+            "packages/stack-feeds/package.json",
+            "packages/stack-needs/package.json",
+            "packages/stack-placement/package.json",
+            "packages/stack-risk/package.json",
+            "packages/stack-spend/package.json",
+            "packages/stack-tofu/package.json",
+            "packages/system-stack/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/bench.yml",
+            "packages/stack-endurance/package.json"
+          ],
+          "checks": [
+            "Bench OK",
+            "bench (run ${{ matrix.run }})",
+            "read",
+            "timed"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

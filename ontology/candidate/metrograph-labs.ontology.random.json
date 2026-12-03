@@ -1,0 +1,29 @@
+{
+  "id": "candidate.metrograph-labs.ontology.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "e601e81af9d19452e3a42e96545d00d0f44ace66",
+    "places": [
+      {
+        "file": "packages/ontology/src/grammar.ts",
+        "line": 144,
+        "name": "fnv1a64"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.ontology"
+    }
+  ]
+}

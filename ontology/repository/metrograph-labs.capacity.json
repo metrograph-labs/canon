@@ -6,7 +6,67 @@
     "name": "capacity",
     "url": "https://github.com/metrograph-labs/capacity",
     "exists": true,
-    "description": "Performance and capacity models: the cost of a request as laws over each load variable, for Node, the service runner and each app, and the scale rule of each service."
+    "description": "Performance and capacity models: the cost of a request as laws over each load variable, for Node, the service runner and each app, and the scale rule of each service.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/capacity/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *",
+            "site / *"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/lab.yml",
+            "packages/capacity/package.json",
+            "packages/lab/package.json"
+          ],
+          "checks": [
+            "Lab OK",
+            "bench",
+            "bench-again",
+            "bench-final",
+            "bench-gate",
+            "gate",
+            "gate-final",
+            "lab",
+            "lab-again",
+            "plan"
+          ]
+        },
+        "rigs": {
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/rigs.yml",
+            "docs/rigs.json"
+          ],
+          "checks": [
+            "rigs / *"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

@@ -6,7 +6,74 @@
     "name": "layout-contract",
     "url": "https://github.com/metrograph-labs/layout-contract",
     "exists": true,
-    "description": "The shared contract of the packing and highways layout engines: geometry, records, tolerances and converters."
+    "description": "The shared contract of the packing and highways layout engines: geometry, records, tolerances and converters.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Carry sources OK",
+        "Joint bench OK",
+        "Security OK",
+        "Text bench OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/layout-contract/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/carry-sources.yml",
+            ".github/workflows/joint-bench.yml",
+            ".github/workflows/memory-probe.yml",
+            ".github/workflows/text-bench.yml",
+            "packages/joint/package.json",
+            "packages/layout-contract/package.json"
+          ],
+          "checks": [
+            "Carry sources OK",
+            "Joint bench OK",
+            "Text bench OK",
+            "analyze",
+            "bench",
+            "carry-audit",
+            "check",
+            "gate",
+            "plan",
+            "prior",
+            "probe",
+            "reanalyze",
+            "run",
+            "smoke",
+            "stop-flip"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

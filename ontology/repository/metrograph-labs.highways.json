@@ -6,7 +6,64 @@
     "name": "highways",
     "url": "https://github.com/metrograph-labs/highways",
     "exists": true,
-    "description": "Edge routing for large graphs: fractal highways, bundles by rule, plugs and zoom levels, with a benchmark of the strategies."
+    "description": "Edge routing for large graphs: fractal highways, bundles by rule, plugs and zoom levels, with a benchmark of the strategies.",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Scale OK",
+        "Screen OK",
+        "Search objective OK",
+        "Search work OK",
+        "Sections gate OK",
+        "Security OK",
+        "Xplat OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": false,
+          "missing": [
+            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          ]
+        },
+        "speed": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/bench.yml",
+            ".github/workflows/case-order.yml",
+            ".github/workflows/portfolio.yml",
+            ".github/workflows/screen.yml",
+            "packages/core/package.json"
+          ],
+          "checks": [
+            "Screen OK",
+            "join",
+            "land",
+            "part (${{ matrix.part.name }})",
+            "promotion",
+            "report",
+            "screen",
+            "stamps"
+          ]
+        },
+        "rigs": {
+          "exists": false,
+          "missing": [
+            "the file `docs/rigs.json`",
+            "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

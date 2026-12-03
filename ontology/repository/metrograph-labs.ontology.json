@@ -1,0 +1,16 @@
+{
+  "id": "repository.metrograph-labs.ontology",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "ontology",
+    "url": "https://github.com/metrograph-labs/ontology",
+    "exists": true,
+    "description": "A grammar of kinds and relations, a registry, claims under conditions, and the SQLite, DuckDB and JSON Schema of the kinds."
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

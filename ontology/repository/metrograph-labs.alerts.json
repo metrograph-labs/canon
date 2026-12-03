@@ -6,7 +6,90 @@
     "name": "alerts",
     "url": "https://github.com/metrograph-labs/alerts",
     "exists": true,
-    "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation"
+    "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
+    "test_gates": {
+      "read_at": "2026-12-03T14:32:06Z",
+      "branch": "main",
+      "necessary_checks": [
+        "CI OK",
+        "Faults OK",
+        "Measure blocks OK",
+        "Measure merge OK",
+        "Security OK"
+      ],
+      "gates": {
+        "mutation": {
+          "exists": false,
+          "missing": [
+            "the lane file `mutation.json`",
+            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          ]
+        },
+        "property": {
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/channel-mesh/package.json",
+            "packages/format-cap/package.json",
+            "packages/format-datex/package.json",
+            "packages/format-nws/package.json",
+            "packages/news-reader/package.json",
+            "packages/quake/package.json",
+            "packages/runtime/package.json",
+            "packages/shapes-nws/package.json",
+            "packages/source-aws/package.json",
+            "packages/source-bom-sws/package.json",
+            "packages/source-cap-feed/package.json",
+            "packages/source-cisa-kev/package.json",
+            "packages/source-eia-930/package.json",
+            "packages/source-emsc/package.json",
+            "packages/source-energy-charts/package.json",
+            "packages/source-firms/package.json",
+            "packages/source-gcp/package.json",
+            "packages/source-gdelt/package.json",
+            "packages/source-gfz/package.json",
+            "packages/source-gtfs-alerts/package.json",
+            "packages/source-iem/package.json",
+            "packages/source-ipaws/package.json",
+            "packages/source-ndw/package.json",
+            "packages/source-news/package.json",
+            "packages/source-nwr/package.json",
+            "packages/source-nws-api/package.json",
+            "packages/source-nwws/package.json",
+            "packages/source-statuspage/package.json",
+            "packages/source-swpc/package.json",
+            "packages/source-tsunami/package.json",
+            "packages/source-usgs/package.json",
+            "packages/space-weather/package.json",
+            "packages/testkit/package.json"
+          ],
+          "checks": [
+            "CI OK",
+            "ci / *"
+          ]
+        },
+        "speed": {
+          "exists": false,
+          "files": [
+            "packages/testkit/package.json"
+          ],
+          "missing": [
+            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          ]
+        },
+        "rigs": {
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/rigs.yml",
+            "docs/rigs.json"
+          ],
+          "checks": [
+            "rigs / *"
+          ]
+        }
+      }
+    }
   },
   "envelope": {
     "source_ids": [

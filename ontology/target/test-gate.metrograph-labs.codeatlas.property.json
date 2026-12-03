@@ -1,0 +1,29 @@
+{
+  "id": "target.test-gate.metrograph-labs.codeatlas.property",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "metrograph-labs/codeatlas",
+    "title": "Add property tests to metrograph-labs/codeatlas",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "A package of metrograph-labs/codeatlas has property tests with `fast-check` or `@mark1russell7/rigor-testkit`.",
+      "checks": [
+        "A property test checks a law of the code of the home, and it fails when the law breaks.",
+        "The tests of the repository pass in CI.",
+        "The next import of canon gives the property gate of metrograph-labs/codeatlas with `exists: true`."
+      ]
+    },
+    "why": "The read of metrograph-labs/codeatlas on the branch main does not find a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.codeatlas"
+    }
+  ]
+}
