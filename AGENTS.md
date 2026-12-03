@@ -97,7 +97,7 @@ This is a record of a copy. Its file is `ontology/function/acme.tools.median.jso
     }
   },
   "envelope": {
-    "observed_at": "2026-12-03T12:00:00Z",
+    "observed_at": "2026-12-03T12:07:41Z",
     "attribution": "A read of acme/tools at 4f2a…"
   },
   "edges": [
@@ -124,7 +124,7 @@ This is a record that shows that there is no copy. Its file is `ontology/finding
     ]
   },
   "envelope": {
-    "observed_at": "2026-12-03T12:00:00Z",
+    "observed_at": "2026-12-03T12:07:41Z",
     "attribution": "A read of acme/tools at 4f2a0c9"
   },
   "edges": [
@@ -133,6 +133,8 @@ This is a record that shows that there is no copy. Its file is `ontology/finding
   ]
 }
 ```
+
+The field `observed_at` is the time of your read. Write the true time, not a round time. It is not later than the time when GitHub gets your pull request, with 2 minutes for the clocks. It is not earlier than the commit that you read. The gate `Results verified` refuses another time.
 
 A "no" is a claim too. Each check of a finding is a step that another person can do again.
 

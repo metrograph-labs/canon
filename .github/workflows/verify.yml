@@ -74,6 +74,35 @@ jobs:
             exit 1
           fi
           grep -q "differs" "$RUNNER_TEMP/changed-hash.txt"
+      # The time gate of a record (roadmap C38): observed_at is not later than the time when GitHub got the pull request,
+      # plus 2 minutes, and not earlier than the commit that the record reads. GitHub sets updated_at of the event, and a
+      # client cannot set it. Only the pull request that adds this gate finds no time gate on the base branch. It starts
+      # the time gate of its own head.
+      - name: The time of each changed record
+        if: github.event_name == 'pull_request'
+        env:
+          DIR: ${{ steps.gate.outputs.dir }}
+          NOT_AFTER: ${{ github.event.pull_request.updated_at }}
+        run: |
+          dir="$DIR"
+          if [ ! -f "$dir/packages/gates/src/record-time-main.ts" ]; then
+            dir=data
+            (cd data && pnpm install --frozen-lockfile --filter @canon/gates)
+          fi
+          gate="$GITHUB_WORKSPACE/$dir/packages/gates/src/record-time-main.ts"
+          # Self-check: a record of 13:00 with a head commit dated 13:05 fails against the time of GitHub, 12:25:36.
+          future="$GITHUB_WORKSPACE/$dir/packages/gates/fixtures/observed-future-commit.json"
+          if node "$gate" 2026-12-03T12:25:36Z "$future" > "$RUNNER_TEMP/future-commit.txt"; then
+            cat "$RUNNER_TEMP/future-commit.txt"
+            echo "::error::The time gate passed a record that is later than the time of GitHub."
+            exit 1
+          fi
+          grep -q "later than the time when GitHub got the pull request" "$RUNNER_TEMP/future-commit.txt"
+          cd data
+          git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- 'ontology/*.json' > "$RUNNER_TEMP/records.txt"
+          echo "Records to examine: $(wc -l < "$RUNNER_TEMP/records.txt")"
+          mapfile -t files < "$RUNNER_TEMP/records.txt"
+          node "$gate" "$NOT_AFTER" "${files[@]}"
       - name: Choose the result records
         run: |
           cd data
