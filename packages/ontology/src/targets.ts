@@ -1,4 +1,6 @@
 // The target query: each gap of the ontology that one pull request can close, made from the records by rules.
+import { numberOf, readArray, textOf } from "@mark1russell7/optional/read";
+import { countOf, listOf } from "@mark1russell7/text/english";
 import { edgesOf, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
 import type { Edge, EntityRecord, Ontology } from "./types.ts";
@@ -181,17 +183,14 @@ function buildFunction(graph: Graph): Draft[] {
  * Rule move-copy: each package or function that holds a copy of the code of an area gives a target. The target moves the
  * copy to the home of the area. A copy that depends on a planned function comes after the target of that function.
  *
- * Rule find-copy: each repository that holds a copy, with no package or function of it for the same area, gives a target.
- * The target finds the code of the copy and adds it to the ontology.
- *
- * Rule correct-map: a finding that refutes the copy of a repository replaces its find-copy target. The new target removes
- * the claim from the map of homes.
+ * Rule correct-map: a finding that refutes the claim of the map of homes that a repository holds a copy gives a target.
+ * The target removes the claim from the map. Rule find-copy gives no target for that claim.
  */
 function moveCopy(graph: Graph): Draft[] {
   const drafts: Draft[] = [];
   const mapRepository = graph.repositoryOf(npmPackageId(MAP_PACKAGE));
   const copies = graph.all("holds-copy");
-  const finer = new Set(copies.filter((edge) => kindOfId(edge.from) !== "repository").map((edge) => `${graph.repositoryOf(edge.from) ?? ""} ${edge.to}`));
+  const finer = codePairs(graph);
   for (const edge of copies) {
     const repository = graph.repositoryOf(edge.from);
     const home = graph.homeOf(edge.to);
@@ -225,29 +224,7 @@ function moveCopy(graph: Graph): Draft[] {
       });
       continue;
     }
-    if (kindOfId(edge.from) === "repository") {
-      drafts.push({
-        subject: `${edge.from}.${areaName}`,
-        about: [edge.from, edge.to],
-        gap: "find-copy",
-        title: `Find the code of ${area} in ${copy}`,
-        home: ONTOLOGY_REPOSITORY,
-        area: edge.to,
-        size: "S",
-        claimable: ready,
-        acceptance: {
-          text: `Each copy of the code of ${area} in ${copy} is a record of canon, or a finding with its evidence shows that there is no copy.`,
-          checks: [
-            `Each new record of kind function has the relations holds-copy to ${edge.to} and part-of to ${edge.from}, a size and an acceptance.`,
-            "Each new record names the files of the copy on the main branch of the repository.",
-            `With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to ${edge.from} and ${edge.to}.`,
-            "`pnpm canon check` and `pnpm canon targets --check` pass.",
-          ],
-        },
-        why: `The map of homes names ${copy} for ${area}, but no record names the code of the copy.`,
-      });
-      continue;
-    }
+    if (kindOfId(edge.from) === "repository") continue;
     const { size = "M", acceptance } = workOf(graph.byId.get(edge.from));
     drafts.push({
       subject: edge.from,
@@ -266,6 +243,106 @@ function moveCopy(graph: Graph): Draft[] {
       },
       why: `${copy} holds code of ${area}, and the home of ${area} is ${homeSlug}${ready ? "" : ` (state ${home.state})`}.`,
       ...(after.length > 0 ? { after } : {}),
+    });
+  }
+  return drafts;
+}
+
+/** This function gives each pair "<repository> <area>" where a record of a package or a function holds a copy of the code of the area. */
+function codePairs(graph: Graph): ReadonlySet<string> {
+  const finer = graph.all("holds-copy").filter((edge) => kindOfId(edge.from) !== "repository");
+  return new Set(finer.map((edge) => `${graph.repositoryOf(edge.from) ?? ""} ${edge.to}`));
+}
+
+/** A function that a candidate names. */
+interface Place {
+  readonly file: string;
+  readonly line: number;
+  readonly name: string;
+}
+
+/** This function reads the places of a record of kind candidate. It drops a place with a bad field. */
+function placesOf(record: EntityRecord | undefined): readonly Place[] {
+  return (
+    readArray(record?.attrs["places"], (value): Place | undefined => {
+      const file = textOf(value, "file");
+      const line = numberOf(value, "line");
+      const name = textOf(value, "name");
+      return file === undefined || line === undefined || name === undefined ? undefined : { file, line, name };
+    }) ?? []
+  );
+}
+
+/** The most places that the acceptance of a find-copy target names. The text tells the number of the others. */
+export const PLACES_SHOWN = 5;
+
+/** This function gives the size of a find-copy target from the number of places: 1 is XS, 2 to 5 is S, more is M. */
+function findSize(places: number): Size {
+  return places === 1 ? "XS" : places <= PLACES_SHOWN ? "S" : "M";
+}
+
+/**
+ * Rule find-copy: a repository and an area give a target when a claim tells of a copy and no record names its code.
+ * The target reads the code. It adds each copy to the ontology, or a finding that refutes the claim.
+ *
+ * - A claim is a relation holds-copy of the map of homes, or a record of kind candidate of the duplication atlas. The two
+ *   claims of one pair give one target.
+ * - A pair with a package or a function of the repository for the area gives no target. Rule move-copy has it.
+ * - A refuted finding about the pair gives no target. For a claim of the map, rule correct-map has it.
+ * - The size comes from the number of places of the candidate. A claim of the map with no candidate has the size S.
+ */
+function findCopy(graph: Graph): Draft[] {
+  const pairs = new Map<string, { repository: string; area: string; map: boolean; candidate?: EntityRecord }>();
+  for (const edge of graph.all("holds-copy")) {
+    if (kindOfId(edge.from) === "repository") pairs.set(`${edge.from} ${edge.to}`, { repository: edge.from, area: edge.to, map: true });
+  }
+  for (const record of graph.byId.values()) {
+    if (record.kind !== "candidate" || !isLive(record)) continue;
+    const ends = graph.out(record.id, "about").map((edge) => edge.to);
+    const repository = ends.find((id) => kindOfId(id) === "repository");
+    const area = ends.find((id) => kindOfId(id) === "area");
+    if (repository === undefined || area === undefined) continue;
+    const key = `${repository} ${area}`;
+    pairs.set(key, { repository, area, map: pairs.get(key)?.map === true, candidate: record });
+  }
+  const finer = codePairs(graph);
+  const drafts: Draft[] = [];
+  for (const [key, { repository, area: areaId, map, candidate }] of pairs) {
+    const home = graph.homeOf(areaId);
+    if (home === undefined || home.repository === repository || finer.has(key)) continue;
+    if (graph.finding("holds-copy", "refuted", [repository, areaId]) !== undefined) continue;
+    const area = graph.label(areaId);
+    const copy = graph.label(repository);
+    const places = placesOf(candidate);
+    const commit = typeof candidate?.attrs["commit"] === "string" ? candidate.attrs["commit"] : "";
+    const shown = places.slice(0, PLACES_SHOWN).map((place) => `\`${place.file}:${String(place.line)}\` ${place.name}`);
+    const more = places.length > PLACES_SHOWN ? [countOf(places.length - PLACES_SHOWN, "more place")] : [];
+    const found = `duplication atlas finds ${countOf(places.length, "function")} with the names of ${area} in ${copy} at the commit ${commit.slice(0, 12)}`;
+    drafts.push({
+      subject: `${repository}.${areaId.slice("area.".length)}`,
+      about: [repository, areaId],
+      gap: "find-copy",
+      title: `Find the code of ${area} in ${copy}`,
+      home: ONTOLOGY_REPOSITORY,
+      area: areaId,
+      size: candidate === undefined ? "S" : findSize(places.length),
+      claimable: home.state === "published" || home.state === "unpublished",
+      acceptance: {
+        text: `Each copy of the code of ${area} in ${copy} is a record of canon, or a finding with its evidence shows that there is no copy.`,
+        checks: [
+          `Each new record of kind function has the relations holds-copy to ${areaId} and part-of to ${repository}, a size and an acceptance.`,
+          "Each new record names the files of the copy on the main branch of the repository.",
+          ...(candidate === undefined ? [] : [`The read examines each place of ${candidate.id}: ${listOf([...shown, ...more])}.`]),
+          `With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to ${repository} and ${areaId}.`,
+          "`pnpm canon check` and `pnpm canon targets --check` pass.",
+        ],
+      },
+      why:
+        candidate === undefined
+          ? `The map of homes names ${copy} for ${area}, but no record names the code of the copy.`
+          : map
+            ? `The map of homes names ${copy} for ${area}, and the ${found}. No record names the code of the copy.`
+            : `The ${found}. A match of names is not a proof of a copy, so an agent reads the code.`,
     });
   }
   return drafts;
@@ -433,7 +510,7 @@ export function compareTargets(a: TargetRecord, b: TargetRecord): number {
  */
 export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
   const graph = new Graph(ontology);
-  const drafts = [...buildFunction(graph), ...moveCopy(graph), ...firstRelease(graph), ...firstPackageAndRepository(graph), ...findHome(graph), ...computeProblem(graph)];
+  const drafts = [...buildFunction(graph), ...moveCopy(graph), ...findCopy(graph), ...firstRelease(graph), ...firstPackageAndRepository(graph), ...findHome(graph), ...computeProblem(graph)];
   return drafts
     .map(({ subject, about = [subject], after, ...attrs }): TargetRecord => ({
       id: targetId(attrs.gap, subject),

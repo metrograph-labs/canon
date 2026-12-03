@@ -63,6 +63,12 @@ describe("planBoard", () => {
     expect(actions.map((action) => `${action.kind} ${action.target}`)).toEqual(["create target.find-copy.acme.a"]);
   });
 
+  it("fills each free place with the first target of the gap with the fewest targets on the board", () => {
+    const other: TargetRecord = { ...target("e"), id: "target.move-copy.acme.e", attrs: { ...target("e").attrs, gap: "move-copy" } };
+    const actions = planBoard({ targets: [target("a"), target("b"), target("c"), other], issues: [issueOf(target("c"), 1)], now: NOW, pulls: new Set(), limit: 3 });
+    expect(actions.map((action) => `${action.kind} ${action.target}`)).toEqual(["create target.find-copy.acme.a", "create target.move-copy.acme.e"]);
+  });
+
   it("changes an issue whose text is old, and opens again a closed issue of a claimable target", () => {
     const issues = [issueOf(target("a"), 1, { title: "Old" }), issueOf(target("b"), 2, { state: "closed" }), issueOf(target("c"), 3)];
     const actions = planBoard({ targets, issues, now: NOW, pulls: new Set() });
@@ -217,7 +223,9 @@ describe("runCli board and claim", () => {
   it("opens the issues with --apply, and then has no change", async () => {
     const api = new FakeApi([]);
     expect((await run(api, "board", "--apply", "--limit", "3")).code).toBe(0);
-    expect(api.list.map((issue) => targetOfIssue(issue.body))).toEqual(claimable.slice(0, 3).map((record) => record.id));
+    const gaps = new Set<string>();
+    const firstOfEachGap = claimable.filter((record) => !gaps.has(record.attrs.gap) && gaps.add(record.attrs.gap).size > 0);
+    expect(api.list.map((issue) => targetOfIssue(issue.body))).toEqual(firstOfEachGap.slice(0, 3).map((record) => record.id));
     expect((await run(api, "board", "--limit", "3")).out).toContain("0 changes");
   });
 

@@ -3,7 +3,7 @@ import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { compareTargets, ONTOLOGY_REPOSITORY, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+import { compareTargets, ONTOLOGY_REPOSITORY, PLACES_SHOWN, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -125,6 +125,61 @@ describe("targetsOf", () => {
     expect(byId(targetsOf(ontologyOf([...records, confirmed]))).has("target.find-copy.acme.tool.statistics")).toBe(true);
     const retired = { ...finding, envelope: { retired_from: "repository.acme.tool" } };
     expect(byId(targetsOf(ontologyOf([...records, retired]))).has("target.find-copy.acme.tool.statistics")).toBe(true);
+  });
+
+  describe("the candidates of the duplication atlas", () => {
+    const source: EntityRecord = { id: "source.codeatlas", kind: "source", attrs: { title: "The atlas", url: "https://example.com/atlas" } };
+    const candidate = (name: string, count: number): EntityRecord => ({
+      id: `candidate.acme.${name}.statistics`,
+      kind: "candidate",
+      attrs: { commit: "a".repeat(40), places: Array.from({ length: count }, (_, index) => ({ file: "src/stats.ts", line: index + 1, name: `mean${String(index)}` })) },
+      envelope: { source_ids: [source.id] },
+      edges: [
+        { type: "about", to: "area.statistics" },
+        { type: "about", to: `repository.acme.${name}` },
+      ],
+    });
+    const refuted = (name: string): EntityRecord => ({
+      id: `finding.acme.${name}.statistics`,
+      kind: "finding",
+      attrs: { claim: "holds-copy", result: "refuted", commit: "0".repeat(40), summary: "No code of statistics.", checks: ["A search finds nothing."] },
+      edges: [
+        { type: "about", to: `repository.acme.${name}` },
+        { type: "about", to: "area.statistics" },
+      ],
+    });
+    const run = (...more: readonly EntityRecord[]): ReadonlyMap<string, TargetRecord> => {
+      const ontology = ontologyOf([...records, source, repository("lib", true), ...more]);
+      expect(checkOntology(ontology)).toEqual([]);
+      return byId(targetsOf(ontology));
+    };
+
+    it("gives a find-copy target for a candidate with no claim of the map, with a size from the number of places", () => {
+      expect(run(candidate("lib", 1)).get("target.find-copy.acme.lib.statistics")?.attrs).toMatchObject({ gap: "find-copy", home: ONTOLOGY_REPOSITORY, size: "XS", claimable: true });
+      expect(run(candidate("lib", PLACES_SHOWN)).get("target.find-copy.acme.lib.statistics")?.attrs.size).toBe("S");
+      const many = run(candidate("lib", PLACES_SHOWN + 2)).get("target.find-copy.acme.lib.statistics");
+      expect(many?.attrs.size).toBe("M");
+      expect(many?.attrs.acceptance.checks).toContain(
+        "The read examines each place of candidate.acme.lib.statistics: `src/stats.ts:1` mean0, `src/stats.ts:2` mean1, `src/stats.ts:3` mean2, `src/stats.ts:4` mean3, `src/stats.ts:5` mean4 and 2 more places.",
+      );
+      expect(many?.attrs.why).toBe("The duplication atlas finds 7 functions with the names of The area statistics in acme/lib at the commit aaaaaaaaaaaa. A match of names is not a proof of a copy, so an agent reads the code.");
+    });
+
+    it("gives one target for a claim of the map and a candidate of the same pair", () => {
+      const targets = run(candidate("tool", 2));
+      expect([...targets.keys()].filter((id) => id.includes("acme.tool"))).toEqual(["target.find-copy.acme.tool.statistics"]);
+      expect(targets.get("target.find-copy.acme.tool.statistics")?.attrs).toMatchObject({ size: "S", why: expect.stringContaining("The map of homes names acme/tool for The area statistics, and the duplication atlas finds 2 functions") });
+    });
+
+    it("gives no target for a candidate that a finding refutes, and no correct-map target", () => {
+      const targets = run(candidate("lib", 1), refuted("lib"));
+      expect([...targets.keys()].filter((id) => id.includes("acme.lib"))).toEqual([]);
+    });
+
+    it("gives no find-copy target for a candidate of a repository with a finer record, or of the home itself", () => {
+      const targets = run(candidate("app", 2), candidate("rigor", 1));
+      expect([...targets.keys()].filter((id) => id.startsWith("target.find-copy.acme.app") || id.startsWith("target.find-copy.acme.rigor"))).toEqual([]);
+    });
   });
 
   it("gives a find-home target for an area with no home, and only the maintainer can close it", () => {
