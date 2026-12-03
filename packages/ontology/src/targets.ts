@@ -3,6 +3,8 @@ import { edgesOf, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
 import type { Edge, EntityRecord, Ontology } from "./types.ts";
 
+export type { EdgeRecord, EntityRecord } from "./types.ts";
+
 /** The size of a piece of work. XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more. */
 export type Size = "XS" | "S" | "M" | "L" | "XL";
 
