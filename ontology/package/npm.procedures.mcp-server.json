@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.mcp-server",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/mcp-server",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/mcp-server",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/mcp-server"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.procedures"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

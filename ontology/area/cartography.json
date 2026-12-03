@@ -1,0 +1,26 @@
+{
+  "id": "area.cartography",
+  "kind": "area",
+  "attrs": {
+    "title": "Maps for print and screen",
+    "covers": "a map as data: a frame (a box, a scale and a paper size), layers (a filter and a style for each), black-and-white print styles (dashes and hatches), the render to SVG, a scale bar, a north arrow and the attribution of each source with its license; add-ons for a topic (a layer set and a style), the first is emergency maps (shelters and evacuation zones)",
+    "note": "The core names no topic. Projections and simplification come from geo. The fetches of OpenStreetMap and official layers are in @procedures/geo, through polite-crawler. Label widths come from typeset.",
+    "words": [
+      "cartography",
+      "print map",
+      "map render",
+      "map svg",
+      "scale bar",
+      "north arrow",
+      "map style",
+      "map layer",
+      "openstreetmap render",
+      "evacuation map"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

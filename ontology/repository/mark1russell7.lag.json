@@ -1,0 +1,15 @@
+{
+  "id": "repository.mark1russell7.lag",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "lag",
+    "url": "https://github.com/mark1russell7/lag",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

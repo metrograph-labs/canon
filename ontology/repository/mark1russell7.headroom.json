@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.headroom",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "headroom",
+    "url": "https://github.com/mark1russell7/headroom",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.machine-resources",
+      "qualifiers": {
+        "state": "unpublished"
+      }
+    }
+  ]
+}

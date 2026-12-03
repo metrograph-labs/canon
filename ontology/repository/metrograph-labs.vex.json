@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.vex",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "vex",
+    "url": "https://github.com/metrograph-labs/vex",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.formulas",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "id": "area.local-database",
+  "kind": "area",
+  "attrs": {
+    "title": "Databases on one computer",
+    "covers": "SQLite through node:sqlite: WAL, synchronous and busy-timeout settings, migrations by user_version or by a version for each part of a file, BEGIN IMMEDIATE transactions, read transactions on one snapshot, typed append-only event logs as grow-only sets, the fault kind and the action of each SQLite error, recovery of a broken or stuck file (integrity check, quarantine, salvage of a log, snapshot), the filter of the experimental warning",
+    "words": [
+      "sqlite",
+      "database",
+      "event log",
+      "migration",
+      "wal",
+      "user_version",
+      "append-only",
+      "transaction",
+      "node:sqlite",
+      "grow-only",
+      "integrity check",
+      "quarantine",
+      "corrupt",
+      "snapshot",
+      "backup",
+      "read transaction",
+      "query_only"
+    ],
+    "signatures": [
+      "openEventLog",
+      "salvageEventLog",
+      "sqliteFault",
+      "openOrQuarantine",
+      "quietSqliteWarning"
+    ],
+    "modules": [
+      "node:sqlite"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

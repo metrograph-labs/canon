@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.capacity",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "capacity",
+    "url": "https://github.com/metrograph-labs/capacity",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.capacity",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.vex.bench-processes",
+  "kind": "function",
+  "attrs": {
+    "name": "the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts",
+    "summary": "Two benches start their child processes with their own spawnSync loops. The other benches of the repository use rigor-bench.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "The two benches start each child process with startProcess of @mark1russell7/rigor-bench/fresh.",
+      "checks": [
+        "No spawnSync call remains in the two files.",
+        "The two benches give records with the same fields as before."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.bench"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.vex"
+    }
+  ]
+}

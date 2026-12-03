@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.polite-crawler-mcp",
+  "kind": "package",
+  "attrs": {
+    "name": "polite-crawler-mcp",
+    "registry": "npm",
+    "purl": "pkg:npm/polite-crawler-mcp",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/polite-crawler-mcp"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.web-crawling"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.crawler"
+    }
+  ]
+}

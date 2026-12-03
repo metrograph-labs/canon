@@ -1,0 +1,36 @@
+{
+  "id": "function.metrograph-labs.canon.id-part",
+  "kind": "function",
+  "attrs": {
+    "name": "idPart",
+    "summary": "The ids of canon use a local kebab-case conversion until the home has one.",
+    "state": "exists",
+    "entry": "@canon/ontology",
+    "size": "XS",
+    "acceptance": {
+      "text": "idPart of @canon/ontology uses kebabCase of @mark1russell7/text.",
+      "checks": [
+        "The tests of idPart pass with kebabCase of @mark1russell7/text.",
+        "src/ids.ts of @canon/ontology has no case conversion of its own."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "function.mark1russell7.text.case"
+    },
+    {
+      "type": "holds-copy",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.canon"
+    }
+  ]
+}

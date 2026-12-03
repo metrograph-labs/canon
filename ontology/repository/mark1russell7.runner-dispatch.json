@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.runner-dispatch",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "runner-dispatch",
+    "url": "https://github.com/mark1russell7/runner-dispatch",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.ci-runners",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

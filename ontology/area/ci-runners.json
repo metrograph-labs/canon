@@ -1,0 +1,27 @@
+{
+  "id": "area.ci-runners",
+  "kind": "area",
+  "attrs": {
+    "title": "Self-hosted CI runners",
+    "covers": "a dispatcher of one-job runners: sources of queued jobs, trust rules as data, a provider that makes one machine for each job (Proxmox first)",
+    "note": "Loops go to @mark1russell7/service, the machine state machine to @mark1russell7/algebra. It has no site facts.",
+    "words": [
+      "runner",
+      "self-hosted",
+      "jit",
+      "just-in-time",
+      "ephemeral runner",
+      "workflow_job",
+      "dispatcher",
+      "proxmox",
+      "scale set",
+      "garm",
+      "arc"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

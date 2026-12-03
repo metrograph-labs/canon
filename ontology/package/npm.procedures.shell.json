@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.shell",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/shell",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/shell",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/shell"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.system-io"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

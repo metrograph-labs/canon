@@ -1,0 +1,31 @@
+{
+  "id": "target.build-function.mark1russell7.text.base64",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build encodeBase64, decodeBase64, encodeBase64Url, decodeBase64Url in @mark1russell7/text",
+    "home": "mark1russell7/text",
+    "area": "area.plain-text",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "The entry @mark1russell7/text/base64 encodes and decodes bytes in the standard form and the URL form of RFC 4648.",
+      "checks": [
+        "The test vectors of RFC 4648 section 10 pass: \"\", f, fo, foo, foob, fooba and foobar. The URL form has no padding.",
+        "A round trip of 1,000 seeded byte arrays of 0 to 4,096 bytes gives the same bytes, and each text equals Buffer.toString(\"base64\") and Buffer.toString(\"base64url\").",
+        "The inputs Zh==, Zg, a line end, - or _ in the standard form, + or / in the URL form, and = in the middle give undefined and do not throw.",
+        "An input of 10 MB encodes with no RangeError."
+      ]
+    },
+    "why": "encodeBase64, decodeBase64, encodeBase64Url, decodeBase64Url is planned in @mark1russell7/text: A strict codec of bytes to base64 and base64url text, in the entry ./base64. A bad input gives undefined. It never throws."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.text.base64"
+    }
+  ]
+}

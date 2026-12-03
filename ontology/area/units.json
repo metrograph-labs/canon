@@ -1,0 +1,20 @@
+{
+  "id": "area.units",
+  "kind": "area",
+  "attrs": {
+    "title": "Amounts with units",
+    "covers": "amounts in typed units, exact conversion factors between units",
+    "words": [
+      "unit",
+      "quantity",
+      "duration",
+      "bytes",
+      "conversion"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

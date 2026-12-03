@@ -1,0 +1,31 @@
+{
+  "id": "repository.mark1russell7.strategy-space",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "strategy-space",
+    "url": "https://github.com/mark1russell7/strategy-space",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.search",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.strategy-space",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

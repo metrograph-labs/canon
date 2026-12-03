@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.algebra",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/algebra",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/algebra",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/algebra"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.state-machines"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

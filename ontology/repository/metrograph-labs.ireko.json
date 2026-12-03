@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.ireko",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "ireko",
+    "url": "https://github.com/metrograph-labs/ireko",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.graph-layout",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "target.move-copy.mark1russell7.client.geo-copies",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace greatCircleKm and the geohash functions of @procedures/geo in mark1russell7/client with the code of the home of Places on the Earth",
+    "home": "mark1russell7/client",
+    "area": "area.geography",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "@procedures/geo exports no copy of a function of @mark1russell7/geo, from the next MINOR of the client packages.",
+      "checks": [
+        "The public-api.txt of @procedures/geo lists none of greatCircleKm, geohash, decodeGeohash, GEOHASH_ALPHABET, DEFAULT_GEOHASH_PRECISION, MAX_GEOHASH_PRECISION and GeohashCell.",
+        "geo.distance and geo.geohash give the same values as before for 1,000 seeded points.",
+        "No file of the client repository imports a removed name."
+      ]
+    },
+    "why": "greatCircleKm and the geohash functions of @procedures/geo holds code of Places on the Earth, and the home of Places on the Earth is mark1russell7/geo."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.client.geo-copies"
+    }
+  ]
+}

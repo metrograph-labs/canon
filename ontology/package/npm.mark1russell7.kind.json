@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.kind",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/kind",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/kind",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/kind"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.network-labs"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "area.bench",
+  "kind": "area",
+  "attrs": {
+    "title": "Benchmarks and speed gates",
+    "covers": "the bench harness: a fresh process per case, the order turned each round, A/A pairs, the CPU model, paired-time records, speed gates, determinism gates, a probe of the memory bandwidth of a browser or of Node (entry /bandwidth: it predicts the tokens per second of a local language model)",
+    "note": "The entry /fresh runs each arm of each pair in a fresh process, and the entry /supervise stops a case that passes its time budget. Five repositories have their own harness today (vex, packing, highways, layout-stack, typeset). Do not grow a local harness: the shared one replaces them.",
+    "words": [
+      "benchmark",
+      "harness",
+      "timing",
+      "perf",
+      "gate",
+      "paired-time",
+      "a/a",
+      "warm-up",
+      "bench",
+      "measure",
+      "timer",
+      "stopwatch",
+      "profile",
+      "elapsed",
+      "hrtime",
+      "determinism",
+      "deterministic",
+      "baseline",
+      "ratchet",
+      "threshold",
+      "bandwidth",
+      "memory bandwidth"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

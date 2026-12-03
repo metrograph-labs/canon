@@ -1,0 +1,52 @@
+{
+  "id": "area.data-structures",
+  "kind": "area",
+  "attrs": {
+    "title": "Collections and graphs of dependencies",
+    "covers": "lists, deques, maps, trees and heaps; DAGs, cycles, topological order, strongly connected components, the minimum hitting set (the vertex cover of a hypergraph); integer range sets (RangeSet: normalize, add, remove, the missing ranges, a chunk plan on a grid); the typed event emitter that evented collections use. @procedures/collections and @procedures/dag are the same code as procedures: new code goes to @mark1russell7/collections",
+    "note": "Planned: the order of stops with time windows (a route over a matrix of travel times, where each stop has its open windows and a service time). The travel times come from @procedures/geo, the open windows from the schedule model of algebra.",
+    "words": [
+      "list",
+      "queue",
+      "deque",
+      "heap",
+      "tree map",
+      "graph",
+      "dag",
+      "topological",
+      "cycle",
+      "strongly connected",
+      "hitting set",
+      "vertex cover",
+      "hypergraph",
+      "event emitter",
+      "emitter",
+      "listener",
+      "subscribe",
+      "unsubscribe",
+      "range set",
+      "interval set",
+      "missing ranges",
+      "chunk plan",
+      "byte ranges",
+      "time windows",
+      "stop order"
+    ],
+    "signatures": [
+      "topoSort",
+      "topologicalSort",
+      "toposort",
+      "topoOrder",
+      "detectCycles?",
+      "findCycles?",
+      "missingRanges",
+      "normalizeRanges",
+      "chunkPlan"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

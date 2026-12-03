@@ -1,0 +1,45 @@
+{
+  "id": "repository.metrograph-labs.systems",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "systems",
+    "url": "https://github.com/metrograph-labs/systems",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.network-labs",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.service",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.state-machines",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.units",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

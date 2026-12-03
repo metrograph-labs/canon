@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.quantity",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/quantity",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/quantity",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/quantity"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.units"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.systems"
+    }
+  ]
+}

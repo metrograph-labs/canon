@@ -1,0 +1,34 @@
+{
+  "id": "function.mark1russell7.template.electron-preset",
+  "kind": "function",
+  "attrs": {
+    "name": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile of the electron preset",
+    "summary": "The electron preset of the template CLI generates its own copy of the main-process defaults that @mark1russell7/desktop exports.",
+    "state": "exists",
+    "entry": "packages/cli/src/presets/electron",
+    "size": "S",
+    "acceptance": {
+      "text": "An app from the electron preset imports the main-process defaults from @mark1russell7/desktop, and keeps only its own messages.",
+      "checks": [
+        "The generated package.json has @mark1russell7/desktop ^0.1.8.",
+        "The generated index.ts defines none of CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile.",
+        "windowOptions(\"p\") gives webPreferences with sandbox true, contextIsolation true, nodeIntegration false and preload p.",
+        "The CI job that makes and checks a package of each preset passes."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.desktop"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

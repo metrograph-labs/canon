@@ -1,0 +1,12 @@
+// The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes and the
+// target query.
+export { checkOntology } from "./check.ts";
+export { findRoot, runCli, USAGE } from "./cli.ts";
+export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
+export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
+export { githubRepositoryOf, publicText, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
+export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
+export { OntologyReadError, readOntology } from "./load.ts";
+export { type Acceptance, compareTargets, type Gap, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef } from "./types.ts";
+export { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";

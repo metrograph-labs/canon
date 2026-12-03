@@ -1,0 +1,28 @@
+{
+  "id": "target.first-package.ocr",
+  "kind": "target",
+  "attrs": {
+    "gap": "first-package",
+    "title": "Make the first package of Text of scanned pages and images (OCR) in mark1russell7/client",
+    "home": "mark1russell7/client",
+    "area": "area.ocr",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "mark1russell7/client has a package for Text of scanned pages and images (OCR).",
+      "checks": [
+        "The next import of the map gives a package that covers the area."
+      ]
+    },
+    "why": "mark1russell7/client is the planned home of Text of scanned pages and images (OCR), and no package covers it. A new package needs the maintainer."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.ocr"
+    }
+  ]
+}

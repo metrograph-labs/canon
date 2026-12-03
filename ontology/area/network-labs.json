@@ -1,0 +1,38 @@
+{
+  "id": "area.network-labs",
+  "kind": "area",
+  "attrs": {
+    "title": "Network labs and fault injection",
+    "covers": "labs of real software on false networks: Docker topologies of clients, routers and proxies as data, faults at layers 3 and 4 in the network namespace of a container (iptables rules and tc netem from a sidecar with NET_ADMIN, the toxics of Toxiproxy), replicated groups, kind clusters with faults in the namespaces of pods, observations on one monotonic clock; planned tiers: routed fabrics in containerlab, VMs with a kernel for each node, k3s",
+    "note": "The labs need Docker, so they run in CI. Fault plans are data in rigor-chaos: the harness applies them at layers 3 and 4, and rigor-proxy applies them to TCP, WebSocket and HTTP streams. A repository that tests a client against a faulty network uses these labs: do not grow a local compose file with a Toxiproxy or an iptables sidecar. The containerlab, VM and k3s tiers, and with them a simulated homelab, are planned in the roadmap of mark1russell7/systems.",
+    "words": [
+      "network lab",
+      "toxiproxy",
+      "toxic",
+      "netem",
+      "tc qdisc",
+      "iptables",
+      "net_admin",
+      "sidecar",
+      "dead peer",
+      "black hole",
+      "latency injection",
+      "docker compose",
+      "testcontainers",
+      "kind cluster",
+      "k3s",
+      "k3d",
+      "containerlab",
+      "vrnetlab",
+      "frr",
+      "bgp",
+      "bfd",
+      "qemu"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "area.releases",
+  "kind": "area",
+  "attrs": {
+    "title": "Release order of the packages",
+    "covers": "the npm release and update plan in dependency order, provenance checks",
+    "words": [
+      "release",
+      "version",
+      "semver",
+      "provenance",
+      "update"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

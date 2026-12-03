@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.metrograph-labs.packing.paired-harness",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the paired harness of packages/packing/bench/paired.ts in metrograph-labs/packing with the code of the home of Benchmarks and speed gates",
+    "home": "metrograph-labs/packing",
+    "area": "area.bench",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "packages/packing/bench/paired.ts uses the harness of @mark1russell7/rigor-bench, and keeps no arm order or round loop of its own.",
+      "checks": [
+        "A test holds that the arm order of the bench equals the order of rigor-bench for 2 arms over 6 rounds.",
+        "The workflow paired.yml gives a record with the same fields as before."
+      ]
+    },
+    "why": "the paired harness of packages/packing/bench/paired.ts holds code of Benchmarks and speed gates, and the home of Benchmarks and speed gates is mark1russell7/rigor."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.packing.paired-harness"
+    }
+  ]
+}

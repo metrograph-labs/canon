@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.rigor-proxy",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/rigor-proxy",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/rigor-proxy",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/rigor-proxy"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.test-generation"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.rigor"
+    }
+  ]
+}

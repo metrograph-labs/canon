@@ -1,0 +1,33 @@
+{
+  "id": "function.mark1russell7.pairrank.desktop-defaults",
+  "kind": "function",
+  "attrs": {
+    "name": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys of @pairrank/desktop",
+    "summary": "packages/desktop/src/index.ts of pairrank defines its own main-process defaults. Its package.json does not depend on @mark1russell7/desktop, which exports these rules.",
+    "state": "exists",
+    "entry": "@pairrank/desktop",
+    "size": "M",
+    "acceptance": {
+      "text": "@pairrank/desktop imports the main-process defaults from @mark1russell7/desktop, and keeps only the rules of its own app.",
+      "checks": [
+        "packages/desktop/package.json of pairrank depends on @mark1russell7/desktop.",
+        "packages/desktop/src/index.ts defines none of CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation, pageFile, refuseDownloads and returnsKeys.",
+        "The tests of @pairrank/desktop pass with the functions of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.desktop"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.pairrank"
+    }
+  ]
+}

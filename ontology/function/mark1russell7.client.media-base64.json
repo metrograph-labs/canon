@@ -1,0 +1,35 @@
+{
+  "id": "function.mark1russell7.client.media-base64",
+  "kind": "function",
+  "attrs": {
+    "name": "encodeBase64, decodeBase64, base64Size of packages/media/src/base64.ts",
+    "summary": "A temporary copy of a base64 codec in the media package of the client repository. Its own header names the entry ./base64 of @mark1russell7/text as its home.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "The media package imports the codec from @mark1russell7/text/base64, and its file base64.ts goes.",
+      "checks": [
+        "The file packages/media/src/base64.ts does not exist.",
+        "The tests of the media package pass with the codec of @mark1russell7/text/base64."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "function.mark1russell7.text.base64"
+    },
+    {
+      "type": "holds-copy",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

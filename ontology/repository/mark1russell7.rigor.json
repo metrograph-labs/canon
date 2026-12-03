@@ -1,0 +1,45 @@
+{
+  "id": "repository.mark1russell7.rigor",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "rigor",
+    "url": "https://github.com/mark1russell7/rigor",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.bench",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.random",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.statistics",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.test-generation",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

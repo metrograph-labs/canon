@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/metrograph-labs/canon/blob/main/schema/record.schema.json",
+  "title": "A canon record",
+  "description": "One file of the folder ontology: one entity, with the relations that start at it. The check also examines the attributes against the kind of the record in grammar.json, and each relation against its relation kind.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "attrs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+      "description": "The stable id: the kind, a dot, then the name parts with dots. The file of the record is ontology/<kind>/<id without the kind and its dot>.json."
+    },
+    "kind": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "attrs": { "type": "object", "description": "The attributes. grammar.json gives the attributes of each kind." },
+    "envelope": { "$ref": "#/$defs/envelope" },
+    "edges": {
+      "type": "array",
+      "description": "The relations that start at this record.",
+      "items": { "$ref": "#/$defs/edge" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$" },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "to"],
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The name of a relation kind of grammar.json." },
+        "to": { "$ref": "#/$defs/id" },
+        "qualifiers": { "type": "object" },
+        "envelope": { "$ref": "#/$defs/envelope" }
+      }
+    },
+    "envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The lineage and the time of a record or a relation.",
+      "properties": {
+        "valid_from": { "type": "string", "format": "date-time" },
+        "valid_to": { "type": "string", "format": "date-time" },
+        "observed_at": { "type": "string", "format": "date-time" },
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "source_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/id" },
+          "description": "The records of kind source that this record comes from."
+        },
+        "derived": { "type": "boolean", "description": "True when a program made the record from other records." },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "attribution": { "type": "string" },
+        "scope": { "const": "public", "description": "Each record of canon is public." },
+        "superseded_by": { "$ref": "#/$defs/id" },
+        "retired_from": { "$ref": "#/$defs/id" }
+      },
+      "not": {
+        "description": "A record is superseded or retired, not the two.",
+        "properties": { "superseded_by": true, "retired_from": true },
+        "required": ["superseded_by", "retired_from"]
+      }
+    }
+  }
+}

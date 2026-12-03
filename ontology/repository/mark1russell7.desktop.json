@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.desktop",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "desktop",
+    "url": "https://github.com/mark1russell7/desktop",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.desktop",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

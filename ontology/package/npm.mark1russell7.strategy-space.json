@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.strategy-space",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/strategy-space",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/strategy-space",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/strategy-space"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.strategy-space"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.strategy-space"
+    }
+  ]
+}

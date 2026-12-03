@@ -1,0 +1,21 @@
+{
+  "id": "area.procedures",
+  "kind": "area",
+  "attrs": {
+    "title": "Typed calls and MCP tools",
+    "covers": "procedures as data: one typed call model in process, over HTTP, WebSocket, CLI and MCP, with streaming and middleware",
+    "words": [
+      "rpc",
+      "procedure",
+      "mcp",
+      "tool",
+      "middleware",
+      "api client"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

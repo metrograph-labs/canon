@@ -1,0 +1,31 @@
+{
+  "id": "target.move-copy.metrograph-labs.systems.availability",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the entry ./availability of @mark1russell7/algebra in metrograph-labs/systems with the code of the home of System stacks, their risks, spend and copies",
+    "home": "metrograph-labs/systems",
+    "area": "area.system-stack",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each export of ./availability is deprecated and names its replacement in @mark1russell7/stack-risk, before a later MINOR removes the entry.",
+      "checks": [
+        "Each export of src/availability.ts has a @deprecated tag that names the replacement in stack-risk.",
+        "The table of entries in the README marks ./availability as deprecated.",
+        "No package of the repository imports ./availability, other than its own tests.",
+        "The equivalence test of stack-risk passes."
+      ]
+    },
+    "why": "the entry ./availability of @mark1russell7/algebra holds code of System stacks, their risks, spend and copies, and the home of System stacks, their risks, spend and copies is mark1russell7/system-stack."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.systems.availability"
+    }
+  ]
+}

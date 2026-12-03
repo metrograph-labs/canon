@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.peer",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/peer",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/peer",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/peer"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.service"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "area.duplication",
+  "kind": "area",
+  "attrs": {
+    "title": "The duplication atlas",
+    "covers": "function shapes, clone classes, shared names and packages by purpose over all public repositories, and the static analysis of code for bugs, also in the repositories of others",
+    "words": [
+      "duplicate",
+      "clone",
+      "copy",
+      "static analysis",
+      "analyzer"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

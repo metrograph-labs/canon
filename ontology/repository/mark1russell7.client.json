@@ -1,0 +1,77 @@
+{
+  "id": "repository.mark1russell7.client",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "client",
+    "url": "https://github.com/mark1russell7/client",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.geography"
+    },
+    {
+      "type": "home-of",
+      "to": "area.cli",
+      "qualifiers": {
+        "state": "planned"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.headless-browser",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.language-models",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.media-documents",
+      "qualifiers": {
+        "state": "planned"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.notifications",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.ocr",
+      "qualifiers": {
+        "state": "planned"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.procedures",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.system-io",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

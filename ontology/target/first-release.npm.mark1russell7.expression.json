@@ -1,0 +1,29 @@
+{
+  "id": "target.first-release.npm.mark1russell7.expression",
+  "kind": "target",
+  "attrs": {
+    "gap": "first-release",
+    "title": "Release @mark1russell7/expression to npm",
+    "home": "mark1russell7/algebra",
+    "area": "area.exact-math",
+    "size": "XS",
+    "claimable": false,
+    "acceptance": {
+      "text": "npm has the package @mark1russell7/expression.",
+      "checks": [
+        "`npm view @mark1russell7/expression version` gives a version.",
+        "The next import of the map gives the state published."
+      ]
+    },
+    "why": "@mark1russell7/expression is in mark1russell7/algebra, but npm does not have it. Only the maintainer releases a new package."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "package.npm.mark1russell7.expression"
+    }
+  ]
+}

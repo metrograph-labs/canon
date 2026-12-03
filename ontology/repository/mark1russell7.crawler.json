@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.crawler",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "crawler",
+    "url": "https://github.com/mark1russell7/crawler",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.web-crawling",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

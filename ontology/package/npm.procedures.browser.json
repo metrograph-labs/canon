@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.browser",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/browser",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/browser",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/browser"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.headless-browser"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

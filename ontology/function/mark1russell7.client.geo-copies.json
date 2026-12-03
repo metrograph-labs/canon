@@ -1,0 +1,33 @@
+{
+  "id": "function.mark1russell7.client.geo-copies",
+  "kind": "function",
+  "attrs": {
+    "name": "greatCircleKm and the geohash functions of @procedures/geo",
+    "summary": "packages/geo/src/distance.ts has its own greatCircleKm, and src/geohash.ts has deprecated wrappers of @mark1russell7/geo. They go at the next MINOR of the client packages.",
+    "state": "exists",
+    "entry": "@procedures/geo",
+    "size": "S",
+    "acceptance": {
+      "text": "@procedures/geo exports no copy of a function of @mark1russell7/geo, from the next MINOR of the client packages.",
+      "checks": [
+        "The public-api.txt of @procedures/geo lists none of greatCircleKm, geohash, decodeGeohash, GEOHASH_ALPHABET, DEFAULT_GEOHASH_PRECISION, MAX_GEOHASH_PRECISION and GeohashCell.",
+        "geo.distance and geo.geohash give the same values as before for 1,000 seeded points.",
+        "No file of the client repository imports a removed name."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.geography"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

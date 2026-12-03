@@ -1,0 +1,34 @@
+{
+  "id": "function.mark1russell7.text.base64",
+  "kind": "function",
+  "attrs": {
+    "name": "encodeBase64, decodeBase64, encodeBase64Url, decodeBase64Url",
+    "summary": "A strict codec of bytes to base64 and base64url text, in the entry ./base64. A bad input gives undefined. It never throws.",
+    "state": "planned",
+    "entry": "@mark1russell7/text/base64",
+    "size": "S",
+    "acceptance": {
+      "text": "The entry @mark1russell7/text/base64 encodes and decodes bytes in the standard form and the URL form of RFC 4648.",
+      "checks": [
+        "The test vectors of RFC 4648 section 10 pass: \"\", f, fo, foo, foob, fooba and foobar. The URL form has no padding.",
+        "A round trip of 1,000 seeded byte arrays of 0 to 4,096 bytes gives the same bytes, and each text equals Buffer.toString(\"base64\") and Buffer.toString(\"base64url\").",
+        "The inputs Zh==, Zg, a line end, - or _ in the standard form, + or / in the URL form, and = in the middle give undefined and do not throw.",
+        "An input of 10 MB encodes with no RangeError."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "planned-in",
+      "to": "package.npm.mark1russell7.text"
+    }
+  ]
+}

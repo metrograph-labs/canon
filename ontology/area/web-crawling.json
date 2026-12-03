@@ -1,0 +1,28 @@
+{
+  "id": "area.web-crawling",
+  "kind": "area",
+  "attrs": {
+    "title": "Web crawling and API clients",
+    "covers": "polite fetches with robots.txt and one request per site, a store of fetched pages, the host schedule and the action for each outcome (succeed, park until, stop for, count a failure), polite calls of documented APIs (each method, a body, no page store), OAuth 2.0 client-credentials tokens (one grant in flight, a margin before the end, a drop after a 401)",
+    "note": "Each package that calls the servers of others uses polite-crawler. The entry polite-crawler/api has the calls of documented APIs and the token store.",
+    "words": [
+      "crawl",
+      "scrape",
+      "robots",
+      "fetch page",
+      "api client",
+      "http client",
+      "oauth",
+      "client credentials",
+      "access token",
+      "rate limit",
+      "retry after",
+      "host schedule"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

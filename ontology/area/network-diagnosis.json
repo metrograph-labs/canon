@@ -1,0 +1,37 @@
+{
+  "id": "area.network-diagnosis",
+  "kind": "area",
+  "attrs": {
+    "title": "Network diagnosis",
+    "covers": "the cause of a network fault at each layer (link, Wi-Fi, IP and routes, DNS, TCP, TLS, HTTP, the path through providers) and the next step: probes as adapters that give typed facts, a catalog of faults as data, the probability of each cause from the facts, the next probe by its expected information gain, the estimators of jitter, loss, delay variation, retransmission time-out and bandwidth",
+    "note": "Commands go through @procedures/shell, statistics through rigor-statistics, timers and backoff through @mark1russell7/algebra, scheduled checks through @mark1russell7/service. Its ground truth comes from the network labs: a lab injects each fault class, and a gate holds the hit rate of each class. It checks only the networks that its user owns or names.",
+    "words": [
+      "network diagnosis",
+      "diagnose",
+      "troubleshoot",
+      "connectivity",
+      "reachability",
+      "unreachable",
+      "ping",
+      "traceroute",
+      "mtr",
+      "dns lookup",
+      "nslookup",
+      "dig",
+      "jitter",
+      "packet loss",
+      "rtt",
+      "mtu",
+      "tls handshake",
+      "wifi",
+      "wi-fi",
+      "iperf",
+      "netdiag"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

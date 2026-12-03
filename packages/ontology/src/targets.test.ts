@@ -1,0 +1,142 @@
+import { describe, expect, it } from "vitest";
+import { checkOntology } from "./check.ts";
+import { findRoot } from "./cli.ts";
+import { pathOfId } from "./ids.ts";
+import { readOntology } from "./load.ts";
+import { compareTargets, ONTOLOGY_REPOSITORY, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
+
+const base = readOntology(findRoot(import.meta.dirname) ?? ".");
+
+/** This function gives an ontology with the grammar of the repository and the records `records` only. */
+function ontologyOf(records: readonly EntityRecord[]): Ontology {
+  return { ...base, records: records.map((record) => ({ path: pathOfId(record.id), record })) };
+}
+
+const acceptance = { text: "The function exists.", checks: ["A test calls it."] };
+
+function repository(name: string, exists: boolean, edges: readonly EdgeRecord[] = []): EntityRecord {
+  return { id: `repository.acme.${name}`, kind: "repository", attrs: { owner: "acme", name, url: `https://github.com/acme/${name}`, exists }, edges };
+}
+
+function areaOf(name: string): EntityRecord {
+  return { id: `area.${name}`, kind: "area", attrs: { title: `The area ${name}`, covers: name } };
+}
+
+const records: readonly EntityRecord[] = [
+  areaOf("statistics"),
+  repository("rigor", true, [{ type: "home-of", to: "area.statistics", qualifiers: { state: "published" } }]),
+  {
+    id: "package.npm.acme.stats",
+    kind: "package",
+    attrs: { name: "@acme/stats", registry: "npm", purl: "pkg:npm/%40acme/stats", state: "published" },
+    edges: [
+      { type: "covers", to: "area.statistics" },
+      { type: "part-of", to: "repository.acme.rigor" },
+    ],
+  },
+  {
+    id: "function.acme.rigor.median",
+    kind: "function",
+    attrs: { name: "median", summary: "The median of a list.", state: "planned", size: "S", acceptance },
+    edges: [
+      { type: "covers", to: "area.statistics" },
+      { type: "planned-in", to: "package.npm.acme.stats" },
+    ],
+  },
+  repository("app", true, [{ type: "holds-copy", to: "area.statistics" }]),
+  {
+    id: "function.acme.app.median",
+    kind: "function",
+    attrs: { name: "the median of the app", summary: "A copy.", state: "exists", size: "XS", acceptance },
+    edges: [
+      { type: "depends-on", to: "function.acme.rigor.median" },
+      { type: "holds-copy", to: "area.statistics" },
+      { type: "part-of", to: "repository.acme.app" },
+    ],
+  },
+  repository("tool", true, [{ type: "holds-copy", to: "area.statistics" }]),
+  areaOf("primes"),
+  {
+    id: "problem.acme.twin-primes",
+    kind: "problem",
+    attrs: { title: "the twin primes to 10^12", statement: "Count the twin primes.", status: "open", computation: "a sieve", certificate: "ledger" },
+    edges: [{ type: "needs", to: "area.primes" }],
+  },
+  {
+    id: "problem.acme.mean-bound",
+    kind: "problem",
+    attrs: { title: "a mean bound", statement: "Find a witness.", status: "open", computation: "a search" },
+    edges: [{ type: "needs", to: "area.statistics" }],
+  },
+];
+
+const byId = (list: readonly TargetRecord[]): ReadonlyMap<string, TargetRecord> => new Map(list.map((target) => [target.id, target]));
+
+describe("targetsOf", () => {
+  const ontology = ontologyOf(records);
+  const targets = byId(targetsOf(ontology));
+
+  it("uses records that agree with the grammar", () => {
+    expect(checkOntology(ontology)).toEqual([]);
+  });
+
+  it("gives a claimable target for a planned function in a repository that exists", () => {
+    const target = targets.get("target.build-function.acme.rigor.median");
+    expect(target?.attrs).toMatchObject({ gap: "build-function", home: "acme/rigor", size: "S", claimable: true, acceptance });
+  });
+
+  it("gives no claimable target for a planned function in a repository that does not exist", () => {
+    const moved = records.map((record) => (record.id === "repository.acme.rigor" ? { ...record, attrs: { ...record.attrs, exists: false } } : record));
+    expect(byId(targetsOf(ontologyOf(moved))).get("target.build-function.acme.rigor.median")?.attrs.claimable).toBe(false);
+  });
+
+  it("puts a copy after the function of the home that it waits on", () => {
+    const target = targets.get("target.move-copy.acme.app.median");
+    expect(target?.attrs).toMatchObject({ gap: "move-copy", home: "acme/app", claimable: false, after: [targetId("build-function", "function.acme.rigor.median")] });
+  });
+
+  it("gives no find-copy target for a repository whose copy has a finer record", () => {
+    expect([...targets.keys()].filter((id) => id.startsWith("target.find-copy.acme.app"))).toEqual([]);
+  });
+
+  it("gives a find-copy target to the ontology for a repository with no finer record", () => {
+    const target = targets.get("target.find-copy.acme.tool.statistics");
+    expect(target?.attrs).toMatchObject({ gap: "find-copy", home: ONTOLOGY_REPOSITORY, claimable: true });
+    expect(target?.edges?.map((edge) => edge.to)).toEqual(["repository.acme.tool", "area.statistics"]);
+  });
+
+  it("gives a find-home target for an area with no home, and only the maintainer can close it", () => {
+    expect(targets.get("target.find-home.primes")?.attrs).toMatchObject({ gap: "find-home", claimable: false });
+  });
+
+  it("puts a problem after the home of each area that it needs", () => {
+    const target = targets.get("target.compute-problem.acme.twin-primes");
+    expect(target?.attrs).toMatchObject({ gap: "compute-problem", claimable: false, after: ["target.find-home.primes"] });
+    expect(target?.attrs.acceptance.checks.join(" ")).toMatch(/ledger/);
+  });
+
+  it("gives a claimable problem in the home of the area that it needs", () => {
+    expect(targets.get("target.compute-problem.acme.mean-bound")?.attrs).toMatchObject({ home: "acme/rigor", claimable: true });
+  });
+
+  it("gives a first-release target for a package that npm does not have", () => {
+    const unpublished = records.map((record) => (record.kind === "package" ? { ...record, attrs: { ...record.attrs, state: "unpublished" } } : record));
+    expect(byId(targetsOf(ontologyOf(unpublished))).get("target.first-release.npm.acme.stats")?.attrs.claimable).toBe(false);
+  });
+
+  it("gives each target in the order of compareTargets: the claimable targets first, then the smaller", () => {
+    const list = targetsOf(ontology);
+    expect([...list].sort(compareTargets)).toEqual(list);
+    expect(list.findIndex((target) => !target.attrs.claimable)).toBeGreaterThan(list.findLastIndex((target) => target.attrs.claimable));
+  });
+
+  it("does not read the records of kind target, so a second run gives the same targets", () => {
+    const first = targetsOf(ontology);
+    expect(targetsOf(ontologyOf([...records, ...first]))).toEqual(first);
+  });
+
+  it("gives targets that agree with the grammar", () => {
+    expect(checkOntology(ontologyOf([...records, ...targetsOf(ontology)]))).toEqual([]);
+  });
+});

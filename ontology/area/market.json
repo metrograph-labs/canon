@@ -1,0 +1,33 @@
+{
+  "id": "area.market",
+  "kind": "area",
+  "attrs": {
+    "title": "Products, offers and price history",
+    "covers": "a live catalog of products with the offers of many sellers, the price of each offer over time, trends, one adapter for each seller (the official API first); the supply resources of a buy list (water.*, food.*, fuel.*) and the cited facts of each product (calories, the cook water and time of a dry food, the fuel rate of a stove, the energy of a fuel)",
+    "note": "Fetches go through polite-crawler, live loops through @mark1russell7/service, trend statistics through rigor-statistics. Planned: a store record of a seller (its place as a WGS84 point of @mark1russell7/geo and its opening hours as the schedule model of algebra). The places of a user are input data.",
+    "words": [
+      "price",
+      "prices",
+      "offer",
+      "seller",
+      "catalog",
+      "product",
+      "parts",
+      "price history",
+      "trend",
+      "deal",
+      "listing",
+      "sku",
+      "cooking fuel",
+      "stove",
+      "propane",
+      "cook time",
+      "store location"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

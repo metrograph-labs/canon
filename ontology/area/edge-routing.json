@@ -1,0 +1,21 @@
+{
+  "id": "area.edge-routing",
+  "kind": "area",
+  "attrs": {
+    "title": "Edge routing",
+    "covers": "edge routers for node-link diagrams: trunks, bundles, plugs and zoom levels",
+    "words": [
+      "edge",
+      "route",
+      "bundle",
+      "path",
+      "orthogonal",
+      "spline"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}
