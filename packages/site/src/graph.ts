@@ -5,6 +5,7 @@
  * - The selection marks the box and each box of a related record.
  * - The colors follow the theme of the page. A change of the theme draws the view again.
  */
+import { rectCenter, toRect } from "@mark1russell7/layout-contract";
 import { layout, type Layout } from "ireko";
 import { darkTheme, lightTheme, type Theme } from "ireko/render";
 import { mountSvg, type Renderer } from "ireko/svg";
@@ -82,7 +83,7 @@ export function mountGraph(host: HTMLElement, canon: Canon, onPick: (id: string)
         const pad = Math.max(box.width, box.height) * 1.5;
         const width = Math.max(box.width + 2 * pad, rect.width / MAX_ZOOM);
         const height = Math.max(box.height + 2 * pad, rect.height / MAX_ZOOM);
-        const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+        const center = rectCenter(toRect(box));
         renderer.viewport.fit({ x: center.x - width / 2, y: center.y - height / 2, width, height }, rect.width, rect.height, 0);
       }
     },

@@ -7,7 +7,8 @@
  * - The details of a record give each relation of the record, in both directions, and the targets about it.
  * - The board gives the targets in the order of the target query, with filters and counts.
  */
-import type { EntityRecord, Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology";
+import { textOf } from "@mark1russell7/optional/read";
+import type { EntityRecord, Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology/targets";
 // The root of the package reads files with node:fs. The module of the target query uses no API of Node.js.
 import { compareTargets, ONTOLOGY_REPOSITORY, SIZES } from "@mark1russell7/canon-ontology/targets";
 import type { LayoutInput, NodeSpec } from "ireko";
@@ -41,24 +42,19 @@ export function canonOf(records: readonly EntityRecord[]): Canon {
   return { byId, ofKind, incoming, targets };
 }
 
-/** This function gives the text of a field of the attributes, or undefined. */
-function textOf(record: EntityRecord | undefined, field: string): string | undefined {
-  const value = (record?.attrs as Readonly<Record<string, unknown>> | undefined)?.[field];
-  return typeof value === "string" && value !== "" ? value : undefined;
-}
 
 /** This function gives the short name of a record for a box or a link. It is the name without its scope, or the end of the id. */
 export function shortName(canon: Canon, id: string): string {
   const record = canon.byId.get(id);
-  if (record?.kind === "package") return (textOf(record, "name") ?? id).replace(/^@[^/]+\//, "");
-  if (record?.kind === "repository") return `${textOf(record, "owner") ?? ""}/${textOf(record, "name") ?? ""}`;
-  if (record?.kind === "function") return textOf(record, "name") ?? id;
+  if (record?.kind === "package") return (textOf(record?.attrs, "name") ?? id).replace(/^@[^/]+\//, "");
+  if (record?.kind === "repository") return `${textOf(record?.attrs, "owner") ?? ""}/${textOf(record?.attrs, "name") ?? ""}`;
+  if (record?.kind === "function") return textOf(record?.attrs, "name") ?? id;
   return id.slice(id.indexOf(".") + 1);
 }
 
 /** This function gives the title of a record: its field title, or its short name. */
 export function titleOf(canon: Canon, id: string): string {
-  return textOf(canon.byId.get(id), "title") ?? shortName(canon, id);
+  return textOf(canon.byId.get(id)?.attrs, "title") ?? shortName(canon, id);
 }
 
 /** This function gives the ids at the end of the relations of a type that start at a record. */
@@ -147,10 +143,10 @@ export function detailOf(canon: Canon, id: string): Detail | undefined {
   if (!record) return undefined;
   const facts: { label: string; value: string; url?: string }[] = [];
   for (const field of FACTS) {
-    const value = textOf(record, field);
+    const value = textOf(record?.attrs, field);
     if (value !== undefined) facts.push({ label: field, value });
   }
-  const url = textOf(record, "url") ?? textOf(record, "reference");
+  const url = textOf(record?.attrs, "url") ?? textOf(record?.attrs, "reference");
   if (url !== undefined && /^https:\/\//.test(url)) facts.push({ label: "link", value: url, url });
   const relation = (words: string, other: string): Relation => ({ words, id: other, title: titleOf(canon, other), kind: canon.byId.get(other)?.kind ?? "unknown" });
   const relations = [

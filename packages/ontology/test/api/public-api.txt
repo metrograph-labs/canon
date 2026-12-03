@@ -101,6 +101,8 @@ targetsOf: build/targets.chunk.d.mts#targetsOf
 ## ./targets (build/targets.d.mts): names
 
 Acceptance: build/targets.chunk.d.mts#Acceptance
+type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
+type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 Gap: build/targets.chunk.d.mts#Gap
 MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY

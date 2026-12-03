@@ -23,6 +23,8 @@
   },
   "dependencies": {
     "@mark1russell7/canon-ontology": "workspace:*",
+    "@mark1russell7/layout-contract": "^0.12.1",
+    "@mark1russell7/optional": "^1.6.0",
     "ireko": "^0.2.9"
   }
 }

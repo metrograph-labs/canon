@@ -229,7 +229,9 @@ select {
   height: 100%;
 }
 
+/* A name or a path of a record has no space. It breaks at any point, so the narrowest phone has no side scroll in any font. */
 .detail {
+  overflow-wrap: anywhere;
   max-height: min(70vh, 40rem);
   overflow: auto;
   padding: 0.75rem 1rem;
@@ -351,7 +353,10 @@ button.link {
   list-style: none;
 }
 
+/* The title and the checks of a target hold long names and paths. They break at any point, as in the details. */
 .target {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
