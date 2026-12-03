@@ -13,6 +13,7 @@ export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, publicText, ty
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, readOntology } from "./load.ts";
 export { CLAIM_STATUSES, type ClaimState, type ResultClaim, resultClaimsOf } from "./results.ts";
-export { type Acceptance, compareTargets, type Gap, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
-export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef } from "./types.ts";
+export { type Acceptance, compareTargets, type Gap, NECESSARY_GATES, type NecessaryGate, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
+export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";
 export { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";

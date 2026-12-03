@@ -123,3 +123,36 @@ export interface Problem {
   readonly path: string;
   readonly message: string;
 }
+
+/** The test gates that the import reads in each home repository. */
+export type GateName = "mutation" | "property" | "speed" | "rigs";
+
+/**
+ * The fact of one test gate of a repository. The field `no_read` tells what the read cannot see. A gate with no read of
+ * `exists` is not absent: the read does not know.
+ */
+export interface GateFact {
+  /** True when the repository has each part of the gate, false when a complete read finds a part missing. */
+  readonly exists?: boolean;
+  /** True when a necessary check of the default branch is a check of the gate. */
+  readonly necessary?: boolean;
+  /** The files that show the parts of the gate. */
+  readonly files?: readonly string[];
+  /** The names of the checks of the gate. A `*` and each expression `${{ }}` match any text. */
+  readonly checks?: readonly string[];
+  /** The parts of the gate that the read does not find. */
+  readonly missing?: readonly string[];
+  /** The reason why the read cannot tell a fact of the gate. */
+  readonly no_read?: string;
+}
+
+/** The test gates of a repository, from one read of its default branch. */
+export interface TestGates {
+  /** The time of the read that gave these facts. A later read with the same facts keeps this time. */
+  readonly read_at: string;
+  /** The default branch that the read examined. */
+  readonly branch: string;
+  /** The names of the necessary checks of the rules of the branch. With no read of the rules, this field is not there. */
+  readonly necessary_checks?: readonly string[];
+  readonly gates: Readonly<Record<GateName, GateFact>>;
+}

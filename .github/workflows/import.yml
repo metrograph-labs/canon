@@ -25,7 +25,8 @@ defaults:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The read of the test gates of each home (C20) asks for each workflow file and package file, at the pace of its host.
+    timeout-minutes: 45
     permissions:
       # The job pushes the branch of the new records, and deletes the older import branches
       contents: write

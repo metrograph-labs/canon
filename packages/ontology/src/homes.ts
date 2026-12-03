@@ -24,6 +24,8 @@ export interface PublicRepository {
   readonly fork?: boolean | undefined;
   /** This value is true for a repository that its owner archived. */
   readonly archived?: boolean | undefined;
+  /** The default branch of the repository. The read of the test gates examines it. */
+  readonly defaultBranch?: string | undefined;
 }
 
 /** The facts of npm for one package name. */

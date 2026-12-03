@@ -14,6 +14,7 @@ import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { resultClaimsOf } from "./results.ts";
 import { targetsOf } from "./targets.ts";
+import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, type WritePlan } from "./write.ts";
 
@@ -129,15 +130,22 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
  * import does not own the records of the atlas, so the old candidates stay.
  */
 async function importHomes(printer: Printer, root: string, ontology: Ontology, options: CliOptions): Promise<number> {
-  const facts = await readHomeFacts(HOMES, options.fetch ?? politeFetch());
+  const fetch = options.fetch ?? politeFetch();
+  const facts = await readHomeFacts(HOMES, fetch);
   const result = recordsFromHomes(HOMES, facts);
+  const gates = await readTestGates(gateRepositoriesOf(result.records, facts.repositories), fetch, options.now);
+  const homes = withTestGates(result.records, gates, ontology.records);
   const atlas = facts.atlas !== undefined && "atlas" in facts.atlas ? recordsFromAtlas(facts.atlas.atlas, facts.repositories, result.records) : undefined;
   const sources = atlas === undefined ? IMPORT_SOURCE_IDS : [...IMPORT_SOURCE_IDS, ATLAS_SOURCE_ID];
-  const records = [...result.records, ...(atlas?.records ?? [])];
+  const records = [...homes, ...(atlas?.records ?? [])];
   const plan = planWrite(root, records, ontology.records, (record) => fromSources(record, sources));
   applyPlan(root, plan);
   showPlan(printer, plan);
   for (const text of [...result.skipped, ...(atlas?.skipped ?? [])]) printer.warn(text);
+  for (const [id, read] of gates) {
+    const reasons = [...new Set(Object.values(read.gates).flatMap((gate) => (gate.no_read === undefined ? [] : [gate.no_read])))];
+    if (reasons.length > 0) printer.warn(`The test gates of ${id} have no full read. ${reasons.join(" ")}`);
+  }
   if (facts.atlas !== undefined && "error" in facts.atlas) printer.warn(`The import keeps the old candidates. ${facts.atlas.error}`);
   printer.status("ok", `${String(records.length)} records of the map of homes, of the lists of GitHub and of the duplication atlas.`);
   return 0;

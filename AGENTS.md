@@ -154,6 +154,17 @@ The work of these gaps is in the `home` repository, not in canon.
 2. Make each check of `acceptance.checks` true, with a test that fails when the work is lost.
 3. Do not copy code of an area into another repository. Use the home of the area.
 
+### The gap `test-gate`
+
+The work of this gap is in the `home` repository, not in canon. The import reads four test gates of each home: `mutation`, `property`, `speed` and `rigs`. It writes them in the attribute `test_gates` of the repository record.
+
+1. Read the facts of the gate in `test_gates.gates`. The field `missing` tells each part that the read does not find.
+2. Add each missing part. The mutation gate uses `reusable-mutation.yml` of `mark1russell7/template` and has a lane file.
+3. Make the gate start on each pull request, so that its check can become necessary.
+4. A gate that exists and is not necessary gives a target that only the maintainer closes.
+
+A gate with the field `no_read` gives no target. The read does not know if that gate exists.
+
 ### The result of a computation
 
 A computation for a problem gives a record of kind `result` in `ontology/result/`. The verify gate runs it again in CI.
@@ -170,7 +181,7 @@ The file `packages/gates/fixtures/self-check.json` is a full example. The workfl
 
 ### The gaps that the maintainer closes
 
-Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`. A contributor cannot claim their targets.
+Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`, and the targets that make a test gate necessary. A contributor cannot claim their targets.
 
 ## 4. Open the pull request
 

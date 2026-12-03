@@ -1,6 +1,6 @@
 {
   "$comment": "The grammar of the canon ontology: each kind of record and each kind of relation. The shapes follow an ontology engine with kinds, relation kinds, facets and an envelope of lineage, so the engine can load this data with no loss. The attributes of a kind and the qualifiers of a relation are JSON Schema 2020-12.",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "idPattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
   "namePattern": "^[a-z0-9][a-z0-9-]*$",
   "facets": [],
@@ -130,6 +130,60 @@
             "type": "string",
             "minLength": 1,
             "description": "The purpose of the repository, as its owner wrote it on GitHub."
+          },
+          "test_gates": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "read_at",
+              "branch",
+              "gates"
+            ],
+            "description": "The test gates of the default branch, from public data of GitHub. The import reads them in each home repository.",
+            "properties": {
+              "read_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The time of the read that gave these facts. A later read with the same facts keeps this time."
+              },
+              "branch": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The default branch that the read examined."
+              },
+              "necessary_checks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The names of the necessary checks of the rules of the branch. With no read of the rules, this field is not there."
+              },
+              "gates": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mutation",
+                  "property",
+                  "speed",
+                  "rigs"
+                ],
+                "properties": {
+                  "mutation": {
+                    "$ref": "#/$defs/testGate"
+                  },
+                  "property": {
+                    "$ref": "#/$defs/testGate"
+                  },
+                  "speed": {
+                    "$ref": "#/$defs/testGate"
+                  },
+                  "rigs": {
+                    "$ref": "#/$defs/testGate"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -558,7 +612,8 @@
               "make-repository",
               "correct-map",
               "find-home",
-              "compute-problem"
+              "compute-problem",
+              "test-gate"
             ],
             "description": "The kind of gap. The target query has one rule for each kind."
           },
@@ -784,6 +839,68 @@
         "type": "string"
       },
       "description": "A command as a program and its arguments. The gate starts it with no shell."
+    },
+    "testGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The fact of one test gate. A gate with no read of exists is not absent: the read does not know.",
+      "anyOf": [
+        {
+          "properties": {
+            "exists": true
+          },
+          "required": [
+            "exists"
+          ]
+        },
+        {
+          "properties": {
+            "no_read": true
+          },
+          "required": [
+            "no_read"
+          ]
+        }
+      ],
+      "properties": {
+        "exists": {
+          "type": "boolean",
+          "description": "True when the repository has each part of the gate. False when a complete read finds a part missing."
+        },
+        "necessary": {
+          "type": "boolean",
+          "description": "True when a necessary check of the default branch is a check of the gate."
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The files that show the parts of the gate."
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The names of the checks of the gate. A * and each expression ${{ }} match any text."
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The parts of the gate that the read does not find."
+        },
+        "no_read": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reason why the read cannot tell a fact of the gate."
+        }
+      }
     }
   }
 }
