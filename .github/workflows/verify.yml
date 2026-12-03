@@ -28,9 +28,11 @@ defaults:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its old run. Each commit of main has its own group, so each run of main ends
+# with a result.
 concurrency:
-  group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: verify-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -62,6 +64,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
+      # The runtime node-26 has no fixed minor version, so the weekly run finds a change of Node.js. The summary names
+      # the exact version of each run. Then a hash that differs names the version that changed.
+      - name: The version of Node.js
+        run: echo "Node.js $(node --version) runs the result records." | tee -a "$GITHUB_STEP_SUMMARY"
       # The install takes only the dependencies of the gate
       - name: Install the gate
         working-directory: ${{ steps.gate.outputs.dir }}
