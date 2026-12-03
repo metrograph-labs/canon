@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.crawler.mulberry32",
+  "kind": "function",
+  "attrs": {
+    "name": "random of packages/polite-crawler/bench/find.mts, seeded of daemon-sim.ts, pace-compare.ts and site-visit.ts of packages/site/src/lib, and sha256 of packages/polite-crawler/src/record.ts",
+    "summary": "Four copies of mulberry32 of @mark1russell7/rigor-generators, and sha256, which equals sha256Hex of the home. stableStringify of record.ts is not a copy: it sorts keys by localeCompare, and the ids of old capture logs use it.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "The bench and the site of crawler take mulberry32, and record.ts takes sha256Hex, from @mark1russell7/rigor-generators. record.ts keeps stableStringify.",
+      "checks": [
+        "The tests of the site pass, and each seeded draw gives the same values as before.",
+        "The ids of the capture records of the tests of polite-crawler stay the same."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of mark1russell7/crawler at 27565696c28d901576582d5d4a0a443ab81ac458"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.random"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.crawler"
+    }
+  ]
+}

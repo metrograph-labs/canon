@@ -1,0 +1,30 @@
+{
+  "id": "function.metrograph-labs.ireko.mulberry32",
+  "kind": "function",
+  "attrs": {
+    "name": "the generator of packages/site/src/playground/fuzz.ts",
+    "summary": "A copy of mulberry32 of @mark1russell7/rigor-generators in the playground of the site. The body is equal except the names of the variables.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "The playground of the site of ireko takes mulberry32 from @mark1russell7/rigor-generators, which the site gets as a dependency.",
+      "checks": [
+        "The tests and the build of the site pass, and a seed gives the same fuzz cases as before."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/ireko at 9eab79b2fa10bfa82e1121a6bc528c069b748cbf"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.random"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.ireko"
+    }
+  ]
+}

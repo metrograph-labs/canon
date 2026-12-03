@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.client.harness-command-line",
+  "kind": "function",
+  "attrs": {
+    "name": "commandLine of harness/procedures-subject/lines.ts",
+    "summary": "A parser of the arguments of a lab program, equal to commandLine of a lab target of systems. The folder is the build context of an image, so it keeps its own copy.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "The subject program reads its arguments with the parser of the home of command-line arguments, and lines.ts has no commandLine.",
+      "checks": [
+        "The build context of the image installs the parser.",
+        "The lab runs of the subject pass in CI."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of mark1russell7/client at cce6d48c6517a76c9b5ed7d244012ecffa1ca242"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.cli"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

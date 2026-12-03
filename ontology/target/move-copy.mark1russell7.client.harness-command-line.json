@@ -1,0 +1,32 @@
+{
+  "id": "target.move-copy.mark1russell7.client.harness-command-line",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace commandLine of harness/procedures-subject/lines.ts in mark1russell7/client with the code of the home of Command-line arguments",
+    "home": "mark1russell7/client",
+    "area": "area.cli",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The subject program reads its arguments with the parser of the home of command-line arguments, and lines.ts has no commandLine.",
+      "checks": [
+        "The build context of the image installs the parser.",
+        "The lab runs of the subject pass in CI."
+      ]
+    },
+    "why": "commandLine of harness/procedures-subject/lines.ts holds code of Command-line arguments, and the home of Command-line arguments is mark1russell7/client (state planned).",
+    "after": [
+      "target.first-package.cli"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.client.harness-command-line"
+    }
+  ]
+}

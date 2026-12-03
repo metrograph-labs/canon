@@ -1,0 +1,32 @@
+{
+  "id": "target.move-copy.metrograph-labs.systems.command-line",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace commandLine of packages/cells/targets/socketio/lines.ts in metrograph-labs/systems with the code of the home of Command-line arguments",
+    "home": "metrograph-labs/systems",
+    "area": "area.cli",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The program of the target socketio reads its arguments with the parser of the home of command-line arguments, and lines.ts has no commandLine.",
+      "checks": [
+        "The build context of the image installs the parser.",
+        "The lab cells of the target pass in CI."
+      ]
+    },
+    "why": "commandLine of packages/cells/targets/socketio/lines.ts holds code of Command-line arguments, and the home of Command-line arguments is mark1russell7/client (state planned).",
+    "after": [
+      "target.first-package.cli"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.systems.command-line"
+    }
+  ]
+}

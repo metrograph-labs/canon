@@ -187,7 +187,8 @@ function buildFunction(graph: Graph): Draft[] {
 
 /**
  * Rule move-copy: each package or function that holds a copy of the code of an area gives a target. The target moves the
- * copy to the home of the area. A copy that depends on a planned function comes after the target of that function.
+ * copy to the home of the area. A copy that depends on a planned function comes after the target of that function. A
+ * copy of an area with a planned home comes after the first package of that home.
  *
  * Rule correct-map: a finding that refutes the claim of the map of homes that a repository holds a copy gives a target.
  * The target removes the claim from the map. Rule find-copy gives no target for that claim.
@@ -202,10 +203,13 @@ function moveCopy(graph: Graph): Draft[] {
     const home = graph.homeOf(edge.to);
     if (repository === undefined || home === undefined) continue;
     if (kindOfId(edge.from) === "repository" && finer.has(`${repository} ${edge.to}`)) continue;
-    const after = graph
-      .out(edge.from, "depends-on")
-      .filter((dependency) => graph.byId.get(dependency.to)?.attrs["state"] === "planned")
-      .map((dependency) => targetId("build-function", dependency.to));
+    const after = [
+      ...graph
+        .out(edge.from, "depends-on")
+        .filter((dependency) => graph.byId.get(dependency.to)?.attrs["state"] === "planned")
+        .map((dependency) => targetId("build-function", dependency.to)),
+      ...(home.state === "planned" ? [targetId("first-package", edge.to)] : []),
+    ];
     const ready = home.state === "published" || home.state === "unpublished";
     const area = graph.label(edge.to);
     const copy = graph.label(edge.from);

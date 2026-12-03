@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.packing.sha256",
+  "kind": "function",
+  "attrs": {
+    "name": "sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts",
+    "summary": "A copy of the portable SHA-256 of @mark1russell7/rigor-generators, which also runs in a browser. canonicalJson is the canonical JSON of the home, after round3 on each number.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "packing takes sha256Hex and canonicalJson from @mark1russell7/rigor-generators. canonicalJson of layout-input.ts applies round3 to each number first, and sha256.ts goes.",
+      "checks": [
+        "hashInput gives the same hash as before for each file of the corpus.",
+        "The bundle of the site has no import of node:crypto, and its hashes equal the hashes of Node."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/packing at b70768961b4f6516bba4aabcc825c5bef41b82a0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.random"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.highways.strategy-options",
+  "kind": "function",
+  "attrs": {
+    "name": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts",
+    "summary": "A copy of strategy-options.ts of @mark1russell7/strategy-space. rangeValues is equal line for line, and declarationIssues differs only in one name. The home also has more option types.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "strategies/options.ts of highways exports the option checks from @mark1russell7/strategy-space, which moves from devDependencies to dependencies.",
+      "checks": [
+        "The API report of @mark1russell7/highways shows each changed signature, and the version follows SemVer for that change.",
+        "The tests of the routers of packages/core pass with the checks of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.strategy-space"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

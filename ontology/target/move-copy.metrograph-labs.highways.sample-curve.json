@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.metrograph-labs.highways.sample-curve",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace sampleCurve, cubicAt and toSvgPath of packages/core/src/curves/sample.ts in metrograph-labs/highways with the code of the home of Geometry and layout records",
+    "home": "metrograph-labs/highways",
+    "area": "area.geometry",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "The file curves/sample.ts of highways exports sampleCurve, cubicAt, toSvgPath and CurveSegment from @mark1russell7/layout-contract, and has no body of its own.",
+      "checks": [
+        "The API report of @mark1russell7/highways keeps the names sampleCurve, cubicAt, toSvgPath and CurveSegment.",
+        "The tests of packages/core pass with the code of the home."
+      ]
+    },
+    "why": "sampleCurve, cubicAt and toSvgPath of packages/core/src/curves/sample.ts holds code of Geometry and layout records, and the home of Geometry and layout records is metrograph-labs/layout-contract."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.highways.sample-curve"
+    }
+  ]
+}

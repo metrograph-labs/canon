@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.highways.sample-curve",
+  "kind": "function",
+  "attrs": {
+    "name": "sampleCurve, cubicAt and toSvgPath of packages/core/src/curves/sample.ts",
+    "summary": "A copy of samplePath, cubicAt and toSvgPath of @mark1russell7/layout-contract. The bodies are equal except the names and the line breaks. CurveSegment has the same fields as PathSegment.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+      "text": "The file curves/sample.ts of highways exports sampleCurve, cubicAt, toSvgPath and CurveSegment from @mark1russell7/layout-contract, and has no body of its own.",
+      "checks": [
+        "The API report of @mark1russell7/highways keeps the names sampleCurve, cubicAt, toSvgPath and CurveSegment.",
+        "The tests of packages/core pass with the code of the home."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.geometry"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}
