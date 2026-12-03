@@ -8,7 +8,7 @@
     "exists": true,
     "description": "The design of a computer cluster as formulas with units: the fit of the parts, the capacity, the watts, the heat, the noise and the load of each circuit.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -29,7 +29,12 @@
             "packages/cluster-design/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },

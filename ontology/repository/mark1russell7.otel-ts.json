@@ -7,10 +7,12 @@
     "url": "https://github.com/mark1russell7/otel-ts",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
-        "CI OK"
+        "CI OK",
+        "Measure memory OK",
+        "Security OK"
       ],
       "gates": {
         "mutation": {
@@ -27,13 +29,18 @@
             "package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },
         "speed": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
             ".github/workflows/measure-memory.yml",
             "package.json"

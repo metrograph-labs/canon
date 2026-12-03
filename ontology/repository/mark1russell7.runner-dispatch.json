@@ -8,7 +8,7 @@
     "exists": true,
     "description": "One-job CI runners for trusted jobs: a source of queued jobs, trust rules as data, and a provider that makes one machine for one job.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -29,7 +29,12 @@
             "packages/runner-dispatch/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
             "ci / *"
           ]
         },

@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Performance and capacity models: the cost of a request as laws over each load variable, for Node, the service runner and each app, and the scale rule of each service.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK"
@@ -28,20 +28,31 @@
             "packages/capacity/package.json"
           ],
           "checks": [
+            "Build and pack / *",
+            "CI / *",
             "CI OK",
+            "Git tag and GitHub release / *",
+            "Lab / *",
+            "Publish to npm",
+            "Rigs / *",
+            "Security / *",
+            "Version pull request / *",
             "ci / *",
             "site / *"
           ]
         },
         "speed": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
             ".github/workflows/lab.yml",
+            ".github/workflows/pull-request.yml",
             "packages/capacity/package.json",
             "packages/lab/package.json"
           ],
           "checks": [
+            "CI OK",
+            "Lab / *",
             "Lab OK",
             "bench",
             "bench-again",
@@ -56,12 +67,15 @@
         },
         "rigs": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
+            ".github/workflows/pull-request.yml",
             ".github/workflows/rigs.yml",
             "docs/rigs.json"
           ],
           "checks": [
+            "CI OK",
+            "Rigs / *",
             "rigs / *"
           ]
         }

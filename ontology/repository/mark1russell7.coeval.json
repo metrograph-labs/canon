@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-03T19:39:27Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -48,6 +48,7 @@
             "bench (run ${{ matrix.run }})",
             "ladder (run ${{ matrix.run }})",
             "ladder-flip",
+            "ladder-plain / *",
             "ladder-verdict",
             "levels",
             "mode (part ${{ matrix.part }})",
