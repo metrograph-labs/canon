@@ -74,6 +74,26 @@ jobs:
             exit 1
           fi
           grep -q "differs" "$RUNNER_TEMP/changed-hash.txt"
+      # The time gate of a record (roadmap C38): observed_at is not later than the head commit of the pull request, and
+      # not earlier than the commit that the record reads. Only the pull request that adds this gate finds no time gate
+      # on the base branch. It starts the time gate of its own head.
+      - name: The time of each changed record
+        if: github.event_name == 'pull_request'
+        env:
+          DIR: ${{ steps.gate.outputs.dir }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          dir="$DIR"
+          if [ ! -f "$dir/packages/gates/src/record-time-main.ts" ]; then
+            dir=data
+            (cd data && pnpm install --frozen-lockfile --filter @canon/gates)
+          fi
+          gate="$GITHUB_WORKSPACE/$dir/packages/gates/src/record-time-main.ts"
+          cd data
+          git diff --name-only --diff-filter=AMR HEAD^1 HEAD -- 'ontology/*.json' > "$RUNNER_TEMP/records.txt"
+          echo "Records to examine: $(wc -l < "$RUNNER_TEMP/records.txt")"
+          mapfile -t files < "$RUNNER_TEMP/records.txt"
+          node "$gate" "$HEAD_SHA" "${files[@]}"
       - name: Choose the result records
         run: |
           cd data
