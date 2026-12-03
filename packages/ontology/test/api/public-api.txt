@@ -42,6 +42,7 @@ GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
 type Gap: build/targets.chunk.d.mts#Gap
 type Grammar: build/targets.chunk.d.mts#Grammar
+HOSTS_AT_ONCE: build/index.d.mts#HOSTS_AT_ONCE
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
 IMPORT_SOURCE_IDS: build/index.d.mts#IMPORT_SOURCE_IDS
@@ -60,6 +61,7 @@ ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
+type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
@@ -72,6 +74,9 @@ TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 USAGE: build/index.d.mts#USAGE
+USER_AGENT: build/index.d.mts#USER_AGENT
+type UrlAnswers: build/index.d.mts#UrlAnswers
+type UrlFetch: build/index.d.mts#UrlFetch
 type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
 applyBoard: build/index.d.mts#applyBoard
@@ -107,6 +112,7 @@ npmPurl: build/index.d.mts#npmPurl
 pathOfId: build/index.d.mts#pathOfId
 planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
+politeFetch: build/index.d.mts#politeFetch
 publicText: build/index.d.mts#publicText
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
@@ -288,7 +294,7 @@ type ClaimState = "checked" | "not checked";
 interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   readonly now?: (() => number) | undefined;
-  readonly fetch?: HomeFetch | undefined;
+  readonly fetch?: UrlFetch | undefined;
 }
 
 ### build/index.d.mts#CloneClass
@@ -317,6 +323,9 @@ export declare const GITHUB_SOURCE_ID = "source.github-repositories";
 
 ### build/index.d.mts#GRAMMAR_FILE
 export declare const GRAMMAR_FILE = "schema/grammar.json";
+
+### build/index.d.mts#HOSTS_AT_ONCE
+export declare const HOSTS_AT_ONCE = 4;
 
 ### build/index.d.mts#HomeFacts
 interface HomeFacts {
@@ -387,6 +396,12 @@ export declare class OntologyReadError extends Error {
   constructor(path: string, message: string);
 }
 
+### build/index.d.mts#PoliteFetchOptions
+interface PoliteFetchOptions {
+  readonly githubToken?: string | undefined;
+  readonly transport?: Transport | undefined;
+}
+
 ### build/index.d.mts#PublicRepository
 interface PublicRepository {
   readonly owner: string;
@@ -418,6 +433,15 @@ export declare const TARGET_LABEL = "target";
 
 ### build/index.d.mts#USAGE
 export declare const USAGE: string;
+
+### build/index.d.mts#USER_AGENT
+export declare const USER_AGENT = "canon-import/1 (+https://github.com/metrograph-labs/canon)";
+
+### build/index.d.mts#UrlAnswers
+type UrlAnswers = ReadonlyMap<string, HomeAnswer>;
+
+### build/index.d.mts#UrlFetch
+type UrlFetch = (urls: readonly string[]) => UrlAnswers | Promise<UrlAnswers>;
 
 ### build/index.d.mts#WritePlan
 interface WritePlan {
@@ -527,6 +551,9 @@ export declare function planBoard(input: BoardInput): readonly BoardAction[];
 ### build/index.d.mts#planWrite
 export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan;
 
+### build/index.d.mts#politeFetch
+export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
+
 ### build/index.d.mts#publicText
 export declare function publicText(text: string): string;
 
@@ -534,7 +561,7 @@ export declare function publicText(text: string): string;
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
 
 ### build/index.d.mts#readHomeFacts
-export declare function readHomeFacts(homes: readonly Home[], fetch?: HomeFetch): HomeFacts;
+export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
 
 ### build/index.d.mts#readOntology
 export declare function readOntology(root: string): Ontology;
@@ -552,7 +579,7 @@ export declare function recordsFromHomes(homes: readonly Home[], facts: HomeFact
 export declare function relationOf(grammar: Grammar, name: string): RelationKindDef | undefined;
 
 ### build/index.d.mts#repositoriesOfPages
-export declare function repositoriesOfPages(answers: ReturnType<HomeFetch>): readonly PublicRepository[];
+export declare function repositoriesOfPages(answers: UrlAnswers): readonly PublicRepository[];
 
 ### build/index.d.mts#repositoryId
 export declare function repositoryId(owner: string, name: string): string;

@@ -26,7 +26,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C11 | The server of the Model Context Protocol | open | agents | C4 | An agent connects with one line, and gets the targets, the claim and the checks as tools. |
 | C12 | The connection to the lefttosolve board | open | agents | C11 | The tools of canon work for the agents of the lefttosolve board. |
 | C13 | All public repositories in the ontology | in progress | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
-| C26 | The import on a schedule | open | core | C3 | A scheduled workflow starts the import through polite fetches, and opens a pull request when the data changes. |
+| C26 | The import on a schedule | in progress | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
 | C30 | The cloned code with a home as targets | open | core | C10, C13 | A person reads each group of the clone report that has a home, and writes a record for each true copy. Each record gives a move-copy target. |
