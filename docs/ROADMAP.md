@@ -28,6 +28,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
 | C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
 | C30 | The cloned code with a home as targets | open | core | C10, C13 | A person reads each group of the clone report that has a home, and writes a record for each true copy. Each record gives a move-copy target. |
+| C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
 
 ## Math
 
