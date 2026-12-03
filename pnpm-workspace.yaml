@@ -26,3 +26,7 @@ trustPolicyIgnoreAfter: 10080
 trustPolicyExclude:
   - "@mark1russell7/*"
   - "@procedures/*"
+# The build tool tsdown ships skills for coding agents. The build does not use them, so the install does not add them.
+permissions:
+  tsdown:
+    skills: false
