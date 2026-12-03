@@ -6,7 +6,7 @@
     "title": "Compute The longest snake in the 9-cube",
     "home": "mark1russell7/algebra",
     "size": "L",
-    "claimable": false,
+    "claimable": true,
     "acceptance": {
       "text": "A function computes search for long snakes (lower bound) and exhaustive/ILP bounds (upper bound). The certificate: lower bound: a snake (cheap check); upper bound: solver proof, and each result has a certificate of the kind witness.",
       "checks": [
@@ -15,10 +15,7 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "The longest snake in the 9-cube is open, and a computation helps: search for long snakes (lower bound) and exhaustive/ILP bounds (upper bound). The certificate: lower bound: a snake (cheap check); upper bound: solver proof",
-    "after": [
-      "target.find-home.external-solvers"
-    ]
+    "why": "The longest snake in the 9-cube is open, and a computation helps: search for long snakes (lower bound) and exhaustive/ILP bounds (upper bound). The certificate: lower bound: a snake (cheap check); upper bound: solver proof"
   },
   "envelope": {
     "derived": true

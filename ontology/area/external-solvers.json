@@ -3,27 +3,39 @@
   "kind": "area",
   "attrs": {
     "title": "External math solvers",
-    "covers": "SAT solvers (CaDiCaL, kissat), nauty and GAP as adapters: each solver out of process with argv and no shell, the pure writers and parsers of their formats (DIMACS CNF, graph6, GAP output), and the check of each answer (a SAT model by evaluation, a claim of no model by its DRAT or LRAT proof)",
-    "note": "Integers and primes go to exact arithmetic. The seed and the hash of each result record come from the area of seeded random numbers.",
+    "covers": "SAT solvers (CaDiCaL, kissat), nauty and GAP as adapters: argv through @procedures/shell and no shell, each solver out of process, so GPL tools stay outside our code; the pure writers and parsers of their formats (DIMACS CNF, graph6, GAP output) with no process; the check of each answer (a SAT model by evaluation, an UNSAT claim by its DRAT or LRAT proof)",
+    "note": "One package for each tool, @procedures/sat first. Integers and primes go to exact arithmetic (@mark1russell7/integer). The seed and the hash of each result record come from rigor-generators.",
     "words": [
       "sat",
       "sat solver",
-      "cnf",
-      "dimacs",
-      "drat",
-      "lrat",
+      "satisfiability",
       "cadical",
       "kissat",
       "nauty",
-      "geng",
+      "graph isomorphism",
+      "canonical labeling",
+      "gap system",
+      "group theory",
+      "dimacs",
+      "cnf",
       "graph6",
-      "gap",
-      "finite groups",
+      "drat",
+      "lrat",
+      "unsat",
+      "proof check",
       "solver"
+    ],
+    "signatures": [
+      "parseDimacs",
+      "writeDimacs",
+      "toDimacs",
+      "parseGraph6",
+      "toGraph6"
     ]
   },
   "envelope": {
-    "observed_at": "2026-12-03T06:00:00Z",
-    "attribution": "The plan of the maintainer for external solvers, before the map of homes has its row"
+    "source_ids": [
+      "source.conventions-map"
+    ]
   }
 }

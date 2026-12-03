@@ -198,8 +198,8 @@ importers:
         specifier: ^0.0.2
         version: 0.0.2
       '@mark1russell7/conventions':
-        specifier: ^0.62.0
-        version: 0.62.0
+        specifier: ^0.62.1
+        version: 0.62.1
       '@mark1russell7/cue':
         specifier: ^2.0.0
         version: 2.1.5
@@ -262,8 +262,8 @@ importers:
   packages/ontology:
     dependencies:
       '@mark1russell7/conventions':
-        specifier: ^0.62.0
-        version: 0.62.0
+        specifier: ^0.62.1
+        version: 0.62.1
       '@mark1russell7/files':
         specifier: ^0.0.11
         version: 0.0.11
@@ -324,7 +324,7 @@ importers:
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: ^5.0.3
-        version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
 
 packages:
 
@@ -646,8 +646,8 @@ packages:
     resolution: {integrity: sha512-7vYnlTkNTuPia5GXimxVildlFreRrbpZBqNEq92sNzd9e4pNRQ1r+BbAAH8x/uLzBLA3nr5oNJNp64tDs5zA8A==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/conventions@0.62.0':
-    resolution: {integrity: sha512-CFJG5oj8HHoqX/o256WlGEl864m3n6Imi5gbv4m2Zhq0UjtN/SQj7J65IW/PQumJQ6g6/fpWOU6uH/weiKo/Ug==}
+  '@mark1russell7/conventions@0.62.1':
+    resolution: {integrity: sha512-7U/US46l+Yyqmi3sjhUc69fnc278xtW++FsDm0DC43yRd5c38Wl6xLghc5sTvdGYCiq0Vn4o0RKqbVXw6K9IqA==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -2003,7 +2003,7 @@ snapshots:
 
   '@mark1russell7/api-report@0.5.31':
     dependencies:
-      '@mark1russell7/conventions': 0.62.0
+      '@mark1russell7/conventions': 0.62.1
 
   '@mark1russell7/boundaries@0.4.0(@swc/core@1.16.22)(dependency-cruiser@18.9.0)':
     optionalDependencies:
@@ -2035,7 +2035,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/conventions@0.62.0':
+  '@mark1russell7/conventions@0.62.1':
     dependencies:
       '@mark1russell7/code-shape': 0.0.2
       '@mark1russell7/text': 0.0.30
@@ -2873,28 +2873,6 @@ snapshots:
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
-      '@types/node': 26.6.11
-      '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.4.0
-      tinyglobby: 0.2.17
-      vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
       '@types/node': 26.6.11
       '@vitest/coverage-v8': 5.1.2(vitest@5.1.2)
     transitivePeerDependencies:

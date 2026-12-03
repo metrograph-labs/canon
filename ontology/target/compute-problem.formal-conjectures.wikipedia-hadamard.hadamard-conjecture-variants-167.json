@@ -4,7 +4,7 @@
   "attrs": {
     "gap": "compute-problem",
     "title": "Compute A Hadamard matrix of order 668",
-    "home": "mark1russell7/algebra",
+    "home": "mark1russell7/client",
     "size": "L",
     "claimable": false,
     "acceptance": {
@@ -17,7 +17,6 @@
     },
     "why": "A Hadamard matrix of order 668 is open, and a computation helps: structured search (Goethals-Seidel arrays, compression, SAT, sequence pairs) for order 668. The certificate: witness: the 668x668 matrix; H H^T = 668 I is cheap to check",
     "after": [
-      "target.find-home.external-solvers",
       "target.build-function.mark1russell7.algebra.integer-convolution"
     ]
   },
