@@ -1,0 +1,22 @@
+{
+  "id": "command.canon-check",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command examines each record of the ontology against the grammar.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "check"
+    ],
+    "memoryMiB": 512,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

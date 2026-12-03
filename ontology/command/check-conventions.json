@@ -1,0 +1,21 @@
+{
+  "id": "command.check-conventions",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command examines the rules of the conventions of the repository.",
+    "argv": [
+      "pnpm",
+      "check:conventions"
+    ],
+    "memoryMiB": 1024,
+    "cpus": 2,
+    "limitSeconds": 300,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

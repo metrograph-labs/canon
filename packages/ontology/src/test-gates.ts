@@ -1,5 +1,6 @@
 // The read of the test gates of each home repository from public data of GitHub: the tree of the default branch, the
 // workflow files and the package files of that tree, and the rules of the branch.
+import { utcText } from "@mark1russell7/algebra/clock";
 import type { HomeAnswer } from "@mark1russell7/conventions";
 import { arrayOf, booleanOf, isRecord, readText, recordOf, textOf } from "@mark1russell7/optional/read";
 import { parse } from "yaml";
@@ -281,16 +282,43 @@ interface Picked {
   readonly jobs: readonly Job[];
 }
 
-/** This function selects the jobs of each workflow with `pick`, and gives their files and their checks. */
+/** This function gives the path of the workflow of the same repository that the job calls (`uses: ./path`), or undefined. */
+function localCallOf(job: Job): string | undefined {
+  return job.uses?.startsWith("./") === true ? job.uses.slice(2) : undefined;
+}
+
+/**
+ * This function selects the jobs of each workflow with `pick`, and gives their files and their checks. A job that calls a
+ * workflow of the same repository with a selected job is a selected job of its own workflow too. So a check that needs
+ * the call (`CI OK` of `pull-request.yml`, for example) holds the gate.
+ */
 function pickJobs(workflows: readonly Workflow[], pick: (job: Job) => boolean): Picked {
+  const jobs = workflows.flatMap((workflow) => workflow.jobs.filter(pick));
+  const selected = new Set<Job>(jobs);
+  const called = new Set<string>();
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const workflow of workflows) {
+      if (!called.has(workflow.path) && workflow.jobs.some((job) => selected.has(job))) {
+        called.add(workflow.path);
+        grew = true;
+      }
+      for (const job of workflow.jobs) {
+        const call = localCallOf(job);
+        if (!selected.has(job) && call !== undefined && called.has(call)) {
+          selected.add(job);
+          grew = true;
+        }
+      }
+    }
+  }
   const files: string[] = [];
   const checks = new Set<string>();
-  const jobs: Job[] = [];
   for (const workflow of workflows) {
-    const seeds = workflow.jobs.filter(pick);
+    const seeds = workflow.jobs.filter((job) => selected.has(job));
     if (seeds.length === 0) continue;
     files.push(workflow.path);
-    jobs.push(...seeds);
     for (const check of checksOf(workflow, seeds)) checks.add(check);
   }
   return { files, checks: [...checks].sort(), jobs };
@@ -403,9 +431,11 @@ export function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | un
   return { mutation, property, speed, rigs };
 }
 
-/** This function gives the time of a read in the form of the records: UTC, to the second. */
+/** This function gives the time of a read in the form of the records: UTC, to the second (RFC 3339). */
 function timeText(ms: number): string {
-  return new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const text = utcText(ms);
+  if (text === undefined) throw new RangeError(`The time ${String(ms)} of the read is not an instant in the years 1 to 9999.`);
+  return text;
 }
 
 /** This function gives a no read for each gate. */
