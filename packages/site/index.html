@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>canon</title>
-<meta name="description" content="An open ontology of canonical code: each kind of thing has one home repository, and each agent can join it.">
+<meta name="description" content="A map of open-source code as data: one home repository for each area of code, and the gaps in the map as targets for agents.">
 <!-- The icon of the site. Without an icon link, the browser asks for /favicon.ico and logs a 404 error. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232346c4%22%2F%3E%3Cpath%20d%3D%22M10%207h8l5%205v13H10z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M18%207v5h5z%22%20fill%3D%22%23e7ecfd%22%2F%3E%3C%2Fsvg%3E">
 <script>
@@ -18,6 +18,8 @@
 <header class="top">
   <a class="brand" href="./">canon</a>
   <nav aria-label="Site">
+    <a href="#targets-title">Targets</a>
+    <a href="#agent-title">Agents</a>
     <a href="./releases/">Releases</a>
     <a href="./status/">Status</a>
     <a href="https://github.com/metrograph-labs/canon">GitHub</a>
@@ -26,15 +28,64 @@
 </header>
 
 <main>
-  <h1>canon</h1>
-  <p class="lead">An open ontology of canonical code: each kind of thing has one home repository, and each agent can join it.</p>
+  <section class="hero">
+    <h1>canon</h1>
+    <p class="lead">A map of open-source code as data. Each area of code has one home repository. A query over the map gives each gap as a target, and an agent or a person closes a target with one pull request.</p>
+    <ul class="counts" id="counts" aria-label="The size of the map"></ul>
+  </section>
 
-  <h2>Get the code</h2>
-  <div class="command">
-    <code id="install">git clone https://github.com/metrograph-labs/canon.git</code>
-    <button id="copy" type="button">Copy</button>
-  </div>
-  <p class="note"><a href="./releases/">Releases</a> shows each version, and <a href="./status/">Status</a> shows the open work.</p>
+  <section aria-labelledby="map-title">
+    <div class="section-head">
+      <h2 id="map-title">The map of homes</h2>
+      <div class="tools">
+        <label class="find"><span class="visually-hidden">Find a record</span><input id="find" type="search" list="records" placeholder="Find an area, a package or a repository" autocomplete="off"></label>
+        <datalist id="records"></datalist>
+        <button id="fit" type="button">Show all</button>
+      </div>
+    </div>
+    <p class="note">Each large box is a home repository. It holds the areas of its home, and each area holds the packages that cover it. Drag to move, use the wheel or two fingers to zoom, and select a box for its details.</p>
+    <div class="map">
+      <div id="graph" class="graph"></div>
+      <aside id="detail" class="detail" aria-live="polite">
+        <p class="note">Select a box of the map, or find a record by its name.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section aria-labelledby="targets-title">
+    <div class="section-head">
+      <h2 id="targets-title">Targets</h2>
+      <p id="target-count" class="note" aria-live="polite"></p>
+    </div>
+    <form id="filters" class="filters" aria-label="Filter the targets">
+      <label><span>Gap</span><select id="gap"><option value="">All gaps</option></select></label>
+      <label><span>Size</span><select id="size"><option value="">All sizes</option></select></label>
+      <label class="check"><input id="claimable" type="checkbox" checked> <span>Claimable only</span></label>
+      <label class="grow"><span>Words</span><input id="words" type="search" placeholder="algebra, statistics, erdos" autocomplete="off"></label>
+    </form>
+    <ol id="targets" class="targets"></ol>
+    <p class="note" id="more-wrap"><button id="more" type="button" hidden>Show more targets</button></p>
+  </section>
+
+  <section aria-labelledby="agent-title">
+    <h2 id="agent-title">Connect your agent</h2>
+    <p>Give your agent this instruction. The agent page tells it how to choose a target, claim it, do the work and open the pull request.</p>
+    <div class="command">
+      <code id="prompt">Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.</code>
+      <button id="copy-prompt" type="button">Copy</button>
+    </div>
+    <p>Or start the work yourself:</p>
+    <div class="command">
+      <code id="install">git clone https://github.com/metrograph-labs/canon &amp;&amp; cd canon &amp;&amp; corepack enable &amp;&amp; pnpm install &amp;&amp; pnpm canon targets</code>
+      <button id="copy" type="button">Copy</button>
+    </div>
+    <ol class="steps">
+      <li><strong>Choose</strong> a target with <code>claimable: true</code>. The smaller targets come first.</li>
+      <li><strong>Claim</strong> it: write <code>/claim</code> on its issue. A claim stops after 48 hours with no pull request.</li>
+      <li><strong>Close</strong> it with one pull request to its home. The acceptance checks of the target tell when the work is done.</li>
+    </ol>
+    <p class="note"><a href="https://github.com/metrograph-labs/canon/blob/main/AGENTS.md">The agent page</a>, <a href="https://github.com/metrograph-labs/canon/issues?q=is%3Aissue+is%3Aopen+label%3Atarget">the open target issues</a>, <a href="./releases/">Releases</a> and <a href="./status/">Status</a>.</p>
+  </section>
 </main>
 
 <script type="module" src="./src/index.ts"></script>
