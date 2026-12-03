@@ -7,6 +7,15 @@
 ## . (build/index.d.mts): names
 
 type Acceptance: build/index.d.mts#Acceptance
+BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
+type BoardAction: build/index.d.mts#BoardAction
+type BoardInput: build/index.d.mts#BoardInput
+type BoardIssue: build/index.d.mts#BoardIssue
+CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
+type ClaimCommand: build/index.d.mts#ClaimCommand
+type ClaimDecision: build/index.d.mts#ClaimDecision
+type ClaimInput: build/index.d.mts#ClaimInput
+type CliOptions: build/index.d.mts#CliOptions
 type Edge: build/index.d.mts#Edge
 type EdgeRecord: build/index.d.mts#EdgeRecord
 type EntityRecord: build/index.d.mts#EntityRecord
@@ -17,6 +26,10 @@ type Gap: build/index.d.mts#Gap
 type Grammar: build/index.d.mts#Grammar
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
+type IssueApi: build/index.d.mts#IssueApi
+IssueApiError: build/index.d.mts#IssueApiError
+type IssueChange: build/index.d.mts#IssueChange
+type IssueText: build/index.d.mts#IssueText
 type JsonSchema: build/index.d.mts#JsonSchema
 type KindDef: build/index.d.mts#KindDef
 type KindMode: build/index.d.mts#KindMode
@@ -24,6 +37,7 @@ type LoadedRecord: build/index.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
 type NpmFact: build/index.d.mts#NpmFact
 ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
+ONTOLOGY_REPOSITORY: build/index.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/index.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
 type Problem: build/index.d.mts#Problem
@@ -33,21 +47,32 @@ REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
 type RelationKindDef: build/index.d.mts#RelationKindDef
 SIZES: build/index.d.mts#SIZES
 type Size: build/index.d.mts#Size
+TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/index.d.mts#TargetAttrs
 type TargetRecord: build/index.d.mts#TargetRecord
 USAGE: build/index.d.mts#USAGE
 type WritePlan: build/index.d.mts#WritePlan
+actionComment: build/index.d.mts#actionComment
+applyBoard: build/index.d.mts#applyBoard
 applyPlan: build/index.d.mts#applyPlan
 checkOntology: build/index.d.mts#checkOntology
+claimCommandOf: build/index.d.mts#claimCommandOf
+claimEnd: build/index.d.mts#claimEnd
+claimTimeOf: build/index.d.mts#claimTimeOf
 compareTargets: build/index.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
+decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
 findRoot: build/index.d.mts#findRoot
+githubIssueApi: build/index.d.mts#githubIssueApi
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 idPart: build/index.d.mts#idPart
 isEmptyPlan: build/index.d.mts#isEmptyPlan
+isExpired: build/index.d.mts#isExpired
 isKindIn: build/index.d.mts#isKindIn
 isLive: build/index.d.mts#isLive
+issueOfItem: build/index.d.mts#issueOfItem
+issueText: build/index.d.mts#issueText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
 lineageOf: build/index.d.mts#lineageOf
@@ -57,6 +82,7 @@ npmLatestUrl: build/index.d.mts#npmLatestUrl
 npmPackageId: build/index.d.mts#npmPackageId
 npmPurl: build/index.d.mts#npmPurl
 pathOfId: build/index.d.mts#pathOfId
+planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
 publicText: build/index.d.mts#publicText
 readHomeFacts: build/index.d.mts#readHomeFacts
@@ -69,6 +95,7 @@ repositoryId: build/index.d.mts#repositoryId
 repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 runCli: build/index.d.mts#runCli
 targetId: build/index.d.mts#targetId
+targetOfIssue: build/index.d.mts#targetOfIssue
 targetsOf: build/index.d.mts#targetsOf
 
 ## Declarations
@@ -77,6 +104,84 @@ targetsOf: build/index.d.mts#targetsOf
 interface Acceptance {
   readonly text: string;
   readonly checks: readonly string[];
+}
+
+### build/index.d.mts#BOARD_LIMIT
+export declare const BOARD_LIMIT = 20;
+
+### build/index.d.mts#BoardAction
+type BoardAction = {
+  readonly kind: "create";
+  readonly target: string;
+  readonly text: IssueText;
+} | {
+  readonly kind: "update";
+  readonly number: number;
+  readonly target: string;
+  readonly text: IssueText;
+  readonly reopen: boolean;
+} | {
+  readonly kind: "close";
+  readonly number: number;
+  readonly target: string;
+  readonly reason: "completed" | "not_planned";
+} | {
+  readonly kind: "release";
+  readonly number: number;
+  readonly target: string;
+  readonly users: readonly string[];
+};
+
+### build/index.d.mts#BoardInput
+interface BoardInput {
+  readonly targets: readonly TargetRecord[];
+  readonly issues: readonly BoardIssue[];
+  readonly now: number;
+  readonly pulls: ReadonlySet<string>;
+  readonly limit?: number | undefined;
+}
+
+### build/index.d.mts#BoardIssue
+interface BoardIssue {
+  readonly number: number;
+  readonly title: string;
+  readonly body: string;
+  readonly state: "open" | "closed";
+  readonly labels: readonly string[];
+  readonly assignees: readonly string[];
+  readonly claimedAt?: number | undefined;
+}
+
+### build/index.d.mts#CLAIM_HOURS
+export declare const CLAIM_HOURS = 48;
+
+### build/index.d.mts#ClaimCommand
+type ClaimCommand = "claim" | "unclaim";
+
+### build/index.d.mts#ClaimDecision
+type ClaimDecision = {
+  readonly kind: "set";
+  readonly assignees: readonly string[];
+  readonly comment: string;
+} | {
+  readonly kind: "refuse";
+  readonly comment: string;
+};
+
+### build/index.d.mts#ClaimInput
+interface ClaimInput {
+  readonly command: ClaimCommand;
+  readonly user: string;
+  readonly issue: BoardIssue;
+  readonly target: TargetRecord | undefined;
+  readonly issues: readonly BoardIssue[];
+  readonly now: number;
+}
+
+### build/index.d.mts#CliOptions
+interface CliOptions {
+  readonly issues?: (() => IssueApi) | undefined;
+  readonly now?: (() => number) | undefined;
 }
 
 ### build/index.d.mts#Edge
@@ -131,7 +236,7 @@ interface FacetDef {
 export declare const GRAMMAR_FILE = "schema/grammar.json";
 
 ### build/index.d.mts#Gap
-type Gap = "build-function" | "move-copy" | "find-copy" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
 
 ### build/index.d.mts#Grammar
 interface Grammar {
@@ -155,6 +260,40 @@ interface HomeFacts {
 interface HomeImport {
   readonly records: readonly EntityRecord[];
   readonly skipped: readonly string[];
+}
+
+### build/index.d.mts#IssueApi
+interface IssueApi {
+  issues(): Promise<readonly BoardIssue[]>;
+  hasOpenPull(targetId: string): Promise<boolean>;
+  ensureLabels(names: readonly string[]): Promise<void>;
+  create(text: IssueText): Promise<number>;
+  update(number: number, change: IssueChange): Promise<BoardIssue>;
+  comment(number: number, text: string): Promise<void>;
+}
+
+### build/index.d.mts#IssueApiError
+export declare class IssueApiError extends Error {
+  override readonly name = "IssueApiError";
+  readonly status: number;
+  constructor(message: string, status: number);
+}
+
+### build/index.d.mts#IssueChange
+interface IssueChange {
+  readonly title?: string;
+  readonly body?: string;
+  readonly labels?: readonly string[];
+  readonly state?: "open" | "closed";
+  readonly stateReason?: "completed" | "not_planned" | "reopened";
+  readonly assignees?: readonly string[];
+}
+
+### build/index.d.mts#IssueText
+interface IssueText {
+  readonly title: string;
+  readonly body: string;
+  readonly labels: readonly string[];
 }
 
 ### build/index.d.mts#JsonSchema
@@ -190,6 +329,9 @@ interface NpmFact {
 
 ### build/index.d.mts#ONTOLOGY_FOLDER
 export declare const ONTOLOGY_FOLDER = "ontology";
+
+### build/index.d.mts#ONTOLOGY_REPOSITORY
+export declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
 
 ### build/index.d.mts#Ontology
 interface Ontology {
@@ -243,6 +385,9 @@ export declare const SIZES: readonly Size[];
 ### build/index.d.mts#Size
 type Size = "XS" | "S" | "M" | "L" | "XL";
 
+### build/index.d.mts#TARGET_LABEL
+export declare const TARGET_LABEL = "target";
+
 ### build/index.d.mts#TargetAttrs
 type TargetAttrs = {
   readonly title: string;
@@ -271,11 +416,26 @@ interface WritePlan {
   readonly remove: readonly string[];
 }
 
+### build/index.d.mts#actionComment
+export declare function actionComment(action: BoardAction): string | undefined;
+
+### build/index.d.mts#applyBoard
+export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[]): Promise<readonly number[]>;
+
 ### build/index.d.mts#applyPlan
 export declare function applyPlan(root: string, plan: WritePlan): void;
 
 ### build/index.d.mts#checkOntology
 export declare function checkOntology(ontology: Ontology): readonly Problem[];
+
+### build/index.d.mts#claimCommandOf
+export declare function claimCommandOf(comment: string): ClaimCommand | undefined;
+
+### build/index.d.mts#claimEnd
+export declare function claimEnd(claimedAt: number): string;
+
+### build/index.d.mts#claimTimeOf
+export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
 
 ### build/index.d.mts#compareTargets
 export declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
@@ -283,11 +443,17 @@ export declare function compareTargets(a: TargetRecord, b: TargetRecord): number
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
 
+### build/index.d.mts#decideClaim
+export declare function decideClaim(input: ClaimInput): ClaimDecision;
+
 ### build/index.d.mts#edgesOf
 export declare function edgesOf(ontology: Ontology): readonly Edge[];
 
 ### build/index.d.mts#findRoot
 export declare function findRoot(from: string): string | undefined;
+
+### build/index.d.mts#githubIssueApi
+export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
 
 ### build/index.d.mts#githubRepositoryOf
 export declare function githubRepositoryOf(url: string): string | undefined;
@@ -298,11 +464,22 @@ export declare function idPart(name: string): string;
 ### build/index.d.mts#isEmptyPlan
 export declare function isEmptyPlan(plan: WritePlan): boolean;
 
+### build/index.d.mts#isExpired
+export declare function isExpired(issue: BoardIssue, now: number): boolean;
+
 ### build/index.d.mts#isKindIn
 export declare function isKindIn(grammar: Grammar, name: string, allowed: readonly string[]): boolean;
 
 ### build/index.d.mts#isLive
-export declare function isLive(edge: Edge): boolean;
+export declare function isLive(item: {
+  readonly envelope?: Envelope | undefined;
+}): boolean;
+
+### build/index.d.mts#issueOfItem
+export declare function issueOfItem(item: unknown): BoardIssue | undefined;
+
+### build/index.d.mts#issueText
+export declare function issueText(target: TargetRecord, repository?: string): IssueText;
 
 ### build/index.d.mts#kindOf
 export declare function kindOf(grammar: Grammar, name: string): KindDef | undefined;
@@ -330,6 +507,9 @@ export declare function npmPurl(name: string): string;
 
 ### build/index.d.mts#pathOfId
 export declare function pathOfId(id: string): string;
+
+### build/index.d.mts#planBoard
+export declare function planBoard(input: BoardInput): readonly BoardAction[];
 
 ### build/index.d.mts#planWrite
 export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan;
@@ -362,10 +542,13 @@ export declare function repositoryId(owner: string, name: string): string;
 export declare function repositoryPageUrls(): readonly string[];
 
 ### build/index.d.mts#runCli
-export declare function runCli(args: readonly string[], printer: Printer, cwd: string): number;
+export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
 
 ### build/index.d.mts#targetId
 export declare function targetId(gap: Gap, subject: string): string;
+
+### build/index.d.mts#targetOfIssue
+export declare function targetOfIssue(body: string): string | undefined;
 
 ### build/index.d.mts#targetsOf
 export declare function targetsOf(ontology: Ontology): readonly TargetRecord[];

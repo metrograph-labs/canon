@@ -9,6 +9,6 @@ export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./gram
 export { githubRepositoryOf, publicText, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, readOntology } from "./load.ts";
-export { type Acceptance, compareTargets, type Gap, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+export { type Acceptance, compareTargets, type Gap, ONTOLOGY_REPOSITORY, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef } from "./types.ts";
 export { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
