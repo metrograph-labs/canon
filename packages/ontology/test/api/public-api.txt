@@ -147,7 +147,6 @@ planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
 problemIdOf: build/targets.chunk.d.mts#problemIdOf
-publicText: build/index.d.mts#publicText
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
 readOntology: build/index.d.mts#readOntology
@@ -689,9 +688,6 @@ export declare function planWrite(root: string, records: readonly EntityRecord[]
 
 ### build/index.d.mts#politeFetch
 export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
-
-### build/index.d.mts#publicText
-export declare function publicText(text: string): string;
 
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;

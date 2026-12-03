@@ -60,21 +60,6 @@ const ENVELOPE = { source_ids: [MAP_SOURCE_ID] } as const;
 /** The envelope of a repository that only the lists of GitHub name. */
 const GITHUB_ENVELOPE = { source_ids: [GITHUB_SOURCE_ID] } as const;
 
-/**
- * This function gives the public form of a text of the map. It removes the ids of roadmap items, because they mean
- * nothing outside their repositories. The map itself keeps the ids.
- *
- * This function is a shortcut. It ends with the item C28 of `docs/ROADMAP.md`: when the notes of the map have no ids,
- * the import stops this removal.
- */
-export function publicText(text: string): string {
-  return text
-    .replace(/\s?Planned as item [A-Z]+[0-9]+\./g, "")
-    .replace(/\bthe program [A-Z]+[0-9]+ of\b/g, "the roadmap of")
-    .replace(/ \((?:[A-Z]{1,3}-?[0-9]{1,4}|[0-9]{1,2}-[0-9]{1,2})\)/g, "")
-    .trim();
-}
-
 /** This function gives the repository `owner/name` of a repository URL of npm, or undefined when it is not on GitHub. */
 export function githubRepositoryOf(url: string): string | undefined {
   const lower = url.toLowerCase();
@@ -164,8 +149,8 @@ export function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): Home
     }
     const homeRepository = found ?? { owner, name, url: `https://github.com/${home.repo}` };
     const homeId = addRepository(homeRepository, found !== undefined, [{ type: "home-of", to: areaId, qualifiers: { state: home.state } }]);
-    const attrs: Record<string, unknown> = { title: home.title, covers: publicText(home.covers) };
-    const note = home.note === undefined ? "" : publicText(home.note);
+    const attrs: Record<string, unknown> = { title: home.title, covers: home.covers };
+    const note = home.note ?? "";
     if (note !== "") attrs["note"] = note;
     if (home.words.length > 0) attrs["words"] = home.words;
     if (home.signatures !== undefined && home.signatures.length > 0) attrs["signatures"] = home.signatures;
