@@ -1,6 +1,7 @@
 // The commands gate (roadmap C21): CI starts each command of the agent page with the limits of the smallest computer of
 // its record, in a container. The gate fails when the memory limit or the time limit stops a command, or when a command
 // fails. The machine of a contributor then knows what each command needs.
+import { toMap } from "@mark1russell7/collections";
 import { criticalPath } from "@mark1russell7/collections/graph";
 import { isRecord } from "@mark1russell7/optional/read";
 import { escapeMarkdown } from "@mark1russell7/text";
@@ -89,8 +90,8 @@ export function commandOrder(records: readonly CommandRecord[]): readonly Comman
   if (plan.kind === "duplicate") throw new Error(`Two command records have the id ${plan.task}.`);
   if (plan.kind === "missing") throw new Error(`The command ${plan.task} depends on ${plan.dependency}, which is not a command record.`);
   if (plan.kind === "cycle") throw new Error(`The commands depend on each other in a cycle: ${plan.cycle.join(" -> ")}.`);
-  const byId = new Map(records.map((record) => [record.id, record]));
-  return plan.order.map((id) => byId.get(id)!);
+  const byId = toMap(records, (record) => record.id);
+  return plan.order.map((id) => byId.get(id));
 }
 
 /** The folders of one run of the gate. Each folder is an absolute POSIX path. The container mounts each at the same path. */
@@ -101,7 +102,10 @@ export interface CommandHost {
   readonly root: string;
   /** A new empty folder for the home of the commands. The caches of npm, Corepack and pnpm go in it. */
   readonly home: string;
-  /** A new empty folder for the programs of the setup. Its folder `bin` is the first folder of `PATH`. */
+  /**
+   * A new empty folder for the programs that a command installs with `npm install --global`. Its folder `bin` is the
+   * first folder of `PATH`, so `corepack enable` puts its programs there.
+   */
   readonly tools: string;
 }
 
@@ -112,8 +116,10 @@ export function cpusetOf(cpus: number): string {
 
 /**
  * This function gives the container of one command. The container gets the memory of the record with no swap, and the
- * first CPUs of the host. A command with network false gets no network. The container mounts the folders of the host. A
- * command gets only the variables of this function. Corepack asks no question before a download.
+ * first CPUs of the host. A command with network false gets no network. The container mounts the folders of the host.
+ *
+ * A command gets only the variables of this function. The global folder of npm is the folder `tools`, so a global
+ * install stays for the next containers. Corepack asks no question before a download.
  */
 export function containerOf(record: Pick<CommandRecord, "memoryMiB" | "cpus" | "network">, host: CommandHost, start?: StartChild): ContainerOptions {
   return {
@@ -128,6 +134,7 @@ export function containerOf(record: Pick<CommandRecord, "memoryMiB" | "cpus" | "
       PATH: `${host.tools}/bin:/usr/local/bin:/usr/bin:/bin`,
       TZ: "UTC",
       LC_ALL: "C.UTF-8",
+      NPM_CONFIG_PREFIX: host.tools,
       COREPACK_ENABLE_DOWNLOAD_PROMPT: "0",
     },
     ...(start === undefined ? {} : { start }),
@@ -148,51 +155,51 @@ export interface CommandVerdict {
   readonly reason?: string;
   /** The time from the start of the container to its end, in seconds. A skip has no time. */
   readonly seconds?: number;
-  /** The last lines of the standard error of a failed command, or of its standard output when the error is empty. */
+  /** The last lines of the standard output and of the standard error of a failed command, each with a label. */
   readonly tail?: string;
 }
 
-/** The count of the lines of the output of a failed command in its verdict. */
+/** The count of the last lines of each stream of a failed command in its verdict. */
 const TAIL_LINES = 40;
 
-/** This function gives the lines of a text with no empty line at its start or its end. */
-function linesOf(text: string): readonly string[] {
+/** The most characters of the tail of one stream. A longer tail keeps its end. */
+const TAIL_CHARACTERS = 8192;
+
+/** This function gives the last lines of a text with no empty line at its start or its end, or `undefined` for no text. */
+function tailOf(text: string): string | undefined {
   const trimmed = text.trim();
-  return trimmed === "" ? [] : trimmed.split(/\r?\n/);
+  if (trimmed === "") return undefined;
+  const tail = trimmed.split(/\r?\n/).slice(-TAIL_LINES).join("\n");
+  return tail.length <= TAIL_CHARACTERS ? tail : tail.slice(-TAIL_CHARACTERS);
 }
 
 /** This function gives the reason of a failure from the end of a container, or `undefined` for a pass. */
-function failureOf(record: CommandRecord, exit: ChildExit, output: readonly string[]): string | undefined {
+function failureOf(record: CommandRecord, exit: ChildExit): string | undefined {
   if (exit.oomKilled === true) return `The memory limit of ${record.memoryMiB} MiB stopped the command.`;
   if (exit.timedOut === true) return `The command took more than ${record.limitSeconds} seconds.`;
   if (exit.error !== undefined) return `The command did not end: ${exit.error}.`;
-  if (exit.code !== 0) return `The command ended with code ${String(exit.code)}${output.length === 0 ? "." : `: ${output[output.length - 1]!}`}`;
+  if (exit.code !== 0) return `The command ended with code ${String(exit.code)}.`;
   return undefined;
 }
 
-/** This function gives the verdict of one command from the end of its container and its time in seconds. */
+/**
+ * This function gives the verdict of one command from the end of its container and its time in seconds. The tail of a
+ * failure has the two streams. A tool can write its findings to standard output and only its exit to standard error, as
+ * `pnpm` does.
+ */
 export function verdictOf(record: CommandRecord, exit: ChildExit, seconds: number): CommandVerdict {
   const base = { id: record.id, argv: record.argv, memoryMiB: record.memoryMiB, cpus: record.cpus, limitSeconds: record.limitSeconds, network: record.network, seconds };
-  const errors = linesOf(exit.stderr);
-  const output = errors.length === 0 ? linesOf(exit.stdout) : errors;
-  const reason = failureOf(record, exit, output);
+  const reason = failureOf(record, exit);
   if (reason === undefined) return { ...base, state: "passed" };
-  return { ...base, state: "failed", reason, ...(output.length === 0 ? {} : { tail: output.slice(-TAIL_LINES).join("\n") }) };
-}
-
-/** One step of the setup before the commands: a command that is not a record, with its limits. */
-export interface SetupStep {
-  readonly argv: readonly string[];
-  readonly memoryMiB: number;
-  readonly cpus: number;
-  readonly limitSeconds: number;
-  readonly network: boolean;
+  const parts = [
+    ["Standard output", tailOf(exit.stdout)],
+    ["Standard error", tailOf(exit.stderr)],
+  ].flatMap(([label, tail]) => (tail === undefined ? [] : [`${label}:\n${tail}`]));
+  return { ...base, state: "failed", reason, ...(parts.length === 0 ? {} : { tail: parts.join("\n\n") }) };
 }
 
 /** The options of `runCommands`. */
 export interface RunOptions {
-  /** The steps before the first command, in order. A failed step stops the gate, and each command is a skip. */
-  readonly setup?: readonly SetupStep[];
   /** This function starts each `docker` command. The default starts a process. A test gives its own. */
   readonly start?: StartChild;
   /** This function gives the time in milliseconds. The default is `performance.now`. */
@@ -203,7 +210,7 @@ export interface RunOptions {
  * This function starts each command in its own container, in the order of `commandOrder`. A command starts only when
  * each command that it depends on passed. Else it is a skip. Each command gets the time limit of its record.
  */
-export async function runCommands(records: readonly CommandRecord[], host: CommandHost, options: RunOptions = {}): Promise<{ readonly setup: readonly CommandVerdict[]; readonly commands: readonly CommandVerdict[] }> {
+export async function runCommands(records: readonly CommandRecord[], host: CommandHost, options: RunOptions = {}): Promise<readonly CommandVerdict[]> {
   const now = options.now ?? (() => performance.now());
   const run = async (record: CommandRecord): Promise<CommandVerdict> => {
     const start = containerStart(containerOf(record, host, options.start));
@@ -211,16 +218,10 @@ export async function runCommands(records: readonly CommandRecord[], host: Comma
     const exit = await start(record.argv, { timeoutMs: record.limitSeconds * 1000, maxBuffer: MAX_OUTPUT, cwd: host.root });
     return verdictOf(record, exit, (now() - begin) / 1000);
   };
-  const setup: CommandVerdict[] = [];
-  for (const [index, step] of (options.setup ?? []).entries()) {
-    setup.push(await run({ ...step, id: `setup.${index + 1}`, summary: "A step of the setup.", after: [] }));
-    if (setup[setup.length - 1]!.state !== "passed") break;
-  }
-  const ready = setup.every((verdict) => verdict.state === "passed");
   const states = new Map<string, CommandVerdict["state"]>();
   const commands: CommandVerdict[] = [];
   for (const record of commandOrder(records)) {
-    const blocker = ready ? record.after.find((id) => states.get(id) !== "passed") : "the setup";
+    const blocker = record.after.find((id) => states.get(id) !== "passed");
     const verdict: CommandVerdict =
       blocker === undefined
         ? await run(record)
@@ -228,12 +229,22 @@ export async function runCommands(records: readonly CommandRecord[], host: Comma
     states.set(record.id, verdict.state);
     commands.push(verdict);
   }
-  return { setup, commands };
+  return commands;
 }
 
-/** This function gives the report of the gate as Markdown: a table with one row for each step and each command. */
-export function reportOfCommands(result: { readonly setup: readonly CommandVerdict[]; readonly commands: readonly CommandVerdict[] }): string {
-  const rows = [...result.setup, ...result.commands].map((verdict) =>
+/** This function gives a code block of Markdown with a fence that is longer than each run of backticks in the text. */
+function codeBlock(text: string): string {
+  const longest = Math.max(0, ...[...text.matchAll(/`+/g)].map((match) => match[0].length));
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+/**
+ * This function gives the report of the gate as Markdown. The report has a table with one row for each command. Then
+ * the tail of each failed command comes in a block that opens on a click.
+ */
+export function reportOfCommands(verdicts: readonly CommandVerdict[]): string {
+  const rows = verdicts.map((verdict) =>
     [
       verdict.id,
       verdict.argv.join(" "),
@@ -247,13 +258,19 @@ export function reportOfCommands(result: { readonly setup: readonly CommandVerdi
       .map(escapeMarkdown)
       .join(" | "),
   );
-  const passed = result.commands.filter((verdict) => verdict.state === "passed").length;
+  const passed = verdicts.filter((verdict) => verdict.state === "passed").length;
+  const tails = verdicts.flatMap((verdict) =>
+    verdict.state === "failed" && verdict.tail !== undefined
+      ? [`<details><summary>The output of ${escapeMarkdown(verdict.id)}</summary>`, "", codeBlock(verdict.tail), "", "</details>", ""]
+      : [],
+  );
   return [
-    `${passed} of ${result.commands.length} commands passed with the limits of their records.`,
+    `${passed} of ${verdicts.length} commands passed with the limits of their records.`,
     "",
     "| Command | Argv | Memory | CPUs | Network | Limit | Time | Result |",
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map((row) => `| ${row} |`),
     "",
+    ...tails,
   ].join("\n");
 }

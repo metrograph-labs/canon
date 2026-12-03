@@ -11,5 +11,11 @@
     "cpus": 2,
     "limitSeconds": 600,
     "network": true
-  }
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.corepack-enable"
+    }
+  ]
 }

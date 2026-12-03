@@ -20,7 +20,7 @@ on:
       - ".github/workflows/commands.yml"
   # Each week the gate finds a change of the image, of Node.js or of a dependency that a command downloads.
   schedule:
-    - cron: "42 6 * * 1"
+    - cron: "52 6 * * 1"
   workflow_dispatch:
 
 defaults:
@@ -105,11 +105,11 @@ jobs:
           digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
           version=$(docker run --rm --network none "$IMAGE" node --version)
           echo "The commands start in containers of $digest, with Node.js $version, on $(nproc) CPUs of the runner." | tee -a "$GITHUB_STEP_SUMMARY"
-          # The agent page tells a contributor to start corepack enable. This line tells if the image has Corepack.
-          if corepack=$(docker run --rm --network none "$IMAGE" corepack --version 2>&1); then
+          # Node.js 25 and later do not include Corepack. The record command.corepack-install installs it in each case.
+          if corepack=$(docker run --rm --network none "$IMAGE" corepack --version 2>/dev/null); then
             echo "The image has Corepack $corepack." | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "The image has no Corepack: $corepack" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "The image has no Corepack, so the command npm install --global corepack is necessary." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Start each command with the limits of its record
         run: node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE"

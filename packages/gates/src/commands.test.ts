@@ -53,7 +53,8 @@ describe("parseCommandRecord", () => {
     const all = records();
     expect(all.length).toBeGreaterThan(0);
     for (const record of all) expect(record.id).toMatch(/^command\.[a-z0-9-]+$/);
-    expect(all.find((record) => record.id === "command.install")).toMatchObject({ argv: ["pnpm", "install"], network: true, after: [] });
+    expect(all.find((record) => record.id === "command.install")).toMatchObject({ argv: ["pnpm", "install"], network: true, after: ["command.corepack-enable"] });
+    expect(all.find((record) => record.id === "command.corepack-install")).toMatchObject({ argv: ["npm", "install", "--global", "corepack"], network: true, after: [] });
     expect(all.find((record) => record.id === "command.test")?.after).toEqual(["command.install"]);
   });
 
@@ -73,7 +74,7 @@ describe("commandOrder", () => {
   it("starts each command after the commands that it depends on, and else keeps the input order", () => {
     const order = commandOrder([command("command.b", { after: ["command.a"] }), command("command.c"), command("command.a")]).map((record) => record.id);
     expect(order.indexOf("command.a")).toBeLessThan(order.indexOf("command.b"));
-    expect(commandOrder(records())[0]?.id).toBe("command.install");
+    expect(commandOrder(records()).slice(0, 3).map((record) => record.id)).toEqual(["command.corepack-install", "command.corepack-enable", "command.install"]);
   });
 
   it("refuses two records with one id, a missing dependency and a cycle", () => {
@@ -89,6 +90,7 @@ describe("containerOf", () => {
     const options = containerOf({ memoryMiB: 512, cpus: 2, network: false }, HOST, docker);
     expect(options).toMatchObject({ image: "node:test", memory: 512 * 1024 * 1024, swap: 0, cpuset: "0-1", network: "none", mounts: ["/work/canon", "/work/home", "/work/tools"] });
     expect(options.env?.["PATH"]?.startsWith("/work/tools/bin:")).toBe(true);
+    expect(options.env?.["NPM_CONFIG_PREFIX"]).toBe("/work/tools");
     expect(containerOf({ memoryMiB: 2048, cpus: 1, network: true }, HOST).network).toBe("bridge");
     expect([1, 2, 4].map(cpusetOf)).toEqual(["0", "0-1", "0-3"]);
   });
@@ -106,9 +108,17 @@ describe("verdictOf", () => {
     expect(verdictOf(record, { ...PASS, code: 137, oomKilled: true }, 2).reason).toBe("The memory limit of 512 MiB stopped the command.");
     expect(verdictOf(record, { ...PASS, code: null, timedOut: true }, 60).reason).toBe("The command took more than 60 seconds.");
     expect(verdictOf(record, { ...PASS, code: null, error: "spawn docker ENOENT" }, 0).reason).toBe("The command did not end: spawn docker ENOENT.");
-    const failed = verdictOf(record, { stdout: "a\nb\n", stderr: "first\nlast line\n", code: 1 }, 3);
-    expect(failed).toMatchObject({ state: "failed", reason: "The command ended with code 1: last line", tail: "first\nlast line" });
-    expect(verdictOf(record, { stdout: "only output\n", stderr: "  \n", code: 2 }, 3).reason).toBe("The command ended with code 2: only output");
+    expect(verdictOf(record, { ...PASS, code: 1 }, 3)).toMatchObject({ state: "failed", reason: "The command ended with code 1." });
+    expect(verdictOf(record, { ...PASS, code: 1 }, 3).tail).toBeUndefined();
+  });
+
+  it("keeps the tail of the two streams, because pnpm writes the findings of a tool to standard output", () => {
+    const failed = verdictOf(record, { stdout: "a rule has 1 break\n", stderr: "[ELIFECYCLE] Command failed with exit code 1.\n", code: 1 }, 3);
+    expect(failed.tail).toBe("Standard output:\na rule has 1 break\n\nStandard error:\n[ELIFECYCLE] Command failed with exit code 1.");
+    expect(verdictOf(record, { stdout: "only output\n", stderr: "  \n", code: 2 }, 3).tail).toBe("Standard output:\nonly output");
+    const long = verdictOf(record, { stdout: Array.from({ length: 100 }, (_, index) => `line ${index}`).join("\n"), stderr: "", code: 1 }, 3);
+    expect(long.tail?.split("\n").slice(1, 2)).toEqual(["line 60"]);
+    expect(verdictOf(record, { stdout: "x".repeat(100_000), stderr: "", code: 1 }, 3).tail?.length).toBeLessThan(9000);
   });
 });
 
@@ -116,9 +126,9 @@ describe("runCommands", () => {
   it("starts each command in its own container with the limits of its record", async () => {
     const docker = fakeDocker(() => PASS);
     const result = await runCommands(records(), HOST, { start: docker, now: () => 0 });
-    expect(result.commands.every((verdict) => verdict.state === "passed")).toBe(true);
-    expect(docker.runs.length).toBe(result.commands.length);
-    for (const [index, verdict] of result.commands.entries()) {
+    expect(result.every((verdict) => verdict.state === "passed")).toBe(true);
+    expect(docker.runs.length).toBe(result.length);
+    for (const [index, verdict] of result.entries()) {
       const argv = docker.runs[index]!;
       expect(argv.slice(-verdict.argv.length)).toEqual(verdict.argv);
       expect(flag(argv, "--memory")).toBe(`${verdict.memoryMiB * 1024 * 1024}b`);
@@ -132,42 +142,55 @@ describe("runCommands", () => {
   it("skips each command after a failure of a command that it depends on", async () => {
     const docker = fakeDocker((argv) => (argv.includes("install") ? { ...PASS, code: 137, oom: true } : PASS));
     const result = await runCommands([command("command.install", { argv: ["pnpm", "install"] }), command("command.b", { after: ["command.install"] }), command("command.c")], HOST, { start: docker });
-    expect(result.commands.map((verdict) => verdict.state)).toEqual(["failed", "skipped", "passed"]);
-    expect(result.commands[0]?.reason).toContain("memory limit");
-    expect(result.commands[1]?.reason).toBe("The command did not start, because command.install did not pass.");
+    expect(result.map((verdict) => verdict.state)).toEqual(["failed", "skipped", "passed"]);
+    expect(result[0]?.reason).toContain("memory limit");
+    expect(result[1]?.reason).toBe("The command did not start, because command.install did not pass.");
   });
 
-  it("skips each command after a failed step of the setup", async () => {
-    const docker = fakeDocker((argv) => (argv.includes("corepack") ? { ...PASS, code: 1, stderr: "no corepack" } : PASS));
-    const setup = [{ argv: ["corepack", "enable"], memoryMiB: 256, cpus: 1, limitSeconds: 60, network: false }];
-    const result = await runCommands([command("command.a")], HOST, { start: docker, setup });
-    expect(result.setup.map((verdict) => verdict.state)).toEqual(["failed"]);
-    expect(result.commands.map((verdict) => verdict.state)).toEqual(["skipped"]);
+  it("starts no command of the repository when the install of Corepack fails", async () => {
+    const docker = fakeDocker((argv) => (argv.includes("--global") ? { ...PASS, code: 1, stderr: "npm error 404" } : PASS));
+    const result = await runCommands(records(), HOST, { start: docker });
+    expect(result.map((verdict) => verdict.state)).toEqual(["failed", ...Array.from({ length: result.length - 1 }, () => "skipped")]);
     expect(docker.runs.length).toBe(1);
   });
 });
 
 describe("reportOfCommands", () => {
   it("gives one row for each command, with escaped cells", async () => {
-    const docker = fakeDocker((argv) => (argv.includes("b|c") ? { ...PASS, code: 1, stderr: "x | y" } : PASS));
+    const docker = fakeDocker((argv) => (argv.includes("b|c") ? { ...PASS, code: 1, stderr: "x | y ```` z" } : PASS));
     const result = await runCommands([command("command.a"), command("command.b", { argv: ["pnpm", "b|c"] })], HOST, { start: docker });
     const report = reportOfCommands(result);
     expect(report.split("\n")[0]).toBe("1 of 2 commands passed with the limits of their records.");
     expect(report).toContain("b\\|c");
-    expect(report).not.toMatch(/[^\\]\| y/);
+    const table = report.split("<details>")[0] ?? "";
+    expect(table).not.toMatch(/[^\\]\| y/);
+  });
+
+  it("gives the tail of each failure in a code block with a longer fence than the text", async () => {
+    const docker = fakeDocker((argv) => (argv.includes("b") ? { ...PASS, code: 1, stderr: "x ```` y" } : PASS));
+    const report = reportOfCommands(await runCommands([command("command.a"), command("command.b", { argv: ["pnpm", "b"] })], HOST, { start: docker }));
+    expect(report.match(/<details>/g)?.length).toBe(1);
+    expect(report).toContain("<summary>The output of command\\.b</summary>");
+    expect(report).toContain("`````text\nStandard error:\nx ```` y\n`````");
   });
 });
 
-describe("the agent page", () => {
-  const page = readFileSync(new URL("AGENTS.md", ROOT), "utf8");
+/** This function gives each `npm`, `corepack` and `pnpm` command in the code blocks and the code spans of a page. */
+function commandsOf(name: string): ReadonlySet<string> {
+  const page = readFileSync(new URL(name, ROOT), "utf8");
   const blocks = [...page.matchAll(/^```[a-z]*\n([\s\S]*?)^```/gm)].flatMap((match) => (match[1] ?? "").split("\n"));
   const spans = [...page.matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? "");
-  const commands = new Set([...blocks, ...spans].map((text) => text.trim()).filter((text) => /^pnpm [a-z]/.test(text)));
+  return new Set([...blocks, ...spans].map((text) => text.trim()).filter((text) => /^(npm|corepack|pnpm) [a-z-]/.test(text)));
+}
 
-  it("has a command record for each pnpm command of the page", () => {
-    const recorded = new Set(records().map((record) => record.argv.join(" ")));
+describe("the agent page", () => {
+  const commands = commandsOf("AGENTS.md");
+  const recorded = new Set(records().map((record) => record.argv.join(" ")));
+
+  it("has a command record for each npm, corepack and pnpm command of the page and of the README", () => {
     expect(commands.size).toBeGreaterThan(0);
     expect([...commands].filter((text) => !recorded.has(text))).toEqual([]);
+    expect([...commandsOf("README.md")].filter((text) => !recorded.has(text))).toEqual([]);
   });
 
   it("gives each command of a record", () => {

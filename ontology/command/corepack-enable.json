@@ -1,0 +1,21 @@
+{
+  "id": "command.corepack-enable",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command makes the pnpm of Corepack the pnpm of the computer. The version of pnpm is the version in package.json.",
+    "argv": [
+      "corepack",
+      "enable"
+    ],
+    "memoryMiB": 256,
+    "cpus": 1,
+    "limitSeconds": 60,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.corepack-install"
+    }
+  ]
+}

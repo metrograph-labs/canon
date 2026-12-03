@@ -42,5 +42,4 @@ export {
   type CommandRecord,
   type CommandVerdict,
   type RunOptions,
-  type SetupStep,
 } from "./commands.ts";
