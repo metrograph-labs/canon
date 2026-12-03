@@ -1,0 +1,26 @@
+{
+  "id": "finding.mark1russell7.algebra.statistics",
+  "kind": "finding",
+  "attrs": {
+    "claim": "holds-copy",
+    "result": "refuted",
+    "commit": "000371f1de333a0579a72593eb5e4a31df34cf96",
+    "summary": "mark1russell7/algebra has no code of statistics. Each package that uses a median imports it from @mark1russell7/rigor-statistics.",
+    "checks": [
+      "A git grep of the TypeScript and JavaScript files for the signatures of area.statistics finds no definition. Each match of median is a use or a comment.",
+      "A git grep for a function or a const with a name of a statistic finds no definition of a statistic. The one match, permutationsOf in packages/structures/src/permutations.ts, lists the values of a symmetric group.",
+      "A git grep for the import of @mark1russell7/rigor-statistics finds 11 imports, and each one imports median.",
+      "The package.json files of bigfloat-bench, evaluator-bench, expression-bench, expression-corpus, expression, interval and polynomial-bench have @mark1russell7/rigor-statistics as a dependency.",
+      "A git grep for the words of area.statistics, except median and interval, finds only the word mean, in an exact sum of amounts in packages/rational-bench/src/cases.ts and packages/rational/src/quantity.test.ts.",
+      "A git grep for numeric sorts, divisions by a length and Math.random finds no quantile, mean, variance or resample."
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T12:40:00Z",
+    "attribution": "A read of mark1russell7/algebra at 000371f1de333a0579a72593eb5e4a31df34cf96"
+  },
+  "edges": [
+    { "type": "about", "to": "repository.mark1russell7.algebra" },
+    { "type": "about", "to": "area.statistics" }
+  ]
+}
