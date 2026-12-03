@@ -1,0 +1,21 @@
+{
+  "id": "command.typecheck",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command examines the types of the source, the tests and the scripts of each package.",
+    "argv": [
+      "pnpm",
+      "typecheck"
+    ],
+    "memoryMiB": 2048,
+    "cpus": 2,
+    "limitSeconds": 600,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

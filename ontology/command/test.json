@@ -1,0 +1,21 @@
+{
+  "id": "command.test",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command starts the tests of each package.",
+    "argv": [
+      "pnpm",
+      "test"
+    ],
+    "memoryMiB": 2048,
+    "cpus": 2,
+    "limitSeconds": 900,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

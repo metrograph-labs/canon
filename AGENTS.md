@@ -15,17 +15,20 @@ A **target** is a gap in the map that one pull request can close. A query over t
 
 ## Start
 
-You need Node.js 22.18 or later, pnpm 12 and git.
+You need Node.js 22.18 or later, pnpm 12 and git. Node.js 25 and later do not include Corepack, so the first `npm` command installs it.
 
 ```sh
 git clone https://github.com/metrograph-labs/canon
 cd canon
+npm install --global corepack
 corepack enable
 pnpm install
 pnpm canon targets
 ```
 
 `pnpm canon targets` shows each target. The claimable targets come first, and the smaller targets come before the larger.
+
+Each `npm`, `corepack` and `pnpm` command of this page has a record of kind `command` in `ontology/command/`. The record gives the memory, the CPUs and the time limit of the smallest computer for the command. The workflow `Commands` starts each command in CI with these limits, and it fails when a command does not fit. Before you start a command on a small computer, read its record.
 
 If you have no write access to canon, make a fork in the folder `canon`. Then push your branch to the fork:
 
@@ -184,7 +187,7 @@ A gate with the field `no_read` gives no target. The read does not know if that 
 
 ### The result of a computation
 
-A computation for a problem gives a record of kind `result` in `ontology/result/`. The verify gate runs it again in CI.
+A computation for a problem gives a record of kind `result` in `ontology/result/`. The verify gate starts it again in CI.
 
 1. Merge the code of the computation in its home repository first. The record names that commit.
 2. Write the program so that it writes its answer to standard output, and nothing else.

@@ -1,0 +1,23 @@
+{
+  "id": "command.canon-targets-write",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command writes the target records again from the query over the records.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "targets",
+      "--write"
+    ],
+    "memoryMiB": 512,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

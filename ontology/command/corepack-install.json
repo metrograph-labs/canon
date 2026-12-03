@@ -1,0 +1,17 @@
+{
+  "id": "command.corepack-install",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command installs Corepack with npm. Node.js 25 and later do not include Corepack.",
+    "argv": [
+      "npm",
+      "install",
+      "--global",
+      "corepack"
+    ],
+    "memoryMiB": 1024,
+    "cpus": 1,
+    "limitSeconds": 300,
+    "network": true
+  }
+}

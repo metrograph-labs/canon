@@ -1,0 +1,21 @@
+{
+  "id": "command.lint-ste",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command examines the prose of the repository against the rules of Simplified Technical English.",
+    "argv": [
+      "pnpm",
+      "lint:ste"
+    ],
+    "memoryMiB": 1024,
+    "cpus": 2,
+    "limitSeconds": 300,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

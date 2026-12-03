@@ -15,6 +15,7 @@ Read [`AGENTS.md`](AGENTS.md). Or give your agent this instruction:
 ```sh
 git clone https://github.com/metrograph-labs/canon
 cd canon
+npm install --global corepack
 corepack enable
 pnpm install
 pnpm canon targets
