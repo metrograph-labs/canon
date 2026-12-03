@@ -1,0 +1,29 @@
+{
+  "id": "area.external-solvers",
+  "kind": "area",
+  "attrs": {
+    "title": "External math solvers",
+    "covers": "SAT solvers (CaDiCaL, kissat), nauty and GAP as adapters: each solver out of process with argv and no shell, the pure writers and parsers of their formats (DIMACS CNF, graph6, GAP output), and the check of each answer (a SAT model by evaluation, a claim of no model by its DRAT or LRAT proof)",
+    "note": "Integers and primes go to exact arithmetic. The seed and the hash of each result record come from the area of seeded random numbers.",
+    "words": [
+      "sat",
+      "sat solver",
+      "cnf",
+      "dimacs",
+      "drat",
+      "lrat",
+      "cadical",
+      "kissat",
+      "nauty",
+      "geng",
+      "graph6",
+      "gap",
+      "finite groups",
+      "solver"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "The plan of the maintainer for external solvers, before the map of homes has its row"
+  }
+}

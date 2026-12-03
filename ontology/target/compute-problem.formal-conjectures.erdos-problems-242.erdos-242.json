@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.erdos-problems-242.erdos-242",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Erdős-Straus: 4/n as three unit fractions",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes extend the finite check beyond the known bound (about 1e17) for the residue classes not covered by identities. The certificate: ledger of the uncovered residue classes with an explicit (x, y, z) for each n; each triple is checked with exact rationals, and each result has a certificate of the kind ledger.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.erdos-problems-242.erdos-242.",
+        "A test checks that the ledger names each range that is done, with no gap and no overlap.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Erdős-Straus: 4/n as three unit fractions is open, and a computation helps: extend the finite check beyond the known bound (about 1e17) for the residue classes not covered by identities. The certificate: ledger of the uncovered residue classes with an explicit (x, y, z) for each n; each triple is checked with exact rationals",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-242.erdos-242"
+    }
+  ]
+}

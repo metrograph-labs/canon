@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Grimm's conjecture",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes check every prime gap up to N with a bipartite matching. The certificate: ledger; each gap has a matching as its witness, and each result has a certificate of the kind ledger.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-grimm.grimm-conjecture.",
+        "A test checks that the ledger names each range that is done, with no gap and no overlap.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Grimm's conjecture is open, and a computation helps: check every prime gap up to N with a bipartite matching. The certificate: ledger; each gap has a matching as its witness",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture"
+    }
+  ]
+}

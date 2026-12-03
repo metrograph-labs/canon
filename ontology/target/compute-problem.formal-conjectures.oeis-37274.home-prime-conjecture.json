@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-37274.home-prime-conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Home primes: the home prime of 49",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes continue the trajectory of 49 (and 77, 80, ...) by factoring the next term. The certificate: witness: each factorization step is checked by multiplication and primality certificates, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-37274.home-prime-conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Home primes: the home prime of 49 is open, and a computation helps: continue the trajectory of 49 (and 77, 80, ...) by factoring the next term. The certificate: witness: each factorization step is checked by multiplication and primality certificates",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-37274.home-prime-conjecture"
+    }
+  ]
+}

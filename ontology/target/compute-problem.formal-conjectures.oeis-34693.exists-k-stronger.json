@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-34693.exists-k-stronger",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A small k that makes nk + 1 prime (OEIS A034693)",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes finite check to N. The certificate: ledger; each n has a witness k (a prime test re-checks it), and each result has a certificate of the kind ledger.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-34693.exists-k-stronger.",
+        "A test checks that the ledger names each range that is done, with no gap and no overlap.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A small k that makes nk + 1 prime (OEIS A034693) is open, and a computation helps: finite check to N. The certificate: ledger; each n has a witness k (a prime test re-checks it)",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-34693.exists-k-stronger"
+    }
+  ]
+}

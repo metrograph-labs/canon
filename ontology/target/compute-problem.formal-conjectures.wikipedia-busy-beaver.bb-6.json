@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The busy beaver number BB(6)",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5), and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-busy-beaver.bb-6.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The busy beaver number BB(6) is open, and a computation helps: enumerate 6-state Turing machines and decide halting for each. The certificate: decider certificates checked in Coq/Lean as for BB(5)",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-busy-beaver.bb-6"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "target.find-home.external-solvers",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-home",
+    "title": "Choose a home for External math solvers",
+    "home": "mark1russell7/template",
+    "area": "area.external-solvers",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The map of homes has a row for External math solvers, with its home repository and its packages.",
+      "checks": [
+        "The next import of the map gives the relation home-of to the area.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "External math solvers has no home. Only the maintainer chooses a home."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.external-solvers"
+    }
+  ]
+}

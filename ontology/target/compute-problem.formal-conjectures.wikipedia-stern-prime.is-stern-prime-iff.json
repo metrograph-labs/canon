@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-stern-prime.is-stern-prime-iff",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Stern primes",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search beyond 2e13. The certificate: witness: a prime p and a check of all a < sqrt(p/2) (cheap); ledger of ranges, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-stern-prime.is-stern-prime-iff.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Stern primes is open, and a computation helps: search beyond 2e13. The certificate: witness: a prime p and a check of all a < sqrt(p/2) (cheap); ledger of ranges",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-stern-prime.is-stern-prime-iff"
+    }
+  ]
+}

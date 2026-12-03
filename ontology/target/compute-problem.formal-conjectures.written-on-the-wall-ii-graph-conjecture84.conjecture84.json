@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture84.conjecture84",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Graph conjecture 84 of Written on the Wall II",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n), and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture84.conjecture84.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Graph conjecture 84 of Written on the Wall II is open, and a computation helps: exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n)",
+    "after": [
+      "target.find-home.external-solvers"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture84.conjecture84"
+    }
+  ]
+}

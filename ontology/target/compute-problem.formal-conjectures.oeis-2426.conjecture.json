@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-2426.conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Primes and the central trinomial coefficients (OEIS A002426)",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes finite check beyond 8e5: compute T(n) mod n^2 for composite n. The certificate: witness: a composite n with T(n) = 1 mod n^2; ledger of ranges, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-2426.conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Primes and the central trinomial coefficients (OEIS A002426) is open, and a computation helps: finite check beyond 8e5: compute T(n) mod n^2 for composite n. The certificate: witness: a composite n with T(n) = 1 mod n^2; ledger of ranges",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-2426.conjecture"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-3022.a-29",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The optimal Golomb ruler with 29 marks",
+    "home": "metrograph-labs/canon",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes exhaustive branch-and-bound search (OGR); the upper bound side only needs a ruler. The certificate: upper bound: a ruler (all differences distinct, trivial check); optimality: a ledger of search stubs with hashes, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-3022.a-29.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The optimal Golomb ruler with 29 marks is open, and a computation helps: exhaustive branch-and-bound search (OGR); the upper bound side only needs a ruler. The certificate: upper bound: a ruler (all differences distinct, trivial check); optimality: a ledger of search stubs with hashes"
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-3022.a-29"
+    }
+  ]
+}

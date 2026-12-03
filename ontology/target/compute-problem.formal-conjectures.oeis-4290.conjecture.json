@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-4290.conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The least multiple with digits 0 and 1 (OEIS A004290)",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-4290.conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The least multiple with digits 0 and 1 (OEIS A004290) is open, and a computation helps: finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-4290.conjecture"
+    }
+  ]
+}

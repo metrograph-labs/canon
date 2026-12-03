@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.oeis-37274.home-prime-conjecture",
+  "kind": "problem",
+  "attrs": {
+    "title": "Home primes: the home prime of 49",
+    "statement": "Iterating \"concatenate the prime factors\" from any n >= 2 reaches a prime (HP(49) is the smallest open case)",
+    "field": "number theory",
+    "status": "open",
+    "formal": "home_prime_conjecture",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/37274.lean",
+    "computation": "continue the trajectory of 49 (and 77, 80, ...) by factoring the next term. The certificate: witness: each factorization step is checked by multiplication and primality certificates",
+    "certificate": "witness",
+    "feasibility": "hard (the current composite of HP(49) has ~250+ digits)",
+    "msc": [
+      "11"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-primes"
+    }
+  ]
+}

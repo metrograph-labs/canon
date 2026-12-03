@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.other-equational-theories-677-255.finite-equation677-implies-equation255",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Equation 677 and Equation 255 in finite magmas",
+    "home": "metrograph-labs/canon",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.other-equational-theories-677-255.finite-equation677-implies-equation255.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Equation 677 and Equation 255 in finite magmas is open, and a computation helps: counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide",
+    "after": [
+      "target.find-home.external-solvers"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.other-equational-theories-677-255.finite-equation677-implies-equation255"
+    }
+  ]
+}
