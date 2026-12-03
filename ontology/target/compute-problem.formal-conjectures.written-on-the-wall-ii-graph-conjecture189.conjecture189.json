@@ -4,7 +4,7 @@
   "attrs": {
     "gap": "compute-problem",
     "title": "Compute Graph conjecture 189 of Written on the Wall II",
-    "home": "metrograph-labs/canon",
+    "home": "mark1russell7/client",
     "size": "S",
     "claimable": false,
     "acceptance": {
@@ -17,7 +17,7 @@
     },
     "why": "Graph conjecture 189 of Written on the Wall II is open, and a computation helps: exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n",
     "after": [
-      "target.find-home.external-solvers"
+      "target.first-package.external-solvers"
     ]
   },
   "envelope": {

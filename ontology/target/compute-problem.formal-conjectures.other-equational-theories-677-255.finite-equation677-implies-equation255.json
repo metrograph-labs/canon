@@ -4,7 +4,7 @@
   "attrs": {
     "gap": "compute-problem",
     "title": "Compute Equation 677 and Equation 255 in finite magmas",
-    "home": "metrograph-labs/canon",
+    "home": "mark1russell7/client",
     "size": "M",
     "claimable": false,
     "acceptance": {
@@ -17,7 +17,7 @@
     },
     "why": "Equation 677 and Equation 255 in finite magmas is open, and a computation helps: counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide",
     "after": [
-      "target.find-home.external-solvers"
+      "target.first-package.external-solvers"
     ]
   },
   "envelope": {

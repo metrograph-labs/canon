@@ -17,7 +17,7 @@
     },
     "why": "Graph conjecture 133 of Written on the Wall II is open, and a computation helps: exhaustive enumeration of connected graphs to n vertices (geng), then counterexample search on random/extremal families. The certificate: witness: graph6 string of a counterexample; ledger of (n, graph count, hash) for each completed order",
     "after": [
-      "target.find-home.external-solvers"
+      "target.first-package.external-solvers"
     ]
   },
   "envelope": {

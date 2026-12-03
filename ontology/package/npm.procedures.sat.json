@@ -1,0 +1,25 @@
+{
+  "id": "package.npm.procedures.sat",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/sat",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/sat",
+    "state": "planned"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.external-solvers"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

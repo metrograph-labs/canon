@@ -26,6 +26,13 @@
     },
     {
       "type": "home-of",
+      "to": "area.external-solvers",
+      "qualifiers": {
+        "state": "planned"
+      }
+    },
+    {
+      "type": "home-of",
       "to": "area.headless-browser",
       "qualifiers": {
         "state": "published"
