@@ -220,6 +220,7 @@ export const GAP_WORDS: Readonly<Record<Gap, string>> = {
   "make-repository": "Make the repository",
   "find-home": "Find a home",
   "compute-problem": "Compute a problem",
+  "test-gate": "Add a test gate",
 };
 
 /** The address of the issues of a target on GitHub: a search of the issues with the label target and the id. */

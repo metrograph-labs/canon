@@ -39,6 +39,7 @@ const GAPS = [
   "make-repository",
   "find-home",
   "compute-problem",
+  "test-gate",
 ] as const satisfies readonly Gap[];
 
 /** The options of the tools. */

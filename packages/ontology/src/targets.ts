@@ -1,9 +1,9 @@
 // The target query: each gap of the ontology that one pull request can close, made from the records by rules.
-import { numberOf, readArray, textOf } from "@mark1russell7/optional/read";
+import { arrayOf, booleanOf, numberOf, readArray, readText, recordOf, textOf } from "@mark1russell7/optional/read";
 import { countOf, listOf } from "@mark1russell7/text/english";
 import { edgesOf, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
-import type { Edge, EntityRecord, Ontology } from "./types.ts";
+import type { Edge, EntityRecord, GateName, Ontology } from "./types.ts";
 
 export type { EdgeRecord, EntityRecord } from "./types.ts";
 
@@ -29,7 +29,8 @@ export type Gap =
   | "first-release"
   | "make-repository"
   | "find-home"
-  | "compute-problem";
+  | "compute-problem"
+  | "test-gate";
 
 /** The repository of the ontology. A target that adds records to the ontology goes to it. */
 export const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
@@ -498,6 +499,93 @@ function computeProblem(graph: Graph): Draft[] {
   return drafts;
 }
 
+/** The gates that rule test-gate asks of each home repository. The read also gives the gate rigs, with no target. */
+export const NECESSARY_GATES: readonly NecessaryGate[] = ["mutation", "property", "speed"];
+
+/** A gate that rule test-gate asks of each home repository. */
+export type NecessaryGate = Exclude<GateName, "rigs">;
+
+/** The work to add each gate of `NECESSARY_GATES` to a repository `slug`. */
+function addWork(gate: NecessaryGate, slug: string): Pick<TargetAttrs, "title" | "size" | "claimable" | "acceptance"> {
+  const next = (gateName: string): string => `The next import of canon gives the ${gateName} gate of ${slug} with \`exists: true\`.`;
+  if (gate === "mutation") {
+    return {
+      title: `Add the mutation gate to ${slug}`,
+      size: "M",
+      claimable: true,
+      acceptance: {
+        text: `${slug} has a lane file of mutation tests and a workflow that calls \`reusable-mutation.yml\` of \`mark1russell7/template\`.`,
+        checks: [`The lane file names each package of ${slug}, and each package has a gate.`, "The workflow gives a score for each package, at or above its gate.", next("mutation")],
+      },
+    };
+  }
+  if (gate === "property") {
+    return {
+      title: `Add property tests to ${slug}`,
+      size: "S",
+      claimable: true,
+      acceptance: {
+        text: `A package of ${slug} has property tests with \`fast-check\` or \`@mark1russell7/rigor-testkit\`.`,
+        checks: ["A property test checks a law of the code of the home, and it fails when the law breaks.", "The tests of the repository pass in CI.", next("property")],
+      },
+    };
+  }
+  return {
+    title: `Add a speed gate to ${slug}`,
+    size: "M",
+    claimable: false,
+    acceptance: {
+      text: `A workflow of ${slug} starts a bench of \`@mark1russell7/rigor-bench\` on each pull request, and its verdict can fail the pull request.`,
+      checks: ["A package file names `@mark1russell7/rigor-bench` in its dependencies.", "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.", next("speed")],
+    },
+  };
+}
+
+/**
+ * Rule test-gate: each home repository that exists gives a target for each gate of `NECESSARY_GATES` that its read
+ * finds absent. It also gives a target for a gate with no necessary check. A gate with no read gives no target.
+ *
+ * - An absent mutation or property gate is claimable. A speed gate needs the maintainer, who chooses the timed cases.
+ * - A gate that is not a necessary check needs the maintainer, because only the maintainer changes the rules of a branch.
+ */
+function testGate(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "repository" || record.attrs["exists"] !== true || graph.out(id, "home-of").length === 0) continue;
+    const read = recordOf(record.attrs, "test_gates");
+    const branch = textOf(read, "branch") ?? "";
+    const slug = graph.slug(id);
+    for (const gate of NECESSARY_GATES) {
+      const fact = recordOf(recordOf(read, "gates"), gate);
+      const exists = booleanOf(fact, "exists");
+      const necessary = booleanOf(fact, "necessary");
+      const base = { subject: `${id}.${gate}`, about: [id], gap: "test-gate" as const, home: slug };
+      if (exists === false) {
+        const missing = arrayOf(fact, "missing", readText) ?? [];
+        drafts.push({ ...base, ...addWork(gate, slug), why: `The read of ${slug} on the branch ${branch} does not find ${listOf(missing.length > 0 ? missing : [`the ${gate} gate`])}.` });
+      } else if (exists === true && necessary === false) {
+        const checks = (arrayOf(fact, "checks", readText) ?? []).map((check) => `\`${check}\``);
+        drafts.push({
+          ...base,
+          title: `Make the ${gate} gate a necessary check of ${slug}`,
+          size: gate === "mutation" ? "S" : "XS",
+          claimable: false,
+          acceptance: {
+            text: `The rules of the branch ${branch} of ${slug} name a check of the ${gate} gate as a necessary check.`,
+            checks: [
+              ...(gate === "mutation" ? ["A workflow on each pull request calls `reusable-mutation.yml` with the input `changed`, so its check starts on each pull request."] : []),
+              checks.length > 0 ? `\`gh api repos/${slug}/rules/branches/${branch}\` names the check ${listOf(checks, { conjunction: "or" })}.` : `\`gh api repos/${slug}/rules/branches/${branch}\` names a check of a job of the ${gate} gate.`,
+              `The next import of canon gives the ${gate} gate of ${slug} with \`necessary: true\`.`,
+            ],
+          },
+          why: `${slug} has the ${gate} gate, but the rules of the branch ${branch} name no check of it as necessary. Only the maintainer changes the rules of a branch.`,
+        });
+      }
+    }
+  }
+  return drafts;
+}
+
 /** This function gives the order of two targets: the claimable targets first, then the smaller, then by id. */
 export function compareTargets(a: TargetRecord, b: TargetRecord): number {
   if (a.attrs.claimable !== b.attrs.claimable) return a.attrs.claimable ? -1 : 1;
@@ -512,7 +600,16 @@ export function compareTargets(a: TargetRecord, b: TargetRecord): number {
  */
 export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
   const graph = new Graph(ontology);
-  const drafts = [...buildFunction(graph), ...moveCopy(graph), ...findCopy(graph), ...firstRelease(graph), ...firstPackageAndRepository(graph), ...findHome(graph), ...computeProblem(graph)];
+  const drafts = [
+    ...buildFunction(graph),
+    ...moveCopy(graph),
+    ...findCopy(graph),
+    ...firstRelease(graph),
+    ...firstPackageAndRepository(graph),
+    ...findHome(graph),
+    ...computeProblem(graph),
+    ...testGate(graph),
+  ];
   return drafts
     .map(({ subject, about = [subject], after, ...attrs }): TargetRecord => ({
       id: targetId(attrs.gap, subject),

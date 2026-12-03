@@ -18,6 +18,7 @@ type AtlasImport: build/index.d.mts#AtlasImport
 type AtlasRead: build/index.d.mts#AtlasRead
 type AtlasRepository: build/index.d.mts#AtlasRepository
 type AtlasRow: build/index.d.mts#AtlasRow
+BENCH_PACKAGE: build/index.d.mts#BENCH_PACKAGE
 BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
 type BoardAction: build/index.d.mts#BoardAction
 type BoardInput: build/index.d.mts#BoardInput
@@ -38,9 +39,13 @@ type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
 type FacetDef: build/targets.chunk.d.mts#FacetDef
+GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
 type Gap: build/targets.chunk.d.mts#Gap
+type GateFact: build/targets.chunk.d.mts#GateFact
+type GateName: build/targets.chunk.d.mts#GateName
+type GateRepository: build/index.d.mts#GateRepository
 type Grammar: build/targets.chunk.d.mts#Grammar
 HOSTS_AT_ONCE: build/index.d.mts#HOSTS_AT_ONCE
 type HomeFacts: build/index.d.mts#HomeFacts
@@ -55,17 +60,24 @@ type KindDef: build/targets.chunk.d.mts#KindDef
 type KindMode: build/targets.chunk.d.mts#KindMode
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
+MUTATION_LANE: build/index.d.mts#MUTATION_LANE
+NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
+type NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
+type NoRead: build/index.d.mts#NoRead
 type NpmFact: build/index.d.mts#NpmFact
 ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
+PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
 type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
+RIGS_FILE: build/index.d.mts#RIGS_FILE
+RULES_PAGE: build/index.d.mts#RULES_PAGE
 type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
 type ResultClaim: build/index.d.mts#ResultClaim
 SIZES: build/targets.chunk.d.mts#SIZES
@@ -73,6 +85,8 @@ type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
+type TestGates: build/targets.chunk.d.mts#TestGates
+type Tree: build/index.d.mts#Tree
 USAGE: build/index.d.mts#USAGE
 USER_AGENT: build/index.d.mts#USER_AGENT
 type UrlAnswers: build/index.d.mts#UrlAnswers
@@ -81,6 +95,7 @@ type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
 applyBoard: build/index.d.mts#applyBoard
 applyPlan: build/index.d.mts#applyPlan
+checkMatches: build/index.d.mts#checkMatches
 checkOntology: build/index.d.mts#checkOntology
 claimCommandOf: build/index.d.mts#claimCommandOf
 claimEnd: build/index.d.mts#claimEnd
@@ -91,7 +106,11 @@ compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
+fileUrl: build/index.d.mts#fileUrl
+filesToRead: build/index.d.mts#filesToRead
 findRoot: build/index.d.mts#findRoot
+gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
+gatesOf: build/index.d.mts#gatesOf
 githubIssueApi: build/index.d.mts#githubIssueApi
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 idPart: build/index.d.mts#idPart
@@ -99,12 +118,15 @@ isEmptyPlan: build/index.d.mts#isEmptyPlan
 isExpired: build/index.d.mts#isExpired
 isKindIn: build/index.d.mts#isKindIn
 isLive: build/index.d.mts#isLive
+isPackagePath: build/index.d.mts#isPackagePath
+isWorkflowPath: build/index.d.mts#isWorkflowPath
 issueOfItem: build/index.d.mts#issueOfItem
 issueText: build/index.d.mts#issueText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
 lineageOf: build/index.d.mts#lineageOf
 makeId: build/index.d.mts#makeId
+necessaryChecksOf: build/index.d.mts#necessaryChecksOf
 npmFactOf: build/index.d.mts#npmFactOf
 npmLatestUrl: build/index.d.mts#npmLatestUrl
 npmPackageId: build/index.d.mts#npmPackageId
@@ -117,6 +139,7 @@ publicText: build/index.d.mts#publicText
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
 readOntology: build/index.d.mts#readOntology
+readTestGates: build/index.d.mts#readTestGates
 recordText: build/index.d.mts#recordText
 recordsFromAtlas: build/index.d.mts#recordsFromAtlas
 recordsFromHomes: build/index.d.mts#recordsFromHomes
@@ -125,10 +148,14 @@ repositoriesOfPages: build/index.d.mts#repositoriesOfPages
 repositoryId: build/index.d.mts#repositoryId
 repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 resultClaimsOf: build/index.d.mts#resultClaimsOf
+rulesUrl: build/index.d.mts#rulesUrl
 runCli: build/index.d.mts#runCli
 targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetsOf: build/targets.chunk.d.mts#targetsOf
+treeOf: build/index.d.mts#treeOf
+treeUrl: build/index.d.mts#treeUrl
+withTestGates: build/index.d.mts#withTestGates
 
 ## ./targets (build/targets.d.mts): names
 
@@ -137,6 +164,8 @@ type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 Gap: build/targets.chunk.d.mts#Gap
 MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
+NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
+NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 SIZES: build/targets.chunk.d.mts#SIZES
@@ -208,6 +237,9 @@ interface AtlasRow {
   readonly area: string;
   readonly copies: readonly AtlasCopy[];
 }
+
+### build/index.d.mts#BENCH_PACKAGE
+export declare const BENCH_PACKAGE = "@mark1russell7/rigor-bench";
 
 ### build/index.d.mts#BOARD_LIMIT
 export declare const BOARD_LIMIT = 20;
@@ -318,11 +350,21 @@ interface CloneMember {
   readonly name: string;
 }
 
+### build/index.d.mts#GATE_NAMES
+export declare const GATE_NAMES: readonly GateName[];
+
 ### build/index.d.mts#GITHUB_SOURCE_ID
 export declare const GITHUB_SOURCE_ID = "source.github-repositories";
 
 ### build/index.d.mts#GRAMMAR_FILE
 export declare const GRAMMAR_FILE = "schema/grammar.json";
+
+### build/index.d.mts#GateRepository
+interface GateRepository {
+  readonly owner: string;
+  readonly name: string;
+  readonly branch: string;
+}
 
 ### build/index.d.mts#HOSTS_AT_ONCE
 export declare const HOSTS_AT_ONCE = 4;
@@ -381,6 +423,14 @@ interface IssueText {
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
+### build/index.d.mts#MUTATION_LANE
+export declare const MUTATION_LANE = "mutation.json";
+
+### build/index.d.mts#NoRead
+interface NoRead {
+  readonly no_read: string;
+}
+
 ### build/index.d.mts#NpmFact
 interface NpmFact {
   readonly published: boolean;
@@ -396,6 +446,9 @@ export declare class OntologyReadError extends Error {
   constructor(path: string, message: string);
 }
 
+### build/index.d.mts#PROPERTY_PACKAGES
+export declare const PROPERTY_PACKAGES: readonly string[];
+
 ### build/index.d.mts#PoliteFetchOptions
 interface PoliteFetchOptions {
   readonly githubToken?: string | undefined;
@@ -410,6 +463,7 @@ interface PublicRepository {
   readonly description?: string | undefined;
   readonly fork?: boolean | undefined;
   readonly archived?: boolean | undefined;
+  readonly defaultBranch?: string | undefined;
 }
 
 ### build/index.d.mts#RECORD_SCHEMA_FILE
@@ -417,6 +471,12 @@ export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
 
 ### build/index.d.mts#REPOSITORY_PAGES
 export declare const REPOSITORY_PAGES = 5;
+
+### build/index.d.mts#RIGS_FILE
+export declare const RIGS_FILE = "docs/rigs.json";
+
+### build/index.d.mts#RULES_PAGE
+export declare const RULES_PAGE = 100;
 
 ### build/index.d.mts#ResultClaim
 interface ResultClaim {
@@ -430,6 +490,11 @@ interface ResultClaim {
 
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
+
+### build/index.d.mts#Tree
+interface Tree {
+  readonly files: ReadonlyMap<string, string>;
+}
 
 ### build/index.d.mts#USAGE
 export declare const USAGE: string;
@@ -459,6 +524,9 @@ export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[
 ### build/index.d.mts#applyPlan
 export declare function applyPlan(root: string, plan: WritePlan): void;
 
+### build/index.d.mts#checkMatches
+export declare function checkMatches(pattern: string, name: string): boolean;
+
 ### build/index.d.mts#checkOntology
 export declare function checkOntology(ontology: Ontology): readonly Problem[];
 
@@ -486,8 +554,22 @@ export declare function decideClaim(input: ClaimInput): ClaimDecision;
 ### build/index.d.mts#edgesOf
 export declare function edgesOf(ontology: Ontology): readonly Edge[];
 
+### build/index.d.mts#fileUrl
+export declare function fileUrl(repository: GateRepository, path: string): string;
+
+### build/index.d.mts#filesToRead
+export declare function filesToRead(tree: Tree): readonly string[];
+
 ### build/index.d.mts#findRoot
 export declare function findRoot(from: string): string | undefined;
+
+### build/index.d.mts#gateRepositoriesOf
+export declare function gateRepositoriesOf(records: readonly EntityRecord[], repositories: readonly PublicRepository[]): readonly GateRepository[];
+
+### build/index.d.mts#gatesOf
+export declare function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | undefined>, rules: {
+  readonly checks: readonly string[];
+} | NoRead): Readonly<Record<GateName, GateFact>>;
 
 ### build/index.d.mts#githubIssueApi
 export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
@@ -512,6 +594,12 @@ export declare function isLive(item: {
   readonly envelope?: Envelope | undefined;
 }): boolean;
 
+### build/index.d.mts#isPackagePath
+export declare function isPackagePath(path: string): boolean;
+
+### build/index.d.mts#isWorkflowPath
+export declare function isWorkflowPath(path: string): boolean;
+
 ### build/index.d.mts#issueOfItem
 export declare function issueOfItem(item: unknown): BoardIssue | undefined;
 
@@ -529,6 +617,11 @@ export declare function lineageOf(grammar: Grammar, name: string): readonly stri
 
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### build/index.d.mts#necessaryChecksOf
+export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
+  readonly checks: readonly string[];
+} | NoRead;
 
 ### build/index.d.mts#npmFactOf
 export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;
@@ -566,6 +659,9 @@ export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch):
 ### build/index.d.mts#readOntology
 export declare function readOntology(root: string): Ontology;
 
+### build/index.d.mts#readTestGates
+export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
+
 ### build/index.d.mts#recordText
 export declare function recordText(record: EntityRecord): string;
 
@@ -590,11 +686,23 @@ export declare function repositoryPageUrls(): readonly string[];
 ### build/index.d.mts#resultClaimsOf
 export declare function resultClaimsOf(ontology: Ontology): readonly ResultClaim[];
 
+### build/index.d.mts#rulesUrl
+export declare function rulesUrl(repository: GateRepository): string;
+
 ### build/index.d.mts#runCli
 export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
 
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
+
+### build/index.d.mts#treeOf
+export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
+
+### build/index.d.mts#treeUrl
+export declare function treeUrl(repository: GateRepository): string;
+
+### build/index.d.mts#withTestGates
+export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
 
 ### build/targets.chunk.d.mts#Acceptance
 interface Acceptance {
@@ -651,7 +759,20 @@ interface FacetDef {
 }
 
 ### build/targets.chunk.d.mts#Gap
-type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem" | "test-gate";
+
+### build/targets.chunk.d.mts#GateFact
+interface GateFact {
+  readonly exists?: boolean;
+  readonly necessary?: boolean;
+  readonly files?: readonly string[];
+  readonly checks?: readonly string[];
+  readonly missing?: readonly string[];
+  readonly no_read?: string;
+}
+
+### build/targets.chunk.d.mts#GateName
+type GateName = "mutation" | "property" | "speed" | "rigs";
 
 ### build/targets.chunk.d.mts#Grammar
 interface Grammar {
@@ -688,6 +809,12 @@ interface LoadedRecord {
 
 ### build/targets.chunk.d.mts#MAP_PACKAGE
 declare const MAP_PACKAGE = "@mark1russell7/conventions";
+
+### build/targets.chunk.d.mts#NECESSARY_GATES
+declare const NECESSARY_GATES: readonly NecessaryGate[];
+
+### build/targets.chunk.d.mts#NecessaryGate
+type NecessaryGate = Exclude<GateName, "rigs">;
 
 ### build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
@@ -745,6 +872,14 @@ type TargetAttrs = {
 interface TargetRecord extends EntityRecord {
   readonly kind: "target";
   readonly attrs: TargetAttrs;
+}
+
+### build/targets.chunk.d.mts#TestGates
+interface TestGates {
+  readonly read_at: string;
+  readonly branch: string;
+  readonly necessary_checks?: readonly string[];
+  readonly gates: Readonly<Record<GateName, GateFact>>;
 }
 
 ### build/targets.chunk.d.mts#compareTargets
