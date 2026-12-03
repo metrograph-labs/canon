@@ -6,7 +6,7 @@ import type { Printer } from "@mark1russell7/text/print";
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { readHomeFacts } from "./facts.ts";
-import { MAP_SOURCE_ID, recordsFromHomes } from "./homes.ts";
+import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { targetsOf } from "./targets.ts";
@@ -38,15 +38,16 @@ export function findRoot(from: string): string | undefined {
   return grammar === null ? undefined : dirname(dirname(grammar));
 }
 
-/** This function tells if a record comes from the map of homes. */
-function fromMap(record: EntityRecord): boolean {
-  return record.id === MAP_SOURCE_ID || (record.envelope?.source_ids ?? []).includes(MAP_SOURCE_ID);
+/** This function tells if a record comes from a source of the import: the map of homes or the lists of GitHub. */
+function fromImport(record: EntityRecord): boolean {
+  return IMPORT_SOURCE_IDS.includes(record.id) || (record.envelope?.source_ids ?? []).some((id) => IMPORT_SOURCE_IDS.includes(id));
 }
 
 /** This function writes the changes of a plan as lines. */
 function showPlan(printer: Printer, plan: WritePlan): void {
   for (const path of plan.write.keys()) printer.line(`write ${path}`);
   for (const path of plan.remove) printer.line(`remove ${path}`);
+  for (const path of plan.keep) printer.warn(`A person wrote ${path}, so the program keeps it.`);
 }
 
 /** This function writes the problems of the check. It gives the exit code: 0 with no problem, else 1. */
@@ -92,7 +93,7 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
 /** This function runs the command `import`. It gives the exit code. */
 function importHomes(printer: Printer, root: string, ontology: Ontology): number {
   const result = recordsFromHomes(HOMES, readHomeFacts(HOMES));
-  const plan = planWrite(root, result.records, ontology.records, fromMap);
+  const plan = planWrite(root, result.records, ontology.records, fromImport);
   applyPlan(root, plan);
   showPlan(printer, plan);
   for (const text of result.skipped) printer.warn(text);

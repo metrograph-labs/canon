@@ -125,6 +125,11 @@
           "exists": {
             "type": "boolean",
             "description": "False for a planned repository that nobody has made yet."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The purpose of the repository, as its owner wrote it on GitHub."
           }
         }
       }

@@ -15,17 +15,25 @@ export interface WritePlan {
   readonly write: ReadonlyMap<string, string>;
   /** The files to remove: each file that a program made before, with no record in the new set. */
   readonly remove: readonly string[];
+  /** The files that the plan does not write, because a person wrote their record. The program does not own them. */
+  readonly keep: readonly string[];
 }
 
 /**
  * This function plans the changes that make the files agree with the records `records`. The program that made the
  * records owns each existing record for which `owns` is true. A file of such a record with no new record is removed.
- * The plan writes only the files whose text changes.
+ * The plan writes only the files whose text changes. It never writes over a record that the program does not own.
  */
 export function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan {
   const write = new Map<string, string>();
+  const others = new Set(existing.filter(({ record }) => !owns(record)).map(({ path }) => path));
+  const keep: string[] = [];
   for (const record of records) {
     const path = pathOfId(record.id);
+    if (others.has(path)) {
+      keep.push(path);
+      continue;
+    }
     const text = recordText(record);
     let old: string | undefined;
     try {
@@ -37,7 +45,7 @@ export function planWrite(root: string, records: readonly EntityRecord[], existi
   }
   const kept = new Set(records.map((record) => pathOfId(record.id)));
   const remove = existing.filter(({ path, record }) => owns(record) && !kept.has(path)).map(({ path }) => path);
-  return { write, remove };
+  return { write, remove, keep };
 }
 
 /** This function tells if a plan changes no file. */
