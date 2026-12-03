@@ -1,0 +1,579 @@
+{
+  "$comment": "The grammar of the canon ontology: each kind of record and each kind of relation. The shapes follow an ontology engine with kinds, relation kinds, facets and an envelope of lineage, so the engine can load this data with no loss. The attributes of a kind and the qualifiers of a relation are JSON Schema 2020-12.",
+  "version": "0.1.0",
+  "idPattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+  "namePattern": "^[a-z0-9][a-z0-9-]*$",
+  "facets": [],
+  "kinds": [
+    {
+      "name": "source",
+      "parent": null,
+      "mode": "information",
+      "description": "A source of records: a data set, a map or a list that other records come from. The envelope of a record names its sources in source_ids.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "version": {
+            "type": "string",
+            "description": "The version of the source that the records come from."
+          },
+          "license": {
+            "type": "string",
+            "description": "The SPDX license of the source."
+          }
+        }
+      }
+    },
+    {
+      "name": "area",
+      "parent": null,
+      "mode": "abstract",
+      "description": "A field of code or knowledge, for example statistics or rectangle packing. Each area has one home: the repository whose packages hold its canonical code.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "covers"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The area in a few plain words."
+          },
+          "covers": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The code that belongs in the home of the area."
+          },
+          "note": {
+            "type": "string",
+            "description": "The code that goes to another home, or a known split."
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "More words that find the area in a search."
+          },
+          "signatures": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Regular expressions of whole function names that only the home has. A new function with such a name in another repository is a copy."
+          },
+          "modules": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The modules that only the home imports at run time, for example node:sqlite."
+          }
+        }
+      }
+    },
+    {
+      "name": "repository",
+      "parent": null,
+      "mode": "information",
+      "description": "A public source repository. A repository can be the home of areas, and it can hold copies of code that moves to another home.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "owner",
+          "name",
+          "url",
+          "exists"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The account that holds the repository."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "exists": {
+            "type": "boolean",
+            "description": "False for a planned repository that nobody has made yet."
+          }
+        }
+      }
+    },
+    {
+      "name": "package",
+      "parent": null,
+      "mode": "information",
+      "description": "A package of a registry, for example an npm package. A package is part of one repository and covers one or more areas.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "registry",
+          "purl",
+          "state"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exact name in the registry."
+          },
+          "registry": {
+            "enum": [
+              "npm"
+            ]
+          },
+          "purl": {
+            "type": "string",
+            "pattern": "^pkg:[a-z]+/",
+            "description": "The package URL of the package."
+          },
+          "state": {
+            "enum": [
+              "published",
+              "unpublished",
+              "planned"
+            ],
+            "description": "published: in the registry. unpublished: code in the repository, not in the registry. planned: a name with no code yet."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "size": {
+            "$ref": "#/$defs/size",
+            "description": "The size of the work to move the package to the home of its area, when the package is a copy."
+          },
+          "acceptance": {
+            "$ref": "#/$defs/acceptance",
+            "description": "What is true when the copy is gone, and the tests that hold it."
+          }
+        }
+      }
+    },
+    {
+      "name": "function",
+      "parent": null,
+      "mode": "information",
+      "description": "A function of a package: one that exists, or one that is planned. A planned function has an acceptance test and a size, so the target query can give it as a target.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "summary",
+          "state"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The exported name, or the proposed name of a planned function."
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "exists",
+              "planned"
+            ]
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The import path, for example @mark1russell7/text/base64."
+          },
+          "size": {
+            "$ref": "#/$defs/size",
+            "description": "The size of the work: to build a planned function, or to move a copy to its home."
+          },
+          "acceptance": {
+            "$ref": "#/$defs/acceptance",
+            "description": "What is true when the work is done, and the tests that hold it."
+          }
+        },
+        "if": {
+          "properties": {
+            "state": {
+              "const": "planned"
+            }
+          },
+          "required": [
+            "state"
+          ]
+        },
+        "then": {
+          "properties": {
+            "size": true,
+            "acceptance": true
+          },
+          "required": [
+            "size",
+            "acceptance"
+          ]
+        }
+      }
+    },
+    {
+      "name": "problem",
+      "parent": null,
+      "mode": "abstract",
+      "description": "An open or solved problem: a statement that a proof or a computation can settle.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "statement",
+          "status"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field": {
+            "type": "string",
+            "description": "The field of the problem, for example number theory."
+          },
+          "status": {
+            "enum": [
+              "open",
+              "solved",
+              "disproved"
+            ]
+          },
+          "formal": {
+            "type": "string",
+            "description": "The name of a formal statement of the problem, for example a Lean theorem name."
+          },
+          "reference": {
+            "type": "string",
+            "format": "uri",
+            "description": "The page of the problem at its source."
+          },
+          "computation": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The computation that helps to settle the problem, in plain words."
+          },
+          "certificate": {
+            "enum": [
+              "witness",
+              "ledger"
+            ],
+            "description": "What a result of the computation gives: a witness that a check confirms, or a ledger of the ranges that are done."
+          },
+          "feasibility": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How far a computation can go, in plain words."
+          },
+          "msc": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{2}([A-Z-]([0-9]{2}|xx))?$"
+            },
+            "description": "The codes of the Mathematics Subject Classification."
+          },
+          "size": {
+            "$ref": "#/$defs/size",
+            "description": "The size of the work of the first computation."
+          },
+          "acceptance": {
+            "$ref": "#/$defs/acceptance",
+            "description": "What is true when the first computation is done, and the tests that hold it."
+          }
+        }
+      }
+    },
+    {
+      "name": "target",
+      "parent": null,
+      "mode": "information",
+      "description": "A gap of the ontology that a contributor can close with one pull request. The target query makes each target from the other records: nobody writes a target by hand.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "gap",
+          "home",
+          "size",
+          "claimable",
+          "acceptance"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gap": {
+            "enum": [
+              "build-function",
+              "move-copy",
+              "find-copy",
+              "first-package",
+              "first-release",
+              "make-repository",
+              "find-home",
+              "compute-problem"
+            ],
+            "description": "The kind of gap. The target query has one rule for each kind."
+          },
+          "home": {
+            "type": "string",
+            "pattern": "^[^/\\s]+/[^/\\s]+$",
+            "description": "The repository, as owner/name, that gets the pull request."
+          },
+          "area": {
+            "type": "string",
+            "description": "The id of the area of the target."
+          },
+          "size": {
+            "$ref": "#/$defs/size"
+          },
+          "claimable": {
+            "type": "boolean",
+            "description": "False when only the maintainer can close the gap, for example a first release to npm."
+          },
+          "acceptance": {
+            "$ref": "#/$defs/acceptance"
+          },
+          "why": {
+            "type": "string",
+            "description": "The fact of the ontology that makes the gap."
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+            },
+            "description": "The targets that come first. A target with such targets is not claimable until they close."
+          }
+        }
+      }
+    }
+  ],
+  "relations": [
+    {
+      "name": "home-of",
+      "description": "The repository is the one home of the area. The key to makes one home for each area.",
+      "from": [
+        "repository"
+      ],
+      "to": [
+        "area"
+      ],
+      "qualifiers": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "enum": [
+              "published",
+              "unpublished",
+              "planned",
+              "none"
+            ],
+            "description": "published: the packages of the home are in the registry. unpublished: the code is in the repository only. planned: the home has no package yet. none: the home has no package."
+          }
+        }
+      },
+      "key": [
+        "to"
+      ]
+    },
+    {
+      "name": "holds-copy",
+      "description": "The record holds code of the area outside the home of the area. The code moves to the home, and then the copy goes.",
+      "from": [
+        "repository",
+        "package",
+        "function"
+      ],
+      "to": [
+        "area"
+      ]
+    },
+    {
+      "name": "part-of",
+      "description": "The package is in the repository, or the function is in the package. The key from puts each record in one place.",
+      "from": [
+        "package",
+        "function"
+      ],
+      "to": [
+        "repository",
+        "package"
+      ],
+      "key": [
+        "from"
+      ]
+    },
+    {
+      "name": "covers",
+      "description": "The package or the function is code of the home of the area.",
+      "from": [
+        "package",
+        "function"
+      ],
+      "to": [
+        "area"
+      ]
+    },
+    {
+      "name": "depends-on",
+      "description": "The record needs the other record first: a package needs a package, a copy waits on the function of its home, or an area uses the home of another area.",
+      "from": [
+        "package",
+        "function",
+        "area"
+      ],
+      "to": [
+        "package",
+        "function",
+        "area"
+      ],
+      "transitive": true
+    },
+    {
+      "name": "planned-in",
+      "description": "The planned function goes into this package or repository.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "package",
+        "repository"
+      ]
+    },
+    {
+      "name": "clone-of",
+      "description": "The function is a copy of the canonical function in the home. The copy moves to the home, and then the copy goes.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "function"
+      ]
+    },
+    {
+      "name": "solves",
+      "description": "The function computes a result that settles the problem, or a part of it.",
+      "from": [
+        "function"
+      ],
+      "to": [
+        "problem"
+      ]
+    },
+    {
+      "name": "about",
+      "description": "The target closes a gap of this record.",
+      "from": [
+        "target"
+      ],
+      "to": [
+        "area",
+        "repository",
+        "package",
+        "function",
+        "problem"
+      ]
+    },
+    {
+      "name": "needs",
+      "description": "A computation for the problem needs the code of this area or this function.",
+      "from": [
+        "problem"
+      ],
+      "to": [
+        "area",
+        "function"
+      ]
+    }
+  ],
+  "$defs": {
+    "size": {
+      "enum": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "description": "XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more."
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "checks"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is true when the gap is closed."
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The tests that hold the result. Each check is one automatic test of the home."
+        }
+      }
+    }
+  }
+}

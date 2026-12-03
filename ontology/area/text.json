@@ -1,0 +1,34 @@
+{
+  "id": "area.text",
+  "kind": "area",
+  "attrs": {
+    "title": "Text measurement and line breaking",
+    "covers": "Unicode segmentation, text widths from font tables, line breaking, incremental relayout after edits",
+    "note": "Plain string helpers (escaping, case, padding, templates, English word forms) go to the area plain-text (mark1russell7/text).",
+    "words": [
+      "string",
+      "unicode",
+      "grapheme",
+      "font",
+      "width",
+      "measure text",
+      "line break",
+      "wrap",
+      "hyphen"
+    ],
+    "signatures": [
+      "graphemes",
+      "segmentGraphemes",
+      "wrapText",
+      "breakLines",
+      "measureText",
+      "textWidth",
+      "stringWidth"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

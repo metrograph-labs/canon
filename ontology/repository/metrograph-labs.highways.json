@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.highways",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "highways",
+    "url": "https://github.com/metrograph-labs/highways",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.edge-routing",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

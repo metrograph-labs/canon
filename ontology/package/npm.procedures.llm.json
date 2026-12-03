@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.llm",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/llm",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/llm",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/llm"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.language-models"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

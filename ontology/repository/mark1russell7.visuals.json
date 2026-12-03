@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.visuals",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "visuals",
+    "url": "https://github.com/mark1russell7/visuals",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.3d-stages",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

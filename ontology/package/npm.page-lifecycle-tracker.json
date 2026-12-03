@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.page-lifecycle-tracker",
+  "kind": "package",
+  "attrs": {
+    "name": "page-lifecycle-tracker",
+    "registry": "npm",
+    "purl": "pkg:npm/page-lifecycle-tracker",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/page-lifecycle-tracker"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.browser-monitoring"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.page-lifecycle-tracker"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "area.strategy-space",
+  "kind": "area",
+  "attrs": {
+    "title": "Strategy spaces and grammars",
+    "covers": "a strategy space as data (stages, options, typed params, constraints), config checks and config ids, counts, grids and seeded samples of a space, the operator format strategy-operators/1, combinators as terms (portfolio, sequence, fallback, product), the distinctness gate",
+    "note": "The strategy catalog stays in layout-contract. Engines, records and probes stay in the contract and the engines.",
+    "words": [
+      "strategy grammar",
+      "strategy combinator",
+      "operator format",
+      "config id",
+      "space enumeration",
+      "distinctness gate",
+      "racing",
+      "seeded config sample"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

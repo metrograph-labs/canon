@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.fs",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/fs",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/fs",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/fs"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.system-io"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

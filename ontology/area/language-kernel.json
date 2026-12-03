@@ -1,0 +1,22 @@
+{
+  "id": "area.language-kernel",
+  "kind": "area",
+  "attrs": {
+    "title": "Declarative languages",
+    "covers": "documents in envelopes, evaluators found by a ladder, parsers, incremental schedulers",
+    "words": [
+      "parser",
+      "evaluator",
+      "dsl",
+      "language",
+      "ast",
+      "scheduler",
+      "incremental"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

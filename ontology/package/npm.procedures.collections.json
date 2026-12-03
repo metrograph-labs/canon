@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.collections",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/collections",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/collections",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/collections"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.data-structures"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

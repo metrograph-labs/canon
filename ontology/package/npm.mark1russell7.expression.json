@@ -1,0 +1,25 @@
+{
+  "id": "package.npm.mark1russell7.expression",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/expression",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/expression",
+    "state": "unpublished"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.algebra"
+    }
+  ]
+}

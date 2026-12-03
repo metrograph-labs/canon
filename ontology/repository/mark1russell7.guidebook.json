@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.guidebook",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "guidebook",
+    "url": "https://github.com/mark1russell7/guidebook",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.guidebook",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

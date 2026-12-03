@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.rigor-bench",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/rigor-bench",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/rigor-bench",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/rigor-bench"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.bench"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.rigor"
+    }
+  ]
+}

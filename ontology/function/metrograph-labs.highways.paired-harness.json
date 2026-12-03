@@ -1,0 +1,33 @@
+{
+  "id": "function.metrograph-labs.highways.paired-harness",
+  "kind": "function",
+  "attrs": {
+    "name": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts",
+    "summary": "A local bench harness of 468 lines with its own child processes and quantiles. time-gate.ts and pair-confirm.ts use it. The open pull request 268 also changes the file.",
+    "state": "exists",
+    "size": "M",
+    "acceptance": {
+      "text": "paired.ts is a thin adapter over the harness of @mark1russell7/rigor-bench.",
+      "checks": [
+        "paired.ts uses timeArmRounds, freshArms, armTimes and armOrder of @mark1russell7/rigor-bench.",
+        "The fields of the paired-time/1 record do not change: a test reads an existing record of scripts/data.",
+        "The arm order for 2, 3 and 4 arms over 6 rounds equals the order of rigor-bench.",
+        "An A/A run of the Sections gate gives a band that contains 1."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.bench"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

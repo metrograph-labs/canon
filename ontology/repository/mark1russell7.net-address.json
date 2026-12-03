@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.net-address",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "net-address",
+    "url": "https://github.com/mark1russell7/net-address",
+    "exists": false
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.network-names",
+      "qualifiers": {
+        "state": "planned"
+      }
+    }
+  ]
+}

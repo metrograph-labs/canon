@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.board",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "board",
+    "url": "https://github.com/mark1russell7/board",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.boards",
+      "qualifiers": {
+        "state": "unpublished"
+      }
+    }
+  ]
+}

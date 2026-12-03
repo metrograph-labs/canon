@@ -1,0 +1,29 @@
+{
+  "id": "area.search",
+  "kind": "area",
+  "attrs": {
+    "title": "Search and optimization over a space",
+    "covers": "search over a strategy space: sweeps, genetic algorithms, many objectives and Pareto fronts, hard and soft constraints, a seed for each run, a record of each evaluation",
+    "note": "It knows no domain. The local sweeps of the layout projects move to it.",
+    "words": [
+      "optimizer",
+      "optimize",
+      "optimization",
+      "genetic",
+      "evolutionary",
+      "pareto",
+      "multi-objective",
+      "sweep",
+      "search",
+      "annealing",
+      "hill climb",
+      "constraint solver",
+      "tuning"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "package.npm.mark1russell7.render-optional",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/render-optional",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/render-optional",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/render-optional",
+    "size": "M",
+    "acceptance": {
+      "text": "The seven packages of the render repository that use render-optional use @mark1russell7/optional, and render-optional only exports the home functions, marked deprecated.",
+      "checks": [
+        "A type test holds that the two Optional types assign both ways.",
+        "Each function of render-optional is the same function (===) as the function of @mark1russell7/optional.",
+        "The packages dsl, node, splay, viewer, seat, biblo and site pass their tests, and their public-api.txt files do not change."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.optional"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

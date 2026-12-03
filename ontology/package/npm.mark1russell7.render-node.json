@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.render-node",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/render-node",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/render-node",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/render-node"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.reactive-ui"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

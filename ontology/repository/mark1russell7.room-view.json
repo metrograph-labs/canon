@@ -1,0 +1,31 @@
+{
+  "id": "repository.mark1russell7.room-view",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "room-view",
+    "url": "https://github.com/mark1russell7/room-view",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.electrical",
+      "qualifiers": {
+        "state": "published"
+      }
+    },
+    {
+      "type": "home-of",
+      "to": "area.room-view",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

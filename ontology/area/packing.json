@@ -1,0 +1,20 @@
+{
+  "id": "area.packing",
+  "kind": "area",
+  "attrs": {
+    "title": "Rectangle packing",
+    "covers": "shelf, guillotine, skyline and max-rects strategies, push cascades, measures of a placement",
+    "words": [
+      "pack",
+      "bin packing",
+      "placement",
+      "rectangles",
+      "fill"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

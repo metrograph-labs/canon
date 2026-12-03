@@ -1,0 +1,30 @@
+{
+  "id": "target.move-copy.npm.mark1russell7.render-optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace @mark1russell7/render-optional in mark1russell7/render with the code of the home of Optional values and results",
+    "home": "mark1russell7/render",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "The seven packages of the render repository that use render-optional use @mark1russell7/optional, and render-optional only exports the home functions, marked deprecated.",
+      "checks": [
+        "A type test holds that the two Optional types assign both ways.",
+        "Each function of render-optional is the same function (===) as the function of @mark1russell7/optional.",
+        "The packages dsl, node, splay, viewer, seat, biblo and site pass their tests, and their public-api.txt files do not change."
+      ]
+    },
+    "why": "@mark1russell7/render-optional holds code of Optional values and results, and the home of Optional values and results is mark1russell7/optional."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "package.npm.mark1russell7.render-optional"
+    }
+  ]
+}

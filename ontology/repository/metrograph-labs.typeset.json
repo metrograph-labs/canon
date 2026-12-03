@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.typeset",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "typeset",
+    "url": "https://github.com/metrograph-labs/typeset",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.text",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.procedures.json",
+  "kind": "package",
+  "attrs": {
+    "name": "@procedures/json",
+    "registry": "npm",
+    "purl": "pkg:npm/%40procedures/json",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@procedures/json"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.system-io"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

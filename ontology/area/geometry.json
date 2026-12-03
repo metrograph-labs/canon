@@ -1,0 +1,58 @@
+{
+  "id": "area.geometry",
+  "kind": "area",
+  "attrs": {
+    "title": "Geometry and layout records",
+    "covers": "points, boxes, segments, tolerances, space-filling curves (Hilbert, Moore, Morton) on a grid, 3D points, boxes and transforms (planned), the input and record formats of the layout engines, converters",
+    "note": "Exact predicates go to algebra. @mark1russell7/vex-domains has 2D vectors for Vex formulas only.",
+    "words": [
+      "point",
+      "rect",
+      "box",
+      "segment",
+      "polygon",
+      "tolerance",
+      "overlap",
+      "intersection",
+      "bounds",
+      "curve",
+      "space-filling",
+      "hilbert",
+      "moore",
+      "morton",
+      "z-order"
+    ],
+    "signatures": [
+      "segmentsIntersect",
+      "segmentsCross",
+      "segmentIntersection",
+      "segmentsIntersection",
+      "boxesOverlap",
+      "rectsOverlap",
+      "rectsIntersect",
+      "pointInPolygon",
+      "distanceToSegment",
+      "pointSegmentDistance",
+      "hilbertRank",
+      "hilbertIndex",
+      "hilbertCell",
+      "d2xy",
+      "xy2d",
+      "mortonIndex",
+      "mortonCode",
+      "pointInRings?",
+      "signedArea",
+      "ringArea",
+      "polygonArea",
+      "ringDistance",
+      "distanceToRing",
+      "ringCentroid",
+      "clipRing"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

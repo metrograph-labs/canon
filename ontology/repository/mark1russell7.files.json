@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.files",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "files",
+    "url": "https://github.com/mark1russell7/files",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.files",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

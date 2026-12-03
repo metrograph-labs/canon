@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.rigor-generators",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/rigor-generators",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/rigor-generators",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/rigor-generators"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.random"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.rigor"
+    }
+  ]
+}

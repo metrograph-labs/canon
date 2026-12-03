@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.splay",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/splay",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/splay",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/splay"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.reactive-ui"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.splay"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.coeval",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "coeval",
+    "url": "https://github.com/mark1russell7/coeval",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.language-kernel",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

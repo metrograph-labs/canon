@@ -1,0 +1,31 @@
+{
+  "id": "target.build-function.mark1russell7.files.gzip",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build readGzip, readTarGzEntries in @mark1russell7/files",
+    "home": "mark1russell7/files",
+    "area": "area.files",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "The entry ./archive reads gzip members with their header fields, their CRC and their size, inside the limits.",
+      "checks": [
+        "The output of zlib.gzipSync for 1,000 seeded arrays reads back to the same bytes.",
+        "A member with FEXTRA, FNAME, FCOMMENT and FHCRC parses. FNAME gives the name. MTIME gives the time, and MTIME 0 gives null.",
+        "A bad CRC gives the error crc, a bad ISIZE gives size, and wrong magic bytes give not-gzip.",
+        "100 MB of zeros with entryBytes of 1 MB gives limit, and the inflate stops at the limit."
+      ]
+    },
+    "why": "readGzip, readTarGzEntries is planned in @mark1russell7/files: A pure reader of a gzip member from its bytes, and of a tar archive in gzip, in the entry ./archive."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.files.gzip"
+    }
+  ]
+}

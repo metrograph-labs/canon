@@ -1,0 +1,31 @@
+{
+  "id": "target.move-copy.mark1russell7.template.electron-preset",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile of the electron preset in mark1russell7/template with the code of the home of Desktop apps on Electron",
+    "home": "mark1russell7/template",
+    "area": "area.desktop",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "An app from the electron preset imports the main-process defaults from @mark1russell7/desktop, and keeps only its own messages.",
+      "checks": [
+        "The generated package.json has @mark1russell7/desktop ^0.1.8.",
+        "The generated index.ts defines none of CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile.",
+        "windowOptions(\"p\") gives webPreferences with sandbox true, contextIsolation true, nodeIntegration false and preload p.",
+        "The CI job that makes and checks a package of each preset passes."
+      ]
+    },
+    "why": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile of the electron preset holds code of Desktop apps on Electron, and the home of Desktop apps on Electron is mark1russell7/desktop."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.template.electron-preset"
+    }
+  ]
+}

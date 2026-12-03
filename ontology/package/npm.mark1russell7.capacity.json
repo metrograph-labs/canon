@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.mark1russell7.capacity",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/capacity",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/capacity",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/@mark1russell7/capacity"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.capacity"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.capacity"
+    }
+  ]
+}

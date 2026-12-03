@@ -1,0 +1,21 @@
+{
+  "id": "area.graph-layout",
+  "kind": "area",
+  "attrs": {
+    "title": "Graph and tree layout",
+    "covers": "a layout for each container of a graph or tree, with boxes and routed edges for any renderer",
+    "words": [
+      "layout",
+      "tree layout",
+      "radial",
+      "force",
+      "hierarchy",
+      "container"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

@@ -1,0 +1,394 @@
+// The target query: each gap of the ontology that one pull request can close, made from the records by rules.
+import { edgesOf, isLive } from "./grammar.ts";
+import { kindOfId, npmPackageId } from "./ids.ts";
+import type { Edge, EntityRecord, Ontology } from "./types.ts";
+
+/** The size of a piece of work. XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more. */
+export type Size = "XS" | "S" | "M" | "L" | "XL";
+
+/** The sizes, the smallest first. */
+export const SIZES: readonly Size[] = ["XS", "S", "M", "L", "XL"];
+
+/** What is true when a gap is closed, and the automatic tests that hold it. */
+export interface Acceptance {
+  readonly text: string;
+  readonly checks: readonly string[];
+}
+
+/** The kinds of gap. The target query has one rule for each kind. */
+export type Gap = "build-function" | "move-copy" | "find-copy" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem";
+
+/** The repository of the ontology. A target that adds records to the ontology goes to it. */
+export const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
+
+/** The npm package that has the map of homes. A target that changes the map goes to its repository. */
+export const MAP_PACKAGE = "@mark1russell7/conventions";
+
+/** The attributes of a record of kind target. */
+export type TargetAttrs = {
+  readonly title: string;
+  readonly gap: Gap;
+  /** The repository, as owner/name, that gets the pull request. */
+  readonly home: string;
+  readonly area?: string;
+  readonly size: Size;
+  /** False when only the maintainer can close the gap, or when other targets come first. */
+  readonly claimable: boolean;
+  readonly acceptance: Acceptance;
+  /** The fact of the ontology that makes the gap. */
+  readonly why: string;
+  /** The ids of the targets that come first. */
+  readonly after?: readonly string[];
+};
+
+/** A record of kind target. */
+export interface TargetRecord extends EntityRecord {
+  readonly kind: "target";
+  readonly attrs: TargetAttrs;
+}
+
+/** The indexes of the ontology that the rules read. */
+class Graph {
+  readonly byId: ReadonlyMap<string, EntityRecord>;
+  private readonly edges: readonly Edge[];
+
+  constructor(ontology: Ontology) {
+    this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
+    this.edges = edgesOf(ontology).filter((edge) => isLive(edge) && kindOfId(edge.from) !== "target");
+  }
+
+  /** This function gives the live relations of the type `type` that start at `from`. */
+  out(from: string, type: string): readonly Edge[] {
+    return this.edges.filter((edge) => edge.from === from && edge.type === type);
+  }
+
+  /** This function gives the live relations of the type `type` that end at `to`. */
+  in(to: string, type: string): readonly Edge[] {
+    return this.edges.filter((edge) => edge.to === to && edge.type === type);
+  }
+
+  /** This function gives each live relation of the type `type`. */
+  all(type: string): readonly Edge[] {
+    return this.edges.filter((edge) => edge.type === type);
+  }
+
+  /** This function gives the text attribute `name` of the record `id`, or an empty text. */
+  text(id: string, name: string): string {
+    const value = this.byId.get(id)?.attrs[name];
+    return typeof value === "string" ? value : "";
+  }
+
+  /** This function gives the repository of a record: the record itself, or the end of its chain of part-of relations. */
+  repositoryOf(id: string): string | undefined {
+    let current: string | undefined = id;
+    for (let step = 0; step < 8 && current !== undefined; step += 1) {
+      if (kindOfId(current) === "repository") return current;
+      current = this.out(current, "part-of")[0]?.to;
+    }
+    return undefined;
+  }
+
+  /** This function gives the repository as owner/name. */
+  slug(repositoryId: string): string {
+    return `${this.text(repositoryId, "owner")}/${this.text(repositoryId, "name")}`;
+  }
+
+  /** This function gives the home of an area, with the state of the relation home-of. */
+  homeOf(areaId: string): { readonly repository: string; readonly state: string } | undefined {
+    const edge = this.in(areaId, "home-of")[0];
+    return edge === undefined ? undefined : { repository: edge.from, state: String(edge.qualifiers["state"] ?? "") };
+  }
+
+  /** This function gives the name of a record in a title. A package or a function gives its name, an area its title, a repository its slug. */
+  label(id: string): string {
+    const kind = kindOfId(id);
+    if (kind === "repository") return this.slug(id);
+    if (kind === "area") return this.text(id, "title");
+    return this.text(id, "name") || id;
+  }
+}
+
+/** This function gives the id of a target from its gap and the id of its subject. */
+export function targetId(gap: Gap, subject: string): string {
+  return `target.${gap}.${subject.slice(kindOfId(subject).length + 1)}`;
+}
+
+/** The draft of a target that a rule gives. */
+interface Draft extends Omit<TargetAttrs, "after"> {
+  /** The record that the id of the target comes from. */
+  readonly subject: string;
+  /** The records that the target is about. The default is the subject. */
+  readonly about?: readonly string[];
+  readonly after?: readonly string[];
+}
+
+/** This function reads the size and the acceptance of a record, when it has them. */
+function workOf(record: EntityRecord | undefined): { size?: Size; acceptance?: Acceptance } {
+  const size = record?.attrs["size"];
+  const acceptance = record?.attrs["acceptance"];
+  return {
+    ...(typeof size === "string" && (SIZES as readonly string[]).includes(size) ? { size: size as Size } : {}),
+    ...(acceptance !== undefined ? { acceptance: acceptance as Acceptance } : {}),
+  };
+}
+
+/** Rule build-function: each planned function with a place gives a target to build it in that place. */
+function buildFunction(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "function" || record.attrs["state"] !== "planned") continue;
+    const place = graph.out(id, "planned-in")[0]?.to;
+    const repository = place === undefined ? undefined : graph.repositoryOf(place);
+    if (place === undefined || repository === undefined) continue;
+    const { size = "M", acceptance } = workOf(record);
+    if (acceptance === undefined) continue;
+    const area = graph.out(id, "covers")[0]?.to;
+    drafts.push({
+      subject: id,
+      gap: "build-function",
+      title: `Build ${graph.label(id)} in ${graph.label(place)}`,
+      home: graph.slug(repository),
+      ...(area !== undefined ? { area } : {}),
+      size,
+      claimable: graph.byId.get(repository)?.attrs["exists"] === true,
+      acceptance,
+      why: `${graph.label(id)} is planned in ${graph.label(place)}: ${graph.text(id, "summary")}`,
+    });
+  }
+  return drafts;
+}
+
+/**
+ * Rule move-copy: each package or function that holds a copy of the code of an area gives a target. The target moves the
+ * copy to the home of the area. A copy that depends on a planned function comes after the target of that function.
+ *
+ * Rule find-copy: each repository that holds a copy, with no package or function of it for the same area, gives a target.
+ * The target finds the code of the copy and adds it to the ontology.
+ */
+function moveCopy(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  const copies = graph.all("holds-copy");
+  const finer = new Set(copies.filter((edge) => kindOfId(edge.from) !== "repository").map((edge) => `${graph.repositoryOf(edge.from) ?? ""} ${edge.to}`));
+  for (const edge of copies) {
+    const repository = graph.repositoryOf(edge.from);
+    const home = graph.homeOf(edge.to);
+    if (repository === undefined || home === undefined) continue;
+    if (kindOfId(edge.from) === "repository" && finer.has(`${repository} ${edge.to}`)) continue;
+    const after = graph
+      .out(edge.from, "depends-on")
+      .filter((dependency) => graph.byId.get(dependency.to)?.attrs["state"] === "planned")
+      .map((dependency) => targetId("build-function", dependency.to));
+    const ready = home.state === "published" || home.state === "unpublished";
+    const area = graph.label(edge.to);
+    const copy = graph.label(edge.from);
+    const homeSlug = graph.slug(home.repository);
+    const areaName = edge.to.slice("area.".length);
+    if (kindOfId(edge.from) === "repository") {
+      drafts.push({
+        subject: `${edge.from}.${areaName}`,
+        about: [edge.from, edge.to],
+        gap: "find-copy",
+        title: `Find the code of ${area} in ${copy}`,
+        home: ONTOLOGY_REPOSITORY,
+        area: edge.to,
+        size: "S",
+        claimable: ready,
+        acceptance: {
+          text: `Each copy of the code of ${area} in ${copy} is a record of canon, or the map of homes no longer names ${copy} for the area.`,
+          checks: [
+            `Each new record of kind function has the relations holds-copy to ${edge.to} and part-of to ${edge.from}, a size and an acceptance.`,
+            "Each new record names the files of the copy on the main branch of the repository.",
+            `With no copy left, a pull request to the map of homes removes ${copy} from the alsoIn entry of the area ${areaName}.`,
+            "`pnpm canon check` and `pnpm canon targets --check` pass.",
+          ],
+        },
+        why: `The map of homes names ${copy} for ${area}, but no record names the code of the copy.`,
+      });
+      continue;
+    }
+    const { size = "M", acceptance } = workOf(graph.byId.get(edge.from));
+    drafts.push({
+      subject: edge.from,
+      gap: "move-copy",
+      title: `Replace ${copy} in ${graph.slug(repository)} with the code of the home of ${area}`,
+      home: graph.slug(repository),
+      area: edge.to,
+      size,
+      claimable: ready && after.length === 0,
+      acceptance: acceptance ?? {
+        text: `${graph.slug(repository)} keeps no copy of the code of ${area}. It uses the home ${homeSlug}.`,
+        checks: [
+          `The map of homes names ${graph.slug(repository)} in no alsoIn entry of the area ${edge.to.slice("area.".length)}.`,
+          `\`conventions check\` passes in ${graph.slug(repository)}: the rule home-package finds no copy of the area.`,
+        ],
+      },
+      why: `${copy} holds code of ${area}, and the home of ${area} is ${homeSlug}${ready ? "" : ` (state ${home.state})`}.`,
+      ...(after.length > 0 ? { after } : {}),
+    });
+  }
+  return drafts;
+}
+
+/** Rule first-release: each package that is in its repository but not in the registry gives a target to release it. */
+function firstRelease(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "package" || record.attrs["state"] !== "unpublished") continue;
+    const repository = graph.repositoryOf(id);
+    if (repository === undefined) continue;
+    const name = graph.label(id);
+    const area = graph.out(id, "covers")[0]?.to;
+    drafts.push({
+      subject: id,
+      gap: "first-release",
+      title: `Release ${name} to npm`,
+      home: graph.slug(repository),
+      ...(area !== undefined ? { area } : {}),
+      size: "XS",
+      claimable: false,
+      acceptance: { text: `npm has the package ${name}.`, checks: [`\`npm view ${name} version\` gives a version.`, "The next import of the map gives the state published."] },
+      why: `${name} is in ${graph.slug(repository)}, but npm does not have it. Only the maintainer releases a new package.`,
+    });
+  }
+  return drafts;
+}
+
+/**
+ * Rule first-package: each planned home in a repository that exists, with no package that covers the area, gives a target
+ * to make the first package. Rule make-repository: each home in a repository that does not exist gives a target to make it.
+ */
+function firstPackageAndRepository(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const edge of graph.all("home-of")) {
+    const repository = graph.byId.get(edge.from);
+    const area = graph.label(edge.to);
+    const slug = graph.slug(edge.from);
+    if (repository?.attrs["exists"] === false) {
+      drafts.push({
+        subject: edge.from,
+        gap: "make-repository",
+        title: `Make the repository ${slug} for ${area}`,
+        home: slug,
+        area: edge.to,
+        size: "S",
+        claimable: false,
+        acceptance: { text: `The public repository ${slug} exists.`, checks: ["The next import of the map gives `exists: true` for the repository."] },
+        why: `${slug} is the home of ${area}, but it does not exist. Only the maintainer makes a repository.`,
+      });
+    } else if (edge.qualifiers["state"] === "planned" && graph.in(edge.to, "covers").length === 0) {
+      drafts.push({
+        subject: edge.to,
+        gap: "first-package",
+        title: `Make the first package of ${area} in ${slug}`,
+        home: slug,
+        area: edge.to,
+        size: "M",
+        claimable: false,
+        acceptance: { text: `${slug} has a package for ${area}.`, checks: ["The next import of the map gives a package that covers the area."] },
+        why: `${slug} is the planned home of ${area}, and no package covers it. A new package needs the maintainer.`,
+      });
+    }
+  }
+  return drafts;
+}
+
+/**
+ * Rule find-home: each area with no home gives a target to choose its home in the map of homes. Only the maintainer
+ * chooses a home.
+ */
+function findHome(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  const mapRepository = graph.repositoryOf(npmPackageId(MAP_PACKAGE));
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "area" || graph.in(id, "home-of").length > 0) continue;
+    const area = graph.label(id);
+    drafts.push({
+      subject: id,
+      gap: "find-home",
+      title: `Choose a home for ${area}`,
+      home: mapRepository === undefined ? ONTOLOGY_REPOSITORY : graph.slug(mapRepository),
+      area: id,
+      size: "S",
+      claimable: false,
+      acceptance: {
+        text: `The map of homes has a row for ${area}, with its home repository and its packages.`,
+        checks: ["The next import of the map gives the relation home-of to the area.", "`pnpm canon check` passes."],
+      },
+      why: `${area} has no home. Only the maintainer chooses a home.`,
+    });
+  }
+  return drafts;
+}
+
+/**
+ * Rule compute-problem: each open problem with a computation gives a target to build the computation in the home of an
+ * area that it needs. It comes after the targets that give a home to each area it needs, and that build each planned
+ * function it needs.
+ */
+function computeProblem(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "problem" || record.attrs["status"] !== "open" || graph.text(id, "computation") === "") continue;
+    const needs = graph.out(id, "needs").map((edge) => edge.to);
+    const after: string[] = [];
+    let place: { readonly repository: string; readonly state: string } | undefined;
+    for (const need of needs) {
+      if (kindOfId(need) === "area") {
+        const home = graph.homeOf(need);
+        if (home === undefined) after.push(targetId("find-home", need));
+        else place ??= home;
+      } else if (graph.byId.get(need)?.attrs["state"] === "planned") {
+        after.push(targetId("build-function", need));
+      }
+    }
+    const ready = place !== undefined && (place.state === "published" || place.state === "unpublished");
+    const title = graph.text(id, "title");
+    const certificate = graph.text(id, "certificate") || "witness";
+    const { size = "M", acceptance } = workOf(record);
+    drafts.push({
+      subject: id,
+      gap: "compute-problem",
+      title: `Compute ${title}`,
+      home: place === undefined ? ONTOLOGY_REPOSITORY : graph.slug(place.repository),
+      size,
+      claimable: ready && after.length === 0,
+      acceptance: acceptance ?? {
+        text: `A function computes ${graph.text(id, "computation")}, and each result has a certificate of the kind ${certificate}.`,
+        checks: [
+          `A record of kind function has the relation solves to ${id}.`,
+          certificate === "ledger" ? "A test checks that the ledger names each range that is done, with no gap and no overlap." : "A test checks each witness against the statement of the problem.",
+          "`pnpm canon check` passes.",
+        ],
+      },
+      why: `${title} is open, and a computation helps: ${graph.text(id, "computation")}`,
+      ...(after.length > 0 ? { after } : {}),
+    });
+  }
+  return drafts;
+}
+
+/** This function gives the order of two targets: the claimable targets first, then the smaller, then by id. */
+export function compareTargets(a: TargetRecord, b: TargetRecord): number {
+  if (a.attrs.claimable !== b.attrs.claimable) return a.attrs.claimable ? -1 : 1;
+  const size = SIZES.indexOf(a.attrs.size) - SIZES.indexOf(b.attrs.size);
+  if (size !== 0) return size;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+}
+
+/**
+ * This function is the target query. It applies each rule to the records, and gives each target in the order of
+ * `compareTargets`. It reads no record of kind target, so its result depends on the other records only.
+ */
+export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
+  const graph = new Graph(ontology);
+  const drafts = [...buildFunction(graph), ...moveCopy(graph), ...firstRelease(graph), ...firstPackageAndRepository(graph), ...findHome(graph), ...computeProblem(graph)];
+  return drafts
+    .map(({ subject, about = [subject], after, ...attrs }): TargetRecord => ({
+      id: targetId(attrs.gap, subject),
+      kind: "target",
+      attrs: after === undefined ? attrs : { ...attrs, after },
+      envelope: { derived: true },
+      edges: about.map((to) => ({ type: "about", to })),
+    }))
+    .sort(compareTargets);
+}

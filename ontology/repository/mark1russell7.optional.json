@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.optional",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "optional",
+    "url": "https://github.com/mark1russell7/optional",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.optional",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

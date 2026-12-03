@@ -1,0 +1,26 @@
+{
+  "id": "package.npm.ireko",
+  "kind": "package",
+  "attrs": {
+    "name": "ireko",
+    "registry": "npm",
+    "purl": "pkg:npm/ireko",
+    "state": "published",
+    "url": "https://www.npmjs.com/package/ireko"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.graph-layout"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.ireko"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "area.electrical",
+  "kind": "area",
+  "attrs": {
+    "title": "Electrical circuits and loads",
+    "covers": "circuits, breakers, outlets and loads as data, the continuous-load check, and the formulas with units from quantity. The root entry has no browser. The entry /add-on is the add-on of room-view, the entry /marks has the marks of a room, and the entry /schema reads a layer from JSON",
+    "note": "It is the first add-on of room-view. cluster-design takes the load of each circuit from it.",
+    "words": [
+      "electrical",
+      "circuit",
+      "breaker",
+      "outlet",
+      "load",
+      "amps",
+      "volts",
+      "panel",
+      "wiring"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

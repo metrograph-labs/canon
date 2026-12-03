@@ -1,0 +1,28 @@
+{
+  "id": "repository.mark1russell7.template",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "template",
+    "url": "https://github.com/mark1russell7/template",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.desktop"
+    },
+    {
+      "type": "home-of",
+      "to": "area.repo-structure",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

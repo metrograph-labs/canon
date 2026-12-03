@@ -1,0 +1,21 @@
+{
+  "id": "area.formulas",
+  "kind": "area",
+  "attrs": {
+    "title": "Formulas over records",
+    "covers": "typed spreadsheet formulas evaluated at each record, tree node or grid cell; domains for vectors, colors, angles and numbers",
+    "words": [
+      "formula",
+      "spreadsheet",
+      "roll-up",
+      "aggregate",
+      "per record",
+      "grid"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

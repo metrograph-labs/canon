@@ -1,0 +1,31 @@
+{
+  "id": "function.metrograph-labs.packing.paired-harness",
+  "kind": "function",
+  "attrs": {
+    "name": "the paired harness of packages/packing/bench/paired.ts",
+    "summary": "An in-process ABBA harness of 198 lines that the workflow paired.yml starts. The other benches of the repository use rigor-bench.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+      "text": "packages/packing/bench/paired.ts uses the harness of @mark1russell7/rigor-bench, and keeps no arm order or round loop of its own.",
+      "checks": [
+        "A test holds that the arm order of the bench equals the order of rigor-bench for 2 arms over 6 rounds.",
+        "The workflow paired.yml gives a record with the same fields as before."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.bench"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

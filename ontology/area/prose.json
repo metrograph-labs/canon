@@ -1,0 +1,19 @@
+{
+  "id": "area.prose",
+  "kind": "area",
+  "attrs": {
+    "title": "Prose rules",
+    "covers": "the ASD-STE100 writing rules for Markdown and doc comments",
+    "words": [
+      "docs",
+      "readme",
+      "writing",
+      "ste"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

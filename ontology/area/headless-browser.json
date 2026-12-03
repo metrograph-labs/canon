@@ -1,0 +1,34 @@
+{
+  "id": "area.headless-browser",
+  "kind": "area",
+  "attrs": {
+    "title": "Headless browser runs",
+    "covers": "finding the browser of the system and its profiles, reading the bookmark files of a profile, a headless run with argv, a temporary profile, a time limit and a signal, and its output: PDF files, screenshots in PNG or JPEG, page text",
+    "note": "@procedures/browser is in mark1russell7/client, and @procedures/pdf depends on it.",
+    "words": [
+      "browser",
+      "chromium",
+      "chrome",
+      "headless",
+      "bookmark",
+      "bookmarks",
+      "chrome profile",
+      "screenshot",
+      "pdf",
+      "print",
+      "png",
+      "jpeg",
+      "puppeteer",
+      "playwright"
+    ],
+    "signatures": [
+      "findBrowser",
+      "renderScreenshot"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

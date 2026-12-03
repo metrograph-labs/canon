@@ -1,0 +1,35 @@
+{
+  "id": "target.find-copy.metrograph-labs.netdiag.network-names",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Network names and addresses in metrograph-labs/netdiag",
+    "home": "metrograph-labs/canon",
+    "area": "area.network-names",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "Each copy of the code of Network names and addresses in metrograph-labs/netdiag is a record of canon, or the map of homes no longer names metrograph-labs/netdiag for the area.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.network-names and part-of to repository.metrograph-labs.netdiag, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "With no copy left, a pull request to the map of homes removes metrograph-labs/netdiag from the alsoIn entry of the area network-names.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The map of homes names metrograph-labs/netdiag for Network names and addresses, but no record names the code of the copy."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.netdiag"
+    },
+    {
+      "type": "about",
+      "to": "area.network-names"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "repository.mark1russell7.text",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "text",
+    "url": "https://github.com/mark1russell7/text",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.plain-text",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}

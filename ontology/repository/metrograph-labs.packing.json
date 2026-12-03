@@ -1,0 +1,24 @@
+{
+  "id": "repository.metrograph-labs.packing",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "packing",
+    "url": "https://github.com/metrograph-labs/packing",
+    "exists": true
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "home-of",
+      "to": "area.packing",
+      "qualifiers": {
+        "state": "published"
+      }
+    }
+  ]
+}
