@@ -1,6 +1,6 @@
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { boardNumbersOf, LIVE_PAGE, LIVE_PAGES, liveNumbersOf, liveUrl, MAINTAINERS, outsideNumbersOf, readLive } from "./live.ts";
+import { boardNumbersOf, LIVE_PAGE, LIVE_PAGES, liveNumbersOf, liveUrl, outsideNumbersOf, readLive, TEAM, teamLogins } from "./live.ts";
 
 /** This function gives a user of GitHub. */
 const user = (login: string, type = "User"): Record<string, unknown> => ({ login, type });
@@ -118,15 +118,49 @@ describe("outsideNumbersOf", () => {
   });
 
   // A read with no token gets CONTRIBUTOR for a member whose membership of the organization is private. On 2026-12-03,
-  // this answer of GitHub gave 42 pull requests from outside in place of 1. Only the list of maintainers finds the team.
-  it("keeps a maintainer inside when the read with no token gives CONTRIBUTOR", () => {
+  // this answer of GitHub gave 42 pull requests from outside in place of 1. Only the team file finds the team.
+  it("keeps an account of the team inside when the read with no token gives CONTRIBUTOR", () => {
     const answer = [pull("mark1russell7", "CONTRIBUTOR", "closed", true), pull("mark1russell7", "CONTRIBUTOR", "open"), pull("ann", "CONTRIBUTOR", "closed", true)];
-    expect(MAINTAINERS).toContain("mark1russell7");
+    expect(teamLogins()).toContain("mark1russell7");
     expect(outsideNumbersOf(answer)).toEqual({ open: 0, merged: 1, closed: 0, authors: ["ann"], inside: ["mark1russell7"], bots: [] });
     expect(outsideNumbersOf(answer, []).authors).toEqual(["ann", "mark1russell7"]);
     const claims = { items: [issue("open", { assignees: [user("mark1russell7")] })], complete: true };
     expect(liveNumbersOf(claims, { items: answer, complete: true }).agents).toEqual(["ann"]);
     expect(liveNumbersOf(claims, { items: [], complete: true }).agents).toEqual([]);
+  });
+
+  // The authors of the pull requests of canon on 2026-12-03, as the read with no token gave them. The site counted 1 pull
+  // request and 1 agent from outside: #61, by the test account of the fork proof (C34). The true counts are 0 and 0.
+  it("counts no pull request and no agent from outside in the answer of 2026-12-03, with the test account of C34", () => {
+    const answer = [
+      ...Array.from({ length: 45 }, (_, index) => pull("mark1russell7", "CONTRIBUTOR", "closed", index > 0)),
+      pull("markservicemailbox-droid", "CONTRIBUTOR", "closed", true),
+      ...Array.from({ length: 4 }, () => pull("github-actions[bot]", "CONTRIBUTOR", "closed", true, "Bot")),
+      ...Array.from({ length: 4 }, () => pull("renovate[bot]", "CONTRIBUTOR", "open", false, "Bot")),
+      pull("mark1russell7-release-train[bot]", "CONTRIBUTOR", "closed", true, "Bot"),
+      pull("mark1russell7-version-pr[bot]", "NONE", "open", false, "Bot"),
+    ];
+    const claims = { items: [issue("open", { assignees: [user("markservicemailbox-droid")] }), issue("open")], complete: true };
+    const numbers = liveNumbersOf(claims, { items: answer, complete: true });
+    expect(numbers.outside).toEqual({
+      open: 0,
+      merged: 0,
+      closed: 0,
+      authors: [],
+      inside: ["mark1russell7", "markservicemailbox-droid"],
+      bots: ["github-actions[bot]", "mark1russell7-release-train[bot]", "mark1russell7-version-pr[bot]", "renovate[bot]"],
+    });
+    expect(numbers.agents).toEqual([]);
+    // The list of 2026-12-03 had only the maintainer, and gave the wrong counts of the live page.
+    const old = liveNumbersOf(claims, { items: answer, complete: true }, ["mark1russell7"]);
+    expect([old.outside.merged, old.agents]).toEqual([1, ["markservicemailbox-droid"]]);
+    expect(TEAM.find((account) => account.login === "markservicemailbox-droid")?.kind).toBe("test");
+  });
+
+  it("keeps each login of the team file once, with a reason", () => {
+    expect(teamLogins()).toHaveLength(TEAM.length);
+    expect(TEAM.every((account) => account.why.length > 0 && account.login === account.login.trim())).toBe(true);
+    expect(TEAM.filter((account) => account.kind === "app").every((account) => account.login.endsWith("[bot]"))).toBe(true);
   });
 });
 

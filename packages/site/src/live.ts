@@ -8,6 +8,17 @@ import { ONTOLOGY_REPOSITORY } from "@mark1russell7/canon-ontology/targets";
 import { arrayOf, booleanOf, numberOf, recordOf } from "@mark1russell7/optional/read";
 import { agoOf } from "@mark1russell7/text/english";
 
+/**
+ * This function gives the line that tells why the board has fewer targets than the map. The map has each claimable
+ * target, and the board keeps only a part of them open. The count of the board is the open issues, with a claim or not.
+ */
+export function boardWords(numbers: LiveNumbers | undefined, claimable: number): string {
+  const room = "A closed target makes room for the next one.";
+  if (!numbers) return `The board shows a part of the ${claimable} claimable targets of the map. ${room}`;
+  const on = numbers.board.open + numbers.board.claimed;
+  return `${on} of the ${claimable} claimable targets of the map ${on === 1 ? "is" : "are"} on the board now. ${room}`;
+}
+
 /** The key of the stored copy of the last read in the storage of the browser. */
 export const STORE_KEY = "canon-live-1";
 

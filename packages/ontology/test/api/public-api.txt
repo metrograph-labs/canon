@@ -213,13 +213,16 @@ LIVE_PAGES: build/live.d.mts#LIVE_PAGES
 LiveItems: build/live.d.mts#LiveItems
 LiveList: build/live.d.mts#LiveList
 LiveNumbers: build/live.d.mts#LiveNumbers
-MAINTAINERS: build/live.d.mts#MAINTAINERS
 OutsideNumbers: build/live.d.mts#OutsideNumbers
+TEAM: build/live.d.mts#TEAM
+type TeamAccount: build/live.d.mts#TeamAccount
+type TeamKind: build/live.d.mts#TeamKind
 boardNumbersOf: build/live.d.mts#boardNumbersOf
 liveNumbersOf: build/live.d.mts#liveNumbersOf
 liveUrl: build/live.d.mts#liveUrl
 outsideNumbersOf: build/live.d.mts#outsideNumbersOf
 readLive: build/live.d.mts#readLive
+teamLogins: build/live.d.mts#teamLogins
 
 ## Declarations
 
@@ -857,9 +860,6 @@ export interface LiveNumbers {
   readonly complete: boolean;
 }
 
-### build/live.d.mts#MAINTAINERS
-export declare const MAINTAINERS: readonly string[];
-
 ### build/live.d.mts#OutsideNumbers
 export interface OutsideNumbers {
   readonly open: number;
@@ -870,20 +870,36 @@ export interface OutsideNumbers {
   readonly bots: readonly string[];
 }
 
+### build/live.d.mts#TEAM
+export declare const TEAM: readonly TeamAccount[];
+
+### build/live.d.mts#TeamAccount
+interface TeamAccount {
+  readonly login: string;
+  readonly kind: TeamKind;
+  readonly why: string;
+}
+
+### build/live.d.mts#TeamKind
+type TeamKind = "person" | "test" | "app";
+
 ### build/live.d.mts#boardNumbersOf
 export declare function boardNumbersOf(items: readonly unknown[]): BoardNumbers;
 
 ### build/live.d.mts#liveNumbersOf
-export declare function liveNumbersOf(issues: LiveItems, pulls: LiveItems, maintainers?: readonly string[]): LiveNumbers;
+export declare function liveNumbersOf(issues: LiveItems, pulls: LiveItems, team?: readonly string[]): LiveNumbers;
 
 ### build/live.d.mts#liveUrl
 export declare function liveUrl(list: LiveList, page: number, repository?: string): string;
 
 ### build/live.d.mts#outsideNumbersOf
-export declare function outsideNumbersOf(items: readonly unknown[], maintainers?: readonly string[]): OutsideNumbers;
+export declare function outsideNumbersOf(items: readonly unknown[], team?: readonly string[]): OutsideNumbers;
 
 ### build/live.d.mts#readLive
 export declare function readLive(list: LiveList, get: (url: string) => Promise<unknown>, repository?: string): Promise<LiveItems>;
+
+### build/live.d.mts#teamLogins
+export declare function teamLogins(team?: readonly TeamAccount[]): readonly string[];
 
 ### build/targets.chunk.d.mts#Acceptance
 interface Acceptance {
