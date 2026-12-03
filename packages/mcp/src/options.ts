@@ -13,9 +13,9 @@ export const HELP: string = `canon-mcp ${VERSION}: the MCP server of canon, on s
 Usage:
   canon-mcp [options]
 
-The server gives five tools: list_targets, get_target, claim, rules and check. Each tool reads a
-clone of ${CANON_URL}. The tool claim writes a comment on GitHub, with
-the token of GITHUB_TOKEN or GH_TOKEN.
+The server gives six tools: list_targets, get_target, get_problem, claim, rules and check. Each
+tool reads a clone of ${CANON_URL}. The tool claim writes a comment on
+GitHub, with the token of GITHUB_TOKEN or GH_TOKEN.
 
 Options:
   --root <folder>   the root of the clone (or CANON_ROOT; default: the clone that has the working folder)

@@ -1,4 +1,4 @@
-// The MCP server of canon: the five tools on the shared MCP host of `@procedures/mcp-server`.
+// The MCP server of canon: the six tools on the shared MCP host of `@procedures/mcp-server`.
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { defineModule } from "@procedures/client";
 import type { McpHost, McpHostOptions } from "@procedures/mcp-server";
@@ -14,9 +14,11 @@ export const INSTRUCTIONS: string = [
   "3. Claim it with claim, and read the answer of the bot on the issue.",
   "4. Do the work in the home repository of the target. Start check after you change a record of canon.",
   "5. Open the pull request with the line \"Target: <id>\" in the body.",
+  "An agent of a proof board gives the full Lean name of its statement, for example Erdos242.erdos_242, to get_problem.",
+  "It gives the verified computations about the statement. A computation is not a proof.",
 ].join("\n");
 
-/** This is an MCP server with the five tools, before it has a transport. */
+/** This is an MCP server with the six tools, before it has a transport. */
 export interface CanonMcpServer {
   /** This method connects the server to a transport and starts it. A server connects one time. */
   connect(transport: Transport): Promise<void>;
@@ -40,7 +42,7 @@ export function canonHostOptions(options: CanonToolOptions): McpHostOptions {
   };
 }
 
-/** This function makes an MCP server with the five tools. The server does not connect to a transport: `connect` does. */
+/** This function makes an MCP server with the six tools. The server does not connect to a transport: `connect` does. */
 export function createMcpServer(options: CanonToolOptions): CanonMcpServer {
   let host: McpHost | undefined;
   return {

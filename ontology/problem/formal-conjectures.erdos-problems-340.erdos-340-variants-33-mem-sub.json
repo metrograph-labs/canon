@@ -6,7 +6,7 @@
     "statement": "33 is a difference of two terms of the greedy Sidon sequence 1,2,4,8,13,21,...",
     "field": "combinatorics",
     "status": "open",
-    "formal": "erdos_340.variants._33_mem_sub",
+    "formal": "Erdos340.erdos_340.variants._33_mem_sub",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/ErdosProblems/340.lean",
     "computation": "counterexample/witness search: extend the greedy Sidon sequence and look for a pair with difference 33. The certificate: witness: two indices i,j with A_j - A_i = 33, plus the prefix of A (re-generated deterministically); a negative run is a ledger of the prefix length only",
     "certificate": "witness",

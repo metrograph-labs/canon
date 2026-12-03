@@ -2,7 +2,7 @@
  * The home page of canon. It shows the counts, the map of homes, the details of a record, the target board and the
  * instructions for an agent. The model is in `model.ts`, and the view of the map is in `graph.ts`.
  */
-import type { Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology/targets";
+import { type Gap, problemIdOf, type Size, type TargetRecord } from "@mark1russell7/canon-ontology/targets";
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
@@ -178,6 +178,8 @@ byId("targets").addEventListener("click", (event) => {
 });
 render();
 
-// A link to a record: the address ends with the id of the record.
+// A link to a record: the address ends with the id of the record, or with the full Lean name of a problem, as a proof
+// board gives it (roadmap C12).
 const linked = decodeURIComponent(location.hash.slice(1));
-if (canon.byId.has(linked)) select(linked, false);
+const record = canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
+if (record !== undefined) select(record, false);

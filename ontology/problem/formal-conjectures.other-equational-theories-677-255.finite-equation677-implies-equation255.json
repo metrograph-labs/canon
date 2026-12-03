@@ -6,7 +6,7 @@
     "statement": "In every finite magma, Equation 677 implies Equation 255 (the project expects this to be false)",
     "field": "general algebraic systems",
     "status": "open",
-    "formal": "Finite.Equation677_implies_Equation255",
+    "formal": "EquationalTheories_677_255.Finite.Equation677_implies_Equation255",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Other/EquationalTheories_677_255.lean",
     "computation": "counterexample search: a finite magma that satisfies 677 but not 255. The certificate: witness: the multiplication table; checking both equations is O(n^3) to O(n^4), also by Lean decide",
     "certificate": "witness",

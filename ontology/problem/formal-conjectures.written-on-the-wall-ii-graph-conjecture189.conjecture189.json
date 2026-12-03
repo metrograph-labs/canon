@@ -6,7 +6,7 @@
     "statement": "If max_v distEven(v) <= 1 + second-smallest degree, then G has a Hamiltonian path",
     "field": "combinatorics",
     "status": "open",
-    "formal": "conjecture189",
+    "formal": "WrittenOnTheWallII.GraphConjecture189.conjecture189",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/WrittenOnTheWallII/GraphConjecture189.lean",
     "computation": "exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n",
     "certificate": "witness",

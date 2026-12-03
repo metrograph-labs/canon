@@ -6,6 +6,7 @@ import { kindOfId, npmPackageId } from "./ids.ts";
 import { hasFullScope } from "./results.ts";
 import type { Edge, EntityRecord, GateName, Ontology } from "./types.ts";
 
+export { leanKey, problemIdOf } from "./problems.ts";
 export type { EdgeRecord, EntityRecord } from "./types.ts";
 
 /** The size of a piece of work. XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more. */

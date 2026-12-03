@@ -6,7 +6,7 @@
     "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
     "field": "number theory",
     "status": "open",
-    "formal": "grimm_conjecture",
+    "formal": "Grimm.grimm_conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/Grimm.lean",
     "computation": "check every prime gap up to N with a bipartite matching. The certificate: ledger; each gap has a matching as its witness",
     "certificate": "ledger",

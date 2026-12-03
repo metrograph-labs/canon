@@ -6,7 +6,7 @@
     "statement": "A 3x3 magic square of distinct positive squares exists",
     "field": "number theory",
     "status": "open",
-    "formal": "exists_magic_square_squares",
+    "formal": "MagicSquares.exists_magic_square_squares",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/MagicSquares.lean",
     "computation": "search over parametrized families. The certificate: witness: the 9 entries, trivial check",
     "certificate": "witness",

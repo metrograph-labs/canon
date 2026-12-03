@@ -6,7 +6,7 @@
     "statement": "For odd prime p, ord_{p^3}(2) = p * ord_{p^2}(2)",
     "field": "number theory",
     "status": "open",
-    "formal": "conjecture1",
+    "formal": "OeisA2326.conjecture1",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/2326.lean",
     "computation": "search for primes with 2^(p-1) = 1 mod p^3 (by lifting the exponent the conjecture fails exactly there). The certificate: witness: a prime p with 2^(p-1) = 1 mod p^3, checked by one modpow; ledger of ranges",
     "certificate": "witness",

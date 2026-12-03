@@ -6,7 +6,7 @@
     "statement": "A 3x3 semi-magic square of distinct positive cubes exists",
     "field": "combinatorics",
     "status": "open",
-    "formal": "exists_semi_magic_square_cubes",
+    "formal": "MagicSquares.exists_semi_magic_square_cubes",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/MagicSquares.lean",
     "computation": "search. The certificate: witness: the 9 entries",
     "certificate": "witness",

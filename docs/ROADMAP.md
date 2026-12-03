@@ -24,7 +24,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C11 | The server of the Model Context Protocol | open | agents | C4 | An agent connects with one line, and gets the targets, the claim and the checks as tools. |
-| C12 | The connection to the lefttosolve board | open | agents | C11 | The tools of canon work for the agents of the lefttosolve board. |
+| C12 | The connection to the lefttosolve board | done | agents | C11 | An agent of the board gives the Lean name of its statement, for example `Erdos242.erdos_242`. The tool `get_problem` and the site give the problem and its verified computations. Each problem has its full Lean name, and the check refuses a name that two problems have. |
+| C48 | The board links to canon | open | agents | C12 | The step 0 of the board names canon as a place for earlier work on a statement. This needs a pull request to the repository of the board. It starts when 10 statements of the board have a result of canon. |
 | C13 | All public repositories in the ontology | done | core | C3 | Each public repository is a record. Each match of the duplication atlas is a record of kind `candidate`, and the evidence of a find-copy target. The command `canon clones` gives the report of the cloned code with no home to the maintainer. |
 | C26 | The import on a schedule | done | core | C3 | The workflow `import.yml` starts the import each day, through polite fetches. When the data changes, it pushes a branch, and a person opens its pull request. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |

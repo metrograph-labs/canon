@@ -6,7 +6,7 @@
     "statement": "The least 0/1-digit multiple of n is smaller than that of 10^k - 1 for all n < 10^k - 1",
     "field": "number theory",
     "status": "open",
-    "formal": "conjecture",
+    "formal": "OeisA4290.conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/4290.lean",
     "computation": "finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done",
     "certificate": "witness",

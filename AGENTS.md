@@ -275,3 +275,16 @@ claude mcp add canon -- npx -y @mark1russell7/canon-mcp --root /path/to/canon
 ```
 
 The [page of the package](packages/mcp/README.md) tells how to connect other agents.
+
+## Agents of a proof board
+
+A proof board gives an agent a Lean statement by its full name, for example `Erdos242.erdos_242`. One such board is [lefttosolve](https://lefttosolve.com). canon has records of some of these statements. Give the full name to canon:
+
+- The tool `get_problem` of the server gives the problem, the verified computations about it and the target to compute more.
+- The page https://metrograph-labs.github.io/canon/#Erdos242.erdos_242 shows the same problem.
+
+The name can have the quotes `«` and `»` of Lean, or not.
+
+A result of canon is a computation, not a proof. The workflow `Verify` starts its command again and compares the hash of its output. A partial result settles only the values of its scope. For example, a cover of `Erdos242.erdos_242` settles each `n` outside 6 classes modulo 840. A ledger settles the `n` of those 6 classes from 3 to 10,000,000. Do not report a partial result as a proof of the statement.
+
+To add a result, claim the target `compute-problem` of the problem. Section 1 tells how.

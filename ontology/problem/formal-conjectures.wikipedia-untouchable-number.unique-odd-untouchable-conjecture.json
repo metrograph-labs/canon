@@ -6,7 +6,7 @@
     "statement": "5 is the only odd untouchable number (no n has aliquot sum s(n) = m)",
     "field": "number theory",
     "status": "open",
-    "formal": "unique_odd_untouchable_conjecture",
+    "formal": "UntouchableNumber.unique_odd_untouchable_conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/UntouchableNumber.lean",
     "computation": "finite check: sieve s(n) and mark which odd m are hit; also uses Goldbach-type representations p+q+1. The certificate: witness for each odd m: an n with s(n) = m; ledger of ranges",
     "certificate": "witness",

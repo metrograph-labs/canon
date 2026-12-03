@@ -6,7 +6,7 @@
     "statement": "Some number is a sum of two positive fifth powers in two different ways",
     "field": "number theory",
     "status": "open",
-    "formal": "taxicab_for_5_2_2",
+    "formal": "Taxicab.taxicab_for_5_2_2",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/Taxicab.lean",
     "computation": "search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds",
     "certificate": "witness",

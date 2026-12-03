@@ -6,7 +6,7 @@
     "statement": "78557 is the smallest Sierpinski number",
     "field": "number theory",
     "status": "open",
-    "formal": "selfridge_conjecture",
+    "formal": "SierpinskiNumber.selfridge_conjecture",
     "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/SierpinskiNumber.lean",
     "computation": "find a prime k*2^n + 1 for each remaining k < 78557 (21181, 22699, 24737, 55459, 67607). The certificate: witness: a Proth prime k*2^n+1 with a Proth-test certificate (a witness base)",
     "certificate": "witness",
