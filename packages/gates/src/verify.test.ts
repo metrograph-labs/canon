@@ -1,0 +1,132 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { parseResultRecord, reportOfResults, ResultRecordError, verifyResult, type CommandOutcome, type CommandRequest, type ResultRecord, type Runner } from "./verify.ts";
+
+const fixture = readFileSync(new URL("../fixtures/self-check.json", import.meta.url), "utf8");
+
+function sha(bytes: Uint8Array): string {
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+function outcome(stdout: string | Uint8Array, more: Partial<CommandOutcome> = {}): CommandOutcome {
+  return { exitCode: 0, stdout: typeof stdout === "string" ? new TextEncoder().encode(stdout) : stdout, stderr: "", timedOut: false, truncated: false, ...more };
+}
+
+/** A fake runner: each command takes `stepMs` on the clock, and `answer` gives its outcome. */
+function fakeRunner(answer: (request: CommandRequest) => CommandOutcome, options: { stepMs?: number; checkout?: () => string } = {}): Runner & { requests: CommandRequest[] } {
+  let clock = 0;
+  const requests: CommandRequest[] = [];
+  return {
+    requests,
+    checkout: () => Promise.resolve((options.checkout ?? (() => "/work/code"))()),
+    run(request) {
+      requests.push(request);
+      clock += options.stepMs ?? 10;
+      return Promise.resolve(answer(request));
+    },
+    now: () => clock,
+  };
+}
+
+function record(output: string | Uint8Array, more: Partial<ResultRecord> = {}): ResultRecord {
+  const bytes = typeof output === "string" ? new TextEncoder().encode(output) : output;
+  return {
+    id: "result.made-up.run",
+    repository: "made-up/code",
+    commit: "0".repeat(40),
+    runtime: "node-26",
+    setup: [],
+    run: ["node", "main.js"],
+    input: undefined,
+    seed: undefined,
+    limitSeconds: 60,
+    output: { sha256: sha(bytes), bytes: bytes.length },
+    ...more,
+  };
+}
+
+describe("parseResultRecord", () => {
+  it("reads the self-check record, with its input as canonical JSON", () => {
+    const parsed = parseResultRecord(fixture, "self-check.json");
+    expect(parsed.id).toBe("result.canon.self-check");
+    expect(parsed.input).toBe('{"n":6}');
+    expect(parsed.seed).toBe("self-check");
+    expect(parsed.setup).toEqual([]);
+    expect(parsed.run[0]).toBe("node");
+  });
+
+  it("refuses a runtime that the gate does not give, a short commit id and a record with no run", () => {
+    const base = JSON.parse(fixture) as { attrs: Record<string, unknown> };
+    const variant = (change: Record<string, unknown>): string => JSON.stringify({ ...base, attrs: { ...base.attrs, ...change } });
+    expect(() => parseResultRecord(variant({ runtime: "python-3" }), "a.json")).toThrow(/runtime/);
+    expect(() => parseResultRecord(variant({ commit: "44b9734" }), "a.json")).toThrow(/commit/);
+    expect(() => parseResultRecord(variant({ run: [] }), "a.json")).toThrow(/run/);
+    expect(() => parseResultRecord("{", "a.json")).toThrow(ResultRecordError);
+    expect(() => parseResultRecord(JSON.stringify({ ...base, kind: "finding" }), "a.json")).toThrow(/kind result/);
+  });
+});
+
+describe("verifyResult", () => {
+  it("gives verified when the output has the hash and the size of the record", async () => {
+    const runner = fakeRunner(() => outcome('{"answer":42}\n'));
+    const verdict = await verifyResult(record('{"answer":42}\n', { seed: "s1", input: '{"n":3}', setup: [["pnpm", "install"]] }), runner);
+    expect(verdict.verdict).toBe("verified");
+    // The setup starts first with no input. The run gets the input, and each command gets the seed and the fixed locale.
+    expect(runner.requests.map((r) => [r.argv[0], r.input, r.cwd])).toEqual([["pnpm", undefined, "/work/code"], ["node", '{"n":3}', "/work/code"]]);
+    expect(runner.requests[1]?.env).toEqual({ CANON_SEED: "s1", TZ: "UTC", LC_ALL: "C" });
+  });
+
+  it("hashes the bytes of the output, not a decoded text", async () => {
+    const bytes = new Uint8Array([0xff, 0xfe, 0x00, 0x80, 0x0a]);
+    expect((await verifyResult(record(bytes), fakeRunner(() => outcome(bytes)))).verdict).toBe("verified");
+    // A decode as UTF-8 changes these bytes, so the hash of a text would differ.
+    expect(sha(new TextEncoder().encode(new TextDecoder().decode(bytes)))).not.toBe(sha(bytes));
+  });
+
+  it("gives differs with the new hash when the output changes", async () => {
+    const verdict = await verifyResult(record("one\n"), fakeRunner(() => outcome("two\n")));
+    expect(verdict.verdict).toBe("differs");
+    expect(verdict.got).toEqual({ sha256: sha(new TextEncoder().encode("two\n")), bytes: 4 });
+  });
+
+  it("gives failed and starts no run when a setup command fails", async () => {
+    const runner = fakeRunner((r) => (r.argv[0] === "pnpm" ? outcome("", { exitCode: 1, stderr: "lockfile\nERR_PNPM_OUTDATED_LOCKFILE" }) : outcome("x")));
+    const verdict = await verifyResult(record("x", { setup: [["pnpm", "install"]] }), runner);
+    expect(verdict.verdict).toBe("failed");
+    expect(verdict.detail).toContain("ERR_PNPM_OUTDATED_LOCKFILE");
+    expect(runner.requests).toHaveLength(1);
+  });
+
+  it("shares one time limit between the setup and the run", async () => {
+    // The setup takes 2 s of a limit of 1 s, so the run does not start.
+    const runner = fakeRunner(() => outcome("x"), { stepMs: 2000 });
+    const verdict = await verifyResult(record("x", { setup: [["make"]], limitSeconds: 1 }), runner);
+    expect(verdict.verdict).toBe("timed-out");
+    expect(runner.requests).toHaveLength(1);
+    expect((await verifyResult(record("x"), fakeRunner(() => outcome("", { timedOut: true })))).verdict).toBe("timed-out");
+  });
+
+  it("gives failed for a failed checkout, a program that does not start and a cut output", async () => {
+    const noCode = fakeRunner(() => outcome("x"), {
+      checkout: () => {
+        throw new Error("fatal: remote error: upload-pack: not our ref");
+      },
+    });
+    expect((await verifyResult(record("x"), noCode)).detail).toContain("not our ref");
+    expect((await verifyResult(record("x"), fakeRunner(() => outcome("", { exitCode: 1, error: "spawn nodee ENOENT" })))).detail).toContain("ENOENT");
+    expect((await verifyResult(record("x"), fakeRunner(() => outcome("x", { truncated: true })))).verdict).toBe("failed");
+  });
+});
+
+describe("reportOfResults", () => {
+  it("gives one line for each result and the count of the verified results", () => {
+    const report = reportOfResults([
+      { id: "result.a.one", verdict: "verified", detail: "The output has the hash of the record (4 bytes)." },
+      { id: "result.a.two", verdict: "differs", detail: "The output has another hash." },
+    ]);
+    expect(report.split("\n")[0]).toBe("Verify gate: 1 of 2 results give the hash of their record.");
+    expect(report).toContain("**differs**: `result.a.two`");
+    expect(reportOfResults([])).toBe("Verify gate: this change has no result record to run.");
+  });
+});

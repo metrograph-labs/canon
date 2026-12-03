@@ -14,3 +14,17 @@ export {
   type PullRequestFacts,
   type TargetVerdict,
 } from "./pr-target.ts";
+export {
+  parseResultRecord,
+  reportOfResults,
+  RESULT_FOLDER,
+  ResultRecordError,
+  runEnvironment,
+  RUNTIMES,
+  verifyResult,
+  type CommandOutcome,
+  type CommandRequest,
+  type ResultRecord,
+  type ResultVerdict,
+  type Runner,
+} from "./verify.ts";

@@ -33,7 +33,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | ID | Item | Status | Area | Needs | Summary |
 | --- | --- | --- | --- | --- | --- |
 | C14 | The math targets | in progress | math | C4 | Open statements that need a computation become problem records, each with the areas that it needs. |
-| C15 | The verify gate | open | gates | C8 | CI starts each result again, and gets the same hash of its output. |
+| C15 | The verify gate | in progress | gates | C8 | CI starts each result again, and gets the same hash of its output. The record kind `result` and the workflow `Verify` give v0. |
 | C16 | The first math results | open | math | C14, C15 | Two or three math targets close through the gates, from the target to the verified result. |
 
 ## Engine and harness
