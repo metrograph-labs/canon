@@ -20,7 +20,7 @@
   "dependencies": {
     "@mark1russell7/optional": "^1.6.0",
     "@mark1russell7/rigor-generators": "^0.2.10",
-    "@mark1russell7/text": "^0.0.30",
+    "@mark1russell7/text": "^0.0.31",
     "@procedures/shell": "^0.69.10"
   }
 }
