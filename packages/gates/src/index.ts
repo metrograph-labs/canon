@@ -28,3 +28,19 @@ export {
   type ResultVerdict,
   type Runner,
 } from "./verify.ts";
+export {
+  COMMAND_FOLDER,
+  commandOrder,
+  CommandRecordError,
+  containerOf,
+  cpusetOf,
+  parseCommandRecord,
+  reportOfCommands,
+  runCommands,
+  verdictOf,
+  type CommandHost,
+  type CommandRecord,
+  type CommandVerdict,
+  type RunOptions,
+  type SetupStep,
+} from "./commands.ts";

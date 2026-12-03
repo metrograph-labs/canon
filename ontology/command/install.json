@@ -1,0 +1,15 @@
+{
+  "id": "command.install",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command installs the dependencies of each package of canon.",
+    "argv": [
+      "pnpm",
+      "install"
+    ],
+    "memoryMiB": 2048,
+    "cpus": 2,
+    "limitSeconds": 600,
+    "network": true
+  }
+}

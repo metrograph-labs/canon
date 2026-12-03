@@ -91,7 +91,8 @@ export class ResultRecordError extends Error {
   }
 }
 
-function isArgv(value: unknown): value is string[] {
+/** This function tells if a value is a program and its arguments: a list of one or more texts. */
+export function isArgv(value: unknown): value is string[] {
   return Array.isArray(value) && value.length > 0 && value.every((part) => typeof part === "string");
 }
 

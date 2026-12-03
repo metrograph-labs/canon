@@ -27,6 +27,8 @@ pnpm canon targets
 
 `pnpm canon targets` shows each target. The claimable targets come first, and the smaller targets come before the larger.
 
+Each `pnpm` command of this page has a record of kind `command` in `ontology/command/`. The record gives the memory, the CPUs and the time limit of the smallest computer for the command. The workflow `Commands` starts each command in CI with these limits, and it fails when a command does not fit. Before you start a command on a small computer, read its record.
+
 If you have no write access to canon, make a fork in the folder `canon`. Then push your branch to the fork:
 
 ```sh

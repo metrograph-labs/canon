@@ -1,0 +1,115 @@
+# The commands gate (packages/gates, roadmap C21): CI starts each command of the agent page with the limits of the
+# smallest computer of its record in ontology/command/. Each command starts in its own container, with the memory of its
+# record and no swap, the first CPUs of the runner and no network when the record has network false. The gate fails
+# when the memory limit or the time limit stops a command, or when a command fails. The gate comes from the base branch,
+# so a pull request cannot change its own gate.
+name: Commands
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches: [main]
+    paths:
+      - "ontology/command/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "AGENTS.md"
+      - ".github/workflows/commands.yml"
+  # Each week the gate finds a change of the image, of Node.js or of a dependency that a command downloads.
+  schedule:
+    - cron: "42 6 * * 1"
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its old run. Each commit of main has its own group, so each run of main ends
+# with a result.
+concurrency:
+  group: commands-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: The files of the commands gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      match: ${{ steps.changes.outputs.match }}
+    steps:
+      - id: changes
+        uses: mark1russell7/template/.github/actions/changes@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          paths: |
+            ontology/command/**
+            packages/**
+            package.json
+            pnpm-lock.yaml
+            pnpm-workspace.yaml
+            AGENTS.md
+            .github/workflows/commands.yml
+
+  commands:
+    name: Commands fit
+    needs: changes
+    if: needs.changes.outputs.match == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # The image of a small computer of a contributor: Debian with Node.js 26, git and no pnpm. The summary names its
+      # digest, because the tag moves.
+      IMAGE: node:26-bookworm
+    steps:
+      # The commands start in this checkout: the merge of the pull request, or main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: data
+          persist-credentials: false
+      # The gate: the base branch of a pull request, or the commit of the run. It is a different folder, so its install
+      # does not change the folder of the commands.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.sha }}
+          path: gate
+          persist-credentials: false
+      # Only the pull request that adds the gate finds no gate on the base branch. It starts the gate of its own head.
+      - name: Choose the gate
+        run: |
+          if [ ! -f gate/packages/gates/src/commands-main.ts ]; then
+            rm -rf gate
+            cp -a data gate
+            echo "::notice::The base branch has no commands gate, so the gate of the head starts."
+          fi
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          package-json-file: gate/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: Install the gate
+        working-directory: gate
+        run: pnpm install --frozen-lockfile --filter @canon/gates
+      - name: Pull the image
+        run: |
+          docker pull --quiet "$IMAGE"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE")
+          version=$(docker run --rm --network none "$IMAGE" node --version)
+          echo "The commands start in containers of $digest, with Node.js $version, on $(nproc) CPUs of the runner." | tee -a "$GITHUB_STEP_SUMMARY"
+          # The agent page tells a contributor to start corepack enable. This line tells if the image has Corepack.
+          if corepack=$(docker run --rm --network none "$IMAGE" corepack --version 2>&1); then
+            echo "The image has Corepack $corepack." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "The image has no Corepack: $corepack" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Start each command with the limits of its record
+        run: node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE"

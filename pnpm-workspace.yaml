@@ -1,6 +1,10 @@
 packages:
   - "packages/*"
 
+# A recursive script starts at most 2 packages at a time on each computer, so its memory does not grow with the count of
+# CPUs. The record command.test in ontology/command/ has the memory of the smallest computer.
+workspaceConcurrency: 2
+
 # Packages allowed to run install scripts. Since pnpm 11 every other package that has one fails the install.
 # A git-hosted package is approved by its repository URL, so a new commit of cue needs no new approval.
 allowBuilds:

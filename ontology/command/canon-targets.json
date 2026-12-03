@@ -1,0 +1,22 @@
+{
+  "id": "command.canon-targets",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command shows each target, the claimable targets first.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "targets"
+    ],
+    "memoryMiB": 512,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}
