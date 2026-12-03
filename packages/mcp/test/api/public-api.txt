@@ -1,0 +1,106 @@
+# The public API of @mark1russell7/canon-mcp
+#
+# The names of each entry of the exports field, and the declaration of each name, without comments
+# and private members. The command `api-report check` compares this file with the built .d.ts files.
+# To accept a change of the API, start the build, then `api-report update`, and review the diff.
+
+## . (build/index.d.mts): names
+
+type CanonMcpServer: build/index.d.mts#CanonMcpServer
+type CanonToolOptions: build/index.d.mts#CanonToolOptions
+type Env: build/index.d.mts#Env
+HELP: build/index.d.mts#HELP
+INSTRUCTIONS: build/index.d.mts#INSTRUCTIONS
+LIST_LIMIT: build/index.d.mts#LIST_LIMIT
+PROBLEM_LIMIT: build/index.d.mts#PROBLEM_LIMIT
+RULES_FILE: build/index.d.mts#RULES_FILE
+SERVER_NAME: build/index.d.mts#SERVER_NAME
+type ServerOptions: build/index.d.mts#ServerOptions
+type StartMcpOptions: build/index.d.mts#StartMcpOptions
+UsageError: build/index.d.mts#UsageError
+VERSION: build/index.d.mts#VERSION
+canonHostOptions: build/index.d.mts#canonHostOptions
+canonTools: build/index.d.mts#canonTools
+createMcpServer: build/index.d.mts#createMcpServer
+optionsOf: build/index.d.mts#optionsOf
+sectionsOf: build/index.d.mts#sectionsOf
+startMcpServer: build/index.d.mts#startMcpServer
+
+## bin: 1 commands
+
+canon-mcp: ./build/cli.mjs
+
+## Declarations
+
+### build/index.d.mts#CanonMcpServer
+interface CanonMcpServer {
+  connect(transport: Transport): Promise<void>;
+  close(): Promise<void>;
+  readonly host: McpHost | undefined;
+}
+
+### build/index.d.mts#CanonToolOptions
+interface CanonToolOptions {
+  readonly root: string;
+  readonly issues?: ((signal: AbortSignal) => IssueApi) | undefined;
+  readonly repository?: string | undefined;
+}
+
+### build/index.d.mts#Env
+type Env = Readonly<Record<string, string | undefined>>;
+
+### build/index.d.mts#HELP
+export declare const HELP: string;
+
+### build/index.d.mts#INSTRUCTIONS
+export declare const INSTRUCTIONS: string;
+
+### build/index.d.mts#LIST_LIMIT
+export declare const LIST_LIMIT = 100;
+
+### build/index.d.mts#PROBLEM_LIMIT
+export declare const PROBLEM_LIMIT = 50;
+
+### build/index.d.mts#RULES_FILE
+export declare const RULES_FILE = "AGENTS.md";
+
+### build/index.d.mts#SERVER_NAME
+export declare const SERVER_NAME = "canon";
+
+### build/index.d.mts#ServerOptions
+interface ServerOptions {
+  readonly root: string;
+  readonly token: string | undefined;
+}
+
+### build/index.d.mts#StartMcpOptions
+interface StartMcpOptions extends CanonToolOptions {
+  readonly log?: ((line: string) => void) | undefined;
+}
+
+### build/index.d.mts#UsageError
+export declare class UsageError extends Error {}
+
+### build/index.d.mts#VERSION
+export declare const VERSION: string;
+
+### build/index.d.mts#canonHostOptions
+export declare function canonHostOptions(options: CanonToolOptions): McpHostOptions;
+
+### build/index.d.mts#canonTools
+export declare function canonTools(options: CanonToolOptions): AnyProcedure[];
+
+### build/index.d.mts#createMcpServer
+export declare function createMcpServer(options: CanonToolOptions): CanonMcpServer;
+
+### build/index.d.mts#optionsOf
+export declare function optionsOf(args: readonly string[], env: Env, cwd: string): string | ServerOptions;
+
+### build/index.d.mts#sectionsOf
+export declare function sectionsOf(text: string): readonly {
+  readonly heading: string;
+  readonly body: string;
+}[];
+
+### build/index.d.mts#startMcpServer
+export declare function startMcpServer(options: StartMcpOptions): Promise<void>;
