@@ -154,7 +154,7 @@ const NODE_VERSION = /^Node\.js v\d/;
 
 /**
  * This function gives the line of standard error that tells why a command failed. It is the last line that names an
- * error and is not a frame of a stack. With no such line, it is the last line. The version line of Node is never the line.
+ * error and is not a frame of a stack. With no such line, it is the last line. The function does not give the version line of Node.
  */
 export function errorLine(text: string): string {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !NODE_VERSION.test(line));
