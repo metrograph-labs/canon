@@ -50,8 +50,8 @@ export async function readServer(transport: Transport, timeout: number = REQUEST
 }
 
 /**
- * This function gives the transport that starts the published server, as the README tells an agent. npx starts in a
- * folder outside the clone, so it takes the package from npm and not from the workspace.
+ * This function gives the transport that starts the published server, as the README tells an agent. The command
+ * `npx` starts in a folder outside the clone. Thus it takes the package from npm, not from the workspace.
  */
 export function npxTransport(version: string, root: string, cwd: string = tmpdir()): StdioClientTransport {
   return new StdioClientTransport({ command: "npx", args: ["-y", `@mark1russell7/canon-mcp@${version}`, "--root", root], cwd, stderr: "inherit" });

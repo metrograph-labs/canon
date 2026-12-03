@@ -1,6 +1,6 @@
 # The smoke test of the MCP server (README "Connect your agent"): after each run of Release that publishes to npm, the
 # job starts the published server with the one line of an agent, npx -y @mark1russell7/canon-mcp. The tools, the
-# version and the targets of the published server must agree with the source of the same commit.
+# version and the targets of the published server must agree with the source of main.
 name: MCP smoke
 
 on:
@@ -44,10 +44,11 @@ jobs:
           state=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '[.jobs[] | select(.name == "Publish to npm") | .conclusion] | first // "none"')
           echo "The job Publish to npm of run $RUN: $state"
           if [ "$state" = "success" ]; then echo "published=true" >> "$GITHUB_OUTPUT"; else echo "::notice::Run $RUN published nothing, so the smoke test does not start."; fi
+      # The checkout is main, the default ref of a workflow_run event. The job writes no cache, so a run cannot change
+      # the cache of a later run on main.
       - if: steps.release.outputs.published == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - if: steps.release.outputs.published == 'true'
         uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
@@ -55,7 +56,6 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
-          cache: pnpm
       - if: steps.release.outputs.published == 'true'
         run: pnpm install --frozen-lockfile --filter "@mark1russell7/canon-mcp..."
       # The registry shows a new version some minutes after the publish.
