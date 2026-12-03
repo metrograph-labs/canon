@@ -1,0 +1,33 @@
+{
+  "id": "function.mark1russell7.algebra.integer-primes",
+  "kind": "function",
+  "attrs": {
+    "name": "sieve, isProbablePrime, primeCertificate",
+    "summary": "Primes on bigint: a segmented sieve, the BPSW test, and Pocklington and Lucas certificates that a check confirms with no trust.",
+    "state": "planned",
+    "entry": "@mark1russell7/integer",
+    "size": "M",
+    "acceptance": {
+      "text": "The package @mark1russell7/integer gives a segmented sieve, the BPSW test and a prime certificate with its check.",
+      "checks": [
+        "The sieve gives the 78,498 primes below 1,000,000, and each segment agrees with the full sieve.",
+        "BPSW agrees with the sieve below 10^7 and gives false for the known strong pseudoprimes of each base.",
+        "Each certificate of 1,000 seeded primes passes its check, and a changed certificate fails it."
+      ]
+    }
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A survey of the open statements of formal-conjectures that a computation can help to settle"
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "planned-in",
+      "to": "repository.mark1russell7.algebra"
+    }
+  ]
+}

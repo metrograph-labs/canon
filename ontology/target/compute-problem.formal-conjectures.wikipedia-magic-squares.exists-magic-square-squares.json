@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-magic-squares.exists-magic-square-squares",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A 3 by 3 magic square of squares",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search over parametrized families. The certificate: witness: the 9 entries, trivial check, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-magic-squares.exists-magic-square-squares.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A 3 by 3 magic square of squares is open, and a computation helps: search over parametrized families. The certificate: witness: the 9 entries, trivial check",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-magic-squares.exists-magic-square-squares"
+    }
+  ]
+}

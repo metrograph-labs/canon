@@ -1,0 +1,38 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-hadamard.hadamard-conjecture-variants-167",
+  "kind": "problem",
+  "attrs": {
+    "title": "A Hadamard matrix of order 668",
+    "statement": "668 < the least order with no Hadamard matrix, so a Hadamard matrix of order 668 exists",
+    "field": "linear algebra",
+    "status": "open",
+    "formal": "HadamardConjecture.variants.«167»",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/Hadamard.lean",
+    "computation": "structured search (Goethals-Seidel arrays, compression, SAT, sequence pairs) for order 668. The certificate: witness: the 668x668 matrix; H H^T = 668 I is cheap to check",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "15"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.math-solvers"
+    },
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-convolution"
+    }
+  ]
+}

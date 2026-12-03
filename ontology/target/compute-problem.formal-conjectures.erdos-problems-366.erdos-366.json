@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.erdos-problems-366.erdos-366",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Erdős problem 366: 2-full and 3-full neighbors",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.erdos-problems-366.erdos-366.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Erdős problem 366: 2-full and 3-full neighbors is open, and a computation helps: search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-366.erdos-366"
+    }
+  ]
+}

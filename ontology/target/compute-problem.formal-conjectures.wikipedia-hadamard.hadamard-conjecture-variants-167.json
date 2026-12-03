@@ -1,0 +1,33 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-hadamard.hadamard-conjecture-variants-167",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A Hadamard matrix of order 668",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes structured search (Goethals-Seidel arrays, compression, SAT, sequence pairs) for order 668. The certificate: witness: the 668x668 matrix; H H^T = 668 I is cheap to check, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-hadamard.hadamard-conjecture-variants-167.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A Hadamard matrix of order 668 is open, and a computation helps: structured search (Goethals-Seidel arrays, compression, SAT, sequence pairs) for order 668. The certificate: witness: the 668x668 matrix; H H^T = 668 I is cheap to check",
+    "after": [
+      "target.find-home.math-solvers",
+      "target.build-function.mark1russell7.algebra.integer-convolution"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-hadamard.hadamard-conjecture-variants-167"
+    }
+  ]
+}

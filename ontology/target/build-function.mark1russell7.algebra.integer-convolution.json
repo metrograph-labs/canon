@@ -1,0 +1,28 @@
+{
+  "id": "target.build-function.mark1russell7.algebra.integer-convolution",
+  "kind": "target",
+  "attrs": {
+    "gap": "build-function",
+    "title": "Build convolve in mark1russell7/algebra",
+    "home": "mark1russell7/algebra",
+    "area": "area.exact-math",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "convolve gives the exact convolution of two integer sequences, with the NTT for long inputs.",
+      "checks": [
+        "For 200 seeded pairs of sequences, convolve agrees with the direct sum of products."
+      ]
+    },
+    "why": "convolve is planned in mark1russell7/algebra: Exact convolution of integer sequences with the number-theoretic transform (NTT), in the planned package @mark1russell7/integer."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.algebra.integer-convolution"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.erdos-problems-366.erdos-366",
+  "kind": "problem",
+  "attrs": {
+    "title": "Erdős problem 366: 2-full and 3-full neighbors",
+    "statement": "Some 2-full n has n+1 3-full",
+    "field": "number theory",
+    "status": "open",
+    "formal": "erdos_366",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/ErdosProblems/366.lean",
+    "computation": "search, for example by Pell-type families n = x^2 y^3 or targeted sieving. The certificate: witness: n with factorizations of n and n+1",
+    "certificate": "witness",
+    "feasibility": "medium",
+    "msc": [
+      "11"
+    ],
+    "size": "M"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

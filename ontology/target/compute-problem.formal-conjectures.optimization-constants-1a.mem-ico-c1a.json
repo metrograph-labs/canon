@@ -1,0 +1,29 @@
+{
+  "id": "target.compute-problem.formal-conjectures.optimization-constants-1a.mem-ico-c1a",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The Sidon autoconvolution constant C1a",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "A function computes optimize a step function f >= 0 to lower max(f*f)/(integral f)^2. The certificate: witness: the step function with rational values; the bound is recomputed exactly, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.optimization-constants-1a.mem-ico-c1a.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The Sidon autoconvolution constant C1a is open, and a computation helps: optimize a step function f >= 0 to lower max(f*f)/(integral f)^2. The certificate: witness: the step function with rational values; the bound is recomputed exactly"
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.optimization-constants-1a.mem-ico-c1a"
+    }
+  ]
+}

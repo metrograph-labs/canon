@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.mathoverflow-75792.complexity-two-pow",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The integer complexity of powers of 2",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes compute integer complexity ||n|| by dynamic programming / known algorithms and check 2^n. The certificate: ledger of n; a counterexample is an explicit expression with fewer than 2n ones (cheap check), and each result has a certificate of the kind ledger.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.mathoverflow-75792.complexity-two-pow.",
+        "A test checks that the ledger names each range that is done, with no gap and no overlap.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The integer complexity of powers of 2 is open, and a computation helps: compute integer complexity ||n|| by dynamic programming / known algorithms and check 2^n. The certificate: ledger of n; a counterexample is an explicit expression with fewer than 2n ones (cheap check)",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.mathoverflow-75792.complexity-two-pow"
+    }
+  ]
+}

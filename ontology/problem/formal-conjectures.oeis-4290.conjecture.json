@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.oeis-4290.conjecture",
+  "kind": "problem",
+  "attrs": {
+    "title": "The least multiple with digits 0 and 1 (OEIS A004290)",
+    "statement": "The least 0/1-digit multiple of n is smaller than that of 10^k - 1 for all n < 10^k - 1",
+    "field": "number theory",
+    "status": "open",
+    "formal": "conjecture",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/OEIS/4290.lean",
+    "computation": "finite check for each k: BFS over residues mod n for every n < 10^k - 1. The certificate: witness: a counterexample n and its a(n); ledger of k values done",
+    "certificate": "witness",
+    "feasibility": "easy for k<=5, medium for k=6, hard for k>=7",
+    "msc": [
+      "11"
+    ],
+    "size": "S"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

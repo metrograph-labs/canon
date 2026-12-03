@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-2326.conjecture2",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute The order of 2 modulo each power of a prime",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes same reduction: it fails iff v_p(2^(p-1)-1) >= 3; a finite search over p. The certificate: witness: one prime p; ledger, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-2326.conjecture2.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "The order of 2 modulo each power of a prime is open, and a computation helps: same reduction: it fails iff v_p(2^(p-1)-1) >= 3; a finite search over p. The certificate: witness: one prime p; ledger",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-2326.conjecture2"
+    }
+  ]
+}

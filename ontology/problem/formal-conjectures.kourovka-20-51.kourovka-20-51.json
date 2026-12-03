@@ -1,0 +1,30 @@
+{
+  "id": "problem.formal-conjectures.kourovka-20-51.kourovka-20-51",
+  "kind": "problem",
+  "attrs": {
+    "title": "Kourovka 20.51: groups of odd order by their class count",
+    "statement": "For every odd t > 3 some non-abelian group of odd order has exactly t conjugacy classes",
+    "field": "group theory",
+    "status": "open",
+    "formal": "kourovka_20_51",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Kourovka/20_51.lean",
+    "computation": "search group libraries and constructions for each odd t. The certificate: witness: a group (presentation or permutation generators) plus a class count re-run in GAP",
+    "certificate": "witness",
+    "feasibility": "medium",
+    "msc": [
+      "20"
+    ],
+    "size": "M"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.math-solvers"
+    }
+  ]
+}

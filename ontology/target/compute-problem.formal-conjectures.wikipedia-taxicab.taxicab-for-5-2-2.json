@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-taxicab.taxicab-for-5-2-2",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A taxicab number for fifth powers",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-taxicab.taxicab-for-5-2-2.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A taxicab number for fifth powers is open, and a computation helps: search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-modular"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-taxicab.taxicab-for-5-2-2"
+    }
+  ]
+}

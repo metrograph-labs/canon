@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.oeis-69923.conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute A prime after each power of 2 (OEIS A069923)",
+    "home": "mark1russell7/algebra",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes extend the finite check beyond n = 250. The certificate: witness for each n: the prime found plus a primality certificate (Pocklington/ECPP); a counterexample needs proofs of compositeness for every integer in the window (cheap: a factor each), and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.oeis-69923.conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "A prime after each power of 2 (OEIS A069923) is open, and a computation helps: extend the finite check beyond n = 250. The certificate: witness for each n: the prime found plus a primality certificate (Pocklington/ECPP); a counterexample needs proofs of compositeness for every integer in the window (cheap: a factor each)",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.oeis-69923.conjecture"
+    }
+  ]
+}

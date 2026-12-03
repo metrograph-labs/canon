@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.erdos-problems-203.erdos-203",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Erdős problem 203: composite values of 2^k 3^l m + 1",
+    "home": "mark1russell7/algebra",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes search for a covering system of congruences for the two-parameter family. The certificate: witness: the covering (moduli and residues) and m by CRT, cheap to check, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.erdos-problems-203.erdos-203.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Erdős problem 203: composite values of 2^k 3^l m + 1 is open, and a computation helps: search for a covering system of congruences for the two-parameter family. The certificate: witness: the covering (moduli and residues) and m by CRT, cheap to check",
+    "after": [
+      "target.find-home.math-solvers"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.erdos-problems-203.erdos-203"
+    }
+  ]
+}

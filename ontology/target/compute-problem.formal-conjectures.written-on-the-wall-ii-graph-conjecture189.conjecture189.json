@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture189.conjecture189",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Graph conjecture 189 of Written on the Wall II",
+    "home": "metrograph-labs/canon",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n, and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture189.conjecture189.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Graph conjecture 189 of Written on the Wall II is open, and a computation helps: exhaustive enumeration of small connected graphs, filter on the hypothesis, Hamiltonian-path check. The certificate: witness: graph6 string plus the certificate that no Hamiltonian path exists (SAT UNSAT proof or exhaustive DP log); ledger for each n",
+    "after": [
+      "target.find-home.math-solvers"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture189.conjecture189"
+    }
+  ]
+}

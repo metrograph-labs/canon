@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-taxicab.taxicab-for-5-2-2",
+  "kind": "problem",
+  "attrs": {
+    "title": "A taxicab number for fifth powers",
+    "statement": "Some number is a sum of two positive fifth powers in two different ways",
+    "field": "number theory",
+    "status": "open",
+    "formal": "taxicab_for_5_2_2",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/Taxicab.lean",
+    "computation": "search over sums a^5+b^5 to large bounds. The certificate: witness: (a, b, c, d), trivial check; ledger of bounds",
+    "certificate": "witness",
+    "feasibility": "hard (searched to ~1e25+)",
+    "msc": [
+      "11"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-modular"
+    }
+  ]
+}

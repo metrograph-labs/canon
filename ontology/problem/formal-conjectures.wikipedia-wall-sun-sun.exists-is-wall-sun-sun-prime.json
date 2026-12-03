@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.wikipedia-wall-sun-sun.exists-is-wall-sun-sun-prime",
+  "kind": "problem",
+  "attrs": {
+    "title": "A Wall-Sun-Sun prime",
+    "statement": "A Wall-Sun-Sun (Fibonacci-Wieferich) prime exists",
+    "field": "number theory",
+    "status": "open",
+    "formal": "exists_isWallSunSunPrime",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/Wikipedia/WallSunSun.lean",
+    "computation": "search beyond the PrimeGrid bound (about 2.6e17). The certificate: witness: one prime p with F_{p-(p/5)} = 0 mod p^2, cheap check",
+    "certificate": "witness",
+    "feasibility": "hard",
+    "msc": [
+      "11"
+    ],
+    "size": "L"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "function.mark1russell7.algebra.integer-primes"
+    }
+  ]
+}

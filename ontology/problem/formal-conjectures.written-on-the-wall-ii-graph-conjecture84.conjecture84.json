@@ -1,0 +1,34 @@
+{
+  "id": "problem.formal-conjectures.written-on-the-wall-ii-graph-conjecture84.conjecture84",
+  "kind": "problem",
+  "attrs": {
+    "title": "Graph conjecture 84 of Written on the Wall II",
+    "statement": "tree(G) >= 2 rad(G) / delta(G) for connected G with positive minimum degree",
+    "field": "combinatorics",
+    "status": "open",
+    "formal": "conjecture84",
+    "reference": "https://github.com/google-deepmind/formal-conjectures/blob/a1d76ef89faf1c1ddcb97a3539935e82e783ee34/FormalConjectures/WrittenOnTheWallII/GraphConjecture84.lean",
+    "computation": "exhaustive enumeration plus maximum induced subtree search. The certificate: witness: graph6 string plus induced-tree size (an exact max needs an exhaustive check, small n)",
+    "certificate": "witness",
+    "feasibility": "easy to medium",
+    "msc": [
+      "05"
+    ],
+    "size": "S"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ]
+  },
+  "edges": [
+    {
+      "type": "needs",
+      "to": "area.exact-math"
+    },
+    {
+      "type": "needs",
+      "to": "area.math-solvers"
+    }
+  ]
+}

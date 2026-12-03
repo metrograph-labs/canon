@@ -1,0 +1,32 @@
+{
+  "id": "target.compute-problem.formal-conjectures.wikipedia-sierpinski-number.selfridge-conjecture",
+  "kind": "target",
+  "attrs": {
+    "gap": "compute-problem",
+    "title": "Compute Selfridge: 78557 is the smallest Sierpinski number",
+    "home": "mark1russell7/algebra",
+    "size": "L",
+    "claimable": false,
+    "acceptance": {
+      "text": "A function computes find a prime k*2^n + 1 for each remaining k < 78557 (21181, 22699, 24737, 55459, 67607). The certificate: witness: a Proth prime k*2^n+1 with a Proth-test certificate (a witness base), and each result has a certificate of the kind witness.",
+      "checks": [
+        "A record of kind function has the relation solves to problem.formal-conjectures.wikipedia-sierpinski-number.selfridge-conjecture.",
+        "A test checks each witness against the statement of the problem.",
+        "`pnpm canon check` passes."
+      ]
+    },
+    "why": "Selfridge: 78557 is the smallest Sierpinski number is open, and a computation helps: find a prime k*2^n + 1 for each remaining k < 78557 (21181, 22699, 24737, 55459, 67607). The certificate: witness: a Proth prime k*2^n+1 with a Proth-test certificate (a witness base)",
+    "after": [
+      "target.build-function.mark1russell7.algebra.integer-primes"
+    ]
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-sierpinski-number.selfridge-conjecture"
+    }
+  ]
+}
