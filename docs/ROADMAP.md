@@ -26,6 +26,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C13 | All public repositories in the ontology | open | core | C3 | Each class of copied functions becomes a target that moves the copies into their home. |
 | C26 | The import on a schedule | open | core | C3 | A scheduled workflow starts the import through polite fetches, and opens a pull request when the data changes. |
 | C27 | The ids with the case conversion of the text home | later | core | C3 | The local kebab-case conversion of the ids moves to the home of plain text when it has case conversion. |
+| C28 | The notes of the map with no item ids | open | core | C3 | The notes of the map of homes name no internal item id. Then the import stops the removal of the ids. |
 
 ## Math
 
