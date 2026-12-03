@@ -1,0 +1,45 @@
+# The target board (AGENTS.md "Choose a target"): one issue with the label target for each claimable target. A push to
+# main that changes the targets or the text of the issues makes the board agree with the target query. A run each six
+# hours removes the assignee of each claim that is older than 48 hours and has no open pull request.
+name: Board
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ontology/target/**
+      - packages/ontology/src/board.ts
+      - .github/workflows/board.yml
+  schedule:
+    - cron: "23 */6 * * *"
+  # A person starts a run by hand from the Actions tab
+  workflow_dispatch:
+
+permissions: {}
+
+# One sync at a time. Each run reads the whole board, so the newest run does the work of a run that GitHub cancelled.
+concurrency:
+  group: board
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@ede83e76f3623ef32644ad9584bfdd40de224f40 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @canon/ontology
+      - name: Make the board agree with the target query
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node packages/ontology/src/main.ts board --apply

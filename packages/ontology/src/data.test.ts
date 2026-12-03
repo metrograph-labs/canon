@@ -20,10 +20,10 @@ function textsOf(value: unknown): readonly string[] {
 }
 
 /** This function runs the command line on the repository, and gives the exit code and the output. */
-function run(...args: readonly string[]): { readonly code: number; readonly out: string } {
+async function run(...args: readonly string[]): Promise<{ readonly code: number; readonly out: string }> {
   let out = "";
   const sink = { write: (text: string) => (out += text) };
-  const code = runCli(args, createPrinter({ out: sink, err: sink }), root);
+  const code = await runCli(args, createPrinter({ out: sink, err: sink }), root);
   return { code, out };
 }
 
@@ -45,27 +45,27 @@ describe("the data of the repository", () => {
 });
 
 describe("runCli", () => {
-  it("passes the check and the target gate of the repository", () => {
-    expect(run("check").code).toBe(0);
-    expect(run("targets", "--check")).toMatchObject({ code: 0 });
+  it("passes the check and the target gate of the repository", async () => {
+    expect((await run("check")).code).toBe(0);
+    expect(await run("targets", "--check")).toMatchObject({ code: 0 });
   });
 
-  it("gives the targets as JSON", () => {
-    const { code, out } = run("targets", "--json");
+  it("gives the targets as JSON", async () => {
+    const { code, out } = await run("targets", "--json");
     expect(code).toBe(0);
     expect(JSON.parse(out)).toEqual(JSON.parse(JSON.stringify(targetsOf(ontology))));
   });
 
-  it("gives the help with exit code 0, and exit code 2 for no command or an unknown command", () => {
-    expect(run("--help").code).toBe(0);
-    expect(run().code).toBe(2);
-    expect(run("nothing")).toMatchObject({ code: 2, out: expect.stringMatching(/not a command/) });
+  it("gives the help with exit code 0, and exit code 2 for no command or an unknown command", async () => {
+    expect((await run("--help")).code).toBe(0);
+    expect((await run()).code).toBe(2);
+    expect(await run("nothing")).toMatchObject({ code: 2, out: expect.stringMatching(/not a command/) });
   });
 
-  it("gives exit code 2 when no parent folder has the grammar", () => {
+  it("gives exit code 2 when no parent folder has the grammar", async () => {
     let out = "";
     const sink = { write: (text: string) => (out += text) };
-    expect(runCli(["check"], createPrinter({ out: sink }), "/")).toBe(2);
+    expect(await runCli(["check"], createPrinter({ out: sink }), "/")).toBe(2);
     expect(out).toMatch(/--root/);
   });
 });
