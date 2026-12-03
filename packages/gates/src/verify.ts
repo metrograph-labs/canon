@@ -55,6 +55,11 @@ export interface CommandRequest {
 export interface Runner {
   /** This function gives a new folder with the code of `repository` at `commit`, or throws. */
   checkout(repository: string, commit: string, timeoutMs: number): Promise<string>;
+  /** This function gives a new empty folder, the `HOME` of the commands of one result, or throws. */
+  home(): Promise<string>;
+  /** The value of `PATH` of the host. The commands find their programs in it. */
+  readonly path: string;
+  /** This function starts one command. Its environment is exactly `env`, with no other variable of the host. */
   run(request: CommandRequest): Promise<CommandOutcome>;
   /** The time in milliseconds. */
   now(): number;
@@ -127,18 +132,40 @@ export function parseResultRecord(text: string, path: string): ResultRecord {
   return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes }, ...(check === undefined ? {} : { check }) };
 }
 
-/** The environment of each command: the seed, and a fixed time zone and locale, so the run depends on less of the host. */
-export function runEnvironment(record: ResultRecord): Record<string, string> {
-  return { ...(record.seed === undefined ? {} : { CANON_SEED: record.seed }), TZ: "UTC", LC_ALL: "C" };
+/**
+ * This function gives the environment of each command of a result. The environment has the `PATH` of the host, a new
+ * empty `HOME`, a fixed time zone and locale, and the seed. A command gets no other variable of the host. So a setup
+ * can install packages, and the output does not depend on the variables of the runner.
+ */
+export function runEnvironment(record: ResultRecord, host: { readonly path: string; readonly home: string }): Record<string, string> {
+  return { ...(record.seed === undefined ? {} : { CANON_SEED: record.seed }), HOME: host.home, LC_ALL: "C", PATH: host.path, TZ: "UTC" };
 }
 
 function words(argv: readonly string[]): string {
   return argv.map((part) => (/^[\w./:=@+-]+$/.test(part) ? part : JSON.stringify(part))).join(" ");
 }
 
-function lastLine(text: string): string {
-  const lines = text.trim().split(/\r?\n/);
-  const line = lines[lines.length - 1] ?? "";
+/** A frame of a stack: Node and Java start it with "at", and Python starts it with "File". */
+const STACK_FRAME = /^(at |File "|\.\.\. \d+ more)/;
+/** A line that names an error: an error of JavaScript, Python or Java, an error of a compiler, or a panic of Rust. */
+const ERROR_LINE = /\w*(Error|Exception)\b|\berror\b|\bpanicked\b/i;
+/** The last line of Node after an error that nobody catches: it names the version, not the error. */
+const NODE_VERSION = /^Node\.js v\d/;
+
+/**
+ * This function gives the line of standard error that tells why a command failed. It is the last line that names an
+ * error and is not a frame of a stack. With no such line, it is the last line. The function does not give the version line of Node.
+ */
+export function errorLine(text: string): string {
+  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== "" && !NODE_VERSION.test(line));
+  let line = lines[lines.length - 1] ?? "";
+  for (let index = lines.length - 1; index >= 0; index--) {
+    const candidate = lines[index] ?? "";
+    if (!STACK_FRAME.test(candidate) && ERROR_LINE.test(candidate)) {
+      line = candidate;
+      break;
+    }
+  }
   return line.length > 200 ? `${line.slice(0, 200)}...` : line;
 }
 
@@ -158,7 +185,13 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   } catch (error) {
     return { id, verdict: "failed", detail: `The checkout of ${record.repository} at ${record.commit} failed: ${error instanceof Error ? error.message : String(error)}` };
   }
-  const env = runEnvironment(record);
+  let home: string;
+  try {
+    home = await runner.home();
+  } catch (error) {
+    return { id, verdict: "failed", detail: `The gate did not make a new HOME folder: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const env = runEnvironment(record, { path: runner.path, home });
   const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly what: string }[] = [
     ...record.setup.map((argv, index) => ({ argv, input: undefined, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
     { argv: record.run, input: record.input, what: `The run (${words(record.run)})` },
@@ -170,7 +203,7 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
     outcome = await runner.run({ argv: step.argv, cwd, input: step.input, env, timeoutMs });
     if (outcome.timedOut) return { id, verdict: "timed-out", detail: `${step.what} passed the time limit of ${String(record.limitSeconds)} s.` };
     if (outcome.error !== undefined) return { id, verdict: "failed", detail: `${step.what} did not start: ${outcome.error}` };
-    if (outcome.exitCode !== 0) return { id, verdict: "failed", detail: `${step.what} ended with code ${String(outcome.exitCode)}: ${lastLine(outcome.stderr)}` };
+    if (outcome.exitCode !== 0) return { id, verdict: "failed", detail: `${step.what} ended with code ${String(outcome.exitCode)}: ${errorLine(outcome.stderr)}` };
   }
   // The loop always ends with the run, so the outcome is the outcome of the run.
   const run = outcome as CommandOutcome;
@@ -185,7 +218,7 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
     const check = await runner.run({ argv: record.check, cwd, input: run.stdout, env, timeoutMs });
     if (check.timedOut) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} passed the time limit of ${String(record.limitSeconds)} s.`, got };
     if (check.error !== undefined) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} did not start: ${check.error}`, got };
-    if (check.exitCode !== 0) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} ended with code ${String(check.exitCode)}: ${lastLine(check.stderr)}`, got };
+    if (check.exitCode !== 0) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} ended with code ${String(check.exitCode)}: ${errorLine(check.stderr)}`, got };
     return { id, verdict: "verified", detail: `${same}, and ${what.toLowerCase()} passes.`, got };
   }
   return {

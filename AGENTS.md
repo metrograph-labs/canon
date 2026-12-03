@@ -190,6 +190,7 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
 2. Write the program so that it writes its answer to standard output, and nothing else.
 3. Give the input as `input`, and the seed as `seed`. The program reads the seed from `CANON_SEED`.
 4. Write each command as an argv list. The gate starts each command with no shell.
+   Each command gets only `PATH`, `HOME`, `TZ=UTC`, `LC_ALL=C` and `CANON_SEED`. `HOME` is a new empty folder for each result.
 5. Start the run on Node.js 26. Put the SHA-256 and the byte count of standard output in `output`.
 6. Add a `check` command when your home has one. The gate writes the output to its standard input, and it must exit with code 0.
 7. Give the values that the result settles as `scope`. The problem also has a `scope`: the values of its statement.

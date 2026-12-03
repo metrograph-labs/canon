@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { Script } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { parseResultRecord, reportOfResults, ResultRecordError, verifyResult, type CommandOutcome, type CommandRequest, type ResultRecord, type Runner } from "./verify.ts";
+import { errorLine, parseResultRecord, reportOfResults, ResultRecordError, runEnvironment, verifyResult, type CommandOutcome, type CommandRequest, type ResultRecord, type Runner } from "./verify.ts";
 
 const fixture = readFileSync(new URL("../fixtures/self-check.json", import.meta.url), "utf8");
 
@@ -14,12 +15,15 @@ function outcome(stdout: string | Uint8Array, more: Partial<CommandOutcome> = {}
 }
 
 /** A fake runner: each command takes `stepMs` on the clock, and `answer` gives its outcome. */
-function fakeRunner(answer: (request: CommandRequest) => CommandOutcome, options: { stepMs?: number; checkout?: () => string } = {}): Runner & { requests: CommandRequest[] } {
+function fakeRunner(answer: (request: CommandRequest) => CommandOutcome, options: { stepMs?: number; checkout?: () => string; home?: () => string } = {}): Runner & { requests: CommandRequest[] } {
   let clock = 0;
+  let homes = 0;
   const requests: CommandRequest[] = [];
   return {
     requests,
     checkout: () => Promise.resolve((options.checkout ?? (() => "/work/code"))()),
+    home: () => Promise.resolve((options.home ?? (() => `/work/home-${String(++homes)}`))()),
+    path: "/usr/bin:/bin",
     run(request) {
       requests.push(request);
       clock += options.stepMs ?? 10;
@@ -57,6 +61,33 @@ describe("parseResultRecord", () => {
     expect(parsed.check?.slice(0, 2)).toEqual(["node", "-e"]);
   });
 
+  it("reads the self-check of the environment: its hash is the line of the names of runEnvironment, with a new empty HOME", () => {
+    const env = parseResultRecord(readFileSync(new URL("../fixtures/self-check-env.json", import.meta.url), "utf8"), "self-check-env.json");
+    const names = Object.keys(runEnvironment(env, { path: "/bin", home: "/home-1" })).sort();
+    expect(names).toEqual(["CANON_SEED", "HOME", "LC_ALL", "PATH", "TZ"]);
+    const line = new TextEncoder().encode(`${JSON.stringify({ names, homeIsNew: true, homeIsEmpty: true })}\n`);
+    expect(env.output).toEqual({ sha256: sha(line), bytes: line.length });
+  });
+
+  // A fixture with a line break in a JSON string had a script that was not valid JavaScript, and only CI found it (C39)
+  it("gives each fixture a node -e script that is valid JavaScript", () => {
+    const folder = new URL("../fixtures/", import.meta.url);
+    const scripts: string[] = [];
+    for (const name of readdirSync(folder).filter((file) => file.endsWith(".json"))) {
+      const attrs = (JSON.parse(readFileSync(new URL(name, folder), "utf8")) as { attrs?: Record<string, unknown> }).attrs ?? {};
+      const setup = Array.isArray(attrs["setup"]) ? (attrs["setup"] as unknown[]) : [];
+      for (const argv of [...setup, attrs["run"], attrs["check"]]) {
+        if (!Array.isArray(argv) || argv[0] !== "node") continue;
+        argv.forEach((part, index) => {
+          if (argv[index - 1] !== "-e" || typeof part !== "string") return;
+          scripts.push(name);
+          expect(() => new Script(part), name).not.toThrow();
+        });
+      }
+    }
+    expect(scripts).toContain("self-check-env.json");
+  });
+
   it("refuses a runtime that the gate does not give, a short commit id and a record with no run", () => {
     const base = JSON.parse(fixture) as { attrs: Record<string, unknown> };
     const variant = (change: Record<string, unknown>): string => JSON.stringify({ ...base, attrs: { ...base.attrs, ...change } });
@@ -77,7 +108,26 @@ describe("verifyResult", () => {
     expect(verdict.verdict).toBe("verified");
     // The setup starts first with no input. The run gets the input, and each command gets the seed and the fixed locale.
     expect(runner.requests.map((r) => [r.argv[0], r.input, r.cwd])).toEqual([["pnpm", undefined, "/work/code"], ["node", '{"n":3}', "/work/code"]]);
-    expect(runner.requests[1]?.env).toEqual({ CANON_SEED: "s1", TZ: "UTC", LC_ALL: "C" });
+    // Each command gets exactly the PATH of the host, the one new HOME of the result, the time zone, the locale and the seed.
+    const env = { CANON_SEED: "s1", HOME: "/work/home-1", LC_ALL: "C", PATH: "/usr/bin:/bin", TZ: "UTC" };
+    expect(runner.requests.map((r) => r.env)).toEqual([env, env]);
+  });
+
+  it("gives each result its own new HOME, and no CANON_SEED to a record with no seed", async () => {
+    const runner = fakeRunner(() => outcome("1\n"));
+    await verifyResult(record("1\n"), runner);
+    await verifyResult(record("1\n"), runner);
+    expect(runner.requests.map((r) => r.env)).toEqual([1, 2].map((n) => ({ HOME: `/work/home-${String(n)}`, LC_ALL: "C", PATH: "/usr/bin:/bin", TZ: "UTC" })));
+  });
+
+  it("gives failed and starts no command when the gate cannot make a HOME", async () => {
+    const runner = fakeRunner(() => outcome("1\n"), {
+      home: () => {
+        throw new Error("no space left on the device");
+      },
+    });
+    const verdict = await verifyResult(record("1\n"), runner);
+    expect([verdict.verdict, verdict.detail, runner.requests.length]).toEqual(["failed", "The gate did not make a new HOME folder: no space left on the device", 0]);
   });
 
   it("hashes the bytes of the output, not a decoded text", async () => {
@@ -144,6 +194,16 @@ describe("verifyResult with a check command", () => {
     expect(verdict.verdict).toBe("failed");
     expect(verdict.detail).toContain("ended with code 1: The triple of n = 7 is not a solution.");
     expect(verdict.got).toEqual({ sha256: sha(output), bytes: output.length });
+  });
+
+  it("gives the line that names the error, not the version line of Node or a frame of a stack", () => {
+    const node = ["[eval]:1", "process.stdout.write(x + \"", "^", "", "SyntaxError: Invalid or unexpected token", "    at makeContextifyScript (node:internal/vm:194:14)", "    at node:internal/main/eval_string:71:3", "", "Node.js v26.13.1"].join("\n");
+    expect(errorLine(node)).toBe("SyntaxError: Invalid or unexpected token");
+    const python = ["Traceback (most recent call last):", '  File "run.py", line 3, in <module>', "ValueError: n is not a prime"].join("\n");
+    expect(errorLine(python)).toBe("ValueError: n is not a prime");
+    expect(errorLine("Main.lean:3:4: error: unknown identifier 'foo'\r\n")).toBe("Main.lean:3:4: error: unknown identifier 'foo'");
+    expect(errorLine("line 2\nThe triple of n = 7 is not a solution.")).toBe("The triple of n = 7 is not a solution.");
+    expect(errorLine("")).toBe("");
   });
 
   it("starts no check when the output differs, so a check cannot hide a changed output", async () => {

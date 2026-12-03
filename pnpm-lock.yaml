@@ -249,8 +249,8 @@ importers:
         specifier: ^0.0.30
         version: 0.0.30
       '@procedures/shell':
-        specifier: ^0.69.9
-        version: 0.69.9(express@5.3.0(supports-color@7.2.0))
+        specifier: ^0.69.10
+        version: 0.69.10(express@5.3.0(supports-color@7.2.0))
     devDependencies:
       '@mark1russell7/cue':
         specifier: ^2.0.0
@@ -970,6 +970,15 @@ packages:
     resolution: {integrity: sha512-pOr5+q1fLYKwFN3LAJuGZEnfXDcQ73zqgDHMtGy+K+uIoUqyY+6MeDCWFwfu+4EFuq76I5EPFofoNAI+Bmmq4A==}
     engines: {node: '>=22.13'}
 
+  '@procedures/client@0.69.10':
+    resolution: {integrity: sha512-cqV8eSYXOf/3rj4epurCZCFMTQ4hOyLm5j0Uud9m4qoABVp8wAq+F98RP5A1qheVa9xyhaMqgm7GuQLaygvvFw==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      express: ^4.0.0 || ^5.0.0
+    peerDependenciesMeta:
+      express:
+        optional: true
+
   '@procedures/client@0.69.9':
     resolution: {integrity: sha512-Q/gBxywQCKS/A0y3hdFlePC6ZXpQq6AOoIlzP2t11PVJQku+poRwTdYDc8wThcm/BnZVjwybOj7+2Ycwyq6vMQ==}
     engines: {node: '>=22'}
@@ -998,6 +1007,10 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       '@procedures/client': ^0.69.9
+
+  '@procedures/shell@0.69.10':
+    resolution: {integrity: sha512-J9YLPvjaqfgGt8JCe10xAlQBBO/tsP1qJBAa8rW2tSbMfalkLsfswClJeZfqyV4YQ12fSnYP9CY6y072CRAWJw==}
+    engines: {node: '>=22'}
 
   '@procedures/shell@0.69.9':
     resolution: {integrity: sha512-XQoNy0Du9PGdivhteADS8bergc5gBd1XiLkVEHbZizqHzu7f8MpOE/HiKXi12S8qT3iHcsqiBFUbHNZoVqtjvQ==}
@@ -2955,6 +2968,30 @@ snapshots:
 
   '@pnpm/deps.graph-sequencer@1100.0.1': {}
 
+  '@procedures/client@0.69.10(express@5.3.0(supports-color@7.2.0))':
+    dependencies:
+      '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
+      '@mark1russell7/coeval': 0.38.3(zod@4.6.7)
+      '@mark1russell7/collections': 0.10.2(zod@4.6.7)
+      '@mark1russell7/quantity': 0.4.8(zod@4.6.7)
+      '@mark1russell7/rigor-generators': 0.2.10
+      '@mark1russell7/service': 0.11.9(@opentelemetry/api@1.10.0)(ws@8.23.1)(zod@4.6.7)
+      '@opentelemetry/api': 1.10.0
+      '@types/ws': 8.18.2
+      ws: 8.23.1
+      zod: 4.6.7
+    optionalDependencies:
+      express: 5.3.0(supports-color@7.2.0)
+    transitivePeerDependencies:
+      - '@grpc/grpc-js'
+      - '@mark1russell7/otel-ts'
+      - amqplib
+      - bufferutil
+      - ioredis
+      - mongodb
+      - pg
+      - utf-8-validate
+
   '@procedures/client@0.69.9(express@5.3.0(supports-color@7.2.0))':
     dependencies:
       '@mark1russell7/algebra': 0.9.15(zod@4.6.7)
@@ -3028,6 +3065,21 @@ snapshots:
   '@procedures/mcp@0.69.9(@procedures/client@0.69.9(express@5.3.0(supports-color@7.2.0)))':
     dependencies:
       '@procedures/client': 0.69.9(express@5.3.0(supports-color@7.2.0))
+
+  '@procedures/shell@0.69.10(express@5.3.0(supports-color@7.2.0))':
+    dependencies:
+      '@procedures/client': 0.69.10(express@5.3.0(supports-color@7.2.0))
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - '@grpc/grpc-js'
+      - '@mark1russell7/otel-ts'
+      - amqplib
+      - bufferutil
+      - express
+      - ioredis
+      - mongodb
+      - pg
+      - utf-8-validate
 
   '@procedures/shell@0.69.9(express@5.3.0(supports-color@7.2.0))':
     dependencies:
