@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.metrograph-labs.vex.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in metrograph-labs/vex",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in metrograph-labs/vex is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.vex, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.metrograph-labs.vex.optional: `packages/compiler/bench/gate-reads.ts:53` numberOf, `packages/compiler/src/module.ts:5390` textOf, `packages/compiler/src/scope-key.ts:89` numberOf, `packages/core/src/codec.ts:29` isRecord, `packages/core/src/codec.ts:31` isPlainRecord and 7 more places.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.vex and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 12 functions with the names of Optional values and results in metrograph-labs/vex at the commit 76a6d5c5ca91. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.vex"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

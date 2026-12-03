@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.template.plain-text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "15e3efc03abb34ee6c016e95c92c7130510d81c4",
+    "places": [
+      {
+        "file": "packages/cli/src/commands/package/add.ts",
+        "line": 231,
+        "name": "escapeHtml"
+      },
+      {
+        "file": "packages/site-pages/src/render/html.ts",
+        "line": 8,
+        "name": "escapeHtml"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

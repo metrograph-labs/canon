@@ -1,0 +1,44 @@
+{
+  "id": "candidate.metrograph-labs.packing.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b70768961b4f6516bba4aabcc825c5bef41b82a0",
+    "places": [
+      {
+        "file": "packages/packing/bench/coverage.ts",
+        "line": 89,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/packing/src/generators.ts",
+        "line": 1708,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/packing/src/pack-space.ts",
+        "line": 738,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/site/src/data-shape.ts",
+        "line": 74,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.system-stack.plain-text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "aa6b4844ee7a0e2a3736ee2f86d5e25f5c6905fb",
+    "places": [
+      {
+        "file": "packages/stack-spend/src/gcp-stop.ts",
+        "line": 97,
+        "name": "fromBase64"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.system-stack"
+    }
+  ]
+}

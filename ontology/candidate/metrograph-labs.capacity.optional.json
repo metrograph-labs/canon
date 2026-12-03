@@ -1,0 +1,44 @@
+{
+  "id": "candidate.metrograph-labs.capacity.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "08d9364a15a1d64bbb7c2f3016d6bf5896ee3105",
+    "places": [
+      {
+        "file": "packages/capacity/src/program.ts",
+        "line": 64,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/capacity/src/program.ts",
+        "line": 70,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/lab/src/law-fixtures.ts",
+        "line": 67,
+        "name": "recordOf"
+      },
+      {
+        "file": "packages/lab/src/record.ts",
+        "line": 364,
+        "name": "recordOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.capacity"
+    }
+  ]
+}

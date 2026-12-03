@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.render.data-structures",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "85bc15f9808ee33cb6bc86b97c1525e1f9b6bfa2",
+    "places": [
+      {
+        "file": "packages/node/src/toposort.ts",
+        "line": 15,
+        "name": "toposort"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.data-structures"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

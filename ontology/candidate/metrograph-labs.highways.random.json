@@ -1,0 +1,29 @@
+{
+  "id": "candidate.metrograph-labs.highways.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "c9ba055a19305ba97d50e1911223d1c58c776e5d",
+    "places": [
+      {
+        "file": "packages/core/src/bench/screen/hash.ts",
+        "line": 38,
+        "name": "fnv1a32"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

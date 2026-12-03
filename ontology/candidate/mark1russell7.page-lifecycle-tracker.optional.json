@@ -1,0 +1,44 @@
+{
+  "id": "candidate.mark1russell7.page-lifecycle-tracker.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "d7eccb532d4aa720d98e968b3fd8293a6267861a",
+    "places": [
+      {
+        "file": "packages/site/src/content/frontmatter.ts",
+        "line": 9,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/site/src/live/visit.ts",
+        "line": 71,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/site/tooling/frontmatter.ts",
+        "line": 21,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/site/tooling/rehype-export-toc.ts",
+        "line": 15,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.page-lifecycle-tracker"
+    }
+  ]
+}

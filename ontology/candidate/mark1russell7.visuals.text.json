@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.visuals.text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "a77785c2f46e59f625af0bf92b97d67693e22c46",
+    "places": [
+      {
+        "file": "packages/visuals/src/graph/sample.ts",
+        "line": 100,
+        "name": "measureText"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.visuals"
+    }
+  ]
+}

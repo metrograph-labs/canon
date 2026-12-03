@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.crawler.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in mark1russell7/crawler",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "M",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in mark1russell7/crawler is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.crawler, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.crawler.optional: `packages/polite-crawler/eval/decisions/laya.mts:193` isRecord, `packages/polite-crawler/eval/session-result.mts:138` recordOf, `packages/polite-crawler/src/api.ts:380` fieldOf, `packages/polite-crawler/src/cli-line.ts:1138` isRecord, `packages/polite-crawler/src/diff.ts:334` isRecord and 4 more places.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.crawler and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 9 functions with the names of Optional values and results in mark1russell7/crawler at the commit f8f8cdf31d17. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.crawler"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

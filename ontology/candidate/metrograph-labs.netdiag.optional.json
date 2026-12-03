@@ -1,0 +1,49 @@
+{
+  "id": "candidate.metrograph-labs.netdiag.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "5a2a5a8669789ef7a41372104f065da9f11dc6c8",
+    "places": [
+      {
+        "file": "packages/netdiag/src/fact.ts",
+        "line": 94,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/netdiag/src/lookups/cymru.ts",
+        "line": 57,
+        "name": "readRecord"
+      },
+      {
+        "file": "packages/netdiag/src/tools/wifi.ts",
+        "line": 95,
+        "name": "numberOf"
+      },
+      {
+        "file": "packages/netdiag/src/tools/wifi.ts",
+        "line": 293,
+        "name": "isRecord"
+      },
+      {
+        "file": "packages/netdiag/src/tools/wifi.ts",
+        "line": 297,
+        "name": "textOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.netdiag"
+    }
+  ]
+}

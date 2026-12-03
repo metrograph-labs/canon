@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.headroom.browser-monitoring",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "57e98da5a8a217cbb60791acafe1c63abb1f5b4f",
+    "places": [
+      {
+        "file": "packages/daemon/src/telemetry.ts",
+        "line": 109,
+        "name": "inRequestSpan"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.browser-monitoring"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    }
+  ]
+}

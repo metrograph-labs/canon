@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.async-browser-context.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "721c754d86200713d026e451dc27505157643ade",
+    "places": [
+      {
+        "file": "site/src/content/frontmatter.ts",
+        "line": 9,
+        "name": "isRecord"
+      },
+      {
+        "file": "site/src/data/validate.ts",
+        "line": 3,
+        "name": "isRecord"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.async-browser-context"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.crawler.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "f8f8cdf31d17b86685c806d00c80ea8b1fd92711",
+    "places": [
+      {
+        "file": "packages/polite-crawler/src/record.ts",
+        "line": 55,
+        "name": "stableStringify"
+      },
+      {
+        "file": "packages/polite-crawler/src/record.ts",
+        "line": 60,
+        "name": "stableStringify"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.crawler"
+    }
+  ]
+}

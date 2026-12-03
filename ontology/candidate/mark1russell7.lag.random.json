@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.lag.random",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "e8518ab8ac159158d9cd6239e13968f556fc1a79",
+    "places": [
+      {
+        "file": "packages/load/src/rng.ts",
+        "line": 29,
+        "name": "createRng"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.random"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.lag"
+    }
+  ]
+}

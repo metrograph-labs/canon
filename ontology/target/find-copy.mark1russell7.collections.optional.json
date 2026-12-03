@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.collections.optional",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of Optional values and results in mark1russell7/collections",
+    "home": "metrograph-labs/canon",
+    "area": "area.optional",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of Optional values and results in mark1russell7/collections is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.collections, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.collections.optional: `packages/collections/src/impl/summary-tree.ts:184` recordOf, `packages/collections/src/summary-tree/functions.ts:309` isRecord, `packages/collections/src/testing/check.ts:21` isPlainObject and `packages/collections/src/utils/defaults.ts:410` textOf.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.collections and area.optional.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 4 functions with the names of Optional values and results in mark1russell7/collections at the commit 8d9dd1d56a69. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.collections"
+    },
+    {
+      "type": "about",
+      "to": "area.optional"
+    }
+  ]
+}

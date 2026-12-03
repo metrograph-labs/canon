@@ -1,0 +1,39 @@
+{
+  "id": "candidate.metrograph-labs.highways.geometry",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "c9ba055a19305ba97d50e1911223d1c58c776e5d",
+    "places": [
+      {
+        "file": "packages/core/src/bench/links.ts",
+        "line": 164,
+        "name": "boxesOverlap"
+      },
+      {
+        "file": "packages/core/src/geom.ts",
+        "line": 62,
+        "name": "segmentsCross"
+      },
+      {
+        "file": "packages/core/src/highways/global-order/index.ts",
+        "line": 37,
+        "name": "hilbertRank"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.geometry"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.highways"
+    }
+  ]
+}

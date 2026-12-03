@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.coeval.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "a223c3a01e80446368d9bb7477031c8338cf0e4f",
+    "places": [
+      {
+        "file": "packages/site/src/lib/languages.ts",
+        "line": 69,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.coeval"
+    }
+  ]
+}

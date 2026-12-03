@@ -1,0 +1,10 @@
+{
+  "id": "source.codeatlas",
+  "kind": "source",
+  "attrs": {
+    "title": "The duplication atlas of codeatlas",
+    "url": "https://metrograph-labs.github.io/codeatlas/",
+    "version": "codeatlas/1",
+    "license": "MIT"
+  }
+}

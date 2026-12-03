@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.algebra.optional",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "6631ef811e56018445fb9600727e5f233d7d8f07",
+    "places": [
+      {
+        "file": "packages/structures/src/levels.ts",
+        "line": 147,
+        "name": "fieldOf"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.optional"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.algebra"
+    }
+  ]
+}
