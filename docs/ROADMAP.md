@@ -42,6 +42,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C14 | The math targets | done | math | C4 | Open statements that need a computation become problem records, each with the areas that it needs. |
 | C15 | The verify gate | done | gates | C8 | CI starts each result again, and gets the same hash of its output. The record kind `result` and the workflow `Verify` give v0. A claim with no result record has the state `not checked`, and it does not merge. |
 | C39 | The verify gate gives each command of a result a fixed environment | done | gates | C15 | Each setup, run and check command gets only the `PATH` of the host, a new empty `HOME`, `TZ`, `LC_ALL` and the seed. Before, each command got the whole environment of the host. A self-check of CI pins the names of the variables. |
+| C51 | The verify gate runs on main after each merge | done | gates | C15 | A merge that changes a result record, the gate or its install starts `Verify` on main. Before, `Verify` ran only on the head of a pull request, each week and on a dispatch. |
 | C16 | The first math results | done | math | C14, C15 | The first math results go through the gates, from the target to the verified result. Each claim has a scope. A result for a part of the values of a problem is partial, and its target stays open. The covers of 4/n and 5/n modulo 840 and their ledgers to 10^7 are the first four results. They are partial. |
 
 ## Engine and harness

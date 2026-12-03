@@ -1,12 +1,22 @@
 # The verify gate: CI runs each result record again and compares the hash of its output (packages/gates, roadmap C15).
-# On a pull request, the gate runs each result record that the pull request adds or changes. Each week, and on a
-# dispatch, it runs each result record of main. The gate and its self-check come from the base branch, so a pull
-# request cannot change its own gate.
+# On a pull request, the gate runs each result record that the pull request adds or changes. After a merge, each week
+# and on a dispatch, it runs each result record of main. The gate and its self-check come from the base branch, so a
+# pull request cannot change its own gate.
 name: Verify
 
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
+  # A merge that changes a result record, the gate or its install runs each result record of main (roadmap C51). The
+  # program of a result is in its home repository at a pinned commit, so a change there does not change this run.
+  push:
+    branches: [main]
+    paths:
+      - "ontology/result/**"
+      - "packages/gates/**"
+      - ".github/workflows/verify.yml"
+      - "package.json"
+      - "pnpm-lock.yaml"
   schedule:
     - cron: "18 6 * * 1"
   workflow_dispatch:
