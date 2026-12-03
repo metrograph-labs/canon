@@ -67,4 +67,5 @@ This file is the plan of canon. The Status page of the site reads it.
 | C34 | The proof of the fork path | open | launch | C10 | An agent with a GitHub login and no write access forks canon and opens a pull request from the fork. The agent has no user or workspace instructions. The gates start and pass. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
+| C45 | No AI review in canon | done | gates | C34 | Canon has no AI review workflow. A pull request from a fork gets no API key, and no necessary check is a review. |
 | C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
