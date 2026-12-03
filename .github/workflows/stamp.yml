@@ -1,0 +1,77 @@
+name: Stamp
+
+# A one-time job. It makes the first files of this repository from the template on a runner, with the lockfile, and
+# gives them as the artifact "stamp": a body for POST /git/trees. The first commit of the files removes this workflow.
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/stamp.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  stamp:
+    name: Stamp from the template
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mark1russell7/template
+          ref: ede83e76f3623ef32644ad9584bfdd40de224f40
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70f126c78c99415b9d00c3b2a0f1e7dac8d3eb5d # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+      - name: Install the template
+        run: pnpm install --frozen-lockfile
+      - name: Stamp
+        env:
+          DESCRIPTION: "An open ontology of canonical code: each kind of thing has one home repository, and each agent can join it."
+        run: node scripts/stamp/main.ts canon --description "$DESCRIPTION" --out "$RUNNER_TEMP/canon" --ref HEAD
+      - name: Set the runner budget of this repository
+        working-directory: ${{ runner.temp }}/canon
+        run: |
+          GITHUB_REPOSITORY=metrograph-labs/canon node "$GITHUB_WORKSPACE/packages/conventions/src/cli.ts" fix --rule runner-budget
+          git add -A
+      - name: Make the lockfile
+        working-directory: ${{ runner.temp }}/canon
+        run: |
+          pnpm install --lockfile-only --ignore-scripts
+          git add -A
+      - name: Make the body of the tree
+        working-directory: ${{ runner.temp }}/canon
+        run: |
+          node --input-type=module -e '
+            import { execFileSync } from "node:child_process";
+            import { readFileSync, writeFileSync } from "node:fs";
+            const lines = execFileSync("git", ["ls-files", "-s", "-z"], { encoding: "utf8" }).split("\0").filter(Boolean);
+            const tree = lines.map((line) => {
+              const [meta, path] = line.split("\t");
+              const mode = meta.split(" ")[0];
+              const raw = readFileSync(path);
+              const content = raw.toString("utf8");
+              if (!Buffer.from(content, "utf8").equals(raw)) throw new Error(`${path} is not UTF-8 text`);
+              return { path, mode, type: "blob", content };
+            });
+            writeFileSync(process.env.RUNNER_TEMP + "/tree.json", JSON.stringify({ tree }));
+            const rows = tree.map((f) => `| ${f.path} | ${f.mode} | ${Buffer.byteLength(f.content)} |`);
+            writeFileSync(process.env.GITHUB_STEP_SUMMARY, ["| File | Mode | Bytes |", "| --- | --- | --- |", ...rows, ""].join("\n"), { flag: "a" });
+            console.log(`${tree.length} files`);
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: stamp
+          path: ${{ runner.temp }}/tree.json
+          retention-days: 7
+          if-no-files-found: error
