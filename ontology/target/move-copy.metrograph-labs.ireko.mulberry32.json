@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the generator of packages/site/src/playground/fuzz.ts in metrograph-labs/ireko with the code of the home of Seeded random and generated inputs",
+    "title": "Replace the generator of packages/site/src/playground/fuzz.ts in metrograph-labs/ireko with the code of the home of seeded random and generated inputs",
     "home": "metrograph-labs/ireko",
     "area": "area.random",
     "size": "XS",
@@ -14,7 +14,7 @@
         "The tests and the build of the site pass, and a seed gives the same fuzz cases as before."
       ]
     },
-    "why": "the generator of packages/site/src/playground/fuzz.ts holds code of Seeded random and generated inputs, and the home of Seeded random and generated inputs is mark1russell7/rigor."
+    "why": "the generator of packages/site/src/playground/fuzz.ts holds code of seeded random and generated inputs, and the home of seeded random and generated inputs is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true

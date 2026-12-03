@@ -1,0 +1,30 @@
+{
+  "id": "function.metrograph-labs.packing.ai-review",
+  "kind": "function",
+  "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.mjs is an older JavaScript copy of the AI review script of mark1russell7/template, and codex-review.test.mjs is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. Its workflows ai-review.yml and codex-review.yml call the shared workflows.",
+    "size": "XS",
+    "acceptance": {
+      "text": "packing has no copy of the AI review script: the folder scripts/ai-review, the script test:ai-review and its exception of the rule typed-scripts go.",
+      "checks": [
+        "The checks of CI and `pnpm check:conventions` pass, and only the two workflows and the two documents name codex-review."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/packing at b70768961b4f6516bba4aabcc825c5bef41b82a0"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.repo-structure"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.metrograph-labs.packing"
+    }
+  ]
+}

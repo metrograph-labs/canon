@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.mark1russell7.template.workspace-glob",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the glob of packages/conventions/src/workspace.ts and its two bundles in mark1russell7/template with the code of the home of paths and files on Node.js",
+    "home": "mark1russell7/template",
+    "area": "area.files",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "workspace.ts of conventions takes globToRegExp from @mark1russell7/files/glob, which conventions gets as a dependency. After pnpm build:actions, the two bundles hold only the glob of the home.",
+      "checks": [
+        "The tests of conventions pass, and each workspace glob of the tests matches the same folders as before.",
+        "The home also matches a set such as [abc]. A test shows that no workspace glob of the template has one."
+      ]
+    },
+    "why": "the glob of packages/conventions/src/workspace.ts and its two bundles holds code of paths and files on Node.js, and the home of paths and files on Node.js is mark1russell7/files."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.mark1russell7.template.workspace-glob"
+    }
+  ]
+}

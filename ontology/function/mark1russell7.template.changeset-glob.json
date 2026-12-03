@@ -1,0 +1,31 @@
+{
+  "id": "function.mark1russell7.template.changeset-glob",
+  "kind": "function",
+  "attrs": {
+    "name": "the glob of .github/actions/changeset-check/check.ts",
+    "summary": "A glob of its own in the changeset check, with **, * and ?. The action starts check.ts with node and no install. Unlike the home, it escapes { and }, and its a/** does not match a.",
+    "size": "S",
+    "acceptance": {
+      "text": "The changeset check takes globToRegExp of @mark1russell7/files/glob. The action starts a bundle that pnpm build:actions writes, as the bundles action does.",
+      "checks": [
+        "The tests of the changeset check pass.",
+        "Each glob of changeset-ignore and release-ignore in the tests matches the same paths as before."
+      ]
+    },
+    "state": "exists"
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of mark1russell7/template at e75b8323603b57c29456267b4dd5e9e3991ea3cb"
+  },
+  "edges": [
+    {
+      "type": "holds-copy",
+      "to": "area.files"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

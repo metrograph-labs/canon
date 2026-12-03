@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts in metrograph-labs/vex with the code of the home of Benchmarks and speed gates",
+    "title": "Replace the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts in metrograph-labs/vex with the code of the home of benchmarks and speed gates",
     "home": "metrograph-labs/vex",
     "area": "area.bench",
     "size": "S",
@@ -15,7 +15,7 @@
         "The two benches give records with the same fields as before."
       ]
     },
-    "why": "the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts holds code of Benchmarks and speed gates, and the home of Benchmarks and speed gates is mark1russell7/rigor."
+    "why": "the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts holds code of benchmarks and speed gates, and the home of benchmarks and speed gates is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true

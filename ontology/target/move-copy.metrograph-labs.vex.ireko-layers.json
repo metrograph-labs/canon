@@ -1,0 +1,29 @@
+{
+  "id": "target.move-copy.metrograph-labs.vex.ireko-layers",
+  "kind": "target",
+  "attrs": {
+    "gap": "move-copy",
+    "title": "Replace the layers code of packages/pilots/src/ireko-layers.ts in metrograph-labs/vex with the code of the home of graph and tree layout",
+    "home": "metrograph-labs/vex",
+    "area": "area.graph-layout",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "The tests of the pilot compare LAYERS_PROGRAM with layersStrategy of ireko, which @vex/pilots gets as a devDependency. layersOf, orderOf and layersArrange go from the pilot.",
+      "checks": [
+        "The tests of the pilot pass, with the same bits as before.",
+        "The test of a sum that is not finite stays, with the result of ireko."
+      ]
+    },
+    "why": "the layers code of packages/pilots/src/ireko-layers.ts holds code of graph and tree layout, and the home of graph and tree layout is metrograph-labs/ireko."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "function.metrograph-labs.vex.ireko-layers"
+    }
+  ]
+}

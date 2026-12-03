@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts in metrograph-labs/highways with the code of the home of Benchmarks and speed gates",
+    "title": "Replace measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts in metrograph-labs/highways with the code of the home of benchmarks and speed gates",
     "home": "metrograph-labs/highways",
     "area": "area.bench",
     "size": "M",
@@ -17,7 +17,7 @@
         "An A/A run of the Sections gate gives a band that contains 1."
       ]
     },
-    "why": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts holds code of Benchmarks and speed gates, and the home of Benchmarks and speed gates is mark1russell7/rigor."
+    "why": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts holds code of benchmarks and speed gates, and the home of benchmarks and speed gates is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true

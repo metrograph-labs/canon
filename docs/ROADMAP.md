@@ -33,7 +33,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | C28 | The notes of the map with no item ids | done | core | C3 | The notes of the map of homes name no internal item id. The import keeps each text of the map, and a data test refuses an id in a record. |
 | C30 | The cloned code with a home as targets | done | core | C10, C13 | A person read six groups of the clone report that have a home. Eleven records of true copies give eleven move-copy targets, and eight of them are claimable. A move to a planned home waits for the first package of the home. |
 | C31 | The React kit of a docs site in `site-pages` | open | core | C10, C13 | The copied parts of the docs sites move to the entry `@mark1russell7/site-pages/react`. The site preset of the template imports it. |
-| C43 | The other cloned code with a home | open | core | C30 | A person reads three more groups of the clone report: the AI review scripts, the glob of the bundles action and `layersOf` of the Vex pilots. |
+| C43 | The other cloned code with a home | done | core | C30 | A person read three more groups of the clone report. Six records of true copies give six claimable move-copy targets. The copy in the bundles action is the code of the home, which a build writes. |
+| C59 | The clone report has no generated bundle | open | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
 | C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
 
 ## Math

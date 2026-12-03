@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the linter of tools/ste-lint in mark1russell7/AsyncBrowserContext with the code of the home of Prose rules",
+    "title": "Replace the linter of tools/ste-lint in mark1russell7/AsyncBrowserContext with the code of the home of prose rules",
     "home": "mark1russell7/AsyncBrowserContext",
     "area": "area.prose",
     "size": "M",
@@ -15,7 +15,7 @@
         "Each MDX form that only the fork reads goes to the home first, in a pull request with a test."
       ]
     },
-    "why": "the linter of tools/ste-lint holds code of Prose rules, and the home of Prose rules is mark1russell7/ste-lint."
+    "why": "the linter of tools/ste-lint holds code of prose rules, and the home of prose rules is mark1russell7/ste-lint."
   },
   "envelope": {
     "derived": true

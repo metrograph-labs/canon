@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the entry ./availability of @mark1russell7/algebra in metrograph-labs/systems with the code of the home of System stacks, their risks, spend and copies",
+    "title": "Replace the entry ./availability of @mark1russell7/algebra in metrograph-labs/systems with the code of the home of system stacks, their risks, spend and copies",
     "home": "metrograph-labs/systems",
     "area": "area.system-stack",
     "size": "S",
@@ -17,7 +17,7 @@
         "The equivalence test of stack-risk passes."
       ]
     },
-    "why": "the entry ./availability of @mark1russell7/algebra holds code of System stacks, their risks, spend and copies, and the home of System stacks, their risks, spend and copies is mark1russell7/system-stack."
+    "why": "the entry ./availability of @mark1russell7/algebra holds code of system stacks, their risks, spend and copies, and the home of system stacks, their risks, spend and copies is mark1russell7/system-stack."
   },
   "envelope": {
     "derived": true

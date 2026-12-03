@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts in metrograph-labs/packing with the code of the home of Seeded random and generated inputs",
+    "title": "Replace sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts in metrograph-labs/packing with the code of the home of seeded random and generated inputs",
     "home": "metrograph-labs/packing",
     "area": "area.random",
     "size": "S",
@@ -15,7 +15,7 @@
         "The bundle of the site has no import of node:crypto, and its hashes equal the hashes of Node."
       ]
     },
-    "why": "sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts holds code of Seeded random and generated inputs, and the home of Seeded random and generated inputs is mark1russell7/rigor."
+    "why": "sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts holds code of seeded random and generated inputs, and the home of seeded random and generated inputs is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true

@@ -3,7 +3,7 @@
   "kind": "target",
   "attrs": {
     "gap": "move-copy",
-    "title": "Replace the paired harness of packages/packing/bench/paired.ts in metrograph-labs/packing with the code of the home of Benchmarks and speed gates",
+    "title": "Replace the paired harness of packages/packing/bench/paired.ts in metrograph-labs/packing with the code of the home of benchmarks and speed gates",
     "home": "metrograph-labs/packing",
     "area": "area.bench",
     "size": "S",
@@ -15,7 +15,7 @@
         "The workflow paired.yml gives a record with the same fields as before."
       ]
     },
-    "why": "the paired harness of packages/packing/bench/paired.ts holds code of Benchmarks and speed gates, and the home of Benchmarks and speed gates is mark1russell7/rigor."
+    "why": "the paired harness of packages/packing/bench/paired.ts holds code of benchmarks and speed gates, and the home of benchmarks and speed gates is mark1russell7/rigor."
   },
   "envelope": {
     "derived": true
