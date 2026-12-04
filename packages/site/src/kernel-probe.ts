@@ -15,6 +15,8 @@
  *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
  *   panel. The keys F and T show the flat view and the 3D view. With no WebGL 2, the still stays.
  * - A press on the still opens the list of all open targets on the page, with no new page.
+ * - A link with the id of a record shows the record in the panel. A press on a relation shows the other record, the back
+ *   press shows the record before, and Esc closes the view.
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
  * button that takes the width of its label fails in each font, not only in the fonts of one system.
@@ -220,6 +222,43 @@ if (link instanceof HTMLElement) {
   check("a press on the still opens the list of all open targets", board !== undefined, $("aside.panel h2")?.textContent);
   document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   await until(() => board?.hidden, 2_000);
+}
+
+// A link with the id of a record shows the record in the panel (roadmap C104). The probe takes the id of a target from the
+// rows of the list. Each relation of the record is a link to its record, and the back press shows the record before.
+const openPanel = (): HTMLElement | undefined => {
+  const element = $("aside.panel");
+  return element instanceof HTMLElement && !element.hidden ? element : undefined;
+};
+const shownId = (): string => $("aside.panel .record-id code")?.textContent ?? "";
+const record = document.querySelector<HTMLButtonElement>("aside.panel .row button.copy")?.dataset["id"] ?? "";
+check("the list gives the id of a target for the link of a record", record !== "", record);
+if (record !== "") {
+  location.hash = `#${encodeURIComponent(record)}`;
+  const view = await until(() => (shownId() === record ? openPanel() : undefined), 10_000);
+  check("a link with the id of a record shows the record in the panel", view !== undefined, `${shownId()}, expected ${record}`);
+  if (view) {
+    check("the view of a record has its title", (view.querySelector("h2")?.textContent ?? "") !== "", view.querySelector("h2")?.textContent);
+    const facts = view.querySelectorAll(".facts dt").length;
+    check("the view of a target has its facts and the press Copy", facts > 0 && view.querySelector(".body button.copy") !== null, `${facts} facts`);
+    const area = view.getBoundingClientRect();
+    check("the view of a record is on the screen", area.left >= 0 && area.top >= 0 && area.right <= innerWidth && area.bottom <= innerHeight, `${area.left.toFixed(0)} ${area.top.toFixed(0)} ${area.right.toFixed(0)} ${area.bottom.toFixed(0)} in ${innerWidth} by ${innerHeight}`);
+    check("the page has no side scroll with the view of a record", document.documentElement.scrollWidth <= innerWidth, `${document.documentElement.scrollWidth} of ${innerWidth} px`);
+    const relation = view.querySelector<HTMLAnchorElement>(".relations a");
+    check("the view of a record links to its relations", relation !== null, view.querySelectorAll(".relations a").length);
+    if (relation) {
+      const other = decodeURIComponent(relation.hash.slice(1));
+      await click(relation);
+      const moved = await until(() => shownId() === other, 4_000);
+      check("a press on a relation shows the other record", Boolean(moved), `${shownId()}, expected ${other}`);
+      history.back();
+      const back = await until(() => shownId() === record, 4_000);
+      check("the back press of the browser shows the record before", Boolean(back), shownId());
+    }
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    const closed = await until(() => openPanel() === undefined, 2_000);
+    check("the key Esc closes the view of a record and removes the hash", Boolean(closed) && location.hash === "", location.hash);
+  }
 }
 
 export {};

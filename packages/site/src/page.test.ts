@@ -107,8 +107,16 @@ describe("the home page", () => {
     expect(config).toContain("stillCss(");
   });
 
-  it("sends a link with the id of a record to the page About, which shows the record", () => {
-    expect(home).toContain('if (location.hash.length > 1) location.replace("./about/" + location.hash);');
+  it("shows the record of a link with its id in the panel, and loads the records only for such a link (roadmap C104)", () => {
+    expect(home).not.toContain("about/");
+    const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
+    expect(kernel).toContain('void import("./record-panel.ts").then((panel) => panel.showLinked(linked));');
+    expect(kernel).toContain('addEventListener("hashchange", showRecord);');
+    expect(importsOf(new URL("./kernel.ts", import.meta.url), false)).not.toContain("./data.ts");
+    // The view of a record has the records and the data of the scene. Of visuals, it has only the slabs, with no three.
+    const records = importsOf(new URL("./record-panel.ts", import.meta.url));
+    expect(records).toContain("./data.ts");
+    expect([...new Set(records.filter((name) => THREE_D.test(name)))].sort()).toEqual(["@mark1russell7/visuals/slabs", "virtual:canon-map"]);
   });
 
   it("loads no 3D code on its first screen: the kernel imports the live scene only when the page is idle (roadmap C104)", () => {
@@ -116,7 +124,7 @@ describe("the home page", () => {
     expect(names.length).toBeGreaterThan(0);
     expect(names.filter((name) => THREE_D.test(name))).toEqual([]);
     const script = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
-    expect([...script.matchAll(/import\(\s*"([^"]+)"\s*\)/g)].map((match) => match[1])).toEqual(["./home-scene.ts", "./scene-panel.ts"]);
+    expect([...script.matchAll(/import\(\s*"([^"]+)"\s*\)/g)].map((match) => match[1])).toEqual(["./home-scene.ts", "./scene-panel.ts", "./record-panel.ts"]);
     expect(script).toContain("requestIdleCallback(startLive");
     // The address ?targets imports the panel at once. The panel has the data of the scene, but no 3D code.
     const panel = importsOf(new URL("./scene-panel.ts", import.meta.url));
@@ -158,8 +166,8 @@ describe("the list of the open targets", () => {
     expect(kernel).toContain('void import("./scene-panel.ts").then((panel) => panel.showBoard());');
   });
 
-  it("has the old targets page as a forward: to the list, and a link with a record id to the page About", () => {
-    expect(targets).toContain('location.replace(location.hash.length > 1 ? "../about/" + location.hash : "../?targets");');
+  it("has the old targets page as a forward: to the list, and a link with a record id to the record on the one page", () => {
+    expect(targets).toContain('location.replace(location.hash.length > 1 ? "../" + location.hash : "../?targets");');
     // Vite reads the href of a link element as a file, so the page has no canonical link: `../?targets` is no file.
     expect(targets).not.toContain('rel="canonical"');
     expect(targets).toContain('<meta name="robots" content="noindex">');
