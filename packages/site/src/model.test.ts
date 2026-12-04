@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
@@ -126,6 +127,16 @@ describe("the list of the targets", () => {
 
   it("has words for each gap of the targets", () => {
     for (const target of canon.targets) expect(GAP_WORDS[target.attrs.gap]).toBeTruthy();
+  });
+
+  it("has words for each gap of the ontology, also a gap with no live target", () => {
+    // The ontology has the gaps only as a type, so the test reads the type from the source. A new gap with no words here
+    // fails at its own pull request, also before it has a target. Roadmap C107 makes it a type error.
+    const source = readFileSync(new URL("../../ontology/src/targets.ts", import.meta.url), "utf8");
+    const union = /export type Gap =([^;]+);/.exec(source)?.[1] ?? "";
+    const gaps = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => match[1] ?? "");
+    expect(gaps).toContain("proposed");
+    expect(gaps.filter((gap) => !Object.hasOwn(GAP_WORDS, gap))).toEqual([]);
   });
 
   it("gives words for a gap with no words of its own, so a new gap of the ontology does not stop the site", () => {
