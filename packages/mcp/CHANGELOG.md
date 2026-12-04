@@ -1,5 +1,11 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.9
+
+### Patch Changes
+
+- 695f413: The field `page` of a record links to the page About of the site (`/about/#<id>`). The link no longer uses the forward of the home page, so a change of the home page does not break it.
+
 ## 0.1.8
 
 ### Patch Changes
