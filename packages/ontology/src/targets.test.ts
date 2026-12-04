@@ -1,9 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { compareTargets, ONTOLOGY_REPOSITORY, PLACES_SHOWN, type TargetRecord, targetId, targetsOf } from "./targets.ts";
+import { compareTargets, GAPS, ONTOLOGY_REPOSITORY, PLACES_SHOWN, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -390,5 +392,30 @@ describe("targetsOf", () => {
       expect(checkOntology(ontologyOf([...records, proposal("weights"), proposal("ranks"), ...first]))).toEqual([]);
       expect(targetsOf(ontologyOf([...records, proposal("weights"), proposal("ranks"), ...first]))).toEqual(first);
     });
+  });
+});
+
+/** This function gives each enum of a field `gap` in a JSON value, with its path. */
+function gapEnums(value: unknown, path = ""): [string, unknown[]][] {
+  if (Array.isArray(value)) return value.flatMap((item, index) => gapEnums(item, `${path}/${index}`));
+  if (typeof value !== "object" || value === null) return [];
+  return Object.entries(value).flatMap(([key, item]): [string, unknown[]][] => {
+    const own: [string, unknown[]][] = key === "gap" && typeof item === "object" && item !== null && Array.isArray((item as { enum?: unknown }).enum) ? [[`${path}/gap`, (item as { enum: unknown[] }).enum]] : [];
+    return [...own, ...gapEnums(item, `${path}/${key}`)];
+  });
+}
+
+describe("the kinds of gap", () => {
+  it("are one list with no repeat", () => {
+    expect(new Set(GAPS).size).toBe(GAPS.length);
+  });
+
+  it("are the kinds of the gap enum of the grammar and of each file that the engine makes from it", () => {
+    const root = findRoot(import.meta.dirname) ?? ".";
+    for (const file of ["schema/grammar.json", "schema/engine/jsonschema.json", "schema/engine/registry.json"]) {
+      const enums = gapEnums(JSON.parse(readFileSync(join(root, file), "utf8")));
+      expect(enums.length, file).toBe(1);
+      for (const [path, kinds] of enums) expect([...kinds].sort(), `${file}${path}`).toEqual([...GAPS].sort());
+    }
   });
 });
