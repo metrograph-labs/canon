@@ -10,7 +10,7 @@
     "acceptance": {
       "text": "The rules of the branch main of mark1russell7/algebra name a check of the speed gate as a necessary check.",
       "checks": [
-        "`gh api repos/mark1russell7/algebra/rules/branches/main` names the check `Bench of A6 / *`, `Bench of A7 / *`, `Open or update the issue of the refresh`, `Push the branch`, `Report a failed run`, `Write the data and check the site` or `bench`.",
+        "`gh api repos/mark1russell7/algebra/rules/branches/main` names the check `Bench integer OK`, `Bench of A6 / *`, `Bench of A7 / *`, `Open or update the issue of the refresh`, `Push the branch`, `Report a failed run`, `Write the data and check the site`, `bench` or `verdict`.",
         "The next import of canon gives the speed gate of mark1russell7/algebra with `necessary: true`."
       ]
     },

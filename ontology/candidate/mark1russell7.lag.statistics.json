@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.lag.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "70455e1d61b724098b5db8c357238bfadb9dab7a",
+    "commit": "bdfffa1cd23db1adb3b0635950645a35920d9ea6",
     "places": [
       {
         "file": "packages/lag-integration-tests/src/harness.ts",
