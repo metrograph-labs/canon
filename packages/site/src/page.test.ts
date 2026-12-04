@@ -13,7 +13,7 @@ const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.m
  * `labels`. A screen reader and a tooltip need a label, so a label is not a visible word. But the label limit is exact
  * too, so a change cannot move visible words into a label to pass the limit of the words.
  */
-const KERNEL = { words: 2, controls: 1, links: 1, labels: 13 } as const;
+const KERNEL = { words: 1, controls: 1, links: 1, labels: 15 } as const;
 
 /**
  * The tokens of a page body: a comment, a script, a style or a template with its content, a tag, or a run of text.
@@ -72,8 +72,9 @@ describe("the home page", () => {
     expect(site["site-check-probe"]).toContain("/=packages/site/src/kernel-probe.ts");
   });
 
-  it("opens the targets page with its one link", () => {
-    expect(home).toContain('href="./targets/"');
+  it("opens the targets page with its one link: a map mark with the name targets", () => {
+    expect(home).toContain('<a class="more" href="./targets/" aria-label="targets" title="targets"><svg');
+    expect(home).toMatch(/<svg [^>]*aria-hidden="true"/);
   });
 
   it("has an icon link, so the browser does not ask for /favicon.ico", () => {
