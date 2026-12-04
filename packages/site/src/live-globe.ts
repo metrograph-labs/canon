@@ -6,7 +6,7 @@
  * - The colors come from the CSS variables of the page, so the scene follows the light and dark themes.
  */
 import { fitView, type StageView } from "@mark1russell7/visuals";
-import { createGlobe, GLOBE_POLAR, globeView, type GlobeStyle, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createGlobe, globeView, type GlobeStyle, type GlobeTheme } from "@mark1russell7/visuals/globe";
 import { createComets, createCups, createSatellites, type OrbitTheme } from "@mark1russell7/visuals/orbits";
 import { SLAB_ANGLES, SLAB_MARGIN } from "@mark1russell7/visuals/slabs";
 import { createStage, slabContent, stackContents, type SlabTheme, type Stage, type StageContent } from "@mark1russell7/visuals/three";
@@ -112,8 +112,6 @@ export function startGlobe(root: HTMLElement, scene: Scene, sky: Sky, start: Glo
     views: { globe: globeViewAt(GLOBE_HOME), flat: FLAT_VIEW },
     home: "globe",
     fieldOfView: FIELD_OF_VIEW,
-    polar: GLOBE_POLAR,
-    pan: false,
     onHover: start.onHover,
     onSelect: start.onSelect,
   });
