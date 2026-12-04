@@ -75,6 +75,8 @@ ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
+PICK_SIZES: build/index.d.mts#PICK_SIZES
+PICK_TRIES: build/index.d.mts#PICK_TRIES
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
 type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
@@ -94,6 +96,7 @@ type Scope: build/index.d.mts#Scope
 type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
+type TargetPick: build/index.d.mts#TargetPick
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 type TestGates: build/targets.chunk.d.mts#TestGates
 type Tree: build/index.d.mts#Tree
@@ -152,6 +155,8 @@ npmLatestUrl: build/index.d.mts#npmLatestUrl
 npmPackageId: build/index.d.mts#npmPackageId
 npmPurl: build/index.d.mts#npmPurl
 pathOfId: build/index.d.mts#pathOfId
+pickCandidates: build/index.d.mts#pickCandidates
+pickTarget: build/index.d.mts#pickTarget
 planBoard: build/index.d.mts#planBoard
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
@@ -520,6 +525,12 @@ export declare class OntologyReadError extends Error {
   constructor(path: string, message: string);
 }
 
+### build/index.d.mts#PICK_SIZES
+export declare const PICK_SIZES: readonly Size[];
+
+### build/index.d.mts#PICK_TRIES
+export declare const PICK_TRIES = 5;
+
 ### build/index.d.mts#PROPERTY_PACKAGES
 export declare const PROPERTY_PACKAGES: readonly string[];
 
@@ -577,6 +588,14 @@ interface Scope {
 
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
+
+### build/index.d.mts#TargetPick
+interface TargetPick {
+  readonly target: TargetRecord | undefined;
+  readonly issue: number | undefined;
+  readonly skipped: readonly string[];
+  readonly candidates: number;
+}
 
 ### build/index.d.mts#Tree
 interface Tree {
@@ -745,6 +764,12 @@ export declare function npmPurl(name: string): string;
 
 ### build/index.d.mts#pathOfId
 export declare function pathOfId(id: string): string;
+
+### build/index.d.mts#pickCandidates
+export declare function pickCandidates(targets: readonly TargetRecord[], issues: readonly BoardIssue[], now: number): TargetRecord[];
+
+### build/index.d.mts#pickTarget
+export declare function pickTarget(candidates: readonly TargetRecord[], issues: readonly BoardIssue[], seed: string, hasOpenPull: (targetId: string) => Promise<boolean>, tries?: number): Promise<TargetPick>;
 
 ### build/index.d.mts#planBoard
 export declare function planBoard(input: BoardInput): readonly BoardAction[];

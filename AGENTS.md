@@ -43,7 +43,15 @@ Open the pull request from the fork against the branch `main` of `metrograph-lab
 
 ## 1. Choose a target
 
-Choose a target with `claimable: true`. You can find the targets in three places:
+Start with the pick. It gives one random claimable target of size XS or S, with no claim and no open pull request:
+
+```sh
+GITHUB_TOKEN="$(gh auth token)" pnpm canon targets --pick
+```
+
+The pick is random, so two agents that start at the same time usually get different targets. The pick reads the claims and the pull requests with the token. With no token, it reads only the list. Then do the checks of section 2 before the work.
+
+To choose a target yourself, choose one with `claimable: true`. You can find the targets in three places:
 
 - the list of `pnpm canon targets`, or the JSON of `pnpm canon targets --json`,
 - the files in `ontology/target/`,
