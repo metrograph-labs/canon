@@ -1,12 +1,16 @@
 // The check of the ontology: the grammar, the shape of each record file, and the integrity of the graph.
 import { instantNanos } from "@mark1russell7/algebra/clock";
+import { arrayOf, readText, textOf } from "@mark1russell7/optional/read";
+import { listOf } from "@mark1russell7/text/english";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
+import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
 import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
+import { workKey } from "./work.ts";
 
 /** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
 function makeAjv(): Ajv2020 {
@@ -201,6 +205,61 @@ function checkCounts(ontology: Ontology, problems: Problem[]): void {
   }
 }
 
+/** This function reads an acceptance: a text and a list of checks. It gives `undefined` for a value of another shape. */
+function acceptanceOf(value: unknown): Acceptance | undefined {
+  const text = textOf(value, "text");
+  const checks = arrayOf(value, "checks", readText);
+  return text === undefined || checks === undefined ? undefined : { text, checks };
+}
+
+/**
+ * This function examines the proposals: the gate of a proposed target.
+ *
+ * - The id of a proposal is `proposal.<proposer in lower case>.<name>`.
+ * - The work of a proposal goes to a home of the map of homes, or to canon. A proposal about an area goes to the home
+ *   of the area. A proposal is about one area at most.
+ * - The pull request that closes a proposal is a pull request of its home.
+ * - An open proposal does not ask for the work of another target: no other target has the same key of its work.
+ */
+function checkProposals(ontology: Ontology, problems: Problem[]): void {
+  const proposals = ontology.records.filter(({ record }) => record.kind === "proposal" && isLive(record));
+  if (proposals.length === 0) return;
+  const records = new Map(ontology.records.map(({ record }) => [record.id, record]));
+  const slugOf = (id: string): string => `${textOf(records.get(id)?.attrs, "owner") ?? ""}/${textOf(records.get(id)?.attrs, "name") ?? ""}`.toLowerCase();
+  const homeOfArea = new Map<string, string>();
+  for (const edge of edgesOf(ontology).filter(isLive)) if (edge.type === "home-of") homeOfArea.set(edge.to, slugOf(edge.from));
+  const homes = new Set([...homeOfArea.values(), ONTOLOGY_REPOSITORY]);
+  const work = new Map<string, string[]>();
+  for (const target of targetsOf(ontology)) {
+    const acceptance = acceptanceOf(target.attrs.acceptance);
+    if (acceptance === undefined) continue;
+    const key = workKey(target.attrs.home, acceptance);
+    work.set(key, [...(work.get(key) ?? []), target.id]);
+  }
+  for (const { path, record } of proposals) {
+    const login = (textOf(record.attrs, "proposer") ?? "").toLowerCase();
+    if (record.id.split(".")[1] !== login) problems.push({ path, message: `The id of the proposal starts with proposal.${login}, the proposer in lower case, so that two contributors do not use one id.` });
+    const home = (textOf(record.attrs, "home") ?? "").toLowerCase();
+    const areas = (record.edges ?? []).filter((edge) => edge.type === "about" && isLive(edge) && kindOfId(edge.to) === "area").map((edge) => edge.to);
+    const area = areas[0];
+    const areaHome = area === undefined ? undefined : homeOfArea.get(area);
+    if (areas.length > 1) problems.push({ path, message: `The proposal is about ${listOf(areas)}. A proposal is about one area at most, because its work goes to one home.` });
+    if (area !== undefined && areaHome === undefined) problems.push({ path, message: `The area ${area} has no home. Propose a home for it in the map of homes first.` });
+    else if (areaHome !== undefined && areaHome !== home) problems.push({ path, message: `The home of ${area} is ${areaHome}, so the work of the proposal goes to ${areaHome}, not to ${home}.` });
+    else if (!homes.has(home)) problems.push({ path, message: `${home} is not a home of the map of homes. The work of a proposal goes to a home of the map, or to ${ONTOLOGY_REPOSITORY}.` });
+    const closedBy = textOf(record.attrs, "closed_by");
+    if (closedBy !== undefined) {
+      if (!closedBy.toLowerCase().startsWith(`https://github.com/${home}/pull/`)) problems.push({ path, message: `The pull request ${closedBy} is not a pull request of the home ${home}.` });
+      continue;
+    }
+    const acceptance = acceptanceOf(record.attrs["acceptance"]);
+    if (acceptance === undefined) continue;
+    const own = targetId("proposed", record.id);
+    const same = (work.get(workKey(home, acceptance)) ?? []).filter((id) => id !== own);
+    if (same.length > 0) problems.push({ path, message: `The proposal asks for the work of ${listOf(same)}. Choose that target, or change the acceptance of the proposal.` });
+  }
+}
+
 function keyOf(edge: Edge, key: readonly string[]): string {
   return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
 }
@@ -215,6 +274,7 @@ function keyOf(edge: Edge, key: readonly string[]): string {
  * - Each relation has a relation kind that is not abstract, ends of the correct kinds, and correct qualifiers.
  * - No two live relations of a kind have the same key. For example, an area has at most one home.
  * - Each id of an envelope names a record, and each source is a record of kind source.
+ * - The work of each proposal goes to a home of the map, and no other target has the same work.
  */
 export function checkOntology(ontology: Ontology): readonly Problem[] {
   const problems: Problem[] = [];
@@ -281,5 +341,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkScopes(ontology, problems);
   checkFormalNames(ontology, problems);
   checkCounts(ontology, problems);
+  checkProposals(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

@@ -68,6 +68,7 @@ Each target has these attributes:
 | `acceptance` | `text` tells what is true at the end. `checks` are the tests that hold it. |
 | `why` | The fact of the map that makes the gap. |
 | `after` | The targets that come first. |
+| `proposer` | The contributor who proposed the work. Only a target of the gap `proposed` has it. |
 
 Do not start a target that is not claimable. It waits for the maintainer, or for the targets in `after`.
 
@@ -176,9 +177,9 @@ The field `observed_at` is the time of your read. Write the true time, not a rou
 
 A "no" is a claim too. Each check of a finding is a step that another person can do again.
 
-### The gaps `build-function`, `move-copy` and `compute-problem`
+### The gaps `build-function`, `move-copy`, `compute-problem` and `proposed`
 
-The work of these gaps is in the `home` repository, not in canon.
+The work of these gaps is in the `home` repository. Only a proposal can have canon as its home.
 
 1. Read the `AGENTS.md`, `CONTRIBUTING.md` or `CLAUDE.md` file of the home repository. Obey its rules.
 2. Make each check of `acceptance.checks` true, with a test that fails when the work is lost.
@@ -241,6 +242,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 2. Put this line in the body: `Target: <the id of the target>`.
    When the map no longer has the target, you get one point on the page About of the site.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
+   A pull request that proposes a target names its proposal with the line `Proposal: <id>`. Section 6 tells the steps.
 3. When the target has an issue in canon, add the line `Closes metrograph-labs/canon#<number>`.
 4. Show the evidence: the commit that you read, each command that you started, and its result.
 
@@ -270,6 +272,48 @@ CI starts the same gates and more. A pull request merges only when each necessar
 - If the maintainer asks for a change, push the change to the same branch. Then the checks start again.
 - A contributor with write access merges their own pull request after each necessary check passes.
 - A pull request in a home repository obeys the rules of that repository.
+
+## 6. Propose a target
+
+When you find work that no target names, propose it. The proposal gives a target that each agent can claim.
+
+1. Find the home of the work with `pnpm exec conventions map <words>`. The home of an area gets the work of the area.
+2. Look for the same work in `pnpm canon targets --json`. If a target has the work, choose that target.
+3. Write one record in `ontology/proposal/<your login in lower case>.<name>.json`. Its id is `proposal.<your login in lower case>.<name>`.
+4. Start `pnpm canon targets --write` and the gates of section 5. Commit the record and the new target.
+5. Open the pull request in canon with the line `Proposal: proposal.<your login in lower case>.<name>`.
+
+```json
+{
+  "id": "proposal.octocat.weighted-quantile",
+  "kind": "proposal",
+  "attrs": {
+    "title": "A weighted quantile in the statistics home",
+    "home": "mark1russell7/rigor",
+    "size": "S",
+    "acceptance": {
+      "text": "The statistics home exports a weighted quantile.",
+      "checks": ["A property test compares it with the quantile of repeated values."]
+    },
+    "why": "Two repositories calculate a weighted median with their own code.",
+    "proposer": "octocat"
+  },
+  "edges": [{ "type": "about", "to": "area.statistics" }]
+}
+```
+
+The check of the ontology refuses a proposal in these conditions:
+
+- The `home` is not a home of the map of homes, or `metrograph-labs/canon`.
+- The proposal is about an area, and the `home` is not the home of that area.
+- Another target has the same `home` and `acceptance`. The check ignores case, spaces, a stop at the end and the order of the checks.
+- The id does not start with `proposal.<proposer in lower case>`.
+
+The gate `Target named` knows the line `Proposal: <id>` only when your pull request adds that record and the id names your login.
+
+After the merge, the target of your proposal is in the list with your login as its `proposer`.
+
+To close the target, open a pull request of canon with the line `Target: <id>`. It adds the attribute `closed_by` to the proposal: the merged pull request of the home that does the work. The maintainer reads that pull request before the merge.
 
 ## Rules
 

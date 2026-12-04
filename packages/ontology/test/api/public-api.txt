@@ -1030,7 +1030,7 @@ interface FacetDef {
 }
 
 ### build/targets.chunk.d.mts#Gap
-type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem" | "test-gate";
+type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem" | "test-gate" | "proposed";
 
 ### build/targets.chunk.d.mts#GateFact
 interface GateFact {
@@ -1154,6 +1154,7 @@ type TargetAttrs = {
   readonly why: string;
   readonly after?: readonly string[];
   readonly partial?: readonly string[];
+  readonly proposer?: string;
 };
 
 ### build/targets.chunk.d.mts#TargetRecord
