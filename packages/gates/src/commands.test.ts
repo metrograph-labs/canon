@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
-import type { ChildExit, StartChild } from "@mark1russell7/rigor-bench/fresh";
+import { SAMPLE_SCRIPT, type ChildExit, type StartChild } from "@mark1russell7/rigor-bench/fresh";
 import { describe, expect, it } from "vitest";
-import { COMMAND_FOLDER, commandOrder, CommandRecordError, containerOf, cpusetOf, parseCommandRecord, reportOfCommands, runCommands, verdictOf, type CommandHost, type CommandRecord } from "./commands.ts";
+import { COMMAND_FOLDER, commandOrder, CommandRecordError, containerOf, cpusetOf, parseCommandRecord, reportOfCommands, runCommands, verdictOf, WORKING_SET_SAMPLE_MS, type CommandHost, type CommandRecord } from "./commands.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 const HOST: CommandHost = { image: "node:test", root: "/work/canon", home: "/work/home", tools: "/work/tools" };
@@ -31,12 +31,15 @@ const MIB = 1024 * 1024;
 /** This function gives the answer of the MCP server to the request initialize. Each other argv gets a pass with no output. */
 const serverAnswer = (argv: readonly string[]): ChildExit => (argv.includes("@mark1russell7/canon-mcp") ? { ...PASS, stdout: '{"result":{"serverInfo":{"name":"canon","version":"0.1.5"}},"jsonrpc":"2.0","id":1}\n' } : PASS);
 
-/** The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker, and `cgroup` is the line of the shell in the container. */
-type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonly bytes: number; readonly kills: number } };
+/**
+ * The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker, and `cgroup` is the line of the shell in the
+ * container: the peak, the count `oom_kill` and the working set. A sampler with no sample gives an empty working set.
+ */
+type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonly bytes: number; readonly kills: number; readonly set?: number } };
 
 /**
  * A fake Docker: `answer` gives the end of each `docker run`. Each `docker inspect` gives the value `oomKilled`. For a
- * container with its own cgroup namespace, the fake writes the line of the peak script of rigor-bench at the end of stderr.
+ * container with its own cgroup namespace, the fake writes the line of the sample script of rigor-bench at the end of stderr.
  */
 function fakeDocker(answer: (argv: readonly string[]) => FakeEnd): StartChild & { readonly runs: (readonly string[])[]; readonly inputs: (string | Uint8Array | undefined)[] } {
   const runs: (readonly string[])[] = [];
@@ -49,7 +52,7 @@ function fakeDocker(answer: (argv: readonly string[]) => FakeEnd): StartChild & 
     inputs.push(options.input);
     const { oom: stopped, cgroup, ...exit } = answer(argv);
     oom = stopped === true;
-    const line = cgroup === undefined || flag(argv, "--cgroupns") !== "private" ? "" : `\n${flag(argv, "--name")} ${cgroup.bytes} ${cgroup.kills}\n`;
+    const line = cgroup === undefined || flag(argv, "--cgroupns") !== "private" ? "" : `\n${flag(argv, "--name")} ${cgroup.bytes} ${cgroup.kills} ${cgroup.set ?? ""}\n`;
     return Promise.resolve({ ...exit, stderr: exit.stderr + line });
   };
   return Object.assign(start, { runs, inputs });
@@ -116,7 +119,8 @@ describe("containerOf", () => {
   it("gives the limits of the record to the container", () => {
     const docker = fakeDocker(() => PASS);
     const options = containerOf({ memoryMiB: 512, cpus: 2, network: false }, HOST, docker);
-    expect(options).toMatchObject({ image: "node:test", memory: 512 * 1024 * 1024, swap: 0, cpuset: "0-1", network: "none", mounts: ["/work/canon", "/work/home", "/work/tools"], peak: true });
+    expect(options).toMatchObject({ image: "node:test", memory: 512 * 1024 * 1024, swap: 0, cpuset: "0-1", network: "none", mounts: ["/work/canon", "/work/home", "/work/tools"], peak: true, sampleMs: 100 });
+    expect(WORKING_SET_SAMPLE_MS).toBe(100);
     expect(options.env?.["PATH"]?.startsWith("/work/tools/bin:")).toBe(true);
     expect(options.env?.["NPM_CONFIG_PREFIX"]).toBe("/work/tools");
     expect(containerOf({ memoryMiB: 2048, cpus: 1, network: true }, HOST).network).toBe("bridge");
@@ -175,9 +179,10 @@ describe("runCommands", () => {
       expect(flag(argv, "--cpuset-cpus")).toBe(cpusetOf(verdict.cpus));
       expect(flag(argv, "--network")).toBe(verdict.network ? "bridge" : "none");
       expect(flag(argv, "--workdir")).toBe("/work/canon");
-      // The shell of the peak script starts the argv in a container with its own cgroup
+      // The shell of the sample script starts the argv in a container with its own cgroup, with a sample each 0.1 s
       expect(flag(argv, "--cgroupns")).toBe("private");
-      expect(argv.slice(argv.indexOf("/bin/sh"), argv.indexOf("/bin/sh") + 2)).toEqual(["/bin/sh", "-c"]);
+      const shell = argv.indexOf("/bin/sh");
+      expect(argv.slice(shell, shell + 5)).toEqual(["/bin/sh", "-c", SAMPLE_SCRIPT, flag(argv, "--name"), "0.1"]);
     }
   });
 
@@ -190,27 +195,29 @@ describe("runCommands", () => {
     expect(docker.runs.map((argv) => argv.includes("--interactive"))).toEqual([false, true, true]);
   });
 
-  it("gives the memory peak of the cgroup of each command, and keeps its line out of the tail", async () => {
+  it("gives the memory peak and the working set of the cgroup of each command, and keeps its line out of the tail", async () => {
     const docker = fakeDocker((argv) => {
-      if (argv.includes("b")) return { ...PASS, code: 1, stderr: "x\n", cgroup: { bytes: 300 * MIB, kills: 0 } };
-      // The field of Docker misses the stop, and the count oom_kill of the cgroup gives it
+      if (argv.includes("b")) return { ...PASS, code: 1, stderr: "x\n", cgroup: { bytes: 300 * MIB, kills: 0, set: 250 * MIB } };
+      // The field of Docker misses the stop, and the count oom_kill of the cgroup gives it. The sampler had no sample.
       if (argv.includes("c")) return { ...PASS, code: 137, cgroup: { bytes: 512 * MIB, kills: 1 } };
       if (argv.includes("d")) return PASS;
-      return { ...PASS, cgroup: { bytes: 100 * MIB, kills: 0 } };
+      // The page cache fills the peak, and the working set is smaller
+      return { ...PASS, cgroup: { bytes: 100 * MIB, kills: 0, set: 60 * MIB } };
     });
     const ids = ["a", "b", "c", "d"];
     const result = await runCommands(ids.map((id) => command(`command.${id}`, { argv: ["pnpm", id] })), HOST, { start: docker });
-    expect(result.map((verdict) => [verdict.state, verdict.peakBytes])).toEqual([
-      ["passed", 100 * MIB],
-      ["failed", 300 * MIB],
-      ["failed", 512 * MIB],
-      ["passed", undefined],
+    expect(result.map((verdict) => [verdict.state, verdict.peakBytes, verdict.workingSetBytes])).toEqual([
+      ["passed", 100 * MIB, 60 * MIB],
+      ["failed", 300 * MIB, 250 * MIB],
+      ["failed", 512 * MIB, undefined],
+      ["passed", undefined, undefined],
     ]);
     expect(result[1]?.tail).toBe("Standard error:\nx");
     expect(result[2]?.reason).toBe("The memory limit of 512 MiB stopped the command.");
     const report = reportOfCommands(result);
-    expect(report).toContain("| command\\.a | pnpm a | 512 MiB | 100\\.0 MiB | 2 | no |");
-    expect(report).toContain("| command\\.d | pnpm d | 512 MiB |  | 2 | no |");
+    expect(report).toContain("| command\\.a | pnpm a | 512 MiB | 100\\.0 MiB | 60\\.0 MiB | 2 | no |");
+    expect(report).toContain("| command\\.c | pnpm c | 512 MiB | 512\\.0 MiB |  | 2 | no |");
+    expect(report).toContain("| command\\.d | pnpm d | 512 MiB |  |  | 2 | no |");
   });
 
   it("skips each command after a failure of a command that it depends on", async () => {

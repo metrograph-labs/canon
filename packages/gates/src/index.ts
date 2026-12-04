@@ -41,6 +41,7 @@ export {
   reportOfCommands,
   runCommands,
   verdictOf,
+  WORKING_SET_SAMPLE_MS,
   type CommandHost,
   type CommandRecord,
   type CommandVerdict,

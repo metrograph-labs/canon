@@ -121,9 +121,16 @@ export function cpusetOf(cpus: number): string {
 }
 
 /**
+ * The interval of the samples of the working set of each container, in milliseconds (roadmap C62). The peak of a cgroup
+ * counts the page cache, and the working set does not.
+ */
+export const WORKING_SET_SAMPLE_MS = 100;
+
+/**
  * This function gives the container of one command. The container gets the memory of the record with no swap, and the
  * first CPUs of the host. A command with network false gets no network. The container mounts the folders of the host.
- * The option `peak` gives the memory peak of the cgroup of the container at the end of the command.
+ * The option `peak` gives the memory peak of the cgroup of the container at the end of the command. The option
+ * `sampleMs` gives the largest sample of its working set: `memory.current` minus the inactive page cache.
  *
  * A command gets only the variables of this function. The global folder of npm is the folder `tools`, so a global
  * install stays for the next containers. Corepack asks no question before a download.
@@ -136,6 +143,7 @@ export function containerOf(record: Pick<CommandRecord, "memoryMiB" | "cpus" | "
     cpuset: cpusetOf(record.cpus),
     network: record.network ? "bridge" : "none",
     peak: true,
+    sampleMs: WORKING_SET_SAMPLE_MS,
     mounts: [host.root, host.home, host.tools],
     env: {
       HOME: host.home,
@@ -168,6 +176,11 @@ export interface CommandVerdict {
    * skip has no peak, and a container whose shell did not read the cgroup has none.
    */
   readonly peakBytes?: number;
+  /**
+   * The largest sample of the working set of the container, in bytes: its memory with no inactive page cache. A skip
+   * has no working set, and a container whose shell did not read the cgroup has none.
+   */
+  readonly workingSetBytes?: number;
   /** The last lines of the standard output and of the standard error of a failed command, each with a label. */
   readonly tail?: string;
 }
@@ -211,6 +224,7 @@ export function verdictOf(record: CommandRecord, exit: ChildExit, seconds: numbe
     network: record.network,
     seconds,
     ...(exit.cgroupPeak === undefined ? {} : { peakBytes: exit.cgroupPeak }),
+    ...(exit.cgroupWorkingSet === undefined ? {} : { workingSetBytes: exit.cgroupWorkingSet }),
   };
   const reason = failureOf(record, exit);
   if (reason === undefined) return { ...base, state: "passed" };
@@ -265,7 +279,7 @@ function codeBlock(text: string): string {
 
 /**
  * This function gives the report of the gate as Markdown. The report has a table with one row for each command, with
- * the memory peak of its container. Then the tail of each failed command comes in a block that opens on a click.
+ * the memory peak and the working set of its container. Then the tail of each failed command comes in a block that opens on a click.
  */
 export function reportOfCommands(verdicts: readonly CommandVerdict[]): string {
   const rows = verdicts.map((verdict) =>
@@ -274,6 +288,7 @@ export function reportOfCommands(verdicts: readonly CommandVerdict[]): string {
       verdict.argv.join(" "),
       `${verdict.memoryMiB} MiB`,
       verdict.peakBytes === undefined ? "" : `${(verdict.peakBytes / MIB).toFixed(1)} MiB`,
+      verdict.workingSetBytes === undefined ? "" : `${(verdict.workingSetBytes / MIB).toFixed(1)} MiB`,
       String(verdict.cpus),
       verdict.network ? "yes" : "no",
       `${verdict.limitSeconds} s`,
@@ -292,8 +307,8 @@ export function reportOfCommands(verdicts: readonly CommandVerdict[]): string {
   return [
     `${passed} of ${verdicts.length} commands passed with the limits of their records.`,
     "",
-    "| Command | Argv | Memory | Peak | CPUs | Network | Limit | Time | Result |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| Command | Argv | Memory | Peak | Working set | CPUs | Network | Limit | Time | Result |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map((row) => `| ${row} |`),
     "",
     ...tails,

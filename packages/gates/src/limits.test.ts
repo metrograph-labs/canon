@@ -2,12 +2,15 @@ import { Readable } from "node:stream";
 import { createInterface } from "node:readline";
 import { describe, expect, it } from "vitest";
 import type { CommandRecord, CommandVerdict } from "./commands.ts";
-import { addRunLines, COMMAND_RUN_FORMAT, CommandRunError, limitsOf, parseRunLine, reportOfLimits, runLineOf, type RunMeasures } from "./limits.ts";
+import { addRunLines, COMMAND_RUN_FORMAT, COMMAND_RUN_FORMATS, CommandRunError, limitsOf, parseRunLine, reportOfLimits, runLineOf, type RunMeasures } from "./limits.ts";
 
 const MIB = 1024 * 1024;
 
 /** The note of a memory limit that bounds the peaks of its runs. */
 const ROOM_NOTE = "The memory limit of the runs is under 2 times the worst peak with its spread. That limit bounds the peaks, so the runs give no lower limit.";
+
+/** The note of a memory limit under twice the measure of the working sets of its runs. */
+const SET_ROOM_NOTE = "The memory limit of the runs is under 2 times the worst working set with its spread. Node keeps more heap under a larger limit, so the runs give no lower limit.";
 
 /** Five passed runs: the time in seconds and the peak in MiB of each run. The limits are 120 + 20 s and 320 + 20 MiB. */
 const five = [[100, 300], [110, 310], [105, 305], [120, 320], [102, 302]] as const;
@@ -39,11 +42,30 @@ function passes(id: string, values: readonly (readonly [seconds: number, peakMiB
   return values.map(([seconds, peak], index) => runLineOf(verdict(id, { seconds, peakBytes: peak * MIB, ...more }), `run-${index + 1}`));
 }
 
+/** This function gives the lines of the passed runs of one command, with a peak and a working set in MiB for each run. */
+function sampled(id: string, values: readonly (readonly [peakMiB: number, setMiB: number])[], more: Partial<CommandVerdict> = {}): string[] {
+  return values.map(([peak, set], index) => runLineOf(verdict(id, { seconds: 100, peakBytes: peak * MIB, workingSetBytes: set * MIB, ...more }), `run-${index + 1}`));
+}
+
+/** This function gives a line of the format `canon-command-run/1` from a line of the format of this tool. */
+function formatOne(line: string): string {
+  return JSON.stringify({ ...(JSON.parse(line) as Record<string, unknown>), format: "canon-command-run/1" });
+}
+
 describe("runLineOf and parseRunLine", () => {
   it("give the same run back, with no tail and no argv in the line", () => {
-    const line = runLineOf(verdict("command.a", { tail: "secret output", seconds: 12.5, peakBytes: 123 }), "47-1");
-    expect(JSON.parse(line)).toEqual({ format: COMMAND_RUN_FORMAT, run: "47-1", id: "command.a", state: "passed", memoryMiB: 2048, limitSeconds: 600, seconds: 12.5, peakBytes: 123 });
-    expect(parseRunLine(line, "a:1")).toEqual({ run: "47-1", id: "command.a", state: "passed", memoryMiB: 2048, limitSeconds: 600, seconds: 12.5, peakBytes: 123 });
+    const line = runLineOf(verdict("command.a", { tail: "secret output", seconds: 12.5, peakBytes: 123, workingSetBytes: 45 }), "47-1");
+    expect(COMMAND_RUN_FORMAT).toBe("canon-command-run/2");
+    expect(JSON.parse(line)).toEqual({ format: COMMAND_RUN_FORMAT, run: "47-1", id: "command.a", state: "passed", memoryMiB: 2048, limitSeconds: 600, seconds: 12.5, peakBytes: 123, workingSetBytes: 45 });
+    expect(parseRunLine(line, "a:1")).toEqual({ run: "47-1", id: "command.a", state: "passed", memoryMiB: 2048, limitSeconds: 600, seconds: 12.5, peakBytes: 123, workingSetBytes: 45 });
+  });
+
+  it("reads a line of the format 1, which has no working set", () => {
+    expect(COMMAND_RUN_FORMATS).toEqual(["canon-command-run/1", "canon-command-run/2"]);
+    const old = formatOne(runLineOf(verdict("command.a", { seconds: 12.5, peakBytes: 123 }), "46-1"));
+    expect(parseRunLine(old, "a:1")).toEqual({ run: "46-1", id: "command.a", state: "passed", memoryMiB: 2048, limitSeconds: 600, seconds: 12.5, peakBytes: 123 });
+    const mixed = formatOne(runLineOf(verdict("command.a", { workingSetBytes: 45 }), "46-1"));
+    expect(() => parseRunLine(mixed, "a:1")).toThrow("the field workingSetBytes is not in the format canon-command-run/1.");
   });
 
   it("gives a skip with no time and no peak", () => {
@@ -56,10 +78,11 @@ describe("runLineOf and parseRunLine", () => {
     const good = JSON.parse(runLineOf(verdict("command.a"), "1")) as Record<string, unknown>;
     const bad = (change: Record<string, unknown>): string => JSON.stringify({ ...good, ...change });
     expect(() => parseRunLine("{", "a.jsonl:3")).toThrow(/^a\.jsonl:3: the line is not JSON/);
-    expect(() => parseRunLine(bad({ format: "canon-command-run/0" }), "a:1")).toThrow("the line is not an object of the format canon-command-run/1.");
+    expect(() => parseRunLine(bad({ format: "canon-command-run/0" }), "a:1")).toThrow("the line is not an object of the format canon-command-run/1 or canon-command-run/2.");
     expect(() => parseRunLine(bad({ state: "lost" }), "a:1")).toThrow("the field state is not passed, failed or skipped.");
     expect(() => parseRunLine(bad({ seconds: -1 }), "a:1")).toThrow("the field seconds is not a number of 0 or more.");
     expect(() => parseRunLine(bad({ peakBytes: "300" }), "a:1")).toThrow("the field peakBytes is not a number of 0 or more.");
+    expect(() => parseRunLine(bad({ workingSetBytes: -1 }), "a:1")).toThrow("the field workingSetBytes is not a number of 0 or more.");
     expect(() => parseRunLine(bad({ seconds: null }), "a:1")).toThrow("the field seconds is not a number of 0 or more.");
     expect(() => parseRunLine(bad({ run: 7 }), "a:1")).toThrow("the field run is not a text.");
     expect(() => parseRunLine("[]", "a:1")).toThrow(CommandRunError);
@@ -68,7 +91,7 @@ describe("runLineOf and parseRunLine", () => {
 
 describe("addRunLines", () => {
   it("reads chunks that cut a line and a character, with CRLF and empty lines", async () => {
-    const text = `${runLineOf(verdict("command.a", { peakBytes: 5 * MIB }), "run→1")}\r\n\r\n${runLineOf(verdict("command.a", { seconds: 11 }), "run→2")}\n`;
+    const text = `${runLineOf(verdict("command.a", { peakBytes: 5 * MIB, workingSetBytes: 3 * MIB }), "run→1")}\r\n\r\n${runLineOf(verdict("command.a", { seconds: 11 }), "run→2")}\n`;
     const bytes = Buffer.from(text);
     const arrow = bytes.indexOf(Buffer.from("→"));
     // The first cut comes after the first of the 3 bytes of the arrow. The other cuts come inside a line.
@@ -77,7 +100,7 @@ describe("addRunLines", () => {
     expect(Buffer.concat(chunks).equals(bytes)).toBe(true);
     const measures: RunMeasures = new Map();
     expect(await addRunLines(measures, linesOf(chunks), "a.jsonl")).toBe(2);
-    expect(measures.get("command.a")).toMatchObject({ runs: ["run→1", "run→2"], seconds: [10, 11], peaks: [5 * MIB, 300 * MIB], misses: [] });
+    expect(measures.get("command.a")).toMatchObject({ runs: ["run→1", "run→2"], seconds: [10, 11], peaks: [5 * MIB, 300 * MIB], workingSets: [3 * MIB], misses: [] });
   });
 
   it("refuses a second line of one command in one run, with the file and the line", async () => {
@@ -101,8 +124,37 @@ describe("limitsOf", () => {
       runs: 5,
       time: { now: 600, proposed: 140, worst: 120, spread: 20, count: 5 },
       memory: { now: 2048, proposed: 340, worst: 320, spread: 20, count: 5 },
+      memoryFrom: "peak",
       notes: [],
     });
+  });
+
+  it("raises a memory limit that the working sets with their spread pass, though the peaks give no higher measure", async () => {
+    // The page cache fills each peak to the limit of 512 MiB. The working set of 510 MiB with the spread 30 MiB passes it.
+    const values = [[512, 480], [512, 500], [512, 505], [512, 490], [512, 510]] as const;
+    const runs = sampled("command.a", values, { memoryMiB: 512 });
+    const [limit] = limitsOf([command("command.a", { memoryMiB: 512 })], await measuresOf(runs));
+    expect(limit).toMatchObject({ memory: { now: 512, proposed: 540, worst: 510, spread: 30, count: 5 }, memoryFrom: "workingSet", notes: [] });
+    // The same runs with no working set give the peak rule: the peaks cannot pass their limit.
+    const [peak] = limitsOf([command("command.a", { memoryMiB: 512 })], await measuresOf(passes("command.a", values.map(([p]) => [100, p] as const), { memoryMiB: 512 })));
+    expect(peak).toMatchObject({ memory: { now: 512, proposed: 512 }, memoryFrom: "peak", notes: [ROOM_NOTE] });
+  });
+
+  it("lowers a memory limit from the working sets when the limit has twice the measure, though the page cache fills the peaks", async () => {
+    const values = [[2040, 300], [2046, 310], [2030, 305], [2048, 320], [2041, 302]] as const;
+    const [limit] = limitsOf([command("command.a")], await measuresOf(sampled("command.a", values)));
+    expect(limit).toMatchObject({ memory: { now: 2048, proposed: 340, worst: 320, spread: 20 }, memoryFrom: "workingSet", notes: [] });
+    // Under a limit of less than twice the measure, the heap of Node can grow with the limit: no lower limit.
+    const tight = limitsOf([command("command.a", { memoryMiB: 600 })], await measuresOf(sampled("command.a", values, { memoryMiB: 600 })))[0];
+    expect(tight).toMatchObject({ memory: { now: 600, proposed: 600 }, memoryFrom: "workingSet", notes: [SET_ROOM_NOTE] });
+  });
+
+  it("takes the peaks when a passed run with a peak has no working set, and reads the runs of the format 1", async () => {
+    const values = [[2040, 300], [2046, 310], [2030, 305], [2048, 320], [2041, 302]] as const;
+    const old = runLineOf(verdict("command.a", { peakBytes: 2000 * MIB }), "run-old");
+    const [limit] = limitsOf([command("command.a")], await measuresOf([...sampled("command.a", values), formatOne(old)]));
+    expect(limit).toMatchObject({ memory: { now: 2048, proposed: 2048, worst: 2048, count: 6 }, memoryFrom: "peak" });
+    expect(limit?.notes).toEqual(["Only 5 of 6 runs with a memory peak have a working set, so the peaks give the memory measure.", ROOM_NOTE]);
   });
 
   it("raises a time limit, but keeps a memory limit that the peaks reach, because the page cache can fill it", async () => {
@@ -133,6 +185,10 @@ describe("limitsOf", () => {
     const [limit] = limitsOf([command("command.a", { limitSeconds: 3000 })], slow);
     expect(limit?.time?.proposed).toBe(3000);
     expect(limit?.notes).toEqual(["The time limit from the runs is 3800 seconds, above the most of 3000 seconds of a record."]);
+    const large = await measuresOf(sampled("command.a", [[16384, 16300], [16384, 16380], [16384, 16350], [16384, 16330], [16384, 16310]], { memoryMiB: 16384 }));
+    const [big] = limitsOf([command("command.a", { memoryMiB: 16384 })], large);
+    expect(big).toMatchObject({ memory: { now: 16384, proposed: 16384, worst: 16380, spread: 80 }, memoryFrom: "workingSet" });
+    expect(big?.notes).toEqual(["The memory limit from the runs is 16460 MiB, above the most of 16384 MiB of a record."]);
   });
 
   it("gives no limit for too few runs, a run that did not pass, or runs with other limits", async () => {
@@ -174,10 +230,19 @@ describe("reportOfLimits", () => {
     const measures = await measuresOf([...passes("command.a", five), ...passes("command.b|c", five.slice(0, 2))]);
     const report = reportOfLimits(limitsOf([command("command.a"), command("command.b|c")], measures), measures);
     const lines = report.split("\n");
-    expect(lines[0]).toBe("5 runs of the commands gate give a lower memory measure for 1 of 2 commands. Each measure is the worst peak plus the spread.");
-    expect(lines[1]).toContain("The tool writes no limit.");
-    expect(lines[2]).toContain("its times give no time limit");
-    expect(lines[6]).toBe("| command\\.a | 5 | 320\\.0 MiB \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s |  |");
-    expect(lines[7]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
+    expect(lines[0]).toBe("5 runs of the commands gate give a lower memory measure for 1 and a higher memory measure for 0 of 2 commands.");
+    expect(lines[1]).toBe("Each memory measure is the worst working set plus the spread. Runs with no working set give the worst peak plus the spread, and no higher measure.");
+    expect(lines[2]).toContain("The tool writes no limit.");
+    expect(lines[3]).toContain("its times give no time limit");
+    expect(lines[5]).toContain("| Worst memory |");
+    expect(lines[7]).toBe("| command\\.a | 5 | 320\\.0 MiB peak \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s |  |");
+    expect(lines[8]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
+  });
+
+  it("counts a higher measure, and names the working set of a row", async () => {
+    const measures = await measuresOf(sampled("command.a", [[512, 480], [512, 500], [512, 505], [512, 490], [512, 510]], { memoryMiB: 512 }));
+    const lines = reportOfLimits(limitsOf([command("command.a", { memoryMiB: 512 })], measures), measures).split("\n");
+    expect(lines[0]).toBe("5 runs of the commands gate give a lower memory measure for 0 and a higher memory measure for 1 of 1 commands.");
+    expect(lines[7]?.startsWith("| command\\.a | 5 | 510\\.0 MiB working set \\(spread 30\\.0\\) | 512 MiB → 540 MiB |")).toBe(true);
   });
 });
