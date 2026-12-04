@@ -7,7 +7,7 @@
       "pnpm",
       "install"
     ],
-    "memoryMiB": 1326,
+    "memoryMiB": 2048,
     "cpus": 2,
     "limitSeconds": 600,
     "network": true

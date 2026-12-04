@@ -7,7 +7,7 @@
       "pnpm",
       "lint:ste"
     ],
-    "memoryMiB": 193,
+    "memoryMiB": 1024,
     "cpus": 2,
     "limitSeconds": 300,
     "network": false

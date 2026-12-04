@@ -1,8 +1,8 @@
-// The measured limits of the command records (roadmap C53). Each run of the commands gate writes one line of JSON for
-// each command: its state, its time and the memory peak of its container. The memory limits come from 5 or more runs,
-// with the rule of the gate limits of rigor-bench: the worst value plus the spread of the values. The times of the runs
-// are only a measure. A runner of CI is faster than the smallest computer, so the time limits stay (roadmap C63).
-import type { EntityRecord } from "@mark1russell7/canon-ontology";
+// The measures of the command records (roadmap C53). Each run of the commands gate writes one line of JSON for each
+// command: its state, its time and the memory peak of its container. The memory measure of 5 or more runs is the worst
+// peak plus the spread, as in the gate limits of rigor-bench. The tool writes no limit. Limits from 5 runs of one commit
+// stopped commands in later runs, so a memory limit needs a larger margin and runs under itself (roadmap C64). A runner
+// of CI is faster than the smallest computer, so its times give no time limit (roadmap C63).
 import { escapeMarkdown } from "@mark1russell7/text";
 import { isRecord, numberOf, textOf } from "@mark1russell7/optional/read";
 import { runLimit } from "@mark1russell7/rigor-bench";
@@ -13,6 +13,12 @@ export const COMMAND_RUN_FORMAT = "canon-command-run/1";
 
 /** The fewest passed runs of a command that give a limit, as in the rule of the gate limits. */
 export const LIMIT_RUNS = 5;
+
+/**
+ * A peak is a measure only from runs under a memory limit of at least this many times the measure. The page cache and
+ * the heap of Node fill the memory of a container, so a smaller limit bounds the peak. The runs then give no lower limit.
+ */
+export const MEASURE_ROOM = 2;
 
 /** The bytes of one MiB. */
 const MIB = 1024 * 1024;
@@ -221,10 +227,10 @@ function timeLimitOf(record: CommandRecord, seconds: readonly number[], minimum:
 }
 
 /**
- * This function gives the memory limit of a command from the peaks of its passed runs. The measured limit is the worst
- * peak plus the spread, rounded up to a whole MiB. The peak of a cgroup counts the page cache of the files of the
- * command, and the kernel frees that cache only at the limit. Thus a peak can fill the limit with no need of that
- * memory. Each passed run shows that the limit of the record is sufficient. Thus the limit only goes down.
+ * This function gives the memory measure of a command from the peaks of its passed runs. The measure is the worst peak
+ * plus the spread, rounded up to a whole MiB. The peak of a cgroup counts the page cache, and Node keeps more heap when
+ * it has more memory. Thus the limit of the runs bounds the peaks. A measure is lower than the limit only when the
+ * limit has `MEASURE_ROOM` times the measure.
  */
 function memoryLimitOf(record: CommandRecord, peaks: readonly number[], minimum: number, notes: string[]): MeasuredLimit {
   const { limit, worst, spread } = runLimit(
@@ -232,10 +238,11 @@ function memoryLimitOf(record: CommandRecord, peaks: readonly number[], minimum:
     { minimum },
   );
   const measured = Math.max(MEMORY_RANGE.min, Math.ceil(limit));
-  if (measured >= record.memoryMiB) {
-    notes.push("The worst peak with its spread reaches the memory limit. The page cache can fill a limit, so the runs give no lower limit.");
+  if (record.memoryMiB < MEASURE_ROOM * measured) {
+    notes.push(`The memory limit of the runs is under ${MEASURE_ROOM} times the worst peak with its spread. That limit bounds the peaks, so the runs give no lower limit.`);
+    return { now: record.memoryMiB, proposed: record.memoryMiB, worst, spread, count: peaks.length };
   }
-  return { now: record.memoryMiB, proposed: Math.min(measured, record.memoryMiB), worst, spread, count: peaks.length };
+  return { now: record.memoryMiB, proposed: measured, worst, spread, count: peaks.length };
 }
 
 /**
@@ -266,17 +273,7 @@ export function limitsOf(records: readonly CommandRecord[], measures: RunMeasure
   return [...limits, ...strays];
 }
 
-/**
- * This function gives a record with the memory limit of `limit` in its field `memoryMiB`. The other fields stay. The
- * time limit stays too: a runner of CI is faster than the smallest computer, so its times do not give that limit
- * (roadmap C63).
- */
-export function withLimits(record: EntityRecord, limit: CommandLimit): EntityRecord {
-  if (limit.memory === undefined) return record;
-  return { ...record, attrs: { ...record.attrs, memoryMiB: limit.memory.proposed } };
-}
-
-/** This function gives the cell of one limit: the limit of the record and, after a change, the new limit. */
+/** This function gives the cell of one limit: the limit of the record and, after a lower measure, that measure. */
 function limitCell(limit: MeasuredLimit | undefined, unit: string): string {
   if (limit === undefined) return "";
   return limit.proposed === limit.now ? `${limit.now} ${unit}` : `${limit.now} ${unit} → ${limit.proposed} ${unit}`;
@@ -288,8 +285,8 @@ function worstCell(limit: MeasuredLimit | undefined, unit: string): string {
 }
 
 /**
- * This function gives the report of the limits as Markdown. The report has one row for each command, with its worst
- * values, its limit and its new limit. The first line counts the runs and the limits that change.
+ * This function gives the report of the measures as Markdown. The report has one row for each command, with its worst
+ * values, its limit and a lower measure. The first line counts the runs and the lower measures.
  */
 export function reportOfLimits(limits: readonly CommandLimit[], measures: RunMeasures): string {
   const runs = new Set([...measures.values()].flatMap((measure) => measure.runs)).size;
@@ -300,10 +297,11 @@ export function reportOfLimits(limits: readonly CommandLimit[], measures: RunMea
       .join(" | "),
   );
   return [
-    `${runs} runs of the commands gate give new memory limits for ${changes} of ${limits.length} commands. Each memory limit is the worst peak plus the spread.`,
-    "The time limits stay. A runner of CI is faster than the smallest computer, so its times do not give that limit (roadmap C63).",
+    `${runs} runs of the commands gate give a lower memory measure for ${changes} of ${limits.length} commands. Each measure is the worst peak plus the spread.`,
+    "The tool writes no limit. The measures of 5 runs of one commit give too small a margin for a memory limit (roadmap C64).",
+    "A runner of CI is faster than the smallest computer, so its times give no time limit (roadmap C63).",
     "",
-    "| Command | Runs | Worst peak | Memory | Worst time | Time limit | Notes |",
+    "| Command | Runs | Worst peak | Memory limit → measure | Worst time | Time limit | Notes |",
     "| --- | --- | --- | --- | --- | --- | --- |",
     ...rows.map((row) => `| ${row} |`),
     "",

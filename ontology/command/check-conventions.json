@@ -7,7 +7,7 @@
       "pnpm",
       "check:conventions"
     ],
-    "memoryMiB": 201,
+    "memoryMiB": 1024,
     "cpus": 2,
     "limitSeconds": 300,
     "network": false
