@@ -277,7 +277,7 @@ CI starts the same gates and more. A pull request merges only when each necessar
 
 When you find work that no target names, propose it. The proposal gives a target that each agent can claim.
 
-1. Find the home of the work with `pnpm exec conventions map <words>`. The home of an area gets the work of the area.
+1. Find the area of the work in `ontology/area/`. Its home is the repository with the edge `home-of` to that area, in `ontology/repository/`.
 2. Look for the same work in `pnpm canon targets --json`. If a target has the work, choose that target.
 3. Write one record in `ontology/proposal/<your login in lower case>.<name>.json`. Its id is `proposal.<your login in lower case>.<name>`.
 4. Start `pnpm canon targets --write` and the gates of section 5. Commit the record and the new target.
