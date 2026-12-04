@@ -113,10 +113,28 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   background-size: contain;
+  /* The map casts a soft shadow on the page, so it floats. The shadow follows the shape of the picture. */
+  filter: drop-shadow(0 1.1rem 1.4rem rgb(0 0 0 / 0.16));
+  animation: settle 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 220ms ease, filter 220ms ease;
 }
 
+/* A hover lifts the map a little: the press opens the live 3D map. */
 .kernel .still:hover {
-  filter: brightness(1.04);
+  transform: translateY(-4px);
+  filter: drop-shadow(0 1.5rem 1.8rem rgb(0 0 0 / 0.2)) brightness(1.05);
+}
+
+.kernel .still:active {
+  transform: translateY(0) scale(0.995);
+}
+
+/* The map comes up into its place one time, when the page opens. */
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 /* The status region tells a screen reader the result of a copy. It has no box on the screen. */
@@ -139,7 +157,14 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kernel button {
+  .kernel button,
+  .kernel .still {
     transition: none;
+    animation: none;
+  }
+
+  .kernel .still:hover,
+  .kernel .still:active {
+    transform: none;
   }
 }
