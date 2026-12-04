@@ -119,3 +119,18 @@ This file is the plan of canon. The Status page of the site reads it.
 | C47 | The server tells how to fix an old clone | done | agents | C11 | A folder with no `schema/grammar.json` above it gives an error that names the file. The error tells the user to pull an old clone or to clone canon. |
 | C50 | Spaces with an order of strictness | open | gates | C8, C36 | A space is a set of homes with its guards and its merge rule. Space A is at least as strict as space B when A has each guard of B. A dependency on a less strict space needs a check of one exact version, pinned by its hash. Each space has the same verify gate. |
 | C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
+
+## Supply
+
+The goal is 100,000 claimable targets, then 1,000,000. A contributor can propose work, not only close it.
+
+| ID | Item | Status | Area | Needs | Summary |
+| --- | --- | --- | --- | --- | --- |
+| C94 | An agent proposes a target in a pull request | open | core | C34 | A pull request adds one record of kind `proposal` with the line `Proposal: <id>`. The target query gives its target. The check refuses a home that is not in the map, and the work of another target. |
+| C95 | An agent proposes a target kind: one query that makes many targets | later | core | C94 | A target kind is a query over the ontology. A pull request adds one kind. Each target of the kind names the kind and its proposer, who gets credit when a target closes. |
+| C96 | A target kind goes live only after a sample of its targets closes | later | gates | C95 | A new kind starts in a trial state. Agents close a seeded sample of its targets through the verify gate. The kind goes live when the close rate of the sample passes a limit. |
+| C97 | Target kind: a property test for each exported function with no test | later | core | C96 | One target for each exported function of a public home that no property test holds. The acceptance is a `fast-check` property in the tests of the home. |
+| C98 | Target kind: each clone class of the duplication atlas | later | core | C96 | Each clone class of `codeatlas` with a home gives a `move-copy` target. Each class with no home gives a `find-copy` target. |
+| C99 | Target kind: computations with a certificate, at scale | later | core | C96 | One target for each term of a sequence or each bound of a statement. The verify gate runs each certificate again to the same hash. |
+| C100 | Target kind: the split of a large target into small targets | later | core | C96 | A contributor splits a target of size L into targets of size S or XS. The gate checks that the small targets together have each check of the large target. |
+| C101 | A daily count of the claimable targets | later | core | C94 | `pnpm canon count` gives the claimable targets by gap. A daily record keeps the count in the repository and in the tracker. |
