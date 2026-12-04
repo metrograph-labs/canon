@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { SAMPLE_SCRIPT, type ChildExit, type StartChild } from "@mark1russell7/rigor-bench/fresh";
 import { describe, expect, it } from "vitest";
-import { COMMAND_FOLDER, commandOrder, CommandRecordError, containerOf, cpusetOf, parseCommandRecord, reportOfCommands, runCommands, verdictOf, WORKING_SET_SAMPLE_MS, type CommandHost, type CommandRecord } from "./commands.ts";
+import { COMMAND_FOLDER, commandOrder, CommandRecordError, containerOf, cpusetOf, parseCommandRecord, reportOfCommands, runCommands, verdictOf, withMemoryLimits, WORKING_SET_SAMPLE_MS, type CommandHost, type CommandRecord } from "./commands.ts";
 
 const ROOT = new URL("../../../", import.meta.url);
 const HOST: CommandHost = { image: "node:test", root: "/work/canon", home: "/work/home", tools: "/work/tools" };
@@ -32,7 +32,7 @@ const MIB = 1024 * 1024;
 const serverAnswer = (argv: readonly string[]): ChildExit => (argv.includes("@mark1russell7/canon-mcp") ? { ...PASS, stdout: '{"result":{"serverInfo":{"name":"canon","version":"0.1.5"}},"jsonrpc":"2.0","id":1}\n' } : PASS);
 
 /**
- * The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker, and `cgroup` is the line of the shell in the
+ * The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker. `cgroup` is the line of the shell in the
  * container: the peak, the count `oom_kill` and the working set. A sampler with no sample gives an empty working set.
  */
 type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonly bytes: number; readonly kills: number; readonly set?: number } };
@@ -115,6 +115,21 @@ describe("commandOrder", () => {
   });
 });
 
+describe("withMemoryLimits", () => {
+  const records = [command("command.a", { memoryMiB: 512 }), command("command.b", { memoryMiB: 1024 })];
+
+  it("gives the memory limits of the check runs to their records, and keeps each other record", () => {
+    expect(withMemoryLimits(records, { "command.b": 768 }).map((record) => record.memoryMiB)).toEqual([512, 768]);
+    expect(withMemoryLimits(records, {})).toEqual(records);
+  });
+
+  it("refuses an id with no record and a limit out of the range of a record", () => {
+    expect(() => withMemoryLimits(records, { "command.gone": 512 })).toThrow("The limits name command.gone, which is not a command record.");
+    expect(() => withMemoryLimits(records, { "command.a": 63 })).toThrow("The limit of command.a is not an integer from 64 to 16384.");
+    expect(() => withMemoryLimits(records, { "command.a": "512" })).toThrow("The limit of command.a is not an integer from 64 to 16384.");
+  });
+});
+
 describe("containerOf", () => {
   it("gives the limits of the record to the container", () => {
     const docker = fakeDocker(() => PASS);
@@ -136,9 +151,14 @@ describe("verdictOf", () => {
     expect(verdictOf(record, PASS, 1.5).reason).toBeUndefined();
   });
 
-  it("gives the cause of each failure", () => {
-    expect(verdictOf(record, { ...PASS, code: 137, oomKilled: true }, 2).reason).toBe("The memory limit of 512 MiB stopped the command.");
-    expect(verdictOf(record, { ...PASS, code: null, timedOut: true }, 60).reason).toBe("The command took more than 60 seconds.");
+  it("gives the cause of each failure, and the limit that stopped the command", () => {
+    expect(verdictOf(record, { ...PASS, code: 137, oomKilled: true }, 2)).toMatchObject({ reason: "The memory limit of 512 MiB stopped the command.", stop: "memory" });
+    expect(verdictOf(record, { ...PASS, code: null, timedOut: true }, 60)).toMatchObject({ reason: "The command took more than 60 seconds.", stop: "time" });
+    // V8 sets its heap limit from the memory of the container, so a heap stop is a memory stop. pnpm copies it to stdout.
+    const heap = verdictOf(record, { ...PASS, code: 1, stdout: "packages/a test: FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\n" }, 9);
+    expect(heap).toMatchObject({ state: "failed", stop: "memory", reason: "V8 stopped the command at its heap limit, which comes from the memory limit of 512 MiB." });
+    expect(verdictOf(record, { ...PASS, code: 1 }, 3).stop).toBeUndefined();
+    expect(verdictOf(record, PASS, 3).stop).toBeUndefined();
     expect(verdictOf(record, { ...PASS, code: null, error: "spawn docker ENOENT" }, 0).reason).toBe("The command did not end: spawn docker ENOENT.");
     expect(verdictOf(record, { ...PASS, code: 1 }, 3)).toMatchObject({ state: "failed", reason: "The command ended with code 1." });
     expect(verdictOf(record, { ...PASS, code: 1 }, 3).tail).toBeUndefined();
