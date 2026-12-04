@@ -8,7 +8,7 @@
     "exists": true,
     "description": "One expression, many evaluators: exact rationals, fast floats with error bounds, intervals and symbolic math, on coeval.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T16:41:20Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -47,6 +47,7 @@
           "files": [
             ".github/workflows/bench-bigfloat.yml",
             ".github/workflows/bench-expression.yml",
+            ".github/workflows/bench-integer.yml",
             ".github/workflows/bench-polynomial.yml",
             ".github/workflows/bench-predicates.yml",
             ".github/workflows/bench-select.yml",
@@ -55,18 +56,21 @@
             "packages/bigfloat-bench/package.json",
             "packages/evaluator-bench/package.json",
             "packages/expression-bench/package.json",
+            "packages/integer-bench/package.json",
             "packages/polynomial-bench/package.json",
             "packages/predicates-bench/package.json",
             "packages/rational-bench/package.json"
           ],
           "checks": [
+            "Bench integer OK",
             "Bench of A6 / *",
             "Bench of A7 / *",
             "Open or update the issue of the refresh",
             "Push the branch",
             "Report a failed run",
             "Write the data and check the site",
-            "bench"
+            "bench",
+            "verdict"
           ]
         },
         "rigs": {

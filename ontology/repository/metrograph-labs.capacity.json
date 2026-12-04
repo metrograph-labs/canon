@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Performance and capacity models: the cost of a request as laws over each load variable, for Node, the service runner and each app, and the scale rule of each service.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T16:41:20Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK"
@@ -53,16 +53,7 @@
           "checks": [
             "CI OK",
             "Lab / *",
-            "Lab OK",
-            "bench",
-            "bench-again",
-            "bench-final",
-            "bench-gate",
-            "gate",
-            "gate-final",
-            "lab",
-            "lab-again",
-            "plan"
+            "Lab OK"
           ]
         },
         "rigs": {
