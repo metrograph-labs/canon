@@ -4,12 +4,14 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { drawnCorners, itemsUnder, stackBase, stackOrder, stackOverlaps } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
 import { canonOf, factsOf } from "./model.ts";
+import { siteRecordsOf } from "./kind-data.ts";
 import { buildScene } from "./scene.ts";
 import { countWords, labelOf, openTargets, waitWords } from "./stack.ts";
 import { STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const records = readOntology(root).records.map((loaded) => loaded.record);
+// The records of the build: each file of the ontology, and the targets of the target kinds (roadmap C110).
+const records = siteRecordsOf(readOntology(root));
 const scene = buildScene(records);
 
 describe("the scene of the 3D map", () => {

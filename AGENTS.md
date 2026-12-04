@@ -241,7 +241,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 
 1. Open the pull request in the `home` repository of the target.
 2. Put this line in the body: `Target: <the id of the target>`.
-   When the map no longer has the target, you get one point on the page About of the site.
+   When the map no longer has the target, you get one point in the view Points of the site.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
    A pull request that proposes a target names its proposal with the line `Proposal: <id>`. Section 6 tells the steps.
    A pull request that adds or changes a target kind names it with the line `Kind: <id>`. Section 7 tells the steps.
@@ -502,6 +502,8 @@ The gate `Target named` evaluates each kind that your pull request adds or chang
 - The pull request adds or changes more than one kind.
 
 A target of a kind closes when its work is done: then the program gives `false` at its record.
+
+The person who closes a target of a kind gets one point. The proposer of the kind also gets one point for each target of the kind that another person closes. A refused kind gives no points.
 
 ### The trial of a kind
 

@@ -1,9 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { siteRuns } from "@canon/gates";
-import { readOntology } from "@mark1russell7/canon-ontology";
+import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { Still } from "@mark1russell7/visuals/slabs";
 import { defineConfig, type Plugin } from "vite";
+import { type KindData, kindDataOf, siteRecordsOf } from "./src/kind-data.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { buildScene } from "./src/scene.ts";
 import type { Scene } from "./src/stack.ts";
@@ -44,19 +45,35 @@ function runsFile(): Plugin {
 /** The module of the scene of the 3D map. The page imports it, so the scene is in the code of the page. */
 const MAP_MODULE = "virtual:canon-map";
 
+/** The module of the targets of the target kinds (roadmap C110). `data.ts` imports it. */
+const KINDS_MODULE = "virtual:canon-kinds";
+
 /**
  * This plugin gives the scene of the 3D map to the home page, and writes its four stills into the build (roadmap C69). It
  * reads the ontology of the repository and lays out the flat map one time. Thus the page loads no layout code.
  *
  * The kernel page shows the still under the word (roadmap C102). The plugin puts the CSS of the still into
  * the kernel page: the picture and the aspect ratio for each width and each theme. The dev server serves the stills.
+ *
+ * The plugin also derives the targets of each target kind (roadmap C110). A target of a kind has no file, so the scene
+ * and the module `virtual:canon-kinds` get the targets from the plugin.
  */
 function mapScene(): Plugin {
+  let ontology: Ontology | undefined;
+  let kinds: KindData | undefined;
   let scene: Scene | undefined;
   let stills: Map<string, Still> | undefined;
   let base = "/";
+  const ontologyOf = (): Ontology => {
+    ontology ??= readOntology(fileURLToPath(new URL("../..", import.meta.url)));
+    return ontology;
+  };
+  const kindsOf = (): KindData => {
+    kinds ??= kindDataOf(ontologyOf());
+    return kinds;
+  };
   const sceneOf = (): Scene => {
-    scene ??= buildScene(readOntology(fileURLToPath(new URL("../..", import.meta.url))).records.map((loaded) => loaded.record));
+    scene ??= buildScene(siteRecordsOf(ontologyOf(), kindsOf()));
     return scene;
   };
   // The four stills by the names of their files: wide and tall, light and dark.
@@ -84,8 +101,13 @@ function mapScene(): Plugin {
         response.end(still.svg);
       });
     },
-    resolveId: (id) => (id === MAP_MODULE ? `\0${MAP_MODULE}` : undefined),
-    load: (id) => (id === `\0${MAP_MODULE}` ? `export const scene = ${JSON.stringify(sceneOf())};` : undefined),
+    resolveId: (id) => (id === MAP_MODULE || id === KINDS_MODULE ? `\0${id}` : undefined),
+    load: (id) => {
+      if (id === `\0${MAP_MODULE}`) return `export const scene = ${JSON.stringify(sceneOf())};`;
+      if (id !== `\0${KINDS_MODULE}`) return undefined;
+      const { targets, kinds: pointKinds } = kindsOf();
+      return `export const targets = ${JSON.stringify(targets)};\nexport const kinds = ${JSON.stringify(pointKinds)};`;
+    },
     transformIndexHtml(_html, context) {
       // Only the kernel shows the still. In the dev server, the path of the kernel can also be `/`.
       if (context.path !== "/index.html" && context.path !== "/") return undefined;
@@ -101,8 +123,8 @@ export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
   build: {
     target: "es2022",
-    // Four pages: the one page at the root, and the page About with the map of homes, the numbers, the points and the
-    // runs. The old pages of the 3D map and of the open targets forward to the one page (roadmap C104).
+    // Four pages: the one page at the root, and the old pages of the 3D map, of the open targets and About. The old
+    // pages forward to the one page (roadmap C104).
     rolldownOptions: {
       input: {
         index: fileURLToPath(new URL("index.html", import.meta.url)),
