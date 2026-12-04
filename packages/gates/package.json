@@ -27,7 +27,7 @@
     "@mark1russell7/rigor-bench": "^0.3.28",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/text": "^0.0.32",
-    "@procedures/gh": "^0.70.0",
-    "@procedures/shell": "^0.70.0"
+    "@procedures/gh": "^0.70.1",
+    "@procedures/shell": "^0.70.1"
   }
 }

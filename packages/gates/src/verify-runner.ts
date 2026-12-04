@@ -8,13 +8,13 @@ import { runCommand } from "@procedures/shell/command";
 import type { CommandOutcome, CommandRequest, OutputDigest, Runner } from "./verify.ts";
 
 /** The limit of standard error of one command (64 MiB). The runner keeps standard error in memory. */
-export const OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
+export const OUTPUT_LIMIT_BYTES: number = 64 * 1024 * 1024;
 
 /**
  * The limit of standard output of one command (8 GiB). The runner hashes it as a stream, so only the spool file of a
  * check uses this space, on the disk of the host.
  */
-export const STDOUT_LIMIT_BYTES = 8 * 1024 * 1024 * 1024;
+export const STDOUT_LIMIT_BYTES: number = 8 * 1024 * 1024 * 1024;
 
 /** The options of `createRunner`. */
 export interface RunnerOptions {
