@@ -1,7 +1,7 @@
-# The target gate: each pull request names the target or the roadmap item that it closes, or the proposal that it adds
-# (packages/gates). The ruleset of main makes the check "Target named" necessary. The gate reads the known ids from the
-# base branch, and it starts the gate of the base branch, so a pull request cannot change its own gate. From the pull
-# request, it reads only the proposal records.
+# The target gate: each pull request names the target or the roadmap item that it closes, or the proposal or the target
+# kind that it adds (packages/gates). The ruleset of main makes the check "Target named" necessary. The gate reads the
+# known ids from the base branch, and it starts the gate of the base branch, so a pull request cannot change its own
+# gate. From the pull request, it reads only the proposal records and the target kinds.
 name: Target
 
 on:
@@ -35,17 +35,20 @@ jobs:
           path: head
           persist-credentials: false
           sparse-checkout: packages/gates
-      # The proposal records of the pull request are data for the line `Proposal: <id>`. The gate starts no code of them.
-      # The checkout takes the head, because a pull request with a conflict has no merge ref. A body with no proposal
-      # line skips it. The function contains ignores case.
-      - if: contains(github.event.pull_request.body, 'proposal')
+      # The proposal records and the target kinds of the pull request are data. The gate starts no code of them. It
+      # evaluates each kind that the pull request adds or changes over the records of the base branch, so each pull
+      # request takes the two folders: a body with no kind line cannot skip the evaluation. The checkout takes the head,
+      # because a pull request with a conflict has no merge ref. A deleted fork has no head repository.
+      - if: github.event.pull_request.head.repo != null
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ github.event.pull_request.head.repo.full_name }}
           ref: ${{ github.event.pull_request.head.sha }}
           path: proposals
           persist-credentials: false
-          sparse-checkout: ontology/proposal
+          sparse-checkout: |
+            ontology/proposal
+            ontology/target-kind
       - id: gate
         name: Choose the checkout of the gate
         run: |

@@ -207,6 +207,7 @@ export const GAP_WORDS: Readonly<Record<Gap, string>> = {
   "compute-problem": "Compute a problem",
   "test-gate": "Add a test gate",
   "proposed": "Do the proposed work",
+  "kind": "Do the work of a target kind",
 };
 
 /** This function gives the words of a gap. A text that is not a gap gives `Close the gap <gap>`. */

@@ -1923,6 +1923,69 @@
       "defaultScope": "public"
     },
     {
+      "name": "target-kind",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind. A kind in the state trial gives targets that are not claimable.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The work of each target of the kind, in one line."
+          },
+          "subject": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The kind of the records where the program is evaluated. It is not target or target-kind."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "trial",
+              "live"
+            ],
+            "description": "trial: the targets of the kind are not claimable yet. live: a target is claimable when its home exists."
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The value of the work of the kind: the fact or the need that makes each gap."
+          },
+          "proposer": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "The GitHub login of the contributor who proposes the kind. Each target of the kind names the proposer, and the proposer gets credit when a target closes."
+          },
+          "program": {
+            "type": "string",
+            "minLength": 2,
+            "description": "The JSON text of a Vex expression of step A, with the domains of numbers, booleans and texts. At each record of the subject kind, it gives false for no target, or a record with the fields title, home, size, acceptance and why of one target, and an optional area."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "subject",
+          "state",
+          "why",
+          "proposer",
+          "program"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
       "name": "target",
       "parent": "entity",
       "mode": "information",
@@ -1948,7 +2011,8 @@
               "find-home",
               "compute-problem",
               "test-gate",
-              "proposed"
+              "proposed",
+              "kind"
             ],
             "description": "The kind of gap. The target query has one rule for each kind."
           },
@@ -2023,7 +2087,12 @@
           "proposer": {
             "type": "string",
             "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
-            "description": "The GitHub login of the contributor who proposed the work of the target."
+            "description": "The GitHub login of the contributor who proposed the work of the target, or the target kind that makes it."
+          },
+          "target_kind": {
+            "type": "string",
+            "pattern": "^target-kind.[a-z0-9][a-z0-9-]*.[a-z0-9][a-z0-9-]*$",
+            "description": "The id of the target kind that makes the target. Only a target of the gap kind has it."
           },
           "name": {
             "not": {},
@@ -2409,7 +2478,8 @@
             "package",
             "function",
             "problem",
-            "proposal"
+            "proposal",
+            "target-kind"
           ]
         }
       ]

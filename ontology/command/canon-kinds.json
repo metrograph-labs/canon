@@ -1,0 +1,22 @@
+{
+  "id": "command.canon-kinds",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command shows each target kind with the count of its targets, and each record where its program fails.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "kinds"
+    ],
+    "memoryMiB": 512,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

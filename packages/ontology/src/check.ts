@@ -6,6 +6,7 @@ import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.
 import formats from "ajv-formats";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
+import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
 import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
@@ -265,6 +266,28 @@ function keyOf(edge: Edge, key: readonly string[]): string {
 }
 
 /**
+ * This function examines the target kinds. The check reads only the kinds, not their values at the records, because a
+ * new record must not make the check of a kind fail. The target gate evaluates a new kind over the records.
+ *
+ * - The id of a kind is `target-kind.<proposer in lower case>.<name>`.
+ * - The subject is a kind of the grammar, and not a target or a target kind.
+ * - The program is a valid Vex expression of step A.
+ */
+function checkKinds(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "target-kind") continue;
+    const login = (textOf(record.attrs, "proposer") ?? "").toLowerCase();
+    const match = KIND_ID_PATTERN.exec(record.id);
+    if (match?.[1] !== login) problems.push({ path, message: `The id of the target kind is target-kind.${login}.<name>: the proposer in lower case, then one name with no dot.` });
+    const subject = textOf(record.attrs, "subject") ?? "";
+    if (kindOf(ontology.grammar, subject) === undefined) problems.push({ path, message: `The subject ${subject} is not a kind of the grammar.` });
+    else if (NO_SUBJECT_KINDS.includes(subject)) problems.push({ path, message: `The subject of a target kind is not ${listOf(NO_SUBJECT_KINDS, { conjunction: "or" })}: the target query makes the targets from the other records.` });
+    const program = kindProgram(textOf(record.attrs, "program") ?? "");
+    if (!program.ok) problems.push({ path, message: program.reason });
+  }
+}
+
+/**
  * This function checks the ontology, and gives each problem that it finds, in the order of the paths. No problem means
  * that the data is valid:
  *
@@ -275,6 +298,7 @@ function keyOf(edge: Edge, key: readonly string[]): string {
  * - No two live relations of a kind have the same key. For example, an area has at most one home.
  * - Each id of an envelope names a record, and each source is a record of kind source.
  * - The work of each proposal goes to a home of the map, and no other target has the same work.
+ * - Each target kind has an id with its proposer, a subject kind and a valid program.
  */
 export function checkOntology(ontology: Ontology): readonly Problem[] {
   const problems: Problem[] = [];
@@ -342,5 +366,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkFormalNames(ontology, problems);
   checkCounts(ontology, problems);
   checkProposals(ontology, problems);
+  checkKinds(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

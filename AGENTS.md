@@ -54,7 +54,7 @@ The pick is random, so two agents that start at the same time usually get differ
 To choose a target yourself, choose one with `claimable: true`. You can find the targets in three places:
 
 - the list of `pnpm canon targets`, or the JSON of `pnpm canon targets --json`,
-- the files in `ontology/target/`,
+- the files in `ontology/target/`. A target of a target kind has no file. It is only in the list.
 - the open issues with the label [`target`](https://github.com/metrograph-labs/canon/issues?q=is%3Aissue+is%3Aopen+label%3Atarget).
 
 Each target has these attributes:
@@ -68,7 +68,8 @@ Each target has these attributes:
 | `acceptance` | `text` tells what is true at the end. `checks` are the tests that hold it. |
 | `why` | The fact of the map that makes the gap. |
 | `after` | The targets that come first. |
-| `proposer` | The contributor who proposed the work. Only a target of the gap `proposed` has it. |
+| `proposer` | The contributor who proposed the work. Only a target of the gap `proposed` or `kind` has it. |
+| `target_kind` | The target kind that makes the target. Only a target of the gap `kind` has it. |
 
 Do not start a target that is not claimable. It waits for the maintainer, or for the targets in `after`.
 
@@ -177,9 +178,9 @@ The field `observed_at` is the time of your read. Write the true time, not a rou
 
 A "no" is a claim too. Each check of a finding is a step that another person can do again.
 
-### The gaps `build-function`, `move-copy`, `compute-problem` and `proposed`
+### The gaps `build-function`, `move-copy`, `compute-problem`, `proposed` and `kind`
 
-The work of these gaps is in the `home` repository. Only a proposal can have canon as its home.
+The work of these gaps is in the `home` repository. Only a proposal or a target kind can have canon as its home.
 
 1. Read the `AGENTS.md`, `CONTRIBUTING.md` or `CLAUDE.md` file of the home repository. Obey its rules.
 2. Make each check of `acceptance.checks` true, with a test that fails when the work is lost.
@@ -243,6 +244,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
    When the map no longer has the target, you get one point on the page About of the site.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
    A pull request that proposes a target names its proposal with the line `Proposal: <id>`. Section 6 tells the steps.
+   A pull request that adds or changes a target kind names it with the line `Kind: <id>`. Section 7 tells the steps.
 3. When the target has an issue in canon, add the line `Closes metrograph-labs/canon#<number>`.
 4. Show the evidence: the commit that you read, each command that you started, and its result.
 
@@ -314,6 +316,193 @@ The gate `Target named` knows the line `Proposal: <id>` only when your pull requ
 After the merge, the target of your proposal is in the list with your login as its `proposer`.
 
 To close the target, open a pull request of canon with the line `Target: <id>`. It adds the attribute `closed_by` to the proposal: the merged pull request of the home that does the work. The maintainer reads that pull request before the merge.
+
+## 7. Propose a target kind
+
+A target kind is a query. It gives a target at each record of one kind of record that has a gap. One kind can give many targets.
+
+1. Choose the subject: a kind of `schema/grammar.json`, for example `function`. The subject is not `target` or `target-kind`.
+2. Write the program: a [Vex](https://metrograph-labs.github.io/vex/) expression in its JSON form.
+3. At a record with no gap, make the program give `false`. At a record with a gap, make it give the fields of a target.
+4. Write one record in `ontology/target-kind/<your login in lower case>.<name>.json`. Put the JSON text of the program in the field `program`.
+5. Start `pnpm canon kinds`. It shows the count of the targets of your kind, and each record where the program fails.
+6. Start the gates of section 5. Do not write the targets of your kind to files.
+7. Open the pull request in canon with the line `Kind: target-kind.<your login in lower case>.<name>`.
+
+The query evaluates the program at each live record of the subject kind. The program reads the record with references:
+
+| Reference | What it gives |
+| --- | --- |
+| `attrs.<name>` | An attribute of the record. A missing attribute gives the error `#N/A`. The op `ifError` gives a value in its place. |
+| `out.<relation>` | The list of the ids at the ends of the relations of that type that start at the record. |
+| `in.<relation>` | The list of the ids at the starts of the relations of that type that end at the record. |
+| `repository` | The repository of the record as owner/name, or an empty text. |
+| `id` and `kind` | The id and the kind of the record. |
+
+At a record with a gap, the value is a record with the fields `title`, `home`, `size`, `acceptance` and `why`. The field `area` is optional. The `acceptance` has the fields `text` and `checks`.
+
+The program uses the ops of numbers, booleans and texts, at step A of Vex. Each evaluation of step A ends.
+
+This program gives a target at each function that exists and has no entry:
+
+```json
+{
+  "tag": "app",
+  "op": "if",
+  "args": [
+    {
+      "tag": "app",
+      "op": "and",
+      "args": [
+        {
+          "tag": "app",
+          "op": "eq",
+          "args": [
+            {
+              "tag": "ref",
+              "path": [
+                "attrs",
+                "state"
+              ]
+            },
+            {
+              "tag": "lit",
+              "value": "exists"
+            }
+          ]
+        },
+        {
+          "tag": "app",
+          "op": "eq",
+          "args": [
+            {
+              "tag": "app",
+              "op": "ifError",
+              "args": [
+                {
+                  "tag": "ref",
+                  "path": [
+                    "attrs",
+                    "entry"
+                  ]
+                },
+                {
+                  "tag": "lit",
+                  "value": ""
+                }
+              ]
+            },
+            {
+              "tag": "lit",
+              "value": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "rec",
+      "fields": {
+        "title": {
+          "tag": "app",
+          "op": "concat",
+          "args": [
+            {
+              "tag": "lit",
+              "value": "Name the entry of the function "
+            },
+            {
+              "tag": "ref",
+              "path": [
+                "attrs",
+                "name"
+              ]
+            }
+          ]
+        },
+        "home": {
+          "tag": "lit",
+          "value": "metrograph-labs/canon"
+        },
+        "size": {
+          "tag": "lit",
+          "value": "S"
+        },
+        "acceptance": {
+          "tag": "rec",
+          "fields": {
+            "text": {
+              "tag": "app",
+              "op": "concat",
+              "args": [
+                {
+                  "tag": "lit",
+                  "value": "The record of this function has an entry: "
+                },
+                {
+                  "tag": "ref",
+                  "path": [
+                    "id"
+                  ]
+                }
+              ]
+            },
+            "checks": {
+              "tag": "lit",
+              "value": [
+                "pnpm canon check passes."
+              ]
+            }
+          }
+        },
+        "why": {
+          "tag": "lit",
+          "value": "A contributor finds the code of a function from the import path of its entry."
+        }
+      }
+    },
+    {
+      "tag": "lit",
+      "value": false
+    }
+  ]
+}
+```
+
+The record of the kind keeps the JSON text of the program. `JSON.stringify` of the program gives that text.
+
+```json
+{
+  "id": "target-kind.octocat.function-entry",
+  "kind": "target-kind",
+  "attrs": {
+    "title": "The entry of each function that exists",
+    "subject": "function",
+    "state": "trial",
+    "why": "A function with no entry has no path to its code.",
+    "proposer": "octocat",
+    "program": "{\"tag\":\"app\",\"op\":\"if\", ... }"
+  }
+}
+```
+
+A kind in the state `trial` gives targets that no agent can claim. A kind in the state `live` gives claimable targets when their home exists.
+
+The check of the ontology refuses a target kind in these conditions:
+
+- The id does not start with `target-kind.<proposer in lower case>.`.
+- The subject is not a kind of the grammar, or it is `target` or `target-kind`.
+- The program is not a Vex expression of step A, or it has more than 20,000 characters.
+
+The gate `Target named` evaluates each kind that your pull request adds or changes, over the records of the base branch. It refuses the kind in these conditions:
+
+- The program fails at a record.
+- The kind gives no target.
+- Two targets of the kind, or a target of the kind and another target, have the same `home` and `acceptance`. Put the id of the record in the acceptance.
+- The evaluation needs more than 20 seconds.
+- The pull request adds or changes more than one kind.
+
+A target of a kind closes when its work is done: then the program gives `false` at its record.
 
 ## Rules
 
