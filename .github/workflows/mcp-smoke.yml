@@ -51,7 +51,7 @@ jobs:
         with:
           persist-credentials: false
       - if: steps.release.outputs.published == 'true'
-        uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        uses: mark1russell7/template/.github/actions/setup-pnpm@c806bf0cd1b27756c64676a96e83fec71972934b # main
       - if: steps.release.outputs.published == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
