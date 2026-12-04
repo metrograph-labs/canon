@@ -4,7 +4,8 @@
  * again and starts the 2 seconds again. When the browser refuses the copy, the
  * page shows the instruction under the word and selects it, so a person can copy it by hand.
  *
- * The map mark opens the 3D map, and the 3D map links to the targets page. This script imports no 3D code.
+ * The still of the 3D map opens the live 3D map (roadmap C102), and the 3D map links to the targets page. This script
+ * imports no 3D code.
  */
 import { byId, copyText } from "@mark1russell7/site-pages/chrome";
 

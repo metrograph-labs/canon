@@ -1,9 +1,9 @@
 /**
- * The still of the 3D map (roadmap C69): an orthographic picture of the scene as SVG, with no browser. The map page shows
- * it when the browser has no WebGL 2.
+ * The still of the 3D map (roadmap C69): an orthographic picture of the scene as SVG, with no browser. The kernel page
+ * shows it as the link to the 3D map (roadmap C102). The map page shows it when the browser has no WebGL 2.
  * - Each box of the layout is a slab one level above its parent. Each spot carries a stack of one cube for each open target.
  * - Each stack starts at one height, on a plinth in the color of its box.
- * - The build draws two stills: `STILL_WIDE` for a wide screen and `STILL_TALL` for a phone.
+ * - The build draws four stills: `STILL_WIDE` for a wide screen and `STILL_TALL` for a phone, each in the light theme and the dark theme.
  */
 import { footprint, LEVEL, STEP, stackBase, type Scene, type SceneNode } from "./stack.ts";
 
@@ -32,19 +32,58 @@ interface Piece {
 /** The class of the slab of each kind of box. */
 const LEVEL_CLASS: Readonly<Record<string, string>> = { root: "r", repository: "h", group: "h", area: "a", package: "p" };
 
-/** The light colors and the dark colors of the faces. The dark colors follow the color scheme of the system. */
-const STYLE = `
+/**
+ * The theme of a still. Each still has the colors of one theme. An `img` or a CSS picture cannot see the theme of its
+ * page, so the page chooses the still of its theme (roadmap C102).
+ */
+export type StillTheme = "light" | "dark";
+
+/** The colors of the faces in each theme. */
+const STYLE: Readonly<Record<StillTheme, string>> = {
+  light: `
 .r.t{fill:#ecece8}.r.f,.r.s{fill:#d6d6d0}
 .h.t{fill:#e0e0db}.h.f{fill:#c4c4bd}.h.s{fill:#cfcfc9}
 .a.t{fill:#d2d2cc}.a.f{fill:#b5b5ad}.a.s{fill:#c1c1ba}
 .p.t{fill:#c5c5be}.p.f{fill:#a6a69e}.p.s{fill:#b3b3ab}
-.k .t{fill:#5a76dd}.k .f{fill:#2346c4}.k .s{fill:#1a379f}.k .l{fill:none;stroke:#fbfbfa;stroke-opacity:.55;stroke-width:2}
-@media (prefers-color-scheme:dark){
+.k .t{fill:#5a76dd}.k .f{fill:#2346c4}.k .s{fill:#1a379f}.k .l{fill:none;stroke:#fbfbfa;stroke-opacity:.55;stroke-width:2}`.trim(),
+  dark: `
 .r.t{fill:#242422}.r.f,.r.s{fill:#1b1b1a}
 .h.t{fill:#2e2e2b}.h.f{fill:#222220}.h.s{fill:#282826}
 .a.t{fill:#3a3a37}.a.f{fill:#2b2b29}.a.s{fill:#323230}
 .p.t{fill:#474743}.p.f{fill:#353532}.p.s{fill:#3e3e3a}
-.k .t{fill:#b3d0ff}.k .f{fill:#8ab8ff}.k .s{fill:#6b9ae6}.k .l{stroke:#161615}}`.trim();
+.k .t{fill:#b3d0ff}.k .f{fill:#8ab8ff}.k .s{fill:#6b9ae6}.k .l{fill:none;stroke:#161615;stroke-opacity:.55;stroke-width:2}`.trim(),
+};
+
+/** The two themes, in the order of the files of the build. */
+export const STILL_THEMES: readonly StillTheme[] = ["light", "dark"];
+
+/** This function gives the name of the file of a still under `map/`, for example `still-tall-dark.svg`. */
+export function stillFile(tall: boolean, theme: StillTheme): string {
+  return `${tall ? "still-tall" : "still"}-${theme}.svg`;
+}
+
+/** The rule of the dark theme of the site: the choice of the visitor first, else the theme of the system. */
+const DARK_RULES = [':root[data-theme="dark"] .kernel .still', '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kernel .still'] as const;
+
+/**
+ * This function gives the CSS of the still on the kernel page (roadmap C102). The CSS gives the picture and the aspect
+ * ratio of the still for each width and each theme. It uses the rules of the theme of `kernel.css`. The browser loads only
+ * the picture of the rule that applies. The still fills the width and keeps its height under 60 percent of the screen.
+ *
+ * `base` is the base path of the site. `wide` and `tall` are the view boxes of the two stills.
+ */
+export function stillCss(base: string, wide: readonly number[], tall: readonly number[]): string {
+  const rules = (isTall: boolean, box: readonly number[]): string => {
+    const [width = 1, height = 1] = box.slice(2);
+    const url = (theme: StillTheme): string => `background-image:url("${base}map/${stillFile(isTall, theme)}")`;
+    return [
+      `.kernel .still{aspect-ratio:${width} / ${height};width:min(calc(100vw - 4rem),56rem,calc(60dvh * ${width} / ${height}));${url("light")}}`,
+      `${DARK_RULES[0]}{${url("dark")}}`,
+      `${DARK_RULES[1]}{${url("dark")}}}`,
+    ].join("\n");
+  };
+  return `${rules(false, wide)}\n@media (max-width:40rem){\n${rules(true, tall)}\n}`;
+}
 
 /** The SVG of a still and its facts. */
 export interface Still {
@@ -54,8 +93,11 @@ export interface Still {
   readonly paths: number;
 }
 
-/** This function draws the still of `scene` from the camera at `yawDeg` around the vertical axis and `pitchDeg` down. */
-export function drawStill(scene: Scene, yawDeg: number, pitchDeg: number): Still {
+/**
+ * This function draws the still of `scene` from the camera at `yawDeg` around the vertical axis and `pitchDeg` down, in
+ * the colors of `theme`.
+ */
+export function drawStill(scene: Scene, yawDeg: number, pitchDeg: number, theme: StillTheme): Still {
   const yaw = (yawDeg * Math.PI) / 180;
   const pitch = (pitchDeg * Math.PI) / 180;
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
@@ -138,7 +180,7 @@ export function drawStill(scene: Scene, yawDeg: number, pitchDeg: number): Still
 
   const pad = 12;
   const viewBox = [minU - pad, minV - pad, maxU - minU + 2 * pad, maxV - minV + 2 * pad].map((n) => Math.round(n));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(" ")}" width="${viewBox[2]}" height="${viewBox[3]}"><style>${STYLE}</style>${parts.join("")}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox.join(" ")}" width="${viewBox[2]}" height="${viewBox[3]}"><style>${STYLE[theme]}</style>${parts.join("")}</svg>`;
   return { svg, viewBox, stacks: stacks.length, paths: parts.length };
 }
 

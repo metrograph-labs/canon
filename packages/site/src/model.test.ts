@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, issuesUrl, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -93,7 +93,7 @@ describe("the details of a record", () => {
   });
 });
 
-describe("the target board", () => {
+describe("the list of the targets", () => {
   it("filters by gap, size, claim and words, and keeps the order", () => {
     const counts = targetCounts(canon.targets);
     for (const [gap, n] of counts.byGap) expect(filterTargets(canon.targets, { gap })).toHaveLength(n);
@@ -105,9 +105,14 @@ describe("the target board", () => {
     expect(filterTargets(canon.targets, { words: "no-such-word-in-any-target" })).toEqual([]);
   });
 
-  it("has words for each gap of the targets, and an issue search with the target id", () => {
+  it("has words for each gap of the targets", () => {
     for (const target of canon.targets) expect(GAP_WORDS[target.attrs.gap]).toBeTruthy();
-    const first = canon.targets[0];
-    if (first) expect(decodeURIComponent(issuesUrl(first))).toContain(`label:target "${first.id}"`);
+  });
+
+  it("gives the instruction for an agent with the agent page and the id of the target", () => {
+    const first = canon.targets.find((target) => target.attrs.claimable);
+    expect(first).toBeDefined();
+    if (first) expect(targetPrompt(first)).toBe(`Read ${AGENTS_PAGE} and close the target ${first.id}.`);
+    expect(AGENTS_PAGE).toBe("https://github.com/metrograph-labs/canon/blob/main/AGENTS.md");
   });
 });

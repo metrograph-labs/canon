@@ -1,4 +1,4 @@
-/* The kernel page of canon (roadmap C69): the word is the press, with one small link under it, in the middle of the screen. */
+/* The kernel page of canon (roadmap C69): the word is the press, with the still of the 3D map under it (C102). */
 :root {
   --page: #fbfbfa;
   --ink: #1c1c1a;
@@ -98,24 +98,25 @@ body {
 }
 
 .kernel button:focus-visible,
-.kernel .more:focus-visible {
+.kernel .still:focus-visible {
   outline: 3px solid var(--press);
   outline-offset: 4px;
 }
 
-/* The map mark: a small graph of four homes. Its box of 44 px is the touch target (WCAG 2.2 asks for 24 px or more). */
-.kernel .more {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--quiet);
-  fill: currentColor;
+/*
+ * The still of the 3D map is the link to the live map (roadmap C102). The build puts the rest of its CSS into the page:
+ * the picture of each width and theme, its aspect ratio and its width. So this file sets no picture and no size.
+ */
+.kernel .still {
+  display: block;
+  border-radius: 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
 }
 
-.kernel .more:hover {
-  color: var(--ink);
+.kernel .still:hover {
+  filter: brightness(1.04);
 }
 
 /* The status region tells a screen reader the result of a copy. It has no box on the screen. */

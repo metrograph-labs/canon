@@ -6,7 +6,7 @@ import { defineConfig, type Plugin } from "vite";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { buildScene } from "./src/scene.ts";
 import type { Scene } from "./src/stack.ts";
-import { drawStill, STILL_TALL, STILL_WIDE } from "./src/still.ts";
+import { drawStill, type Still, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./src/still.ts";
 
 // The Pages workflow sets SITE_BASE to "/canon". A local build uses the root.
 const site = process.env["SITE_BASE"];
@@ -44,23 +44,57 @@ function runsFile(): Plugin {
 const MAP_MODULE = "virtual:canon-map";
 
 /**
- * This plugin gives the scene of the 3D map to the map page, and writes its two stills into the build (roadmap C69). It
+ * This plugin gives the scene of the 3D map to the map page, and writes its four stills into the build (roadmap C69). It
  * reads the ontology of the repository and lays out the flat map one time. Thus the map page loads no layout code.
+ *
+ * The kernel page shows the still as its link to the 3D map (roadmap C102). The plugin puts the CSS of the still into
+ * the kernel page: the picture and the aspect ratio for each width and each theme. The dev server serves the stills.
  */
 function mapScene(): Plugin {
   let scene: Scene | undefined;
+  let stills: Map<string, Still> | undefined;
+  let base = "/";
   const sceneOf = (): Scene => {
     scene ??= buildScene(readOntology(fileURLToPath(new URL("../..", import.meta.url))).records.map((loaded) => loaded.record));
     return scene;
   };
+  // The four stills by the names of their files: wide and tall, light and dark.
+  const stillsOf = (): Map<string, Still> => {
+    stills ??= new Map(
+      [false, true].flatMap((tall) => {
+        const camera = tall ? STILL_TALL : STILL_WIDE;
+        return STILL_THEMES.map((theme) => [stillFile(tall, theme), drawStill(sceneOf(), camera.yaw, camera.pitch, theme)] as const);
+      }),
+    );
+    return stills;
+  };
+  const viewBoxOf = (tall: boolean): readonly number[] => stillsOf().get(stillFile(tall, "light"))?.viewBox ?? [];
   return {
     name: "canon-map",
+    configResolved(config) {
+      base = config.base;
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const name = /\/map\/(still[\w-]*\.svg)$/.exec(request.url ?? "")?.[1];
+        const still = name === undefined ? undefined : stillsOf().get(name);
+        if (still === undefined) {
+          next();
+          return;
+        }
+        response.setHeader("Content-Type", "image/svg+xml");
+        response.end(still.svg);
+      });
+    },
     resolveId: (id) => (id === MAP_MODULE ? `\0${MAP_MODULE}` : undefined),
     load: (id) => (id === `\0${MAP_MODULE}` ? `export const scene = ${JSON.stringify(sceneOf())};` : undefined),
+    transformIndexHtml(_html, context) {
+      // Only the kernel shows the still. In the dev server, the path of the kernel can also be `/`.
+      if (context.path !== "/index.html" && context.path !== "/") return undefined;
+      return [{ tag: "style", children: stillCss(base, viewBoxOf(false), viewBoxOf(true)), injectTo: "head" }];
+    },
     generateBundle() {
-      for (const [fileName, camera] of [["map/still.svg", STILL_WIDE], ["map/still-tall.svg", STILL_TALL]] as const) {
-        this.emitFile({ type: "asset", fileName, source: drawStill(sceneOf(), camera.yaw, camera.pitch).svg });
-      }
+      for (const [name, still] of stillsOf()) this.emitFile({ type: "asset", fileName: `map/${name}`, source: still.svg });
     },
   };
 }
@@ -69,13 +103,14 @@ export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
   build: {
     target: "es2022",
-    // Three pages: the kernel at the root, the 3D map that its map mark opens, and the targets page with the flat map,
-    // the board and the runs (roadmap C69).
+    // Four pages: the kernel at the root, the 3D map that its still opens, the list of the open targets (roadmap C103),
+    // and the page About with the map of homes, the numbers, the points and the runs.
     rolldownOptions: {
       input: {
         index: fileURLToPath(new URL("index.html", import.meta.url)),
         map: fileURLToPath(new URL("map/index.html", import.meta.url)),
         targets: fileURLToPath(new URL("targets/index.html", import.meta.url)),
+        about: fileURLToPath(new URL("about/index.html", import.meta.url)),
       },
     },
   },

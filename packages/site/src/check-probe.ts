@@ -1,6 +1,6 @@
 /**
- * The probe of the site check (roadmap C33). The check starts it on the targets page, the first page of the check, at each
- * width: 360, 400 and 1280 px.
+ * The probe of the page About (roadmap C33). The site check starts it on the page `/about/` at each width: 360, 400 and
+ * 1280 px. The page About has the map of homes since roadmap C103.
  *
  * - The first view of the map shows at least 3 labels, and each label in the view is at least `MIN_LABEL_PX` on the screen.
  * - The button "Show all" shows more labels than the first view.

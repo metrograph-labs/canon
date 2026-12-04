@@ -3,7 +3,7 @@
  *
  * It serves `dist` with gzip and opens the site in Chromium with the throttle of a mid phone. The throttle is 150 ms of
  * latency for each request, 1.6 Mbit/s down and a CPU slowdown of 4. In each round, a new browser context opens the kernel and presses
- * the map mark. The run gives two times for each round:
+ * the still of the 3D map (roadmap C102). The run gives two times for each round:
  *
  * - The first paint: the first contentful paint of the kernel.
  * - The time to the map: the time from the press to the first frame of the 3D map, or to its still.
@@ -113,9 +113,9 @@ function serve(root: string, sent: Map<string, number>): Promise<Server> {
   return new Promise((done) => server.listen(0, "127.0.0.1", () => done(server)));
 }
 
-/** This script goes into each page before its own scripts. It keeps the time of a press of the map mark. */
+/** This script goes into each page before its own scripts. It keeps the time of a press of the still. */
 const PRESS_CLOCK = `addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("a.more")) sessionStorage.setItem("press", String(performance.timeOrigin + event.timeStamp));
+  if (event.target instanceof Element && event.target.closest("a.still")) sessionStorage.setItem("press", String(performance.timeOrigin + event.timeStamp));
 }, true);`;
 
 /** This function sums the bytes of `sent` and then clears it. */
@@ -125,7 +125,7 @@ function take(sent: Map<string, number>): number {
   return sum;
 }
 
-/** This function makes one round: a new context, the kernel, a press of the map mark, and the first frame of the map. */
+/** This function makes one round: a new context, the kernel, a press of the still, and the first frame of the map. */
 async function round(browser: Browser, origin: string, sent: Map<string, number>, index: number): Promise<Round> {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
   await context.addInitScript({ content: PRESS_CLOCK });
@@ -148,7 +148,7 @@ async function round(browser: Browser, origin: string, sent: Map<string, number>
   await page.waitForFunction(`performance.getEntriesByName("first-contentful-paint").length > 0`, undefined, { timeout: 30_000 });
   const firstPaintMs = await page.evaluate<number>(`performance.getEntriesByName("first-contentful-paint")[0].startTime`);
   const kernelBytes = take(sent);
-  await page.click("a.more");
+  await page.click("a.still");
   await page.waitForURL(/\/map\/$/);
   await page.waitForFunction(`performance.getEntriesByName("canon-3d-live").length + performance.getEntriesByName("canon-3d-still").length > 0`, undefined, { timeout: 60_000 });
   const result = await page.evaluate<{ ms: number; mode: string }>(`(() => {

@@ -1,11 +1,11 @@
 /**
- * The model of the home page. It has the records, the graph of the map of homes, the details of a record and the
- * target board. It uses no API of a browser, so the tests read the real records with Node.js.
+ * The model of the pages About and targets. It has the records, the graph of the map of homes, the details of a record
+ * and the list of the targets. It uses no API of a browser, so the tests read the real records with Node.js.
  *
  * - The graph is a tree of nested boxes. Each repository holds the areas of its home. Each area holds the packages
  *   that cover it. An area with no home repository goes in the box "No home yet".
  * - The details of a record give each relation of the record, in both directions, and the targets about it.
- * - The board gives the targets in the order of the target query, with filters and counts.
+ * - The list gives the targets in the order of the target query, with filters, counts and the instruction for an agent.
  */
 import { textOf } from "@mark1russell7/optional/read";
 import type { EntityRecord, Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology/targets";
@@ -254,7 +254,10 @@ export function partialResultsOf(canon: Canon, target: TargetRecord): PartialRes
   return (target.attrs.partial ?? []).map((id) => ({ id, name: shortName(canon, id), summary: textOf(canon.byId.get(id)?.attrs, "summary") ?? "" }));
 }
 
-/** The address of the issues of a target on GitHub: a search of the issues with the label target and the id. */
-export function issuesUrl(target: TargetRecord): string {
-  return `https://github.com/${ONTOLOGY_REPOSITORY}/issues?q=${encodeURIComponent(`is:issue label:target "${target.id}"`)}`;
+/** The page that tells an agent how to choose, claim and close a target. */
+export const AGENTS_PAGE = `https://github.com/${ONTOLOGY_REPOSITORY}/blob/main/AGENTS.md`;
+
+/** This function gives the instruction for an agent that closes one target: the targets page copies it (roadmap C103). */
+export function targetPrompt(target: TargetRecord): string {
+  return `Read ${AGENTS_PAGE} and close the target ${target.id}.`;
 }
