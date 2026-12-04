@@ -1,6 +1,6 @@
 /**
- * The home page of canon. It shows the counts, the map of homes, the details of a record, the target board and the
- * instructions for an agent. The model is in `model.ts`, and the view of the map is in `graph.ts`.
+ * The targets page of canon. It shows the counts, the map of homes, the details of a record, the target board and the
+ * instructions for an agent. The home page is the kernel of `kernel.ts` (roadmap C69). The model is in `model.ts`, and the view of the map is in `graph.ts`.
  */
 import { type Gap, problemIdOf, type Size, type TargetRecord } from "@mark1russell7/canon-ontology/targets";
 import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";

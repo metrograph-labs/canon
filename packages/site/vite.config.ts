@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { siteRuns } from "@canon/gates";
 import { defineConfig, type Plugin } from "vite";
 import { RUNS_FILE } from "./src/runs-file.ts";
@@ -37,7 +38,16 @@ function runsFile(): Plugin {
 
 export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    // Two pages: the kernel at the root and the targets page with the map, the board and the runs (roadmap C69).
+    rolldownOptions: {
+      input: {
+        index: fileURLToPath(new URL("index.html", import.meta.url)),
+        targets: fileURLToPath(new URL("targets/index.html", import.meta.url)),
+      },
+    },
+  },
   define: { __MAP_COMMIT__: JSON.stringify(mapCommit()) },
   plugins: [runsFile()],
 });
