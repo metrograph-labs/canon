@@ -1,0 +1,61 @@
+/**
+ * The probe of the kernel page (roadmap C69). The site check starts it on the page `/` at each width. It replaces the
+ * clipboard of the page, so it can see the copied text, and then it makes the clipboard refuse.
+ *
+ * - The word canon is a button with a name, and it takes the keyboard focus.
+ * - A press copies the prompt, shows the word copied, keeps the width of the button and tells a screen reader.
+ * - A second press in the result time copies nothing, and then the button shows the word canon again.
+ * - When the clipboard refuses, the page shows the prompt under the word and selects it.
+ * - The link to the targets page is a target of at least 24 by 24 px (WCAG 2.2, target size).
+ *
+ * The probe cannot import a module, so it holds its own copy of the prompt. A test of `page.test.ts` keeps the two equal.
+ */
+declare const check: (name: string, ok: boolean, detail?: unknown) => void;
+declare const $: (selector: string) => Element | null;
+declare const click: (element: Element) => Promise<void>;
+declare const until: <T>(fn: () => T, ms?: number) => Promise<T>;
+
+const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
+
+const button = $("#copy-prompt");
+check("the word canon is a button", button instanceof HTMLButtonElement && button.textContent === "canon", button?.outerHTML.slice(0, 80));
+if (button instanceof HTMLButtonElement) {
+  check("the button has a name for a screen reader", (button.getAttribute("aria-label") ?? "").startsWith("canon"), button.getAttribute("aria-label"));
+  button.focus();
+  check("the button takes the keyboard focus", document.activeElement === button);
+
+  const width = button.getBoundingClientRect().width;
+  const status = $("#copy-status");
+  const copied: string[] = [];
+  const clipboard = navigator.clipboard;
+  Object.defineProperty(clipboard, "writeText", { configurable: true, value: (text: string) => Promise.resolve(void copied.push(text)) });
+
+  await click(button);
+  await until(() => button.textContent === "copied", 2_000);
+  check("a press copies the prompt", copied[0] === PROMPT, copied[0]);
+  check("the button shows the word copied", button.textContent === "copied", button.textContent);
+  check("the button keeps its width", Math.abs(button.getBoundingClientRect().width - width) < 1, `${width.toFixed(1)} px before`);
+  check("the status region tells the result", (status?.textContent ?? "") !== "", status?.textContent);
+
+  await click(button);
+  check("a second press in the result time copies nothing", copied.length === 1, `${copied.length} copies`);
+  const back = await until(() => button.textContent === "canon" && (status?.textContent ?? "") === "", 3_500);
+  check("the button shows the word canon again after the result", Boolean(back), button.textContent);
+
+  const execCommand = document.execCommand.bind(document);
+  Object.defineProperty(clipboard, "writeText", { configurable: true, value: () => Promise.reject(new DOMException("The probe refuses.", "NotAllowedError")) });
+  document.execCommand = () => false;
+  await click(button);
+  const shown = await until(() => document.getElementById("prompt-text"), 2_000);
+  check("a refused copy shows the prompt", shown?.textContent === PROMPT, shown?.textContent);
+  check("a refused copy selects the prompt", getSelection()?.toString() === PROMPT, getSelection()?.toString());
+  check("the shown prompt fits the screen", shown !== null && shown.getBoundingClientRect().right <= innerWidth, shown?.getBoundingClientRect().right);
+  document.execCommand = execCommand;
+  Reflect.deleteProperty(clipboard, "writeText");
+}
+
+const link = $("a.more");
+const box = link?.getBoundingClientRect();
+check("the link to the targets page is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
+
+export {};

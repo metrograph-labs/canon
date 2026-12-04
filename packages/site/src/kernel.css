@@ -84,10 +84,32 @@ body {
   outline-offset: 4px;
 }
 
+/* The padding gives the link a touch target of more than 24 by 24 px (WCAG 2.2, target size). */
 .kernel .more {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
   color: var(--quiet);
   font-size: 1rem;
   text-underline-offset: 0.2em;
+}
+
+/* The status region tells a screen reader the result of a copy. It has no box on the screen. */
+.kernel .status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The instruction shows only when the browser refuses the copy. One tap selects all of it. */
+.kernel .prompt {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  user-select: all;
 }
 
 @media (prefers-reduced-motion: reduce) {
