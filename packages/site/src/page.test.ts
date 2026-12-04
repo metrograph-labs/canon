@@ -60,12 +60,13 @@ const THREE_D = /^(?:three(?:\/|$)|@mark1russell7\/visuals(?:\/|$)|virtual:canon
 /**
  * This function gives each module name that a source file of the site imports, and each name that its local imports
  * import. A local import is a path that starts with a dot. With `dynamic` false, it does not follow `import("...")`.
+ * The build removes each `import type`, so a type import adds no code and is not in the list.
  */
 function importsOf(file: URL, dynamic = true, seen: Set<string> = new Set()): string[] {
   if (seen.has(file.href)) return [];
   seen.add(file.href);
   const names: string[] = [];
-  for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
+  for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s(?!type\s)[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
     if (!dynamic && match[2] !== undefined) continue;
     const name = match[1] ?? match[2] ?? match[3] ?? "";
     names.push(name);
