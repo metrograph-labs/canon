@@ -7,7 +7,7 @@
       "pnpm",
       "test"
     ],
-    "memoryMiB": 663,
+    "memoryMiB": 2048,
     "cpus": 2,
     "limitSeconds": 900,
     "network": false

@@ -1,11 +1,13 @@
 import { Readable } from "node:stream";
 import { createInterface } from "node:readline";
-import { recordText, type EntityRecord } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import type { CommandRecord, CommandVerdict } from "./commands.ts";
-import { addRunLines, COMMAND_RUN_FORMAT, CommandRunError, limitsOf, parseRunLine, reportOfLimits, runLineOf, type RunMeasures, withLimits } from "./limits.ts";
+import { addRunLines, COMMAND_RUN_FORMAT, CommandRunError, limitsOf, parseRunLine, reportOfLimits, runLineOf, type RunMeasures } from "./limits.ts";
 
 const MIB = 1024 * 1024;
+
+/** The note of a memory limit that bounds the peaks of its runs. */
+const ROOM_NOTE = "The memory limit of the runs is under 2 times the worst peak with its spread. That limit bounds the peaks, so the runs give no lower limit.";
 
 /** Five passed runs: the time in seconds and the peak in MiB of each run. The limits are 120 + 20 s and 320 + 20 MiB. */
 const five = [[100, 300], [110, 310], [105, 305], [120, 320], [102, 302]] as const;
@@ -108,7 +110,20 @@ describe("limitsOf", () => {
     const [limit] = limitsOf([command("command.a")], await measuresOf(passes("command.a", values)));
     expect(limit?.time?.proposed).toBe(660);
     expect(limit?.memory).toMatchObject({ now: 2048, proposed: 2048, worst: 2040 });
-    expect(limit?.notes).toEqual(["The worst peak with its spread reaches the memory limit. The page cache can fill a limit, so the runs give no lower limit."]);
+    expect(limit?.notes).toEqual([ROOM_NOTE]);
+  });
+
+  it("gives no lower memory limit from runs under a limit of less than twice the measure, because that limit bounds the peaks", async () => {
+    // The real case: runs under the limit of 117 MiB gave peaks up to 106.7 MiB and the measure 111 MiB. A lower limit
+    // from these runs goes down at each dispatch, to the limit that stops the command.
+    const values = [[1, 103.0], [1, 104.2], [1, 106.7], [1, 105.1], [1, 104.8]] as const;
+    const record = command("command.a", { memoryMiB: 117 });
+    const [limit] = limitsOf([record], await measuresOf(passes("command.a", values, { memoryMiB: 117 })));
+    expect(limit?.memory).toMatchObject({ now: 117, proposed: 117 });
+    expect(limit?.notes).toEqual([ROOM_NOTE]);
+    // The same peaks under a limit of twice the measure or more give a lower measure.
+    const roomy = limitsOf([command("command.a", { memoryMiB: 222 })], await measuresOf(passes("command.a", values, { memoryMiB: 222 })))[0];
+    expect(roomy?.memory).toMatchObject({ now: 222, proposed: 111 });
   });
 
   it("keeps each limit in the range of a record", async () => {
@@ -154,30 +169,15 @@ describe("limitsOf", () => {
   });
 });
 
-describe("withLimits", () => {
-  it("changes only the memory limit, keeps the time limit, and keeps the order of the fields", () => {
-    const record: EntityRecord = {
-      id: "command.install",
-      kind: "command",
-      attrs: { summary: "A made-up command.", argv: ["pnpm", "install"], memoryMiB: 2048, cpus: 2, limitSeconds: 600, network: true },
-      edges: [{ type: "depends-on", to: "command.corepack-enable" }],
-    };
-    const changed = withLimits(record, { id: "command.install", runs: 5, memory: { now: 2048, proposed: 340, worst: 320, spread: 20, count: 5 }, time: { now: 600, proposed: 140, worst: 120, spread: 20, count: 5 }, notes: [] });
-    expect(recordText(changed)).toBe(recordText(record).replace('"memoryMiB": 2048', '"memoryMiB": 340'));
-    expect(withLimits(record, { id: "command.install", runs: 2, notes: [] })).toEqual(record);
-    // A runner of CI is not the smallest computer, so a time measure alone changes no record (roadmap C63)
-    expect(withLimits(record, { id: "command.install", runs: 5, time: { now: 600, proposed: 140, worst: 120, spread: 20, count: 5 }, notes: [] })).toEqual(record);
-  });
-});
-
 describe("reportOfLimits", () => {
   it("gives the count of runs and changes, one row for each command, and escaped cells", async () => {
     const measures = await measuresOf([...passes("command.a", five), ...passes("command.b|c", five.slice(0, 2))]);
     const report = reportOfLimits(limitsOf([command("command.a"), command("command.b|c")], measures), measures);
     const lines = report.split("\n");
-    expect(lines[0]).toBe("5 runs of the commands gate give new memory limits for 1 of 2 commands. Each memory limit is the worst peak plus the spread.");
-    expect(lines[1]).toContain("The time limits stay.");
-    expect(lines[5]).toBe("| command\\.a | 5 | 320\\.0 MiB \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s |  |");
-    expect(lines[6]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
+    expect(lines[0]).toBe("5 runs of the commands gate give a lower memory measure for 1 of 2 commands. Each measure is the worst peak plus the spread.");
+    expect(lines[1]).toContain("The tool writes no limit.");
+    expect(lines[2]).toContain("its times give no time limit");
+    expect(lines[6]).toBe("| command\\.a | 5 | 320\\.0 MiB \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s |  |");
+    expect(lines[7]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
   });
 });
