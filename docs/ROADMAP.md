@@ -69,7 +69,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C62 | The memory peak without the page cache | later | harness | C53 | The peak of a cgroup counts the page cache, so a measured memory limit can only go down. A peak without the page cache lets a limit go up too. |
 | C64 | A memory limit that does not stop a command | later | harness | C53, C62 | Limits from 5 runs of one commit stopped commands in later runs. A limit needs the peak without the page cache, runs of many commits and runs under itself. |
 | C63 | The time limit of the smallest computer | later | harness | C53 | A runner of CI is faster than the smallest computer, so its times do not give a time limit. A model of the speed of each computer turns the measured times into a limit. |
-| C54 | The MCP server as a command | open | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
+| C54 | The MCP server as a command | in progress | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
 | C55 | The commands gate is a necessary check | open | harness | C21, C35 | The check `Commands fit` becomes necessary in the ruleset of canon. Then a change that breaks a command on a small computer does not merge. |
 
 ## Launch
@@ -83,7 +83,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
 | C45 | No AI review in canon | done | gates | C34 | Canon has no AI review workflow. A pull request from a fork gets no API key, and no necessary check is a review. |
-| C46 | Each test is fast on a slow computer | open | gates | C34 | A test that takes 1 second in CI can pass the limit of 5 seconds on the computer of a contributor. A gate fails a test that takes more than a part of the limit in CI. |
+| C46 | Each test is fast on a slow computer | in progress | gates | C34 | A test that takes 1 second in CI can pass the limit of 5 seconds on the computer of a contributor. A gate fails a test that takes more than a part of the limit in CI. |
 | C47 | The server tells how to fix an old clone | done | agents | C11 | A folder with no `schema/grammar.json` above it gives an error that names the file. The error tells the user to pull an old clone or to clone canon. |
 | C50 | Spaces with an order of strictness | open | gates | C8, C36 | A space is a set of homes with its guards and its merge rule. Space A is at least as strict as space B when A has each guard of B. A dependency on a less strict space needs a check of one exact version, pinned by its hash. Each space has the same verify gate. |
 | C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
