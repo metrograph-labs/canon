@@ -217,7 +217,7 @@ function acceptanceOf(value: unknown): Acceptance | undefined {
  *
  * - The id of a proposal is `proposal.<proposer in lower case>.<name>`.
  * - The work of a proposal goes to a home of the map of homes, or to canon. A proposal about an area goes to the home
- *   of the area. A proposal is about one area at most.
+ *   of the area. A proposal has one area or no area.
  * - The pull request that closes a proposal is a pull request of its home.
  * - An open proposal does not ask for the work of another target: no other target has the same key of its work.
  */

@@ -7,8 +7,8 @@ function plain(text: string): string {
 }
 
 /**
- * This function gives the key of the work of a target: the JSON of its home and its acceptance. The key ignores the case
- * of the letters, the spaces between words, a stop at the end of a text and the order of the checks.
+ * This function gives the key of the work of a target: the JSON of its home and its acceptance. The key ignores case,
+ * the spaces between words, a stop at the end of a text and the order of the checks.
  */
 export function workKey(home: string, acceptance: Acceptance): string {
   return JSON.stringify([home.toLowerCase(), plain(acceptance.text), acceptance.checks.map(plain).sort()]);

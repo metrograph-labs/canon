@@ -129,7 +129,7 @@ export function roadmapIds(text: string): Set<string> {
   return ids;
 }
 
-/** This function gives the JSON object of a text, or `undefined` for a text that is not a JSON object. It never throws. */
+/** This function gives the JSON object of a text, or `undefined` for a text that is not a JSON object. It does not throw an error. */
 function objectOf(text: string): { readonly id?: unknown; readonly kind?: unknown } | undefined {
   try {
     const value: unknown = JSON.parse(text);

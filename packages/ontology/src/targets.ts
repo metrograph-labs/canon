@@ -72,7 +72,7 @@ export interface TargetRecord extends EntityRecord {
 class Graph {
   readonly byId: ReadonlyMap<string, EntityRecord>;
   private readonly edges: readonly Edge[];
-  /** The id of each repository by its slug in lower case. The first call of `repositoryOfSlug` makes it. */
+  /** The id of each repository by its slug in lower case. The first use of `repositoryOfSlug` makes it. */
   private slugs: ReadonlyMap<string, string> | undefined;
 
   constructor(ontology: Ontology) {
@@ -172,8 +172,8 @@ interface Draft extends Omit<TargetAttrs, "after"> {
   readonly about?: readonly string[];
   readonly after?: readonly string[];
   /**
-   * True when a person wrote the list `after`. The query then keeps only the targets of the list that are open, and the
-   * target is claimable only when no target of the list is open.
+   * True when a person wrote the list `after`. The query then keeps only the open targets of the list. The target is
+   * claimable only when the list has no open target.
    */
   readonly settle?: boolean;
 }

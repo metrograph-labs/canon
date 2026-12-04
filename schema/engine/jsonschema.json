@@ -2001,6 +2001,97 @@
       ],
       "additionalProperties": false
     },
+    "proposal": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "notes": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The work, in one line."
+        },
+        "home": {
+          "type": "string",
+          "pattern": "^[^/\\s]+\\/[^/\\s]+$",
+          "description": "The repository, as owner/name, that gets the pull request of the work: a home of the map of homes, or canon. A proposal about an area goes to the home of the area."
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "XS",
+            "S",
+            "M",
+            "L",
+            "XL"
+          ],
+          "description": "XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more."
+        },
+        "acceptance": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "description": "What is true when the gap is closed."
+            },
+            "checks": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "The tests that hold the result. Each check is one automatic test of the home."
+            }
+          },
+          "required": [
+            "text",
+            "checks"
+          ],
+          "additionalProperties": false
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The value of the work: the fact or the need that makes the gap."
+        },
+        "proposer": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+          "description": "The GitHub login of the contributor who proposes the work. The target of the proposal names the proposer, and the proposer gets credit when the target closes."
+        },
+        "after": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^target\\.[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+          },
+          "description": "The targets that come first. The target of the proposal is claimable when none of them is open."
+        },
+        "closed_by": {
+          "type": "string",
+          "pattern": "^https:\\/\\/github\\.com\\/[^/\\s]+\\/[^/\\s]+\\/pull\\/[1-9][0-9]*$",
+          "description": "The merged pull request of the home that does the work. A proposal with this attribute gives no target."
+        }
+      },
+      "required": [
+        "title",
+        "home",
+        "size",
+        "acceptance",
+        "why",
+        "proposer"
+      ],
+      "additionalProperties": false
+    },
     "target": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2029,7 +2120,8 @@
             "correct-map",
             "find-home",
             "compute-problem",
-            "test-gate"
+            "test-gate",
+            "proposed"
           ],
           "description": "The kind of gap. The target query has one rule for each kind."
         },
@@ -2100,6 +2192,11 @@
             "pattern": "^[a-z0-9][a-z0-9-]*(.[a-z0-9][a-z0-9-]*)+$"
           },
           "description": "The live results about the problem of the target that do not have the scope of the problem. The target stays open."
+        },
+        "proposer": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+          "description": "The GitHub login of the contributor who proposed the work of the target."
         }
       },
       "required": [
