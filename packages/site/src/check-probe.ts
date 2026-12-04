@@ -5,7 +5,8 @@
  * - The first view of the map shows at least 3 labels, and each label in the view is at least `MIN_LABEL_PX` on the screen.
  * - The button "Show all" shows more labels than the first view.
  * - Each placeholder fits in its field. A cut placeholder hides the end of its hint (roadmap C69).
- * - A link to a record shows the record, and scrolls the map into view at each width (roadmap C105).
+ * - A link to a record shows the record, and scrolls the map into view at each width (roadmap C105). A block that comes
+ *   late above the map does not push it down.
  *
  * The probe cannot import a module, so it holds its own copy of the limit. A test of `view.test.ts` keeps the two equal.
  */
@@ -79,6 +80,12 @@ const [linked = "", other = ""] = names.slice(0, 2).map(pick);
 check("the search field selects a record", linked !== "" && other !== "" && linked !== other, `${linked} and ${other}`);
 scrollTo({ top: 0, behavior: "instant" });
 location.hash = `#${encodeURIComponent(linked)}`;
+// The live numbers and the points come from GitHub at any time, above the map. Once they came during the scroll and
+// pushed the map 160 px down. The probe adds such a block above the map when the scroll starts, so each run has the case.
+const late = document.createElement("div");
+late.style.height = "160px";
+await until(() => scrollY > 0, 2_000);
+$("section.live")?.append(late);
 const mapTop = (): number => $("#graph")?.getBoundingClientRect().top ?? Number.NaN;
 const atEnd = (): boolean => scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
 // The scroll ends with the map at the top of the window. On a page that is too short for that, it ends at the end of
@@ -86,6 +93,7 @@ const atEnd = (): boolean => scrollY >= document.documentElement.scrollHeight - 
 const settled = (): boolean => Math.abs(mapTop()) < 2 || (atEnd() && mapTop() > 0 && mapTop() < innerHeight / 2);
 await until(() => shown() === linked && settled(), 4_000);
 check("a link to a record shows the record", shown() === linked, `${shown()}, expected ${linked}`);
-check("a link to a record scrolls the map to the top of the window", settled(), `the map starts at ${mapTop().toFixed(0)} of ${innerHeight} px, at the scroll ${scrollY.toFixed(0)}`);
+check("a link to a record scrolls the map to the top of the window, also when a block above it comes late", settled(), `the map starts at ${mapTop().toFixed(0)} of ${innerHeight} px, at the scroll ${scrollY.toFixed(0)}`);
+late.remove();
 
 export {};

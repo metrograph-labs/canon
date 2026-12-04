@@ -106,13 +106,44 @@ function select(id: string, move: boolean): void {
   showDetail(id);
   graph.select(id);
   history.replaceState(null, "", `#${encodeURIComponent(id)}`);
-  if (move && matchMedia("(max-width: 52rem)").matches) showMap();
+  if (move && matchMedia("(max-width: 52rem)").matches) holdMap();
 }
 
 /** This function scrolls the map to the top of the window. The scroll is smooth only when the visitor lets the page move. */
 function showMap(): void {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   byId("graph").scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+}
+
+/** The function that ends the hold of the map, or undefined when the page holds no map. The page has at most one hold. */
+let release: (() => void) | undefined;
+
+/**
+ * This function scrolls the map to the top of the window, and keeps it there (roadmap C105). The live numbers and the
+ * points come later from GitHub, above the map. A smooth scroll goes to the old place of the map, so they push the
+ * map down. Thus each move of the map scrolls it back, until the visitor scrolls, presses or types.
+ */
+function holdMap(): void {
+  release?.();
+  const graph = byId("graph");
+  const topOf = (): number => graph.getBoundingClientRect().top + scrollY;
+  let top = topOf();
+  const watch = new ResizeObserver(() => {
+    const now = topOf();
+    if (Math.abs(now - top) < 1) return;
+    top = now;
+    showMap();
+  });
+  watch.observe(document.querySelector("main") ?? document.body);
+  const inputs = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+  const stop = (): void => {
+    watch.disconnect();
+    for (const type of inputs) removeEventListener(type, stop, true);
+    release = undefined;
+  };
+  for (const type of inputs) addEventListener(type, stop, { capture: true, passive: true });
+  release = stop;
+  showMap();
 }
 byId<HTMLButtonElement>("fit").addEventListener("click", () => graph.fit());
 
@@ -136,5 +167,5 @@ followHash((linked) => {
   const record = canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
   if (record === undefined) return;
   select(record, false);
-  showMap();
+  holdMap();
 });
