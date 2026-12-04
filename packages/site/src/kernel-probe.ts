@@ -111,7 +111,7 @@ const code = resources().filter((file) => !file.name.endsWith(".svg") && file.st
 const bytes = sizeOf(code);
 check("the code of the first screen is less than 24 kB, so no 3D code", bytes < 24_000, `${bytes} bytes in ${code.length} files`);
 
-// A visitor who chose the other theme on the page About gets the still of that theme, not the still of the system.
+// A visitor who chose the other theme with the press of the panel gets the still of that theme, not the still of the system.
 const before = root.dataset["theme"];
 root.dataset["theme"] = dark ? "light" : "dark";
 const flipped = `${tall ? "still-tall" : "still"}-${dark ? "light" : "dark"}.svg`;

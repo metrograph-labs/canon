@@ -3,7 +3,7 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { GAPS } from "@mark1russell7/canon-ontology/targets";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -81,11 +81,8 @@ describe("the details of a record", () => {
     for (const record of records) for (const fact of detailOf(canon, record.id)?.facts ?? []) if (fact.url) expect(fact.url).toMatch(/^https:\/\//);
   });
 
-  it("gives undefined for an id with no record, and marks only the boxes of the map", () => {
+  it("gives undefined for an id with no record", () => {
     expect(detailOf(canon, "area.no-such-area")).toBeUndefined();
-    const area = canon.ofKind.get("area")?.[0]?.id ?? "";
-    expect(relatedBoxes(canon, area, new Set([area]))).toEqual([area]);
-    expect(relatedBoxes(canon, "area.no-such-area", new Set())).toEqual([]);
   });
 
   it("gives a package its name without its scope", () => {

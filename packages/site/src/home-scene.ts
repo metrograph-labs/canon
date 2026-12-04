@@ -189,7 +189,9 @@ export function startScene(): boolean {
     live.dataset["view"] = "tilt";
     stage.setView(tiltView(tall.matches), true);
   });
+  // The map follows the theme of the system, and the theme that the visitor chooses with the press of the panel.
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => stage.setTheme(themeOf()));
+  new MutationObserver(() => stage.setTheme(themeOf())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // The live map comes in when the still has settled and its stacks have risen, so the two motions do not overlap.
   const settled = still.getAnimations().map((animation) => animation.finished.catch(() => undefined));

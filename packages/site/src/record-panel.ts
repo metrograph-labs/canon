@@ -13,7 +13,7 @@ import { itemsUnder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
 import { canon } from "./data.ts";
 import { type Detail, detailOf, type Relation, targetPrompt } from "./model.ts";
-import { closeView, showTargets, showView } from "./scene-panel.ts";
+import { closeRecordView, showTargets, showView } from "./scene-panel.ts";
 import { countWords, KIND_WORDS, labelOf, type Scene } from "./stack.ts";
 
 /** The scene of the build, as in `scene-panel.ts`. */
@@ -67,7 +67,7 @@ function partsOf(detail: Detail): (Node | string)[] {
  */
 export function showLinked(linked: string): void {
   if (linked === "") {
-    closeView();
+    closeRecordView();
     return;
   }
   const id = idOfLink(linked);
@@ -76,5 +76,5 @@ export function showLinked(linked: string): void {
     showView("No record", `The map has no record with the id ${linked}.`, []);
     return;
   }
-  showView(detail.title, KIND_WORDS[detail.kind] ?? detail.kind, partsOf(detail), boxes.has(detail.id) ? detail.id : undefined);
+  showView(detail.title, KIND_WORDS[detail.kind] ?? detail.kind, partsOf(detail), { box: boxes.has(detail.id) ? detail.id : undefined });
 }

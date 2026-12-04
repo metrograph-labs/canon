@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { AGENTS_PAGE } from "./model.ts";
+import { AGENT_PROMPT, AGENTS_PAGE } from "./model.ts";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const targets = readFileSync(new URL("../targets/index.html", import.meta.url), "utf8");
@@ -129,6 +129,8 @@ describe("the home page", () => {
     // The address ?targets imports the panel at once. The panel has the data of the scene, but no 3D code.
     const panel = importsOf(new URL("./scene-panel.ts", import.meta.url));
     expect(panel).toContain("virtual:canon-map");
+    // The list loads no records: only the views of the strip and the view of a record have them.
+    expect(importsOf(new URL("./scene-panel.ts", import.meta.url), false)).not.toContain("./data.ts");
     expect(panel.filter((name) => THREE_D.test(name) && name !== "virtual:canon-map")).toEqual([]);
     expect(importsOf(new URL("./home-scene.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
     expect([...home.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1])).toEqual(["./src/kernel.ts"]);
@@ -152,18 +154,14 @@ describe("the counts of a page", () => {
   });
 });
 
-/** This function gives the ids that a script of the site reads with `byId`. */
-function idsOf(script: string): string[] {
-  return [...readFileSync(new URL(script, import.meta.url), "utf8").matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1] ?? "");
-}
-
 describe("the list of the open targets", () => {
-  it("is the address ?targets of the one page: the kernel opens the list at once, with the parameter of the panel (roadmap C104)", () => {
+  it("is the address ?targets of the one page: the kernel opens the list at once, as a view of the strip of the panel (roadmap C104)", () => {
     const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
     const panel = readFileSync(new URL("./scene-panel.ts", import.meta.url), "utf8");
-    expect(panel).toContain('export const TARGETS_PARAM = "targets";');
-    expect(kernel).toContain('if (new URLSearchParams(location.search).has("targets")) showBoard();');
-    expect(kernel).toContain('void import("./scene-panel.ts").then((panel) => panel.showBoard());');
+    expect(viewsOf(kernel)[0]).toBe("targets");
+    expect(panel).toContain('if (name === "targets") showBoard();');
+    expect(kernel).toContain("if (opened !== undefined) openView(opened);");
+    expect(kernel).toContain('void import("./scene-panel.ts").then((panel) => panel.openView(name));');
   });
 
   it("has the old targets page as a forward: to the list, and a link with a record id to the record on the one page", () => {
@@ -184,35 +182,55 @@ describe("the list of the open targets", () => {
   });
 });
 
-describe("the page About", () => {
-  it("gives the start command and the instruction for an agent", () => {
-    expect(about).toContain("<title>About canon</title>");
-    expect(about).toContain("git clone https://github.com/metrograph-labs/canon &amp;&amp; cd canon");
-    expect(about).toContain(PROMPT);
+/** This function gives the names of the views of the strip in a source file. A list of pairs gives the first text of each pair. */
+function viewsOf(source: string): string[] {
+  const list = /const VIEWS = \[([\s\S]*?)\] as const;/.exec(source)?.[1] ?? "";
+  const pairs = [...list.matchAll(/\[\s*"(\w+)",/g)].map((match) => match[1] ?? "");
+  return pairs.length > 0 ? pairs : [...list.matchAll(/"(\w+)"/g)].map((match) => match[1] ?? "");
+}
+
+describe("the views of the strip of the panel", () => {
+  const panel = readFileSync(new URL("./scene-panel.ts", import.meta.url), "utf8");
+
+  it("have the same names in the panel and in the kernel, which opens the view of the address (roadmap C104)", () => {
+    const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
+    expect(viewsOf(panel)).toEqual(["targets", "numbers", "points", "runs", "agent"]);
+    expect(viewsOf(kernel)).toEqual(viewsOf(panel));
   });
 
-  it("has the map, the numbers, the points and the runs, with the ids that about.ts reads", () => {
-    const ids = idsOf("./about.ts");
-    expect(ids.length).toBeGreaterThan(10);
-    for (const id of new Set(ids)) expect(about, id).toContain(`id="${id}"`);
+  it("are in a module with the records and no 3D code, which the panel imports only for a view", () => {
+    expect(panel).toContain('void import("./views-panel.ts").then((views) => views.showStripView(name));');
+    const views = importsOf(new URL("./views-panel.ts", import.meta.url));
+    expect(views).toContain("./data.ts");
+    expect(views.filter((name) => THREE_D.test(name) && name !== "virtual:canon-map")).toEqual([]);
   });
 
-  it("has an icon link, so the browser does not ask for /favicon.ico", () => {
+  it("give the instruction of the word canon, and the probe of the views holds the same instruction", () => {
+    expect(AGENT_PROMPT).toBe(PROMPT);
+    const probe = readFileSync(new URL("./views-probe.ts", import.meta.url), "utf8");
+    expect(probe).toContain(`const PROMPT = "${PROMPT}";`);
+  });
+
+  it("are a page of the site check, with the probe of the views", () => {
+    expect(site["site-check-pages"].split(",")).toContain("/?numbers");
+    expect(site["site-check-probe"].split(",").map((item) => item.trim())).toContain("/?numbers=packages/site/src/views-probe.ts");
+  });
+});
+
+describe("the old page About", () => {
+  it("forwards each section to its view of the one page, a run to the runs and a record id to the record (roadmap C104)", () => {
+    expect(about).toContain('const views = { "#live-title": "?numbers", "#points-title": "?points", "#runs-title": "?runs", "#agent-title": "?agent", "#map-title": "" };');
+    expect(about).toContain('location.replace("../" + view);');
+    expect(about).toContain('<meta name="robots" content="noindex">');
+    expect(about).toContain('<a href="../?numbers">About canon</a>');
     expect(about).toMatch(/<link rel="icon" href="[^"]+">/);
+    expect(about).not.toContain("<script type=\"module\"");
   });
 
-  it("links to the home page, the list of the open targets, the pages of site-pages and the repository", () => {
-    expect(about).toContain('<a class="brand" href="../">canon</a>');
-    expect(about).toContain('href="../?targets"');
-    expect(about).not.toContain('href="../targets/"');
-    expect(about).toContain('href="../releases/"');
-    expect(about).toContain('href="../status/"');
-    expect(about).toContain('href="https://github.com/metrograph-labs/canon"');
-  });
-
-  it("is a page of the site check, with the probe of the map", () => {
-    expect(site["site-check-pages"].split(",")).toContain("/about/");
-    expect(site["site-check-probe"]).toContain("/about/=packages/site/src/check-probe.ts");
+  it("is no page of the site check: the probe of the views opens it and checks the forward", () => {
+    expect(site["site-check-pages"].split(",")).not.toContain("/about/");
+    const probe = readFileSync(new URL("./views-probe.ts", import.meta.url), "utf8");
+    expect(probe).toContain('["about/#agent-title", "?agent"],');
   });
 });
 

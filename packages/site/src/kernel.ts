@@ -57,9 +57,15 @@ function startLive(): void {
   void import("./home-scene.ts").then((scene) => scene.startScene());
 }
 
-/** This function imports the panel and opens the list of all open targets. The panel has no 3D code. */
-function showBoard(): void {
-  void import("./scene-panel.ts").then((panel) => panel.showBoard());
+/**
+ * The views of the panel that the address opens, for example `?targets` or `?points` (roadmap C104). The old pages
+ * forward to them. `scene-panel.ts` holds the same names, and a test keeps the two equal.
+ */
+const VIEWS = ["targets", "numbers", "points", "runs", "agent"] as const;
+
+/** This function imports the panel and opens one of its views. The panel has no 3D code. */
+function openView(name: (typeof VIEWS)[number]): void {
+  void import("./scene-panel.ts").then((panel) => panel.openView(name));
 }
 
 /** This value is true after the first import of the records. */
@@ -79,11 +85,9 @@ function showRecord(): void {
 showRecord();
 addEventListener("hashchange", showRecord);
 
-/**
- * The address `?targets` opens the list of all open targets at once, also in the still mode (roadmap C104). The targets
- * page forwards to this address. `scene-panel.ts` holds the name of the parameter, and a test keeps the two equal.
- */
-if (new URLSearchParams(location.search).has("targets")) showBoard();
+/** The address of a view opens the view at once, also in the still mode. For example `?targets` lists all open targets. */
+const opened = VIEWS.find((name) => new URLSearchParams(location.search).has(name));
+if (opened !== undefined) openView(opened);
 
 /**
  * A press on the still opens the list on this page. The live map covers the still, so only the still mode gets the
@@ -92,7 +96,7 @@ if (new URLSearchParams(location.search).has("targets")) showBoard();
 document.querySelector(".kernel .still")?.addEventListener("click", (event) => {
   if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
-  showBoard();
+  openView("targets");
 });
 
 /** The data saver of the browser, where the browser tells it. */
