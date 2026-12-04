@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "7d6625fe2bf6836f965bdfbf1e580e2b552abe6b",
+    "commit": "724a057079e9883a456e55e8cf02c20bfee5a6f3",
     "places": [
       {
         "file": "packages/cells/src/scores.ts",

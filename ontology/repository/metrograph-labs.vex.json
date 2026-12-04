@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -50,10 +50,6 @@
           "exists": true,
           "necessary": true,
           "files": [
-            ".github/workflows/growth-gates.yml",
-            ".github/workflows/nightly.yml",
-            ".github/workflows/places-gate.yml",
-            ".github/workflows/profile.yml",
             ".github/workflows/speed-gate.yml",
             "packages/compiler/package.json",
             "packages/core/package.json",
@@ -61,16 +57,7 @@
             "tools/mutation/package.json"
           ],
           "checks": [
-            "Gates at the largest size",
-            "Module cost ${{ matrix.rep }}",
-            "Rows of the limit",
-            "Speed gate OK",
-            "Speed gates ${{ matrix.rep }}",
-            "alloc",
-            "mutation (${{ matrix.package }})",
-            "mutation plan",
-            "profile",
-            "speed"
+            "Speed gate OK"
           ]
         },
         "rigs": {

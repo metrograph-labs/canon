@@ -8,7 +8,7 @@
     "exists": true,
     "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "Bench OK",
@@ -56,10 +56,7 @@
             "packages/stack-endurance/package.json"
           ],
           "checks": [
-            "Bench OK",
-            "bench (run ${{ matrix.run }})",
-            "read",
-            "timed"
+            "Bench OK"
           ]
         },
         "rigs": {

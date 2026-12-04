@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Shared libraries for measured work: seeded generators, statistics, gates, test generation, chaos and load.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -33,12 +33,15 @@
             "packages/testkit/package.json"
           ],
           "checks": [
+            "Bench docker",
             "Build and pack / *",
             "CI / *",
             "CI OK",
             "Git tag and GitHub release / *",
             "Publish to npm",
             "Version pull request / *",
+            "bench-docker / *",
+            "changes",
             "ci / *"
           ]
         },
@@ -47,6 +50,7 @@
           "necessary": true,
           "files": [
             ".github/workflows/bench-canonical.yml",
+            ".github/workflows/bench-docker.yml",
             ".github/workflows/bench-sha256.yml",
             ".github/workflows/ci.yml",
             ".github/workflows/release.yml",
@@ -55,6 +59,7 @@
           ],
           "checks": [
             "Bench canonicalJson",
+            "Bench docker",
             "Bench sha256",
             "Build and pack / *",
             "CI / *",
@@ -64,6 +69,7 @@
             "Stamp compare",
             "Stamp read (${{ matrix.os }})",
             "Version pull request / *",
+            "bench-docker / *",
             "changes",
             "stamp-check / *"
           ]
