@@ -85,6 +85,9 @@ This file is the plan of canon. The Status page of the site reads it.
 | C63 | The time limit of the smallest computer | later | harness | C53 | A runner of CI is faster than the smallest computer, so its times do not give a time limit. A model of the speed of each computer turns the measured times into a limit. |
 | C54 | The MCP server as a command | done | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
 | C55 | The commands gate is a necessary check | open | harness | C21, C35 | The check `Commands fit` becomes necessary in the ruleset of canon. Then a change that breaks a command on a small computer does not merge. |
+| C115 | The read path of the ontology at each rung, from 10,000 to 1,000,000 targets | open | harness | C95 | Seeded copies of the real records grow the ontology. The workflow `rungs.yml` measures each read at each rung: the check, the query, the board, the MCP tools, git, the build and the page. The table tells if `LIVE_COUNT_LIMIT` can go up. |
+| C120 | A law of each cost of the read path | later | harness | C115 | Three rungs or more give a law of each cost over the count of targets, with intervals. A gate holds each law, and the storage design uses them. |
+| C121 | The rung of 1,000,000 targets | later | harness | C115 | A runner of CI has a limit of disk, memory and time. The table of C115 tells which step stops first at this rung, and how to measure it. |
 
 ## Launch
 
@@ -115,6 +118,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C106 | The site imports the slab marks of `@mark1russell7/visuals` | done | site | C77 | The 3D map and the still use the marks of the entry `/slabs` of the shared package. The copy of the site is gone. The picks, the stills and the probe stay the same. |
 | C109 | The site words of each kind of gap | done | site | C107 | The words of the gaps have the type `Record<Gap, string>`. A new kind of gap with no words fails the typecheck, not the page. |
 | C113 | The home page as one 3D scene | open | site | C104 | The maintainer asked for the whole home page as one 3D scene: the word canon as a 3D object, and the map as a turning globe with marks in orbit. A page of ideas with a sketch of each comes first. The maintainer picks one, and then the site builds it. Each idea keeps the rules of the first screen. |
+| C122 | The site loads only the records that a page shows | later | site | C115 | The build puts each record of the ontology into the scripts of the site. If the rungs show that the payload grows with the records, each page loads only its records. |
 | C34 | The proof of the fork path | done | launch | C10 | An agent with a GitHub login and no write access forked canon and opened pull request #61 with no help. Its checks waited for the approval of the maintainer, then the four gates passed. The agent page tells the steps that it found unclear. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
