@@ -1,6 +1,6 @@
 import { type EntityRecord, findRoot, type Ontology, pathOfId, programHashOf, readOntology, trialRecord, type TrialState } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
-import { kindDataOf, siteRecordsOf } from "./kind-data.ts";
+import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
 

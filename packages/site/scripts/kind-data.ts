@@ -2,11 +2,11 @@
  * The targets of the target kinds in the site (roadmap C110). A target of a kind has no file in the ontology. Thus the
  * build derives the targets of each kind with `kindTargetsOf`, as the target query does. The module `virtual:canon-kinds`
  * of `vite.config.ts` gives them to the page. This module reads the root entry of the ontology, which uses Node.js.
- * Thus only the build and the tests import it.
+ * Thus it is in the folder `scripts/`, not in the source of the page. Only the build and the tests import it.
  */
 import { type EntityRecord, kindStatesOf, kindTargetPrefix, kindTargetsOf, type Ontology, type TargetRecord } from "@mark1russell7/canon-ontology";
 import { textOf } from "@mark1russell7/optional/read";
-import type { PointKind } from "./points.ts";
+import type { PointKind } from "../src/points.ts";
 
 /** The data of the target kinds for the page: the targets of each kind, and the kinds that give points. */
 export interface KindData {

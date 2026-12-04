@@ -4,7 +4,7 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { drawnCorners, itemsUnder, stackBase, stackOrder, stackOverlaps } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
 import { canonOf, factsOf } from "./model.ts";
-import { siteRecordsOf } from "./kind-data.ts";
+import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { buildScene } from "./scene.ts";
 import { countWords, labelOf, openTargets, waitWords } from "./stack.ts";
 import { STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";

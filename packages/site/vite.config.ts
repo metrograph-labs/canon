@@ -4,7 +4,7 @@ import { siteRuns } from "@canon/gates";
 import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { Still } from "@mark1russell7/visuals/slabs";
 import { defineConfig, type Plugin } from "vite";
-import { type KindData, kindDataOf, siteRecordsOf } from "./src/kind-data.ts";
+import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { buildScene } from "./src/scene.ts";
 import type { Scene } from "./src/stack.ts";

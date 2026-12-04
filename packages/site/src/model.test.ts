@@ -3,7 +3,7 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { GAPS } from "@mark1russell7/canon-ontology/targets";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { siteRecordsOf } from "./kind-data.ts";
+import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
