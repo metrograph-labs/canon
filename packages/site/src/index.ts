@@ -3,7 +3,7 @@
  * instructions for an agent. The home page is the kernel of `kernel.ts` (roadmap C69). The model is in `model.ts`, and the view of the map is in `graph.ts`.
  */
 import { type Gap, problemIdOf, type Size, type TargetRecord } from "@mark1russell7/canon-ontology/targets";
-import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
+import { byId, copyText, followHash, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
 import { mountLive } from "./live-view.ts";
@@ -206,7 +206,8 @@ byId("targets").addEventListener("click", (event) => {
 render();
 
 // A link to a record: the address ends with the id of the record, or with the full Lean name of a problem, as a proof
-// board gives it (roadmap C12).
-const linked = decodeURIComponent(location.hash.slice(1));
-const record = canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
-if (record !== undefined) select(record, false);
+// board gives it (roadmap C12). A second link in the same tab changes only the hash, so the page follows each change (C49).
+followHash((linked) => {
+  const record = canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
+  if (record !== undefined) select(record, false);
+});
