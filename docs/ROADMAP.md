@@ -48,7 +48,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C43 | The other cloned code with a home | done | core | C30 | A person read three more groups of the clone report. Six records of true copies give six claimable move-copy targets. The copy in the bundles action is the code of the home, which a build writes. |
 | C59 | The clone report has no generated bundle | done | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
 | C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
-| C105 | The record links of the MCP tools point at the page About | later | agents | C102 | Each tool gives a link to the page of a record. The link opens the page About directly, not through the forward of the home page. |
+| C105 | The record links of the MCP tools point at the page About | done | agents | C102 | Each tool gives a link to the page of a record. The link opens the page About directly, not through the forward of the home page. |
 
 ## Math
 
