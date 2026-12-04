@@ -4,7 +4,7 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { canonOf, factsOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
-import { drawnCorners, holds, spotOrder, stackBase, stackOverlaps, targetsUnder } from "./stack.ts";
+import { countWords, drawnCorners, holds, openTargets, spotOrder, stackBase, stackOverlaps, targetsUnder, waitWords } from "./stack.ts";
 import { drawStill, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -30,6 +30,16 @@ describe("the scene of the 3D map", () => {
       expect(target, shown.id).toBeDefined();
       if (target) expect(shown).toEqual({ ...factsOf(model, target), gap: target.attrs.gap });
     }
+  });
+
+  it("gives each open target once, in the order of the ontology, so the list of all open targets has the smaller targets first", () => {
+    const model = canonOf(records);
+    expect(openTargets(scene).map((target) => target.id)).toEqual(model.targets.filter((target) => target.attrs.claimable).map((target) => target.id));
+  });
+
+  it("gives the words of a count of open targets and of the targets that wait", () => {
+    expect([countWords(0), countWords(1), countWords(7)]).toEqual(["no open target", "1 open target", "7 open targets"]);
+    expect([waitWords(0), waitWords(1), waitWords(3)]).toEqual(["", "1 more target waits for the maintainer or for other targets.", "3 more targets wait for the maintainer or for other targets."]);
   });
 
   it("has no stack that cuts into a child box", () => {

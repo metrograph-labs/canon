@@ -7,13 +7,12 @@
  * - The map turns slowly from side to side, and it stops at the first input. With reduced motion, it does not turn.
  * - With no WebGL 2, the still stays, and a press on it opens the 3D map page.
  */
-import { copyText, h } from "@mark1russell7/site-pages/chrome";
+import { h } from "@mark1russell7/site-pages/chrome";
 import { scene as built } from "virtual:canon-map";
-import { countWords, KIND_WORDS, startMap, themeOf, tiltView } from "./live-map.ts";
+import { startMap, themeOf, tiltView } from "./live-map.ts";
 import type { MapPick } from "./map-content.ts";
-import { factsText, hasWords, targetPrompt } from "./model.ts";
-import { spotOrder, targetsUnder, type Scene, type SceneNode, type SceneTarget } from "./stack.ts";
-import { targetRow } from "./target-row.ts";
+import { closePanel, onPanelClose, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
+import { countWords, KIND_WORDS, spotOrder, targetsUnder, type Scene, type SceneNode } from "./stack.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
@@ -32,66 +31,12 @@ const STILL_DONE_MS = 1_400;
 /** The time of the fade from the still to the live map, in ms. `home-scene.css` has the same time. */
 const FADE_MS = 600;
 
-/** A list with more targets than this count gets a search field. */
-const SEARCH_FROM = 8;
-
 /** The query of the tall still. `stillCss` uses the same query. */
 const TALL = "(max-width: 40rem)";
 
 /** This function gives a promise that ends after `ms` milliseconds. */
 function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
-}
-
-/** The panel of the scene: a list of open targets. A press on a row opens its details, and each row has the press Copy. */
-interface Panel {
-  readonly element: HTMLElement;
-  show(title: string, kind: string, targets: readonly SceneTarget[]): void;
-  hide(): void;
-}
-
-/** This function makes the panel, hidden, at the end of the page. The panel starts `onClose` when a person closes it. */
-function makePanel(onClose: () => void): Panel {
-  const name = h("h2", { id: "scene-name" });
-  const kind = h("p", { class: "kind" });
-  const close = h("button", { "type": "button", "class": "close", "aria-label": "Close" }, "×");
-  const find = h("input", { "type": "search", "placeholder": "Search these targets", "aria-label": "Search these targets", "autocomplete": "off" });
-  const list = h("ol", { class: "rows" });
-  // A screen reader tells the name and the count of a new panel, not each row.
-  const heading = h("div", { "aria-live": "polite", "aria-atomic": "true" }, name, kind);
-  const element = h("aside", { "class": "panel", "hidden": true, "aria-labelledby": "scene-name" }, h("header", {}, heading, close), find, list);
-  let shown: readonly SceneTarget[] = [];
-
-  const render = (): void => {
-    const rows = shown.filter((target) => hasWords(factsText(target), find.value));
-    list.replaceChildren(...(rows.length === 0 ? [h("li", { class: "empty" }, "No target has these words.")] : rows.map(targetRow)));
-  };
-
-  find.addEventListener("input", render);
-  close.addEventListener("click", onClose);
-  list.addEventListener("click", (event) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>("button[data-id]");
-    const id = button?.dataset["id"];
-    if (button && id !== undefined) void copyText(button, targetPrompt({ id }));
-  });
-  document.body.append(element);
-
-  return {
-    element,
-    show(title, words, targets) {
-      name.textContent = title;
-      kind.textContent = words;
-      shown = targets;
-      find.value = "";
-      find.hidden = targets.length <= SEARCH_FROM;
-      render();
-      list.scrollTop = 0;
-      element.hidden = false;
-    },
-    hide() {
-      element.hidden = true;
-    },
-  };
 }
 
 /**
@@ -130,7 +75,7 @@ export function startScene(): boolean {
       if (pick !== undefined) tip.textContent = `${pick.node.label}: ${pick.stack ? pick.targets.length : countOf(pick.node)}`;
     },
     onSelect(pick) {
-      if (pick === undefined) close();
+      if (pick === undefined) closePanel();
       else open(pick);
     },
   });
@@ -141,14 +86,11 @@ export function startScene(): boolean {
     return false;
   }
 
-  const panel = makePanel(close);
-
-  /** This function closes the panel and clears the selection. */
-  function close(): void {
-    stage?.select(undefined);
-    panel.hide();
+  // The panel of `scene-panel.ts` closes with its press × and the key Esc. Then the map clears its selection.
+  onPanelClose(() => {
+    stage.select(undefined);
     selected = -1;
-  }
+  });
 
   /** This function opens the panel for a pick: the targets of a stack, or each target in a box. */
   function open(pick: MapPick): void {
@@ -156,12 +98,15 @@ export function startScene(): boolean {
     const { node } = pick;
     // The board is the slab of the root: all of the map. So its selection paints no box.
     const board = node.kind === "root" && !pick.stack;
-    if (board) stage?.select(undefined);
     selected = order.indexOf(node.id);
-    // The board lists each open target: the targets of the stacks, then the loose targets with no box on the map.
-    const targets = pick.stack ? pick.targets : board ? [...targetsUnder(scene, node), ...scene.loose] : targetsUnder(scene, node);
-    const words = `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`;
-    panel.show(board ? "All open targets" : node.label, board ? countWords(targets.length) : words, targets);
+    // The board lists each open target of the map, also the loose targets with no box.
+    if (board) {
+      stage?.select(undefined);
+      showBoard();
+      return;
+    }
+    const targets = pick.stack ? pick.targets : targetsUnder(scene, node);
+    showTargets(node.label, `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`, targets);
   }
 
   /** This function selects the stack at a step from the selected stack, in the order of `spotOrder`, and opens it. */
@@ -176,7 +121,8 @@ export function startScene(): boolean {
 
   // The map turns slowly from side to side, from the view of the still and back to it. The first input stops it.
   let turning = 0;
-  let halted = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The map does not turn under a panel that is open at the start, for the address `?targets`.
+  let halted = matchMedia("(prefers-reduced-motion: reduce)").matches || panelOpen();
   function halt(): void {
     halted = true;
     cancelAnimationFrame(turning);
@@ -202,11 +148,6 @@ export function startScene(): boolean {
       event.preventDefault();
       step(key === "n" ? 1 : -1);
     }
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented || panel.element.hidden) return;
-    event.preventDefault();
-    close();
   });
   live.addEventListener("pointermove", (event) => {
     // The tip goes to the left of the pointer when it does not fit on its right.

@@ -80,7 +80,7 @@ describe("the probe of the site check", () => {
       "/about/=packages/site/src/check-probe.ts",
       "/map/=packages/site/src/map-probe.ts",
     ]);
-    expect(config["site-check-pages"]?.split(",")[0]).toBe("/targets/");
+    expect(config["site-check-pages"]?.split(",")[0]).toBe("/?targets");
   });
 });
 

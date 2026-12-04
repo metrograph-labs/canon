@@ -43,7 +43,28 @@ export interface Scene {
   readonly nodes: readonly SceneNode[];
   readonly stacks: Readonly<Record<string, readonly SceneTarget[]>>;
   readonly loose: readonly SceneTarget[];
+  /** The ids of the open targets in the order of the ontology. The smaller targets come first. */
+  readonly open: readonly string[];
   readonly targets: number;
+}
+
+/** The word for each kind of box. */
+export const KIND_WORDS: Readonly<Record<string, string>> = { repository: "home", group: "group", area: "area", package: "package", root: "map" };
+
+/** This function gives the words of a count of open targets. */
+export function countWords(count: number): string {
+  return count === 0 ? "no open target" : count === 1 ? "1 open target" : `${count} open targets`;
+}
+
+/** This function gives the words of the targets that wait, or an empty text when no target waits. */
+export function waitWords(waits: number): string {
+  return waits <= 0 ? "" : waits === 1 ? "1 more target waits for the maintainer or for other targets." : `${waits} more targets wait for the maintainer or for other targets.`;
+}
+
+/** This function gives each open target of the scene, in the order of `open`: the targets of the stacks and the loose targets. */
+export function openTargets(scene: Scene): SceneTarget[] {
+  const byId = new Map([...Object.values(scene.stacks).flat(), ...scene.loose].map((target) => [target.id, target]));
+  return scene.open.flatMap((id) => byId.get(id) ?? []);
 }
 
 /** The footprint of a stack on the ground: x and z of its corner, its width w and its depth d. */

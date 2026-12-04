@@ -56,6 +56,12 @@ function startLive(): void {
   void import("./home-scene.ts").then((scene) => scene.startScene());
 }
 
+/**
+ * The address `?targets` opens the list of all open targets at once, also in the still mode (roadmap C104). The targets
+ * page forwards to this address. `scene-panel.ts` holds the name of the parameter, and a test keeps the two equal.
+ */
+if (new URLSearchParams(location.search).has("targets")) void import("./scene-panel.ts").then((panel) => panel.showBoard());
+
 /** The data saver of the browser, where the browser tells it. */
 const saveData = (navigator as Navigator & { readonly connection?: { readonly saveData?: boolean } }).connection?.saveData === true;
 
