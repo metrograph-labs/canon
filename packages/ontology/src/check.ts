@@ -1,4 +1,5 @@
 // The check of the ontology: the grammar, the shape of each record file, and the integrity of the graph.
+import { instantNanos } from "@mark1russell7/algebra/clock";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
@@ -96,13 +97,14 @@ function checkEnvelope(envelope: Envelope | undefined, what: string, path: strin
 }
 
 /**
- * This function tells if the `valid_from` of an envelope is not after its `valid_to`. The comparison uses the instants,
- * so two times with different offsets compare correctly. The record schema refuses a time that is not valid.
+ * This function tells if the `valid_from` of an envelope is not after its `valid_to`. The comparison uses the instants
+ * in nanoseconds, so two times with different offsets or in one millisecond compare correctly. The record schema refuses
+ * a time that is not valid.
  */
 export function timesInOrder(envelope: Envelope): boolean {
-  const from = Date.parse(envelope.valid_from ?? "");
-  const to = Date.parse(envelope.valid_to ?? "");
-  return Number.isNaN(from) || Number.isNaN(to) || from <= to;
+  const from = instantNanos(envelope.valid_from ?? "");
+  const to = instantNanos(envelope.valid_to ?? "");
+  return from === undefined || to === undefined || from <= to;
 }
 
 /** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */

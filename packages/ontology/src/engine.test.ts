@@ -1,7 +1,8 @@
 // The tests of the add-on of the ontology engine (roadmap C18). The load keeps each value, and ajv and the engine give
-// the same verdict on each value of the test. The differences that stay are pinned, and roadmap C56 removes them.
+// the same verdict on each value of the test. Roadmap C56 removed the last differences, so no difference is pinned.
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
+import { instantNanos, instantText } from "@mark1russell7/algebra/clock";
 import { envelopeSchema, SCOPES, spineRegistry } from "@mark1russell7/ontology";
 import { staleGenerated } from "@mark1russell7/ontology/node";
 import { describe, expect, it } from "vitest";
@@ -199,9 +200,6 @@ function edgeVerdicts(record: EntityRecord, edge: EdgeRecord): Verdicts {
   }
 }
 
-/** This function tells if a disagreement is pinned: the engine accepts each string as a source id (roadmap C56). */
-const isPinned = (text: string): boolean => /envelope source_ids\/\d+ .*: canon false, engine true$/.test(text);
-
 /** An envelope with each field, so each field gets the changes of the differential. */
 const FULL_ENVELOPE: Envelope = {
   valid_from: "2026-01-01T00:00:00Z",
@@ -315,7 +313,7 @@ describe("the differential of ajv and the engine", () => {
     ]);
     const result = differential(cases);
     expect(result.cases).toBeGreaterThan(1_000);
-    expect({ ...result, disagreements: result.disagreements.filter((text) => !isPinned(text)) }).toEqual({ cases: result.cases, disagreements: [], changed: [] });
+    expect(result).toEqual({ cases: result.cases, disagreements: [], changed: [] });
   });
 
   it("gives the same verdict on each change of the envelope of a record", () => {
@@ -331,7 +329,7 @@ describe("the differential of ajv and the engine", () => {
     );
     const result = differential(cases);
     expect(result.cases).toBeGreaterThan(1_000);
-    expect({ ...result, disagreements: result.disagreements.filter((text) => !isPinned(text)) }).toEqual({ cases: result.cases, disagreements: [], changed: [] });
+    expect(result).toEqual({ cases: result.cases, disagreements: [], changed: [] });
   });
 
   it("gives the same verdict on each change of an id", () => {
@@ -416,11 +414,11 @@ describe("the formats of the grammar", () => {
     expect(verdicts.filter(([, { canon, engine }]) => canon !== engine)).toEqual([]);
   });
 
-  it("pins the times of an envelope that the engine accepts and canon refuses (roadmap C56)", () => {
+  it("gives the same verdict in the two readers on each time of an envelope", () => {
     const [record] = records;
     if (record === undefined) throw new Error("The ontology has no record.");
     const differences = dates.filter(([value]) => canonEnvelope(record, { valid_from: value }) !== envelopeSchema.safeParse({ valid_from: value }).success).map(([value]) => value);
-    expect(differences).toEqual(["2026-01-01T00:00:00.1234567890Z"]);
+    expect(differences).toEqual([]);
   });
 
   it("uses each keyword and each format that the add-on keeps", () => {
@@ -440,32 +438,56 @@ describe("the rules that the engine keeps", () => {
     for (const name of ["name", "notes"]) expect(attrsVerdicts("source", { ...source.attrs, [name]: "x" })).toEqual({ canon: false, engine: false });
   });
 
-  it("pins the scopes that the engine accepts and canon refuses (roadmap C56)", () => {
+  it("refuses each scope but public in the two readers, on a record and on an edge", () => {
     const [record] = records;
     if (record === undefined) throw new Error("The ontology has no record.");
-    const differences = SCOPES.filter((scope) => {
-      const { canon, engine } = envelopeVerdicts(record, { scope });
-      return canon !== engine;
-    });
-    expect(differences).toEqual(SCOPES.filter((scope) => scope !== "public"));
+    const verdicts = SCOPES.map((scope) => [scope, envelopeVerdicts(record, { scope })] as const);
+    expect(verdicts.filter(([, { canon, engine }]) => canon !== engine)).toEqual([]);
+    expect(verdicts.filter(([, { canon }]) => canon).map(([scope]) => scope)).toEqual(["public"]);
+    const withEdge = records.find((candidate) => (candidate.edges ?? []).length > 0);
+    const [edge] = withEdge?.edges ?? [];
+    if (withEdge === undefined || edge === undefined) throw new Error("The ontology has no edge.");
+    for (const scope of SCOPES) {
+      // The test gives each scope of the engine to an edge, also the scopes that the type of canon refuses
+      const envelope = { scope } as unknown as Envelope;
+      expect(edgeVerdicts(withEdge, { ...edge, envelope })).toMatchObject({ canon: scope === "public", engine: scope === "public" });
+    }
   });
 
-  it("pins the source ids that the engine accepts and canon refuses (roadmap C56)", () => {
+  it("takes only ids of records as source ids in the two readers", () => {
     const [record] = records;
     if (record === undefined) throw new Error("The ontology has no record.");
-    expect(envelopeVerdicts(record, { source_ids: ["x"] })).toMatchObject({ canon: false, engine: true });
+    expect(envelopeVerdicts(record, { source_ids: ["x"] })).toEqual({ canon: false, engine: false });
     expect(envelopeVerdicts(record, { source_ids: ["source.a"] })).toMatchObject({ canon: true, engine: true });
   });
 
-  it("pins the times with two offsets that the engine compares as text (roadmap C56)", () => {
+  // The probe of the class of a time order that is not the order of instants: an order of texts, or of milliseconds.
+  // The engine repository has the same property.
+  it("orders each pair of times of an envelope as their instants in the two readers", () => {
     const [record] = records;
     if (record === undefined) throw new Error("The ontology has no record.");
-    // 01:00 at the offset +02:00 is 23:00 of the day before, so the valid_from comes before the valid_to
-    expect(envelopeVerdicts(record, { valid_from: "2026-01-01T01:00:00+02:00", valid_to: "2026-01-01T00:00:00Z" })).toMatchObject({ canon: true, engine: false });
-    expect(envelopeVerdicts(record, { valid_from: "2026-02-01T00:00:00Z", valid_to: "2026-01-01T00:00:00Z" })).toEqual({ canon: false, engine: false });
+    const SECOND = 1_000_000_000n;
+    const offsets = [-14 * 60, -9 * 60 - 30, -60, 0, 60, 5 * 60 + 45, 12 * 60 + 45, 14 * 60];
+    // At the start of a year, a step of one nanosecond goes back over a second, a day and a year.
+    // In the middle of a millisecond, a small step stays in the same millisecond
+    const starts = [instantNanos("2026-01-01T00:00:00Z") ?? 0n, instantNanos("2026-07-01T12:00:00.123456789Z") ?? 0n];
+    const steps = [-3600n * SECOND, -1_000_000n, -50_000n, -1n, 0n, 1n, 50_000n, 1_000_000n, 3600n * SECOND];
+    const wrong: string[] = [];
+    for (const from of starts) {
+      for (const step of steps) {
+        for (const fromOffset of offsets) {
+          for (const toOffset of offsets) {
+            const envelope = { valid_from: instantText(from, fromOffset), valid_to: instantText(from + step, toOffset), observed_at: instantText(from + step, fromOffset) };
+            const { canon, engine } = envelopeVerdicts(record, envelope);
+            if (canon !== step >= 0n || engine !== step >= 0n) wrong.push(`${String(envelope.valid_from)} to ${String(envelope.valid_to)}: canon ${String(canon)}, engine ${String(engine)}`);
+          }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
-  it("allows the same ends of each relation, and pins the wider ends of about (roadmap C56)", () => {
+  it("allows the same ends of each relation", () => {
     const differences: string[] = [];
     for (const relation of grammar.relations) {
       const qualifiers = records.flatMap((record) => record.edges ?? []).find((edge) => edge.type === relation.name)?.qualifiers ?? {};
@@ -482,12 +504,7 @@ describe("the rules that the engine keeps", () => {
         }
       }
     }
-    const about = grammar.relations.find((relation) => relation.name === "about");
-    const pinned = (about?.from ?? []).flatMap((from) =>
-      grammar.kinds.filter((to) => !isKindIn(grammar, to.name, about?.to ?? [])).map((to) => `about ${from} ${to.name}: canon false, engine true`),
-    );
-    expect(pinned.length).toBeGreaterThan(0);
-    expect(differences.sort()).toEqual(pinned.sort());
+    expect(differences).toEqual([]);
   });
 
   it("refuses each rule that it cannot keep", () => {
