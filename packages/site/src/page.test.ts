@@ -9,7 +9,7 @@ const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.m
  * The limits of the first screen of the home page (roadmap C69). The test asks for these counts exactly. A change that
  * removes a word, a control or a link also lowers its limit here. Thus each version is on record, and no version grows.
  */
-const KERNEL = { words: 4, controls: 1, links: 1 } as const;
+const KERNEL = { words: 2, controls: 1, links: 1 } as const;
 
 /**
  * The tokens of a page body: a comment, a script, a style or a template with its content, a tag, or a run of text.
@@ -42,8 +42,9 @@ describe("the home page", () => {
     expect(screenCounts(home)).toEqual(KERNEL);
   });
 
-  it("copies the instruction for an agent with its one button", () => {
+  it("copies the instruction for an agent with its one button: the word canon", () => {
     expect(home).toContain("<title>canon</title>");
+    expect(home).toMatch(/<h1><button id="copy-prompt"[^>]*>canon<\/button><\/h1>/);
     expect(home).toContain(`<button id="copy-prompt" type="button" data-prompt="${PROMPT}"`);
     const script = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
     expect(script).toContain('byId<HTMLButtonElement>("copy-prompt")');

@@ -1,4 +1,4 @@
-/* The kernel page of canon (roadmap C69): one word, one press and one small link, in the middle of the screen. */
+/* The kernel page of canon (roadmap C69): the word is the press, with one small link under it, in the middle of the screen. */
 :root {
   --page: #fbfbfa;
   --ink: #1c1c1a;
@@ -50,23 +50,22 @@ body {
 
 .kernel h1 {
   margin: 0;
-  font-size: clamp(4rem, 18vw, 9rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-size: clamp(3.5rem, 16vw, 8rem);
   line-height: 1;
 }
 
+/* The word is the button. Its width holds the word copied too, so the button keeps its size after a press. */
 .kernel button {
-  min-width: 12rem;
-  min-height: 3.25rem;
-  padding: 0.85rem 2.25rem;
+  box-sizing: content-box;
+  min-width: 3.4em;
+  padding: 0.14em 0.42em 0.2em;
   border: 0;
   border-radius: 999px;
   background: var(--press);
   color: var(--press-ink);
   font: inherit;
-  font-size: 1.25rem;
-  font-weight: 650;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   cursor: pointer;
   transition: transform 120ms ease, filter 120ms ease;
 }
