@@ -80,9 +80,12 @@ check("the search field selects a record", linked !== "" && other !== "" && link
 scrollTo({ top: 0, behavior: "instant" });
 location.hash = `#${encodeURIComponent(linked)}`;
 const mapTop = (): number => $("#graph")?.getBoundingClientRect().top ?? Number.NaN;
-const inView = (): boolean => mapTop() > -2 && mapTop() < innerHeight / 2;
-await until(() => shown() === linked && inView(), 4_000);
+const atEnd = (): boolean => scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+// The scroll ends with the map at the top of the window. On a page that is too short for that, it ends at the end of
+// the page, with the map in the top half. A check during a smooth scroll does not count.
+const settled = (): boolean => Math.abs(mapTop()) < 2 || (atEnd() && mapTop() > 0 && mapTop() < innerHeight / 2);
+await until(() => shown() === linked && settled(), 4_000);
 check("a link to a record shows the record", shown() === linked, `${shown()}, expected ${linked}`);
-check("a link to a record scrolls the map into view", inView(), `the map starts at ${mapTop().toFixed(0)} of ${innerHeight} px`);
+check("a link to a record scrolls the map to the top of the window", settled(), `the map starts at ${mapTop().toFixed(0)} of ${innerHeight} px, at the scroll ${scrollY.toFixed(0)}`);
 
 export {};
