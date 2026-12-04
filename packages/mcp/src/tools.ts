@@ -5,7 +5,7 @@ import { join } from "node:path";
 import {
   checkOntology,
   findProblem,
-  type Gap,
+  GAPS,
   type IssueApi,
   ONTOLOGY_REPOSITORY,
   pathOfId,
@@ -31,21 +31,6 @@ export const LIST_LIMIT = 100;
 
 /** The most problems of one answer of `check`. */
 export const PROBLEM_LIMIT = 50;
-
-/** The kinds of gap, in the order of the type `Gap`. */
-const GAPS = [
-  "build-function",
-  "move-copy",
-  "find-copy",
-  "correct-map",
-  "first-package",
-  "first-release",
-  "make-repository",
-  "find-home",
-  "compute-problem",
-  "test-gate",
-  "proposed",
-] as const satisfies readonly Gap[];
 
 /** The options of the tools. */
 export interface CanonToolOptions {

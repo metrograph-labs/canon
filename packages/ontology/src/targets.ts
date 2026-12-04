@@ -21,19 +21,27 @@ export interface Acceptance {
   readonly checks: readonly string[];
 }
 
-/** The kinds of gap. The target query has one rule for each kind. */
-export type Gap =
-  | "build-function"
-  | "move-copy"
-  | "find-copy"
-  | "correct-map"
-  | "first-package"
-  | "first-release"
-  | "make-repository"
-  | "find-home"
-  | "compute-problem"
-  | "test-gate"
-  | "proposed";
+/**
+ * The kinds of gap. The target query has one rule for each kind. This list is the one home of the kinds: the tools for
+ * agents and the site read it. The enums of the gap in `schema/grammar.json` and `schema/engine/` hold the same kinds,
+ * and a test holds them equal.
+ */
+export const GAPS = [
+  "build-function",
+  "move-copy",
+  "find-copy",
+  "correct-map",
+  "first-package",
+  "first-release",
+  "make-repository",
+  "find-home",
+  "compute-problem",
+  "test-gate",
+  "proposed",
+] as const;
+
+/** One kind of gap. */
+export type Gap = (typeof GAPS)[number];
 
 /** The repository of the ontology. A target that adds records to the ontology goes to it. */
 export const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";

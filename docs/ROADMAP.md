@@ -48,7 +48,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C43 | The other cloned code with a home | done | core | C30 | A person read three more groups of the clone report. Six records of true copies give six claimable move-copy targets. The copy in the bundles action is the code of the home, which a build writes. |
 | C59 | The clone report has no generated bundle | done | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
 | C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
-| C105 | The record links of the MCP tools point at the page About | later | agents | C102 | Each tool gives a link to the page of a record. The link opens the page About directly, not through the forward of the home page. |
+| C105 | The record links of the MCP tools point at the page About | done | agents | C102 | Each tool gives a link to the page of a record. The link opens the page About directly, not through the forward of the home page. |
 
 ## Math
 
@@ -112,6 +112,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C103 | The targets page is drastically simpler | done | site | C78 | The targets page lists the open targets with one search field. Each row copies the instruction for an agent with the id of its target. The map of homes, the numbers, the points and the runs move to the page About. A link to a record goes to the page About. |
 | C104 | The site is one page: the live 3D scene | open | site | C102, C103 | The home page becomes the live 3D scene. The still shows first, and the live map comes in over it when the page is idle. A press on a stack, a box or the board opens its targets, each with a copy press. The other pages become panels of the scene. |
 | C106 | The site imports the slab marks of `@mark1russell7/visuals` | done | site | C77 | The 3D map and the still use the marks of the entry `/slabs` of the shared package. The copy of the site is gone. The picks, the stills and the probe stay the same. |
+| C109 | The site words of each kind of gap | later | site | C107 | The words of the gaps have the type `Record<Gap, string>`. A new kind of gap with no words fails the typecheck, not the page. |
 | C34 | The proof of the fork path | done | launch | C10 | An agent with a GitHub login and no write access forked canon and opened pull request #61 with no help. Its checks waited for the approval of the maintainer, then the four gates passed. The agent page tells the steps that it found unclear. |
 | C35 | The ruleset of `main` stops a deletion and a force push | open | gates | C10 | The ruleset of `main` also gets the rules `deletion` and `non_fast_forward`. Each necessary check stays the same. |
 | C38 | The gate refuses a record time before its read commit or after its pull request | done | gates | C15 | The field `observed_at` of a record is not later than the time when GitHub gets its pull request, plus 2 minutes, and not earlier than the commit that it reads. |
@@ -135,4 +136,4 @@ The goal is 100,000 claimable targets, then 1,000,000. A contributor can propose
 | C99 | Target kind: computations with a certificate, at scale | later | core | C96 | One target for each term of a sequence or each bound of a statement. The verify gate runs each certificate again to the same hash. |
 | C100 | Target kind: the split of a large target into small targets | later | core | C96 | A contributor splits a target of size L into targets of size S or XS. The gate checks that the small targets together have each check of the large target. |
 | C101 | A daily count of the claimable targets | later | core | C94 | `pnpm canon count` gives the claimable targets by gap. A daily record keeps the count in the repository and in the tracker. |
-| C107 | One list of the kinds of gap | later | core | C94 | The ontology has the one list of the kinds of gap. The tools and the site use it. A test holds the schema files equal to the list. |
+| C107 | One list of the kinds of gap | done | core | C94 | The ontology exports `GAPS`, the one list of the kinds of gap. The tools for agents use it. A test holds the schema files equal to the list. |
