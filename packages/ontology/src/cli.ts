@@ -11,6 +11,7 @@ import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, type TargetCounts } from "./count.ts";
 import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
 import { readHomeFacts } from "./facts.ts";
+import { isLive } from "./grammar.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
@@ -18,7 +19,9 @@ import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
+import { kindTargetPrefix } from "./kinds.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
+import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type TargetClose, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
 
@@ -38,8 +41,11 @@ Commands:
   count --json       Give the count as JSON: in total, by gap and by size.
   count --write [--commit <sha>]
                      Write the count of the UTC date to ontology/count/, when the counts differ from the latest count.
-  kinds              Show each target kind with the count of its targets, and each record where its program fails.
+  kinds              Show each target kind with its state, the count of its targets, and each record where its program fails.
                      Exit code 1 when a program fails.
+  trials             Show the trial of each target kind: its state, its samples and the reason of the state.
+  trials --write --commit <sha>
+                     Plan the trial of each target kind, and write the records of ontology/trial/. The commit seeds the draws.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
@@ -54,7 +60,7 @@ Commands:
                      Read the duplication atlas, and show the cloned code that no home covers, as Markdown.
                      The report keeps a class with n or more copied syntax nodes (default ${String(CLONE_FLOOR)}).
 
-The commands board, claim and targets --pick read the token of GitHub from GITHUB_TOKEN. The commands import and clones
+The commands board, claim, trials --write and targets --pick read the token of GitHub from GITHUB_TOKEN. The commands import and clones
 send it to the API of GitHub when it is set. They make each request at the pace of its host.
 
 The root is the folder of ${GRAMMAR_FILE}: the current folder or a parent of it.`;
@@ -195,7 +201,7 @@ function writeCount(printer: Printer, root: string, ontology: Ontology, counts: 
 /** This function does the command `count`. It gives the exit code. */
 function count(printer: Printer, root: string, ontology: Ontology, args: readonly string[], options: CliOptions): number {
   const flags = new Set(args);
-  const counts = countTargets(targetsOf(ontology));
+  const counts = countTargets(targetsOf(ontology), kindStatesOf(ontology.records.map(({ record }) => record)));
   if (flags.has("--write")) return writeCount(printer, root, ontology, counts, args, options);
   if (flags.has("--json")) {
     printer.json(counts);
@@ -219,7 +225,9 @@ const KIND_FAILURES_SHOWN = 5;
 
 /** This function does the command `kinds`. It gives the exit code: 1 when a program fails. */
 function kinds(printer: Printer, ontology: Ontology): number {
-  const { targets, failures } = kindTargetsOf(ontology);
+  const { targets, failures } = kindTargetsOf(ontology, { ignoreTrials: true });
+  const claimable = new Set(targetsOf(ontology).filter((target) => target.attrs.gap === "kind" && target.attrs.claimable).map((target) => target.id));
+  const states = kindStatesOf(ontology.records.map(({ record }) => record));
   const ids = ontology.records.filter(({ record }) => record.kind === "target-kind").map(({ record }) => record.id);
   if (ids.length === 0) {
     printer.status("info", "No target kind. AGENTS.md tells how to propose one.");
@@ -228,9 +236,9 @@ function kinds(printer: Printer, ontology: Ontology): number {
   printer.table(
     ids.map((id) => {
       const own = targets.filter((target) => target.attrs.target_kind === id);
-      return [id, own.filter((target) => target.attrs.claimable).length, own.length, failures.filter((failure) => failure.kind === id).length];
+      return [id, states.get(id) ?? "trial", own.filter((target) => claimable.has(target.id)).length, own.length, failures.filter((failure) => failure.kind === id).length];
     }),
-    { head: ["kind", "claimable", "targets", "failures"] },
+    { head: ["kind", "state", "claimable", "targets", "failures"] },
   );
   for (const id of ids) {
     const own = failures.filter((failure) => failure.kind === id);
@@ -238,6 +246,65 @@ function kinds(printer: Printer, ontology: Ontology): number {
     if (own.length > KIND_FAILURES_SHOWN) printer.line(`${String(own.length - KIND_FAILURES_SHOWN)} more failures of ${id}.`);
   }
   return failures.length === 0 ? 0 : 1;
+}
+
+/** This function gives the count of each outcome of the samples of a trial, in one line. */
+function samplesLine(trial: Trial): string {
+  const count = (outcome: SampleOutcome): number => trial.samples.filter((sample) => sample.outcome === outcome).length;
+  return `${String(count("pending"))} open, ${String(count("closed"))} closed, ${String(count("time"))} timed out, ${String(count("gone"))} gone`;
+}
+
+/**
+ * This function does the command `trials`. It gives the exit code. With `--write`, it plans the trial of each live
+ * target kind and writes the trial records. It reads the closes of the open samples from GitHub, and a failed read
+ * stops the command with no write.
+ */
+async function trials(printer: Printer, root: string, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
+  const records = ontology.records.map(({ record }) => record);
+  const kinds = records.filter((record) => record.kind === "target-kind" && isLive(record)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const old = new Map(records.filter((record) => record.kind === "trial").map((record) => [record.id, readTrial(record)]));
+  if (!args.includes("--write")) {
+    if (kinds.length === 0) {
+      printer.status("info", "No target kind. AGENTS.md tells how to propose one.");
+      return 0;
+    }
+    printer.table(
+      kinds.map((kind) => {
+        const trial = old.get(trialIdOf(kind.id));
+        const current = trial !== undefined && trial.kind === kind.id && trial.programHash === programHashOf(kind) ? trial : undefined;
+        if (current === undefined) return [kind.id, "trial", "no samples", "The next import starts the trial of this version of the program."];
+        return [kind.id, trialStatusOf(kind, current).state, samplesLine(current), current.reason];
+      }),
+      { head: ["kind", "state", "samples", "reason"] },
+    );
+    return 0;
+  }
+  const commit = valueOf(args, "--commit");
+  if (commit === undefined || !/^[0-9a-f]{40}$/.test(commit)) {
+    printer.status("fail", "Give --commit <sha>: the commit of main that seeds the draws, as 40 hex characters in lower case.");
+    return 2;
+  }
+  const date = new Date((options.now ?? Date.now)()).toISOString().slice(0, 10);
+  const all = targetsOf(ontology);
+  const own = kindTargetsOf(ontology, { ignoreTrials: true }).targets;
+  const next: EntityRecord[] = [];
+  for (const kind of kinds) {
+    const trial = old.get(trialIdOf(kind.id));
+    const open = trial !== undefined && trial.state === "trial" && trial.programHash === programHashOf(kind) && trial.samples.some((sample) => sample.outcome === "pending");
+    if (open && options.closes === undefined) {
+      printer.status("fail", `The trial of ${kind.id} has open samples, and their closes need the API of GitHub. Set GITHUB_TOKEN.`);
+      return 2;
+    }
+    const closes = open && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id)) : [];
+    const targets = own.filter((target) => target.attrs.target_kind === kind.id).map((target) => ({ id: target.id, home: target.attrs.home, homeExists: target.attrs.claimable }));
+    const others = all.filter((target) => target.attrs.target_kind !== kind.id).length;
+    next.push(trialRecord(planTrial({ kind, trial, targets, closes, others, date, commit })));
+  }
+  const plan = planWrite(root, next, ontology.records, (record) => record.kind === "trial");
+  applyPlan(root, plan);
+  showPlan(printer, plan);
+  printer.status("ok", `${String(next.length)} trials: ${String(plan.write.size)} files written, ${String(plan.remove.length)} removed.`);
+  return 0;
 }
 
 /**
@@ -274,6 +341,8 @@ export interface CliOptions {
   readonly now?: (() => number) | undefined;
   /** This function reads the URLs of the commands `import` and `clones`. The default is `politeFetch` with no token. */
   readonly fetch?: UrlFetch | undefined;
+  /** This function gives the merged pull requests that name a target with an id prefix, for the command `trials --write`. */
+  readonly closes?: ((prefix: string) => Promise<readonly TargetClose[]>) | undefined;
 }
 
 /** This function gives the value after the option `name`, or undefined. */
@@ -440,6 +509,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
     if (command === "kinds") return kinds(printer, ontology);
+    if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);

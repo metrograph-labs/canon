@@ -3,7 +3,7 @@ export {
   checkPullRequest,
   EXEMPT_BRANCH_PREFIXES,
   exemption,
-  namesOf,
+  MACHINE_FOLDERS,
   PROPOSAL_FOLDER,
   readKnownIds,
   reportOf,
@@ -12,7 +12,6 @@ export {
   TARGET_FOLDER,
   type KnownIds,
   type NamedId,
-  type NameKind,
   type PullRequestFacts,
   type TargetVerdict,
 } from "./pr-target.ts";

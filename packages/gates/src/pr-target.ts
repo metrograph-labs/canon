@@ -1,8 +1,9 @@
 // The target gate: each pull request names the target or the roadmap item that it closes, or the proposal or the target
-// kind that it adds.
-// This module imports only modules of Node.js.
+// kind that it adds. A pull request of a person does not change the folders that only the daily import writes.
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
+import { type NameKind, namesOf } from "@mark1russell7/canon-ontology";
+import { listOf } from "@mark1russell7/text/english";
 
 /** The folder of the target records, relative to the root of the repository. */
 export const TARGET_FOLDER = "ontology/target";
@@ -16,8 +17,14 @@ export const KIND_FOLDER = "ontology/target-kind";
 /** The roadmap file, relative to the root of the repository. */
 export const ROADMAP_FILE = "docs/ROADMAP.md";
 
-/** The branch prefixes of the maintenance tools. Only a branch of this repository gets this exception. */
-export const EXEMPT_BRANCH_PREFIXES: readonly string[] = ["release-train/"];
+/** The branch prefixes of the maintenance tools and of the daily import. Only a branch of this repository gets this exception. */
+export const EXEMPT_BRANCH_PREFIXES: readonly string[] = ["release-train/", "import/"];
+
+/** The folders that only the daily import writes: the trials of the target kinds and the counts. */
+export const MACHINE_FOLDERS: readonly string[] = ["ontology/trial/", "ontology/count/"];
+
+/** The most paths that a problem of the machine folders names. */
+const PATHS_SHOWN = 3;
 
 /** The facts of a pull request that the gate reads. */
 export interface PullRequestFacts {
@@ -33,6 +40,11 @@ export interface PullRequestFacts {
   readonly baseRepo: string;
   /** The name of the head branch. */
   readonly headRef: string;
+  /**
+   * The paths that the pull request changes, with the old path of each renamed file. Without the paths, the gate does
+   * not examine the machine folders.
+   */
+  readonly files?: readonly string[];
 }
 
 /** The ids that a pull request can name. */
@@ -67,21 +79,14 @@ export interface TargetVerdict {
   readonly reason?: string;
 }
 
-/** The kind of a name line. */
-export type NameKind = "target" | "roadmap" | "proposal" | "kind";
-
-const LINE = /^[ \t>*-]*(Target|Roadmap|Proposal|Kind)[ \t]*:[ \t]*`?([^\s`]+)`?[ \t]*$/gimu;
-
-/**
- * This function finds each line `Target: <id>`, `Roadmap: <id>`, `Proposal: <id>` and `Kind: <id>` of a body. The key word ignores
- * case, and code font around the id is permitted. A line in a code block counts too: the body is plain text for this gate.
- */
-export function namesOf(body: string | null): { kind: NameKind; id: string }[] {
-  const names: { kind: NameKind; id: string }[] = [];
-  for (const match of (body ?? "").matchAll(LINE)) {
-    names.push({ kind: (match[1] ?? "").toLowerCase() as NameKind, id: match[2] ?? "" });
-  }
-  return names;
+/** This function gives the problem of the paths of the machine folders that a pull request changes, or `undefined` when it changes none. */
+function machineProblem(files: readonly string[]): string | undefined {
+  const paths = [...new Set(files.filter((path) => MACHINE_FOLDERS.some((folder) => path.startsWith(folder))))].sort();
+  if (paths.length === 0) return undefined;
+  const rest = paths.length - PATHS_SHOWN;
+  const named = paths.slice(0, PATHS_SHOWN).map((path) => `\`${path}\``);
+  const folders = MACHINE_FOLDERS.map((folder) => `\`${folder}\``);
+  return `The pull request changes ${listOf(rest > 0 ? [...named, `${String(rest)} more`] : named)}. Only the daily import writes ${listOf(folders)}, so remove these changes from the pull request.`;
 }
 
 /** This function tells if the proposal `id` is known: the pull request adds it, and its id names the author. */
@@ -134,6 +139,8 @@ export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetV
     );
   }
   for (const name of names) if (!name.known) problems.push(unknownName(name, pr.author));
+  const machine = machineProblem(pr.files ?? []);
+  if (machine !== undefined) problems.push(machine);
   return { verdict: problems.length === 0 ? "named" : "refused", names, problems };
 }
 

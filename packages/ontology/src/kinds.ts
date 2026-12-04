@@ -14,8 +14,12 @@ export const KIND_STEP: VexStep = "A";
 /** The longest text of a program, in characters. */
 export const KIND_PROGRAM_LIMIT = 20_000;
 
-/** The kinds of record that cannot be the subject of a target kind. The target query makes the targets, and the kinds are its input. */
-export const NO_SUBJECT_KINDS: readonly string[] = ["target", "target-kind"];
+/**
+ * The kinds of record that cannot be the subject of a target kind, and that a program cannot read. The target query
+ * makes the targets, and the kinds are its input. The import writes the trials and the counts from the targets, so a
+ * program that reads them changes its own targets.
+ */
+export const NO_SUBJECT_KINDS: readonly string[] = ["target", "target-kind", "trial", "count"];
 
 /** The pattern of the id of a target kind: `target-kind.<proposer in lower case>.<name>`. */
 export const KIND_ID_PATTERN: RegExp = /^target-kind\.([a-z0-9][a-z0-9-]*)\.([a-z0-9][a-z0-9-]*)$/u;
@@ -93,7 +97,12 @@ export function textsOf(value: unknown): readonly string[] | undefined {
   return items?.every((item): item is string => typeof item === "string") === true ? (items as readonly string[]) : undefined;
 }
 
+/** This function gives the start of the id of each target of the kind `kind`: `target.kind.<proposer>.<name>.`. */
+export function kindTargetPrefix(kind: string): string {
+  return `target.kind.${kind.slice("target-kind.".length)}.`;
+}
+
 /** This function gives the id of the target that the kind `kind` makes at the record `subject`: `target.kind.<proposer>.<name>.<subject without its kind>`. */
 export function kindTargetId(kind: string, subject: string): string {
-  return `target.kind.${kind.slice("target-kind.".length)}.${subject.slice(kindOfId(subject).length + 1)}`;
+  return `${kindTargetPrefix(kind)}${subject.slice(kindOfId(subject).length + 1)}`;
 }

@@ -5,6 +5,7 @@ import { edgesOf, isKindIn, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
 import { evaluateKind, KIND_ID_PATTERN, kindProgram, kindSpace, kindTargetId, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
 import { hasFullScope } from "./results.ts";
+import { readTrial, trialIdOf, trialStatusOf } from "./trials.ts";
 import type { Edge, EntityRecord, GateName, Grammar, Ontology } from "./types.ts";
 
 export { leanKey, problemIdOf } from "./problems.ts";
@@ -710,6 +711,11 @@ export interface KindOptions {
   readonly budgetMs?: number;
   /** The clock, in milliseconds. The default is `performance.now`. */
   readonly clock?: () => number;
+  /**
+   * With this option, the query does not read the trials: each target with a home is claimable, also the targets of a
+   * refused kind. The gate of a pull request and the trial plan use it to count the targets of a kind.
+   */
+  readonly ignoreTrials?: boolean;
 }
 
 /** The targets of the target kinds, and the failures of the kinds. */
@@ -764,8 +770,9 @@ function kindsOf(graph: Graph): readonly EntityRecord[] {
 
 /**
  * Rule kind: each target kind gives a target at each live record of its subject kind where its program gives a record.
- * The target names the kind and its proposer. It is claimable when the kind is live and its home exists, so a kind in
- * the state `trial` gives no claimable target. A failure at a record gives no target at that record.
+ * The target names the kind and its proposer. The trial record of the kind gives its state. A target of a live kind is
+ * claimable when its home exists. In the state `trial`, only an open sample of the trial is claimable. A refused kind
+ * gives no target. A failure at a record gives no target at that record.
  */
 function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOptions): { drafts: Draft[]; failures: KindFailure[] } {
   const drafts: Draft[] = [];
@@ -790,7 +797,8 @@ function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOpt
       continue;
     }
     const proposer = textOf(kind.attrs, "proposer") ?? "";
-    const live = kind.attrs["state"] === "live";
+    const status = options.ignoreTrials === true ? undefined : trialStatusOf(kind, readTrial(graph.byId.get(trialIdOf(kind.id))));
+    if (status?.state === "refused") continue;
     const start = clock();
     for (const record of records) {
       if (!isKindIn(graph.grammar, record.kind, [subject])) continue;
@@ -805,13 +813,15 @@ function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOpt
         failures.push({ kind: kind.id, subject: record.id, reason: output });
         continue;
       }
+      const id = kindTargetId(kind.id, record.id);
+      const open = status === undefined || status.state === "live" || status.open.has(id);
       drafts.push({
         ...output,
-        id: kindTargetId(kind.id, record.id),
+        id,
         subject: record.id,
         about: [record.id, kind.id],
         gap: "kind",
-        claimable: live && graph.homeExists(output.home),
+        claimable: open && graph.homeExists(output.home),
         ...(proposer !== "" ? { proposer } : {}),
         target_kind: kind.id,
       });

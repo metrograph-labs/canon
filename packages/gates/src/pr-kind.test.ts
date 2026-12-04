@@ -31,7 +31,7 @@ function program(shared = false, title: unknown = app("concat", lit("Name the en
 }
 
 function kind(name: string, text: string): FolderRecord {
-  return { id: `target-kind.someone.${name}`, kind: "target-kind", attrs: { title: "Entries", subject: "function", state: "live", why: "A need.", proposer: "someone", program: text } };
+  return { id: `target-kind.someone.${name}`, kind: "target-kind", attrs: { title: "Entries", subject: "function", why: "A need.", proposer: "someone", program: text } };
 }
 
 function fn(slug: string, attrs: Readonly<Record<string, unknown>> = {}): EntityRecord {
@@ -50,7 +50,7 @@ describe("checkKinds", () => {
   it("passes a kind that gives targets, and tells the count of its targets", () => {
     const verdict = checkKinds(base, [kind("entries", program())]);
     expect(verdict.problems).toEqual([]);
-    expect(verdict.lines).toEqual(["- Kind `target-kind.someone.entries`: 2 targets over the records of the base branch, 2 claimable."]);
+    expect(verdict.lines).toEqual(["- Kind `target-kind.someone.entries`: 2 targets over the records of the base branch, 2 with a home. The kind starts in trial, so only the samples that the daily import draws are claimable."]);
     expect(kindReportOf(verdict)).toContain("Each kind passes.");
   });
 

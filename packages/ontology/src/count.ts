@@ -1,5 +1,6 @@
 // The count of the targets: all targets and the claimable targets, in total, by gap and by size.
 import { type Gap, SIZES, type Size, type TargetRecord } from "./targets.ts";
+import type { TrialState } from "./trials.ts";
 import type { EntityRecord } from "./types.ts";
 
 /** The goals of the supply of targets: the counts of claimable targets, in order. */
@@ -11,12 +12,20 @@ export interface TargetCount {
   readonly claimable: number;
 }
 
+/** The count of the targets of one target kind, with the state of its trial. */
+export interface KindCount extends TargetCount {
+  readonly kind: string;
+  readonly state: TrialState;
+}
+
 /** The count of the targets. A gap or a size with no target is not in the counts. */
 export interface TargetCounts extends TargetCount {
   /** The count of each gap, with the gaps in alphabetical order. */
   readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
   /** The count of each size, from `XS` to `XL`. */
   readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
+  /** The count of each target kind, in the order of the ids. A kind with no target has a row too. */
+  readonly byKind: readonly KindCount[];
 }
 
 /** This function adds one target to the count of its group. */
@@ -27,8 +36,11 @@ function add<K extends string>(counts: Map<K, { total: number; claimable: number
   counts.set(key, count);
 }
 
-/** This function counts the targets. The order of the keys is fixed, so the JSON of two equal counts is equal. */
-export function countTargets(targets: readonly TargetRecord[]): TargetCounts {
+/**
+ * This function counts the targets. The order of the keys is fixed, so the JSON of two equal counts is equal. The map
+ * `kinds` gives the state of each target kind, by its id.
+ */
+export function countTargets(targets: readonly TargetRecord[], kinds: ReadonlyMap<string, TrialState> = new Map()): TargetCounts {
   const byGap = new Map<Gap, { total: number; claimable: number }>();
   const bySize = new Map<Size, { total: number; claimable: number }>();
   let claimable = 0;
@@ -38,11 +50,14 @@ export function countTargets(targets: readonly TargetRecord[]): TargetCounts {
     if (attrs.claimable) claimable += 1;
   }
   const gaps = [...byGap.keys()].sort();
+  const byKind = new Map<string, { total: number; claimable: number }>([...kinds.keys()].map((kind) => [kind, { total: 0, claimable: 0 }]));
+  for (const { attrs } of targets) if (attrs.target_kind !== undefined && kinds.has(attrs.target_kind)) add(byKind, attrs.target_kind, attrs.claimable);
   return {
     total: targets.length,
     claimable,
     byGap: Object.fromEntries(gaps.map((gap) => [gap, byGap.get(gap)])),
     bySize: Object.fromEntries(SIZES.filter((size) => bySize.has(size)).map((size) => [size, bySize.get(size)])),
+    byKind: [...byKind.keys()].sort().map((kind) => ({ kind, state: kinds.get(kind) ?? "trial", ...(byKind.get(kind) ?? { total: 0, claimable: 0 }) })),
   };
 }
 
@@ -79,6 +94,7 @@ export function countRecord(counts: TargetCounts, facts: CountFacts): EntityReco
       claimable: counts.claimable,
       by_gap: rowsOf(counts.byGap, "gap"),
       by_size: rowsOf(counts.bySize, "size"),
+      ...(counts.byKind.length === 0 ? {} : { by_kind: counts.byKind.map(({ kind, state, total, claimable }) => ({ kind, state, total, claimable })) }),
     },
   };
 }
@@ -96,17 +112,34 @@ function groupsOf(rows: unknown, key: "gap" | "size"): Map<string, TargetCount> 
   return groups;
 }
 
+/** This function gives the rows of the count of each kind, or `undefined` when a row is not valid. A count with no rows gives an empty list. */
+function kindRowsOf(rows: unknown): readonly KindCount[] | undefined {
+  if (rows === undefined) return [];
+  if (!Array.isArray(rows)) return undefined;
+  const counts: KindCount[] = [];
+  for (const row of rows as readonly unknown[]) {
+    if (typeof row !== "object" || row === null) return undefined;
+    const { kind, state, total, claimable } = row as Readonly<Record<string, unknown>>;
+    if (typeof kind !== "string" || typeof total !== "number" || typeof claimable !== "number") return undefined;
+    if (state !== "trial" && state !== "live" && state !== "refused") return undefined;
+    counts.push({ kind, state, total, claimable });
+  }
+  return counts.sort((a, b) => (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0));
+}
+
 /** This function gives the count fields of a record in the order of `countTargets`, or `undefined` when a field is not valid. */
 function countsOf(record: EntityRecord): TargetCounts | undefined {
   const { total, claimable } = record.attrs;
   const gaps = groupsOf(record.attrs["by_gap"], "gap");
   const sizes = groupsOf(record.attrs["by_size"], "size");
-  if (typeof total !== "number" || typeof claimable !== "number" || gaps === undefined || sizes === undefined) return undefined;
+  const kinds = kindRowsOf(record.attrs["by_kind"]);
+  if (typeof total !== "number" || typeof claimable !== "number" || gaps === undefined || sizes === undefined || kinds === undefined) return undefined;
   return {
     total,
     claimable,
     byGap: Object.fromEntries([...gaps.keys()].sort().map((gap) => [gap, gaps.get(gap)])),
     bySize: Object.fromEntries(SIZES.filter((size) => sizes.has(size)).map((size) => [size, sizes.get(size)])),
+    byKind: kinds,
   };
 }
 

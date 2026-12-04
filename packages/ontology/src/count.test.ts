@@ -35,7 +35,30 @@ describe("countTargets", () => {
       claimable: 3,
       byGap: { "build-function": { total: 1, claimable: 0 }, "find-copy": { total: 2, claimable: 2 }, "test-gate": { total: 2, claimable: 1 } },
       bySize: { XS: { total: 1, claimable: 1 }, S: { total: 3, claimable: 2 }, M: { total: 1, claimable: 0 } },
+      byKind: [],
     });
+  });
+
+  it("counts the targets of each target kind with its state, also a kind with no target", () => {
+    const ofKind = (name: string, kind: string, claimable: boolean): TargetRecord => {
+      const one = target(name, "kind", "S", claimable);
+      return { ...one, attrs: { ...one.attrs, target_kind: kind } };
+    };
+    const kinds = new Map([
+      ["target-kind.b.sizes", "trial"],
+      ["target-kind.a.entries", "live"],
+      ["target-kind.c.none", "refused"],
+    ] as const);
+    const counts = countTargets([...list, ofKind("x", "target-kind.a.entries", true), ofKind("y", "target-kind.b.sizes", false), ofKind("z", "target-kind.b.sizes", true)], kinds);
+    expect(counts.byKind).toEqual([
+      { kind: "target-kind.a.entries", state: "live", total: 1, claimable: 1 },
+      { kind: "target-kind.b.sizes", state: "trial", total: 2, claimable: 1 },
+      { kind: "target-kind.c.none", state: "refused", total: 0, claimable: 0 },
+    ]);
+    const record = countRecord(counts, { date: "2026-12-04" });
+    expect(record.attrs["by_kind"]).toHaveLength(3);
+    expect(sameCounts(JSON.parse(recordText(record)) as EntityRecord, counts)).toBe(true);
+    expect(countRecord(countTargets(list), { date: "2026-12-04" }).attrs).not.toHaveProperty("by_kind");
   });
 
   it("gives the same JSON for the same targets in another order", () => {
@@ -43,7 +66,7 @@ describe("countTargets", () => {
   });
 
   it("gives zero counts and no groups for no targets", () => {
-    expect(countTargets([])).toEqual({ total: 0, claimable: 0, byGap: {}, bySize: {} });
+    expect(countTargets([])).toEqual({ total: 0, claimable: 0, byGap: {}, bySize: {}, byKind: [] });
   });
 
   it("agrees with the targets of the repository: the groups add up to the totals", () => {
@@ -154,7 +177,7 @@ describe("runCli count", () => {
     const file = (date: string): string => join(copy, pathOfId(`count.${date}`));
 
     it("writes the count of the day when the latest count differs, and then no file while the counts stay the same", async () => {
-      const old = countRecord({ total: 0, claimable: 0, byGap: {}, bySize: {} }, { date: "2026-12-01" });
+      const old = countRecord({ total: 0, claimable: 0, byGap: {}, bySize: {}, byKind: [] }, { date: "2026-12-01" });
       mkdirSync(dirname(file("2026-12-01")), { recursive: true });
       writeFileSync(file("2026-12-01"), recordText(old));
 

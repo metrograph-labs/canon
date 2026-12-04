@@ -35,7 +35,7 @@ SELECT
   envelope->>'valid_to' AS envelope_valid_to,
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
-WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'subclass-of', 'subkind-of', 'target', 'target-kind');
+WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'subclass-of', 'subkind-of', 'target', 'target-kind', 'trial');
 
 CREATE OR REPLACE VIEW v_concept AS
 SELECT
@@ -331,7 +331,6 @@ SELECT
   kind,
   attrs->>'title' AS "title",
   attrs->>'subject' AS "subject",
-  attrs->>'state' AS "state",
   attrs->>'why' AS "why",
   attrs->>'proposer' AS "proposer",
   attrs->>'program' AS "program",
@@ -341,6 +340,23 @@ SELECT
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('target-kind');
+
+CREATE OR REPLACE VIEW v_trial AS
+SELECT
+  id,
+  kind,
+  attrs->>'target_kind' AS "target_kind",
+  attrs->>'program_hash' AS "program_hash",
+  attrs->>'started' AS "started",
+  attrs->>'state' AS "state",
+  attrs->>'reason' AS "reason",
+  attrs->'samples' AS "samples",
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
+FROM entities
+WHERE kind IN ('trial');
 
 CREATE OR REPLACE VIEW v_target AS
 SELECT
@@ -375,6 +391,7 @@ SELECT
   CAST(attrs->>'claimable' AS DOUBLE) AS "claimable",
   attrs->'by_gap' AS "by_gap",
   attrs->'by_size' AS "by_size",
+  attrs->'by_kind' AS "by_kind",
   envelope->>'scope' AS envelope_scope,
   envelope->>'valid_from' AS envelope_valid_from,
   envelope->>'valid_to' AS envelope_valid_to,

@@ -1,7 +1,9 @@
 # The import on a schedule (C26 and C44 of docs/ROADMAP.md). Each day the job import reads the map of homes, the public
 # repositories of GitHub, npm and the duplication atlas. Each request goes at the pace of its host (politeFetch,
 # polite-crawler/api). When the records, the targets or the count of the targets change, the job gives them to the job
-# open as a patch. The count record of the day (ontology/count/) has the commit of main that the run read.
+# open as a patch. The count record of the day (ontology/count/) has the commit of main that the run read. The trial
+# of each target kind (ontology/trial/) reads the merged pull requests that close its samples, and the commit seeds
+# its draws. Only this job writes the two folders: the target gate refuses a change of them from a person.
 #
 # The job open runs no code of the repository. It applies the patch only in the folder ontology, and it pushes the
 # branch import/run-<run id> with the token of the version App (scripts/release/version-app-setup.ts). GitHub starts
@@ -49,11 +51,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile --filter @mark1russell7/canon-ontology
       # The token gives the rate limit of a token to the API of GitHub. The import sends it to no other host.
-      - name: Read the live facts, and write the records, the targets and the count
+      - name: Read the live facts, and write the records, the trials, the targets and the count
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           node packages/ontology/src/main.ts import
+          node packages/ontology/src/main.ts trials --write --commit "$GITHUB_SHA"
           node packages/ontology/src/main.ts targets --write
           node packages/ontology/src/main.ts count --write --commit "$GITHUB_SHA"
           node packages/ontology/src/main.ts check
