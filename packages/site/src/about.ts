@@ -106,7 +106,13 @@ function select(id: string, move: boolean): void {
   showDetail(id);
   graph.select(id);
   history.replaceState(null, "", `#${encodeURIComponent(id)}`);
-  if (move && matchMedia("(max-width: 52rem)").matches) byId("graph").scrollIntoView({ block: "start", behavior: "smooth" });
+  if (move && matchMedia("(max-width: 52rem)").matches) showMap();
+}
+
+/** This function scrolls the map to the top of the window. The scroll is smooth only when the visitor lets the page move. */
+function showMap(): void {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  byId("graph").scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
 }
 byId<HTMLButtonElement>("fit").addEventListener("click", () => graph.fit());
 
@@ -124,8 +130,11 @@ find.addEventListener("change", () => {
 
 // A link to a record: the address ends with the id of the record, or with the full Lean name of a problem, as a proof
 // board gives it (roadmap C12). A second link in the same tab changes only the hash, so the page follows each change (C49).
-// The home page and the targets page send a link with a hash to this page (roadmap C102).
+// The home page and the targets page send a link with a hash to this page (roadmap C102), and so do the tools of canon
+// (C105). The map is below the first screen, so a link scrolls it into view at each width.
 followHash((linked) => {
   const record = canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
-  if (record !== undefined) select(record, false);
+  if (record === undefined) return;
+  select(record, false);
+  showMap();
 });

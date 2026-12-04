@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { AGENTS_PAGE, canonOf, detailOf, filterTargets, GAP_WORDS, graphInput, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, filterTargets, GAP_WORDS, gapWords, graphInput, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -107,6 +107,13 @@ describe("the list of the targets", () => {
 
   it("has words for each gap of the targets", () => {
     for (const target of canon.targets) expect(GAP_WORDS[target.attrs.gap]).toBeTruthy();
+  });
+
+  it("gives words for a gap with no words of its own, so a new gap of the ontology does not stop the site", () => {
+    expect(gapWords("find-copy")).toBe("Find copies");
+    expect(gapWords("a-new-gap")).toBe("Close the gap a-new-gap");
+    // A name of the prototype of an object is no gap.
+    expect(gapWords("constructor")).toBe("Close the gap constructor");
   });
 
   it("gives the instruction for an agent with the agent page and the id of the target", () => {
