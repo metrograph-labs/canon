@@ -1,5 +1,12 @@
 # @mark1russell7/canon-ontology
 
+## 0.5.2
+
+### Patch Changes
+
+- 1b5e399: The packages use the `@procedures` packages 0.70.1. The install has one copy of `@procedures/client`, because the verify gate also uses `@procedures/shell` 0.70.1.
+- a7e3318: The command `targets --pick` gives one random claimable target of size XS or S, with no claim and no open pull request. The functions `pickCandidates` and `pickTarget` are new exports.
+
 ## 0.5.1
 
 ### Patch Changes
