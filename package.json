@@ -21,7 +21,10 @@
     "check:conventions": "conventions check"
   },
   "sitePages": {
-    "bareErrors": "fail"
+    "bareErrors": "fail",
+    "screenBudget": {
+      "/": { "words": 1, "controls": 1, "links": 1, "labels": 15, "exact": true }
+    }
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
