@@ -1,6 +1,7 @@
 /*
- * The panel of the one page (roadmap C104): a list of open targets, or a view of a record, over the map. `scene-panel.ts` loads this file. The
- * live scene and the address `?targets` use the panel.
+ * The panel of the one page (roadmap C104): a list of open targets, or a view, over the map. `scene-panel.ts` loads this
+ * file. The rules of the list are in the class `rows`, so they do not change the views. The rules of the views of the
+ * strip are in `views.css`.
  */
 /* The panel floats on the right of a wide screen, and at the bottom of a phone. */
 .panel {
@@ -23,6 +24,47 @@
 
 .panel[hidden] {
   display: none;
+}
+
+/* A view of the strip other than the board list has more room: a chart, tiles and commands. */
+.panel.wide {
+  width: min(36rem, calc(100vw - 2rem));
+}
+
+/* The strip of views at the top of the panel. The open view has the color of the press. */
+.panel .views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.6rem 0.6rem 0;
+}
+
+.panel .views button {
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.panel .views button:hover {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.panel .views .theme {
+  margin-left: auto;
+  font-weight: 400;
+}
+
+.panel .views button[aria-current="true"] {
+  background: color-mix(in srgb, var(--press) 14%, transparent);
+  color: var(--press);
 }
 
 .panel header {
@@ -68,7 +110,7 @@
   color: var(--ink);
 }
 
-.panel input {
+.panel > input {
   margin: 0 1rem 0.6rem;
   padding: 0.6rem 0.8rem;
   border: 1px solid var(--line);
@@ -78,11 +120,11 @@
   font: inherit;
 }
 
-.panel input[hidden] {
+.panel > input[hidden] {
   display: none;
 }
 
-.panel ol {
+.panel .rows {
   margin: 0;
   padding: 0 0.6rem 0.6rem;
   overflow-y: auto;
@@ -100,7 +142,7 @@
   border-top: 1px solid var(--line);
 }
 
-.panel summary {
+.panel .rows summary {
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr);
   column-gap: 0.6rem;
@@ -110,11 +152,11 @@
   list-style: none;
 }
 
-.panel summary::-webkit-details-marker {
+.panel .rows summary::-webkit-details-marker {
   display: none;
 }
 
-.panel .size {
+.panel .rows .size {
   grid-row: span 2;
   align-self: start;
   margin-top: 0.1rem;
@@ -127,18 +169,18 @@
   text-align: center;
 }
 
-.panel .title {
+.panel .rows .title {
   font-size: 0.95rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.panel summary:hover .title,
-.panel details[open] .title {
+.panel .rows summary:hover .title,
+.panel .rows details[open] .title {
   color: var(--press);
 }
 
-.panel .home {
+.panel .rows .home {
   grid-column: 2;
   color: var(--quiet);
   font-size: 0.8rem;
@@ -146,14 +188,14 @@
 }
 
 /* The details of a target start under its title. */
-.panel details > :not(summary) {
+.panel .rows details > :not(summary) {
   margin: 0.45rem 0 0 2.85rem;
   font-size: 0.875rem;
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
 
-.panel details ul {
+.panel .rows details ul {
   padding-left: 1.1rem;
 }
 
@@ -182,12 +224,12 @@
   filter: brightness(1.08);
 }
 
-.panel .empty {
+.panel .rows .empty {
   padding: 0.6rem 0.5rem;
   color: var(--quiet);
 }
 
-.panel .note {
+.panel .rows .note {
   padding: 0.75rem 0.5rem 0.25rem;
   border-top: 1px solid var(--line);
   color: var(--quiet);
@@ -264,7 +306,7 @@
   border-top: 1px solid var(--line);
 }
 
-.panel .chip {
+.panel .relations .chip {
   margin-left: 0.25rem;
   color: var(--quiet);
   font-size: 0.75rem;
@@ -284,7 +326,8 @@
 }
 
 @media (max-width: 40rem) {
-  .panel {
+  .panel,
+  .panel.wide {
     top: auto;
     right: 0.5rem;
     bottom: 0.5rem;

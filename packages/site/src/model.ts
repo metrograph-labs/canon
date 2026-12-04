@@ -102,20 +102,6 @@ export function graphInput(canon: Canon): LayoutInput {
   return { root: { id: "canon", label: "The map of homes", layout: "grid", mode: "nested", children, data: { kind: "root" } } };
 }
 
-/**
- * This function gives the id of the repository box with the most areas, or undefined when the map has no repository.
- * The group of the areas with no home does not count, because it is not a home. The first view of the map shows it (C33).
- */
-export function largestHome(input: LayoutInput): string | undefined {
-  let best: { id: string; areas: number } | undefined;
-  for (const home of input.root.children ?? []) {
-    if ((home.data as { kind?: string } | undefined)?.kind !== "repository") continue;
-    const areas = home.children?.length ?? 0;
-    if (!best || areas > best.areas) best = { id: home.id, areas };
-  }
-  return best?.id;
-}
-
 /** One relation of a record in its details. */
 export interface Relation {
   /** The words of the relation, from the record of the details: for example "covers" or "is covered by". */
@@ -173,13 +159,6 @@ export function detailOf(canon: Canon, id: string): Detail | undefined {
     ...(canon.incoming.get(id) ?? []).map((edge) => relation(reverseWords(canon, edge.type, edge.from), edge.from)),
   ];
   return { id, kind: record.kind, title: titleOf(canon, id), facts, relations };
-}
-
-/** This function gives the ids of the boxes that relate to a record. They are the record and each record at the other end of a relation. */
-export function relatedBoxes(canon: Canon, id: string, boxes: ReadonlySet<string>): string[] {
-  const detail = detailOf(canon, id);
-  if (!detail) return [];
-  return [...new Set([id, ...detail.relations.map((relation) => relation.id)])].filter((other) => boxes.has(other));
 }
 
 /** This function tells if `text` holds each word of `query`, with no attention to case. A query with no words lets each text pass. */
@@ -288,6 +267,9 @@ export function factsText(facts: Pick<TargetFacts, "id" | "title" | "home">): st
 
 /** The page that tells an agent how to choose, claim and close a target. */
 export const AGENTS_PAGE = `https://github.com/${ONTOLOGY_REPOSITORY}/blob/main/AGENTS.md`;
+
+/** The instruction for an agent that closes one claimable target. The word canon of the home page copies it. */
+export const AGENT_PROMPT = `Read ${AGENTS_PAGE} and close one claimable target.`;
 
 /**
  * This function gives the instruction for an agent that closes one target. The targets page (roadmap C103) and the

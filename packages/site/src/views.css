@@ -1,0 +1,563 @@
+/*
+ * The views of the strip of the panel (roadmap C104): the numbers, the points, the runs and the instructions for an
+ * agent. `views-panel.ts` loads this file. The rules come from the page About. Each rule is in the class `view`, so it
+ * does not change the list of the panel.
+ */
+:root {
+  --run-ok: #146c32;
+  --run-bad: #e2604f;
+  --run-open: #2a6fd6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --run-ok: #17803a;
+    --run-bad: #e97968;
+    --run-open: #5f93e6;
+  }
+}
+
+:root[data-theme="dark"] {
+  --run-ok: #17803a;
+  --run-bad: #e97968;
+  --run-open: #5f93e6;
+}
+
+/* A box in a view has the ground `--well`, a little darker than the panel in the light theme and lighter in the dark theme. */
+.panel .view {
+  --well: color-mix(in srgb, var(--ink) 5%, var(--panel));
+  --edge: color-mix(in srgb, var(--ink) 28%, var(--panel));
+  container-type: inline-size;
+}
+
+.view p {
+  margin: 0.6rem 0 0;
+}
+
+.view .note {
+  color: var(--quiet);
+}
+
+.view button:not(.copy) {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.view button:not(.copy):hover {
+  border-color: var(--press);
+}
+
+.view input[type="search"],
+.view select {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+/* The numbers: the size of the map, and a tile for each live number. */
+.view .counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view .counts li {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--well);
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.view .counts strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.view .map-age {
+  font-size: 0.85rem;
+}
+
+.view .read-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin: 0.4rem 0 0;
+}
+
+.view .read-tools p {
+  margin: 0;
+}
+
+.view .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view .tiles > li {
+  min-width: 0;
+}
+
+.view .tile a {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.view .tile a:hover,
+.view .tile a:focus-visible {
+  border-color: var(--press);
+}
+
+.view .tile strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.view .tile-label {
+  font-weight: 600;
+}
+
+.view .tile-detail {
+  color: var(--quiet);
+  font-size: 0.8rem;
+}
+
+.view .tiles[aria-busy="true"] strong {
+  opacity: 0.6;
+}
+
+/* The points (roadmap C69): one row for each person, with the rank, the login and the count. */
+.view .points-list {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view .points-list:empty {
+  display: none;
+}
+
+.view .points-list a {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.view .points-list li:first-child a {
+  border-top: 1px solid var(--line);
+}
+
+.view .points-list a:hover,
+.view .points-list a:focus-visible {
+  background: var(--well);
+}
+
+.view .points-rank,
+.view .points-unit {
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.view .points-login {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view .points-list strong {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.view .points-list[aria-busy="true"] strong {
+  opacity: 0.6;
+}
+
+.view .points-words p {
+  margin: 0.5rem 0 0;
+}
+
+/* The instructions for an agent: a command with its press Copy, and the steps. */
+.view .command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.view .command code {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.view .steps {
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.view .steps li {
+  margin: 0.35rem 0;
+}
+
+/* The contribution runs (roadmap C19): the chart, the filters and a row for each run. */
+.view .filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 0.75rem;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.view .filters label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+}
+
+.view .filters label > span {
+  color: var(--quiet);
+}
+
+.view .filters .grow {
+  flex: 1 1 10rem;
+}
+
+.view .run-figure {
+  margin: 0.75rem 0 0;
+}
+
+.view .run-figure figcaption {
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.view .run-chart-wrap {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* The chart is drawn at the width of its box, so a unit of its view box is one CSS pixel at each width. */
+.view .run-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.view .run-chart .tick line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.view .run-chart .tick text {
+  fill: var(--quiet);
+  font-size: 12px;
+}
+
+.view .run-chart .hit {
+  fill: transparent;
+}
+
+.view .run-chart .mark,
+.view .legend .mark {
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.view .dot-merged .mark {
+  fill: var(--run-ok);
+}
+
+.view .dot-closed .mark {
+  fill: var(--run-bad);
+}
+
+.view .dot-open .mark {
+  fill: var(--panel);
+  stroke: var(--run-open);
+  stroke-width: 2.5;
+}
+
+.view .run-chart .dot:hover .mark,
+.view .run-chart .dot:focus-visible .mark {
+  stroke: var(--ink);
+}
+
+.view .run-chart .dot:focus-visible {
+  outline: none;
+}
+
+.view .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.view .legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.view .legend .key {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.view .run-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view .run details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--well);
+}
+
+.view .run details[open] {
+  border-color: var(--press);
+}
+
+/* A row of a run: its number, its title with its ids, its result and its time. A narrow panel puts the title on a row of its own. */
+.view .run summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.55rem 0.8rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.view .run summary::-webkit-details-marker {
+  display: none;
+}
+
+.view .run-number {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.view .run-title {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.view .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.view .chip {
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--quiet);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.view .result {
+  justify-self: start;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+
+.view .result-merged {
+  background: color-mix(in srgb, var(--run-ok) 16%, transparent);
+}
+
+.view .result-closed {
+  background: color-mix(in srgb, var(--run-bad) 20%, transparent);
+}
+
+.view .result-open {
+  background: color-mix(in srgb, var(--run-open) 18%, transparent);
+}
+
+.view .run-time {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.view .run-time .note {
+  font-size: 0.8rem;
+}
+
+.view .run-meta {
+  margin: 0;
+  padding: 0 0.8rem;
+  font-size: 0.85rem;
+}
+
+.view .run-meta code {
+  font-size: 0.8rem;
+}
+
+/* The waterfall of a run: the name and the time of each span on one row, and its bar on the row under them. */
+.view .waterfall {
+  padding: 0.5rem 0.8rem 0.8rem;
+}
+
+.view .waterfall .axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 0.25rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+}
+
+.view .spans {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.view .span {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  min-height: 1.5rem;
+  padding: 0.2rem 0;
+  font-size: 0.85rem;
+}
+
+.view .span-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.view .span-track {
+  position: relative;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 0.75rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.view .bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--left);
+  width: var(--width);
+  min-width: 3px;
+  border-radius: 2px;
+}
+
+.view .bar-ok {
+  background: var(--run-ok);
+}
+
+.view .bar-error {
+  background: var(--run-bad);
+}
+
+.view .bar-unset {
+  background: var(--run-open);
+}
+
+.view .span-words {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.view .span-run,
+.view .span-pull,
+.view .span-claim {
+  font-weight: 600;
+}
+
+/* A wide view puts the number, the title, the result and the time of a run on one row. */
+@container (min-width: 30rem) {
+  .view .run summary {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto 6.5rem;
+  }
+
+  .view .run-title,
+  .view .run-time {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .view .run-time {
+    grid-template-columns: none;
+    justify-items: end;
+    gap: 0;
+  }
+}

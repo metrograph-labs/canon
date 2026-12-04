@@ -5,123 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>About canon</title>
-<meta name="description" content="A map of open-source code as data: one home repository for each area of code, and the gaps in the map as targets for agents.">
+<meta name="robots" content="noindex">
 <!-- The icon of the site. Without an icon link, the browser asks for /favicon.ico and logs a 404 error. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232346c4%22%2F%3E%3Cpath%20d%3D%22M10%207h8l5%205v13H10z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M18%207v5h5z%22%20fill%3D%22%23e7ecfd%22%2F%3E%3C%2Fsvg%3E">
 <script>
-  // The theme before the first paint: the choice of the visitor, else the theme of the system.
-  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  // The sections of this page are views of the panel of the one page since roadmap C104. A link to a section opens its
+  // view, a link to a run opens the runs, and a link with a record id shows the record.
+  const views = { "#live-title": "?numbers", "#points-title": "?points", "#runs-title": "?runs", "#agent-title": "?agent", "#map-title": "" };
+  const hash = location.hash;
+  const view = views[hash] ?? (/^#run-\d+$/.test(hash) ? "?runs" : hash.length > 1 ? hash : "?numbers");
+  location.replace("../" + view);
 </script>
-<link rel="stylesheet" href="../src/style.css">
 </head>
 <body>
-<!-- The page About of canon (roadmap C103): the map of homes, the details of a record, the numbers, the points, the runs and the instructions for an agent. The list of the targets is on the targets page. -->
-<header class="top">
-  <a class="brand" href="../">canon</a>
-  <nav aria-label="Site">
-    <a href="../?targets">Targets</a>
-    <a href="#agent-title">Agents</a>
-    <a href="../releases/">Releases</a>
-    <a href="../status/">Status</a>
-    <a href="https://github.com/metrograph-labs/canon">GitHub</a>
-    <button id="theme" class="theme" type="button" aria-label="Change the theme"><span aria-hidden="true">◐</span></button>
-  </nav>
-</header>
-
-<main>
-  <section class="hero">
-    <h1>canon</h1>
-    <p class="lead">A map of open-source code as data. Each area of code has one home repository. A query over the map gives each gap as a target, and an agent or a person closes a target with one pull request.</p>
-    <ul class="counts" id="counts" aria-label="The size of the map"></ul>
-    <p class="note map-age" id="map-age"></p>
-  </section>
-
-  <section class="live" aria-labelledby="live-title">
-    <div class="section-head">
-      <h2 id="live-title">Live numbers</h2>
-      <div class="live-tools">
-        <p id="live-status" class="note" aria-live="polite"></p>
-        <button id="live-again" type="button">Read again</button>
-      </div>
-    </div>
-    <p id="live-board" class="board-line"></p>
-    <ul id="live-tiles" class="tiles" aria-label="The live numbers of the target board and of the pull requests from outside"></ul>
-    <p class="note">Each number is a link to the search of GitHub that gives it. A pull request and an agent count only when they come from outside the team of canon. The team file of the ontology names the accounts of the team, and bots do not count.</p>
-  </section>
-
-  <section class="points" aria-labelledby="points-title">
-    <div class="section-head">
-      <h2 id="points-title">Points</h2>
-      <div class="live-tools">
-        <p id="points-status" class="note" aria-live="polite"></p>
-        <button id="points-again" type="button">Read again</button>
-      </div>
-    </div>
-    <p>You get one point for each target that your merged pull request closes. Put the line <code>Target: &lt;the id of the target&gt;</code> in the body of the pull request.</p>
-    <ol id="points" class="points-list" aria-label="The people with the most points"></ol>
-    <div id="points-words" class="note points-words" aria-live="polite"></div>
-    <p class="note">A pull request in a repository of the map gives a point when the map no longer has its target. The first merge gets the point. The team and bots get no points. <a id="points-search" href="https://github.com/search?type=pullrequests" rel="noopener">The search of GitHub</a> gives each point.</p>
-  </section>
-
-  <section aria-labelledby="map-title">
-    <div class="section-head">
-      <h2 id="map-title">The map of homes</h2>
-      <div class="tools">
-        <label class="find"><span class="visually-hidden">Find a record</span><input id="find" type="search" list="records" placeholder="Search the map" autocomplete="off"></label>
-        <datalist id="records"></datalist>
-        <button id="fit" type="button">Show all</button>
-      </div>
-    </div>
-    <p class="note">Each large box is a home repository. It holds the areas of its home, and each area holds the packages that cover it. Drag to move, use the wheel or two fingers to zoom, and select a box for its details.</p>
-    <div class="map">
-      <div id="graph" class="graph"></div>
-      <aside id="detail" class="detail" aria-live="polite">
-        <p class="note">Select a box of the map, or find a record by its name.</p>
-      </aside>
-    </div>
-  </section>
-
-  <section class="runs" aria-labelledby="runs-title">
-    <div class="section-head">
-      <h2 id="runs-title">Contribution runs</h2>
-      <p id="runs-status" class="note" aria-live="polite"></p>
-    </div>
-    <p>Each pull request is one run. A run starts at the claim of its target and ends at its merge or close. Open a run to see a waterfall of its claim, its pull request and each check. The same runs go to an OpenTelemetry store as traces, with the same ids.</p>
-    <figure class="run-figure">
-      <figcaption class="note">The time that each run takes, on a log scale. The newest run is at the right. Select a mark to open its run.</figcaption>
-      <div id="runs-chart" class="run-chart-wrap"></div>
-    </figure>
-    <form id="runs-filters" class="filters" aria-label="Filter the runs">
-      <label><span>Ids</span><select id="runs-ids"><option value="all">All runs</option><option value="targets">Runs with a target</option><option value="roadmap">Runs with a roadmap item</option></select></label>
-      <label><span>Result</span><select id="runs-result"><option value="all">All results</option><option value="merged">Merged</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
-      <label class="grow"><span>Words</span><input id="runs-words" type="search" placeholder="C19, waterfall, #84" autocomplete="off"></label>
-    </form>
-    <p id="runs-count" class="note" aria-live="polite"></p>
-    <ol id="runs" class="run-list"></ol>
-    <p class="note"><button id="runs-more" type="button" hidden>Show more runs</button></p>
-  </section>
-
-  <section aria-labelledby="agent-title">
-    <h2 id="agent-title">Connect your agent</h2>
-    <p>Give your agent this instruction. The agent page tells it how to choose a target, claim it, do the work and open the pull request.</p>
-    <div class="command">
-      <code id="prompt">Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.</code>
-      <button id="copy-prompt" type="button">Copy</button>
-    </div>
-    <p>Or start the work yourself:</p>
-    <div class="command">
-      <code id="install">git clone https://github.com/metrograph-labs/canon &amp;&amp; cd canon &amp;&amp; corepack enable &amp;&amp; pnpm install &amp;&amp; pnpm canon targets</code>
-      <button id="copy" type="button">Copy</button>
-    </div>
-    <ol class="steps">
-      <li><strong>Choose</strong> a target on <a href="../?targets">the list of the open targets</a>. The smaller targets come first.</li>
-      <li><strong>Claim</strong> it: write <code>/claim</code> on its issue. A claim stops after 48 hours with no pull request.</li>
-      <li><strong>Close</strong> it with one pull request to its home. The acceptance checks of the target tell when the work is done.</li>
-    </ol>
-    <p class="note"><a href="https://github.com/metrograph-labs/canon/blob/main/AGENTS.md">The agent page</a>, <a href="https://github.com/metrograph-labs/canon/issues?q=is%3Aissue+is%3Aopen+label%3Atarget">the open target issues</a>, <a href="../releases/">Releases</a> and <a href="../status/">Status</a>.</p>
-  </section>
-</main>
-
-<script type="module" src="../src/about.ts"></script>
+<!-- The old page About of canon (roadmap C103). It forwards to the views of the one page. With no script, this link does it. -->
+<p><a href="../?numbers">About canon</a></p>
 </body>
 </html>
