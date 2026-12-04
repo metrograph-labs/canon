@@ -155,7 +155,7 @@ describe("limitsOf", () => {
 });
 
 describe("withLimits", () => {
-  it("changes only the two limits, and keeps the order of the fields", () => {
+  it("changes only the memory limit, keeps the time limit, and keeps the order of the fields", () => {
     const record: EntityRecord = {
       id: "command.install",
       kind: "command",
@@ -163,8 +163,10 @@ describe("withLimits", () => {
       edges: [{ type: "depends-on", to: "command.corepack-enable" }],
     };
     const changed = withLimits(record, { id: "command.install", runs: 5, memory: { now: 2048, proposed: 340, worst: 320, spread: 20, count: 5 }, time: { now: 600, proposed: 140, worst: 120, spread: 20, count: 5 }, notes: [] });
-    expect(recordText(changed)).toBe(recordText(record).replace('"memoryMiB": 2048', '"memoryMiB": 340').replace('"limitSeconds": 600', '"limitSeconds": 140'));
+    expect(recordText(changed)).toBe(recordText(record).replace('"memoryMiB": 2048', '"memoryMiB": 340'));
     expect(withLimits(record, { id: "command.install", runs: 2, notes: [] })).toEqual(record);
+    // A runner of CI is not the smallest computer, so a time measure alone changes no record (roadmap C63)
+    expect(withLimits(record, { id: "command.install", runs: 5, time: { now: 600, proposed: 140, worst: 120, spread: 20, count: 5 }, notes: [] })).toEqual(record);
   });
 });
 
@@ -173,8 +175,9 @@ describe("reportOfLimits", () => {
     const measures = await measuresOf([...passes("command.a", five), ...passes("command.b|c", five.slice(0, 2))]);
     const report = reportOfLimits(limitsOf([command("command.a"), command("command.b|c")], measures), measures);
     const lines = report.split("\n");
-    expect(lines[0]).toBe("5 runs of the commands gate give new limits for 1 of 2 commands. Each limit is the worst value plus the spread.");
-    expect(lines[4]).toBe("| command\\.a | 5 | 320\\.0 MiB \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s → 140 s |  |");
-    expect(lines[5]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
+    expect(lines[0]).toBe("5 runs of the commands gate give new memory limits for 1 of 2 commands. Each memory limit is the worst peak plus the spread.");
+    expect(lines[1]).toContain("The time limits stay.");
+    expect(lines[5]).toBe("| command\\.a | 5 | 320\\.0 MiB \\(spread 20\\.0\\) | 2048 MiB → 340 MiB | 120\\.0 s \\(spread 20\\.0\\) | 600 s |  |");
+    expect(lines[6]?.startsWith("| command\\.b\\|c | 2 |")).toBe(true);
   });
 });

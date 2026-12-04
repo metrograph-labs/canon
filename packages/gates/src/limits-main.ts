@@ -1,6 +1,6 @@
 // The entry of the measured limits (roadmap C53). It reads the records of the runs of the commands gate, one line at a
-// time, and gives the limit of each command record from 5 or more runs. With --write, it writes each new limit into its
-// record file.
+// time, and gives the memory limit of each command record from 5 or more runs. With --write, it writes each new memory
+// limit into its record file. The time limits stay (roadmap C63).
 // Usage: node packages/gates/src/limits-main.ts <folder of the .jsonl files> [--root <folder of the clone>] [--write]
 import { appendFileSync, createReadStream, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -76,7 +76,7 @@ try {
     const byId = new Map(limits.map((limit) => [limit.id, limit]));
     const changed = loaded.flatMap(({ record }) => {
       const limit = byId.get(record.id);
-      return limit === undefined || (limit.memory === undefined && limit.time === undefined) ? [] : [withLimits(record, limit)];
+      return limit?.memory === undefined ? [] : [withLimits(record, limit)];
     });
     const ids = new Set(changed.map((record) => record.id));
     const plan = planWrite(root, changed, loaded, (record) => ids.has(record.id));

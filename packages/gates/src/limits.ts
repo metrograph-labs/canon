@@ -1,6 +1,7 @@
 // The measured limits of the command records (roadmap C53). Each run of the commands gate writes one line of JSON for
-// each command: its state, its time and the memory peak of its container. The limits come from 5 or more runs, with the
-// rule of the gate limits of rigor-bench: the worst value plus the spread of the values.
+// each command: its state, its time and the memory peak of its container. The memory limits come from 5 or more runs,
+// with the rule of the gate limits of rigor-bench: the worst value plus the spread of the values. The times of the runs
+// are only a measure. A runner of CI is faster than the smallest computer, so the time limits stay (roadmap C63).
 import type { EntityRecord } from "@mark1russell7/canon-ontology";
 import { escapeMarkdown } from "@mark1russell7/text";
 import { isRecord, numberOf, textOf } from "@mark1russell7/optional/read";
@@ -182,7 +183,10 @@ export interface CommandLimit {
   readonly runs: number;
   /** The memory limit in MiB. A command with too few passed runs has no memory limit. */
   readonly memory?: MeasuredLimit;
-  /** The time limit in seconds. A command with too few passed runs has no time limit. */
+  /**
+   * The time measure of the runs, in seconds, with the worst time plus the spread in its field `proposed`. The record
+   * keeps its time limit (roadmap C63). A command with too few passed runs has no time measure.
+   */
   readonly time?: MeasuredLimit;
   /** The reasons that a limit stays as it is, each in one sentence. */
   readonly notes: readonly string[];
@@ -206,8 +210,8 @@ function missText(misses: CommandMeasures["misses"]): string {
 }
 
 /**
- * This function gives the time limit of a command from the times of its passed runs. The limit is the worst time plus
- * the spread, rounded up to a whole second, in the range of the record. The limit can go up or down.
+ * This function gives the time measure of a command from the times of its passed runs. Its field `proposed` is the worst
+ * time plus the spread, rounded up to a whole second, in the range of the record. No record gets this value (roadmap C63).
  */
 function timeLimitOf(record: CommandRecord, seconds: readonly number[], minimum: number, notes: string[]): MeasuredLimit {
   const { limit, worst, spread } = runLimit(seconds, { minimum });
@@ -262,16 +266,14 @@ export function limitsOf(records: readonly CommandRecord[], measures: RunMeasure
   return [...limits, ...strays];
 }
 
-/** This function gives a record with the limits of `limit` in its fields `memoryMiB` and `limitSeconds`. The other fields stay. */
+/**
+ * This function gives a record with the memory limit of `limit` in its field `memoryMiB`. The other fields stay. The
+ * time limit stays too: a runner of CI is faster than the smallest computer, so its times do not give that limit
+ * (roadmap C63).
+ */
 export function withLimits(record: EntityRecord, limit: CommandLimit): EntityRecord {
-  return {
-    ...record,
-    attrs: {
-      ...record.attrs,
-      ...(limit.memory === undefined ? {} : { memoryMiB: limit.memory.proposed }),
-      ...(limit.time === undefined ? {} : { limitSeconds: limit.time.proposed }),
-    },
-  };
+  if (limit.memory === undefined) return record;
+  return { ...record, attrs: { ...record.attrs, memoryMiB: limit.memory.proposed } };
 }
 
 /** This function gives the cell of one limit: the limit of the record and, after a change, the new limit. */
@@ -291,14 +293,15 @@ function worstCell(limit: MeasuredLimit | undefined, unit: string): string {
  */
 export function reportOfLimits(limits: readonly CommandLimit[], measures: RunMeasures): string {
   const runs = new Set([...measures.values()].flatMap((measure) => measure.runs)).size;
-  const changes = limits.filter((limit) => (limit.memory !== undefined && limit.memory.proposed !== limit.memory.now) || (limit.time !== undefined && limit.time.proposed !== limit.time.now)).length;
+  const changes = limits.filter((limit) => limit.memory !== undefined && limit.memory.proposed !== limit.memory.now).length;
   const rows = limits.map((limit) =>
-    [limit.id, String(limit.runs), worstCell(limit.memory, "MiB"), limitCell(limit.memory, "MiB"), worstCell(limit.time, "s"), limitCell(limit.time, "s"), limit.notes.join(" ")]
+    [limit.id, String(limit.runs), worstCell(limit.memory, "MiB"), limitCell(limit.memory, "MiB"), worstCell(limit.time, "s"), limit.time === undefined ? "" : `${limit.time.now} s`, limit.notes.join(" ")]
       .map(escapeMarkdown)
       .join(" | "),
   );
   return [
-    `${runs} runs of the commands gate give new limits for ${changes} of ${limits.length} commands. Each limit is the worst value plus the spread.`,
+    `${runs} runs of the commands gate give new memory limits for ${changes} of ${limits.length} commands. Each memory limit is the worst peak plus the spread.`,
+    "The time limits stay. A runner of CI is faster than the smallest computer, so its times do not give that limit (roadmap C63).",
     "",
     "| Command | Runs | Worst peak | Memory | Worst time | Time limit | Notes |",
     "| --- | --- | --- | --- | --- | --- | --- |",

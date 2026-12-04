@@ -9,7 +9,7 @@
       "--global",
       "corepack"
     ],
-    "memoryMiB": 1024,
+    "memoryMiB": 64,
     "cpus": 1,
     "limitSeconds": 300,
     "network": true

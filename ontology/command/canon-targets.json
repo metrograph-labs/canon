@@ -8,7 +8,7 @@
       "canon",
       "targets"
     ],
-    "memoryMiB": 512,
+    "memoryMiB": 138,
     "cpus": 2,
     "limitSeconds": 120,
     "network": false

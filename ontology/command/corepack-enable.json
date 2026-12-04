@@ -7,7 +7,7 @@
       "corepack",
       "enable"
     ],
-    "memoryMiB": 256,
+    "memoryMiB": 64,
     "cpus": 1,
     "limitSeconds": 60,
     "network": false
