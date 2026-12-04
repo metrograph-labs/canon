@@ -1,6 +1,6 @@
 /**
  * The still of the 3D map (roadmap C69): an orthographic picture of the scene as SVG, with no browser. The kernel page
- * shows it as the link to the 3D map (roadmap C102). The map page shows it when the browser has no WebGL 2.
+ * shows it under the word (roadmap C102). It stays when the browser has no WebGL 2 (roadmap C104).
  * - Each box of the layout is a slab one level above its parent. Each spot carries a stack of one cube for each open target.
  * - Each stack starts at one height, on a plinth in the color of its box.
  * - The build draws four stills: `STILL_WIDE` for a wide screen and `STILL_TALL` for a phone, each in the light theme and the dark theme.

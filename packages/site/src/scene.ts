@@ -1,5 +1,5 @@
 /**
- * The scene of the 3D map (roadmap C69), from the records of the ontology. The build makes it one time, so the map page
+ * The scene of the 3D map (roadmap C69), from the records of the ontology. The build makes it one time, so the home page
  * gets the boxes and the stacks as data and does not load the layout code.
  * - The boxes are the boxes of the flat map: the same ireko layout of the same input.
  * - Each box goes on whole pixels by its edges, so two boxes that touch still touch.

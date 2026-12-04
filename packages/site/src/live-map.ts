@@ -1,6 +1,6 @@
 /**
- * The live 3D map in a page (roadmap C69, C104): the stage of the map, its views and its colors. The map page and the
- * live scene of the home page use this one module.
+ * The live 3D map in a page (roadmap C69, C104): the stage of the map, its views and its colors. The live scene of the
+ * home page uses this module.
  * - The 3D view has the camera of the still: `STILL_WIDE` on a wide screen and `STILL_TALL` on a phone. So the live map
  *   comes in over the still with no jump.
  * - The colors come from the CSS variables of the page, so the map follows the light and dark themes.

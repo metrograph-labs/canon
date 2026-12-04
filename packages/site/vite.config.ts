@@ -44,10 +44,10 @@ function runsFile(): Plugin {
 const MAP_MODULE = "virtual:canon-map";
 
 /**
- * This plugin gives the scene of the 3D map to the map page, and writes its four stills into the build (roadmap C69). It
- * reads the ontology of the repository and lays out the flat map one time. Thus the map page loads no layout code.
+ * This plugin gives the scene of the 3D map to the home page, and writes its four stills into the build (roadmap C69). It
+ * reads the ontology of the repository and lays out the flat map one time. Thus the page loads no layout code.
  *
- * The kernel page shows the still as its link to the 3D map (roadmap C102). The plugin puts the CSS of the still into
+ * The kernel page shows the still under the word (roadmap C102). The plugin puts the CSS of the still into
  * the kernel page: the picture and the aspect ratio for each width and each theme. The dev server serves the stills.
  */
 function mapScene(): Plugin {
@@ -103,8 +103,8 @@ export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
   build: {
     target: "es2022",
-    // Four pages: the kernel at the root, the 3D map that its still opens, the list of the open targets (roadmap C103),
-    // and the page About with the map of homes, the numbers, the points and the runs.
+    // Four pages: the one page at the root, and the page About with the map of homes, the numbers, the points and the
+    // runs. The old pages of the 3D map and of the open targets forward to the one page (roadmap C104).
     rolldownOptions: {
       input: {
         index: fileURLToPath(new URL("index.html", import.meta.url)),
