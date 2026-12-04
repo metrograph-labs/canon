@@ -1,30 +1,41 @@
 /**
- * The live scene of the home page (roadmap C104). The kernel imports this module when the page is idle, so the first
- * screen loads no 3D code. The live map comes in over the still, at the camera of the still, so nothing jumps.
- * - A press on a stack opens a panel with its open targets. A press on a box lists the targets in that box, and a press
- *   on the board lists each target of the map. Each row has the press Copy, which copies the prompt for that target.
- * - The keys `N` and `P` select the next and the previous stack. `Esc` closes the panel. The keys `F` and `T` show the
- *   flat view and the 3D view. The keys work also when nothing has the focus, as on the arrival at the page (roadmap C93).
- * - The map turns slowly from side to side, and it stops at the first input. With reduced motion, it does not turn.
- * - With no WebGL 2, the still stays, and a press on it opens the list of all open targets.
+ * The live scene of the home page (roadmap C104, C113). The kernel imports this module when the page is idle, so the
+ * first screen loads no 3D code. The live globe comes in over the still, and the word becomes a tube that rolls.
+ * - The map of homes wraps around a globe. The open targets of each stack circle above it as satellites. Each home has
+ *   a cup for each closed target, and each recent run is a comet (`live-globe.ts`).
+ * - A press on a satellite opens a panel with the open targets of its stack. A press on an area lists the targets in
+ *   that area. Each row has the press Copy, which copies the prompt for that target.
+ * - The keys `N` and `P` select the next and the previous stack, and the globe turns to it. `Esc` closes the panel.
+ *   The keys `F` and `T` show the flat map and the globe. The keys work also when nothing has the focus (roadmap C93).
+ * - A drag or the wheel on the word rolls the tube to the next view of the panel (`title-bar.ts`).
+ * - The globe turns slowly one time, and it stops at the first input. With reduced motion, it does not turn.
+ * - With no WebGL 2, the still and the plain word stay, and a press on the still opens the list of all open targets.
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
-import { startMap, themeOf, tiltView, type MapPick } from "./live-map.ts";
+import { sky as builtSky } from "virtual:canon-sky";
+import type { Sky } from "./globe-data.ts";
+import { GLOBE_HOME, sceneThemeOf, type SceneView, startGlobe } from "./live-globe.ts";
+import type { MapPick } from "./live-map.ts";
 import { closePanel, onPanelClose, onPanelShow, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
 import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
+import { startTube } from "./title-bar.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
 /** The scene of the build. The plugin of `vite.config.ts` makes it with `buildScene`, so it has the type `Scene`. */
 const scene = built as Scene;
 
-/** The vertical angle of the picture in degrees. A small angle looks like the still, which has no perspective. */
-const FIELD_OF_VIEW = 14;
+/** The sky of the build. The plugin of `vite.config.ts` makes it with `readSky`, so it has the type `Sky`. */
+const sky = builtSky as Sky;
 
-/** The turn of the map from side to side: its size in degrees, the time of one turn in seconds and the count of turns. */
-const SWAY = { degrees: 9, seconds: 14, turns: 2 } as const;
+/** The name of the live globe for a screen reader. The test of the page counts its words. */
+export const GLOBE_LABEL =
+  "The map of homes as a globe. Each satellite is one open target, and each cup is one closed target. A press on a satellite lists its stack. N and P select a stack. F and T show the flat map and the globe.";
+
+/** The turn of the globe at the start: the time of one turn in seconds, and the count of turns. */
+const SPIN = { seconds: 90, turns: 1 } as const;
 
 /** The time in ms after the start of the page when the still has settled and its stacks have risen (`kernel.css`, `still.ts`). */
 const STILL_DONE_MS = 1_400;
@@ -32,11 +43,8 @@ const STILL_DONE_MS = 1_400;
 /** The time of the fade from the still to the live map, in ms. `home-scene.css` has the same time. */
 const FADE_MS = 600;
 
-/** The query of the tall still. `stillCss` uses the same query. */
-const TALL = "(max-width: 40rem)";
-
-/** The view of each key of the stage. The stage also shows its first view, `tilt`, for the keys `Home` and `0`. */
-const VIEW_KEYS: Readonly<Record<string, string>> = { t: "tilt", f: "flat" };
+/** The view of each key of the map. The keys `Home` and `0` also show the globe. */
+const VIEW_KEYS: Readonly<Record<string, SceneView>> = { t: "globe", f: "flat", home: "globe", "0": "globe" };
 
 /** The keys of the map that work when nothing has the focus. */
 const MAP_KEYS = new Set(["n", "p", "t", "f"]);
@@ -58,13 +66,12 @@ export function startScene(): boolean {
   const still = frame?.querySelector<HTMLElement>(".still");
   if (!frame || !still) return false;
 
-  // The attribute `data-view` tells the view of the map: `tilt` or `flat`.
-  const live = h("div", { class: "live", "data-view": "tilt" });
+  // The attribute `data-view` tells the view of the map: `globe` or `flat`.
+  const live = h("div", { class: "live", "data-view": "globe" });
   const tip = h("div", { class: "tip", hidden: true });
   live.append(tip);
   frame.append(live);
 
-  const tall = matchMedia(TALL);
   const order = stackOrder(scene, labelOf);
   const nodes = new Map(scene.boxes.map((n) => [n.id, n]));
   const counts = new Map<string, number>();
@@ -77,11 +84,8 @@ export function startScene(): boolean {
   };
   let selected = -1;
 
-  const stage = startMap(live, scene, {
-    tall: tall.matches,
-    fieldOfView: FIELD_OF_VIEW,
-    label: "The map of homes in 3D. Each cube is one open target. A press on a stack lists its targets. N and P select a stack. F and T show the flat view and the 3D view.",
-    keys: VIEW_KEYS,
+  const globe = startGlobe(live, scene, sky, {
+    label: GLOBE_LABEL,
     onHover(pick) {
       tip.hidden = pick === undefined;
       if (pick !== undefined) tip.textContent = `${pick.box.label}: ${pick.stack ? pick.items.length : countOf(pick.box)}`;
@@ -91,16 +95,19 @@ export function startScene(): boolean {
       else open(pick);
     },
   });
-  if (stage === undefined) {
+  if (globe === undefined) {
     live.remove();
     document.body.dataset["mode"] = "still";
     performance.mark("canon-3d-still");
     return false;
   }
 
+  const { stage } = globe;
+  const tube = startTube();
+
   // The panel of `scene-panel.ts` closes with its press × and the key Esc. Then the map clears its selection.
   onPanelClose(() => {
-    stage.select(undefined);
+    globe.select(undefined);
     selected = -1;
   });
 
@@ -113,10 +120,12 @@ export function startScene(): boolean {
     selected = order.indexOf(node.id);
     // The board lists each open target of the map, also the loose targets with no box.
     if (board) {
-      stage?.select(undefined);
+      globe?.select(undefined);
       showBoard();
       return;
     }
+    // The globe keeps the selection, so the flat map selects the same box.
+    globe?.select(node.id);
     const targets = pick.stack ? pick.items : itemsUnder(scene, node, labelOf);
     // A home, an area and a package are records, so their panel links to the view of the record.
     const record = RECORD_KINDS.has(node.kind) ? node.id : "";
@@ -129,26 +138,26 @@ export function startScene(): boolean {
     const at = (selected + by + order.length) % order.length;
     const node = nodes.get(order[at] ?? "");
     if (node === undefined) return;
-    stage?.select(node.id);
+    globe?.select(node.id, true);
     open({ box: node, items: scene.stacks[node.id] ?? [], stack: true });
   }
 
-  // The map turns slowly from side to side, from the view of the still and back to it. The first input stops it.
+  // The globe turns slowly one time, back to its first view. The first input stops it.
   let turning = 0;
-  // The map does not turn under a panel that is open at the start, for the address `?targets`.
+  // The globe does not turn under a panel that is open at the start, for the address `?targets`.
   let halted = matchMedia("(prefers-reduced-motion: reduce)").matches || panelOpen();
   function halt(): void {
     halted = true;
     cancelAnimationFrame(turning);
   }
-  function sway(): void {
+  function spin(): void {
     if (halted) return;
     let start: number | undefined;
     const turn = (now: number): void => {
       start ??= now;
       const seconds = (now - start) / 1000;
-      const done = seconds >= SWAY.seconds * SWAY.turns;
-      stage?.setView(tiltView(tall.matches, done ? 0 : SWAY.degrees * Math.sin((2 * Math.PI * seconds) / SWAY.seconds)), false);
+      const done = seconds >= SPIN.seconds * SPIN.turns;
+      globe?.turn(done ? GLOBE_HOME.lon : GLOBE_HOME.lon + (360 * seconds) / SPIN.seconds);
       if (!done && !halted) turning = requestAnimationFrame(turn);
     };
     turning = requestAnimationFrame(turn);
@@ -158,15 +167,20 @@ export function startScene(): boolean {
   // A view of a record selects its box, so the map shows the place of the record. The map does not turn under a view.
   onPanelShow((box) => {
     halt();
-    stage.select(box);
+    globe.select(box, true);
     selected = box === undefined ? -1 : order.indexOf(box);
   });
 
   stage.canvas.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
-    const view = VIEW_KEYS[key] ?? (key === "home" || key === "0" ? "tilt" : undefined);
-    if (view !== undefined) live.dataset["view"] = view;
+    const view = VIEW_KEYS[key];
+    if (view !== undefined) {
+      event.preventDefault();
+      halt();
+      globe.show(view);
+      live.dataset["view"] = view;
+    }
     if (key === "n" || key === "p") {
       event.preventDefault();
       step(key === "n" ? 1 : -1);
@@ -184,14 +198,13 @@ export function startScene(): boolean {
     const right = event.offsetX + 14 + tip.offsetWidth <= live.clientWidth;
     tip.style.transform = `translate(${right ? event.offsetX + 14 : event.offsetX - 14 - tip.offsetWidth}px, ${event.offsetY + 14}px)`;
   });
-  tall.addEventListener("change", () => {
-    halt();
-    live.dataset["view"] = "tilt";
-    stage.setView(tiltView(tall.matches), true);
-  });
-  // The map follows the theme of the system, and the theme that the visitor chooses with the press of the panel.
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => stage.setTheme(themeOf()));
-  new MutationObserver(() => stage.setTheme(themeOf())).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  // The globe and the tube follow the theme of the system, and the theme that the visitor chooses with the press of the panel.
+  const repaint = (): void => {
+    stage.setTheme(sceneThemeOf());
+    tube?.repaint();
+  };
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
+  new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   // The live map comes in when the still has settled and its stacks have risen, so the two motions do not overlap.
   const settled = still.getAnimations().map((animation) => animation.finished.catch(() => undefined));
@@ -200,9 +213,10 @@ export function startScene(): boolean {
     .then(() => {
       requestAnimationFrame(() => {
         frame.classList.add("is-live");
+        tube?.show();
         document.body.dataset["mode"] = "live";
         performance.mark("canon-3d-live");
-        setTimeout(sway, FADE_MS);
+        setTimeout(spin, FADE_MS);
       });
     });
   return true;

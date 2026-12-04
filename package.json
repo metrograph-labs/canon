@@ -23,7 +23,7 @@
   "sitePages": {
     "bareErrors": "fail",
     "screenBudget": {
-      "/": { "words": 1, "controls": 2, "links": 0, "labels": 50, "exact": true }
+      "/": { "words": 1, "controls": 2, "links": 0, "labels": 57, "exact": true }
     }
   },
   "devDependencies": {

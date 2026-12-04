@@ -61,6 +61,15 @@ const closers: (() => void)[] = [];
 /** The functions that start with each new view of `showView`. */
 const showers: ((box: string | undefined) => void)[] = [];
 
+/** The functions that start when the view of the strip changes. */
+const stripWatchers: ((name: ViewName | undefined) => void)[] = [];
+
+/** The view of the strip that the panel shows, or undefined for a list, a view of a record or a closed panel. */
+let stripName: ViewName | undefined;
+
+/** The view of the strip that the watchers know. */
+let stripTold: ViewName | undefined;
+
 /** The one panel of the page. `showTargets` or `showView` makes it the first time. */
 let parts: Parts | undefined;
 
@@ -151,6 +160,31 @@ function markStrip(made: Parts, name: ViewName | undefined): void {
     else button.removeAttribute("aria-current");
   }
   made.element.classList.toggle("wide", name !== undefined && name !== "targets");
+  tellStrip(name);
+}
+
+/**
+ * This function keeps the view of the strip, and tells the watchers of `onStripChange` after the current task. Thus a
+ * function that marks the strip two times, as `showBoard` does, tells only the last view.
+ */
+function tellStrip(name: ViewName | undefined): void {
+  const told = stripName !== stripTold;
+  stripName = name;
+  if (told) return;
+  queueMicrotask(() => {
+    if (stripName === stripTold) return;
+    stripTold = stripName;
+    for (const watcher of stripWatchers) watcher(stripName);
+  });
+}
+
+/**
+ * This function gives a function that starts each time the view of the strip changes, with the name of the new view.
+ * The name is undefined for a list, a view of a record or a closed panel. The function also starts at once.
+ */
+export function onStripChange(watcher: (name: ViewName | undefined) => void): void {
+  stripWatchers.push(watcher);
+  watcher(stripTold);
 }
 
 /**
@@ -243,6 +277,7 @@ export function closePanel(): void {
   parts.element.hidden = true;
   view = undefined;
   markAddress(undefined);
+  tellStrip(undefined);
   for (const closer of closers) closer();
 }
 

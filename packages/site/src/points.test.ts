@@ -1,7 +1,7 @@
 import { GITHUB_API, LIVE_PAGE } from "@mark1russell7/canon-ontology/live";
 import { describe, expect, it } from "vitest";
 import { canonOf } from "./model.ts";
-import { ownersOf, type PointRules, pointRulesOf, pointsOf, pointsQuery, pointsSearchUrl, pointsUrl, pointsWords, readPoints, storedPointsOf, targetOfBody } from "./points.ts";
+import { closedOf, ownersOf, type PointRules, pointRulesOf, pointsOf, pointsQuery, pointsSearchUrl, pointsUrl, pointsWords, readPoints, storedPointsOf, targetOfBody } from "./points.ts";
 
 const RULES: PointRules = {
   repositories: ["example-org/home", "example-org/other"],
@@ -160,6 +160,54 @@ describe("pointsOf", () => {
     const points = pointsOf(read(item({ login: "Team-Person", body: "Target: target.kind.octocat.function-entry.acme.rigor.c" })), RULES);
     expect(points.people).toEqual([{ login: "Octocat", points: 1 }]);
     expect(points).toMatchObject({ team: 1, proposed: 1 });
+  });
+});
+
+describe("closedOf", () => {
+  it("gives each closed target once, at its first merge, with its login, its kind and the flag of the team", () => {
+    const closed = closedOf(
+      read(
+        item({ login: "late", merged: "2026-12-03T00:00:00Z", body: "Target: target.find-home.same" }),
+        item({ login: "early", merged: "2026-12-02T00:00:00Z", body: "Target: target.find-home.same" }),
+        item({ login: "team-person", merged: "2026-12-04T00:00:00Z", body: "Target: target.kind.octocat.function-entry.acme.rigor.x" }),
+      ),
+      RULES,
+    );
+    expect(closed.targets).toEqual([
+      { target: "target.find-home.same", kind: undefined, login: "early", team: false, at: "2026-12-02T00:00:00Z" },
+      {
+        target: "target.kind.octocat.function-entry.acme.rigor.x",
+        kind: { prefix: "target.kind.octocat.function-entry.", proposer: "Octocat" },
+        login: "team-person",
+        team: true,
+        at: "2026-12-04T00:00:00Z",
+      },
+    ]);
+    expect(closed.waiting).toBe(0);
+  });
+
+  it("counts a target that the map still has as waiting, and skips a bot, an open pull request and another repository", () => {
+    const closed = closedOf(
+      read(
+        item({ body: "Target: target.build-function.still-open" }),
+        item({ login: "helper[bot]", type: "Bot", body: "Target: target.correct-map.c" }),
+        item({ merged: null, body: "Target: target.correct-map.d" }),
+        item({ repository: "someone-else/fork", body: "Target: target.correct-map.e" }),
+      ),
+      RULES,
+    );
+    expect(closed).toEqual({ targets: [], waiting: 1 });
+  });
+
+  it("gives the same people and the same team as the points", () => {
+    const items = read(
+      item({ login: "zed", body: "Target: target.build-function.a" }),
+      item({ login: "owner-login", association: "OWNER", body: "Target: target.correct-map.b" }),
+    );
+    const closed = closedOf(items, RULES);
+    const points = pointsOf(items, RULES);
+    expect(closed.targets.filter((target) => target.team)).toHaveLength(points.team);
+    expect(closed.targets.filter((target) => !target.team).map((target) => target.login)).toEqual(points.people.map((person) => person.login));
   });
 });
 

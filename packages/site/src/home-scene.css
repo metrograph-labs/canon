@@ -53,3 +53,61 @@
     transition: none;
   }
 }
+
+/*
+ * The tube of the word (roadmap C113). It lies over the button, so the button keeps the focus, the press and its words
+ * for a screen reader. The button shows through until the live scene comes in. Then the tube fades in over it.
+ */
+.kernel h1 {
+  display: grid;
+  justify-items: center;
+}
+
+.kernel h1 > * {
+  grid-area: 1 / 1;
+}
+
+.kernel h1 .tube {
+  position: relative;
+  z-index: 1;
+  justify-self: stretch;
+  align-self: stretch;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 600ms ease, transform 120ms ease, filter 120ms ease;
+}
+
+.kernel h1 .tube canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kernel h1.tubed .tube {
+  opacity: 1;
+}
+
+/* A vertical drag on the word rolls the tube, so the page does not scroll from the word. */
+.kernel h1.tubed button {
+  background: transparent;
+  color: transparent;
+  touch-action: pan-x;
+  transition: transform 120ms ease, background-color 600ms ease, color 600ms ease;
+}
+
+.kernel h1.tubed:has(button:hover) .tube {
+  filter: brightness(1.08);
+}
+
+.kernel h1.tubed:has(button:active) .tube {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kernel h1 .tube,
+  .kernel h1.tubed button {
+    transition: none;
+  }
+}
