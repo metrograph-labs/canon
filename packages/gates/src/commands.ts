@@ -5,7 +5,7 @@ import { toMap } from "@mark1russell7/collections";
 import { criticalPath } from "@mark1russell7/collections/graph";
 import { isRecord } from "@mark1russell7/optional/read";
 import { escapeMarkdown } from "@mark1russell7/text";
-import { containerStart, type ChildExit, type ContainerOptions, type StartChild } from "@mark1russell7/rigor-bench/fresh";
+import { containerStart, limitStopOf, type ChildExit, type ContainerOptions, type LimitStop, type StartChild } from "@mark1russell7/rigor-bench/fresh";
 import { isArgv } from "./verify.ts";
 
 /** The folder of the command records, from the root of the repository. */
@@ -100,6 +100,22 @@ export function commandOrder(records: readonly CommandRecord[]): readonly Comman
   return plan.order.map((id) => byId.get(id));
 }
 
+/**
+ * This function gives the records with the memory limits of `limits`, in MiB by the id of a command. The check runs of a
+ * lower limit use it. It throws an `Error` for an id with no record and for a limit out of the range of a record.
+ */
+export function withMemoryLimits(records: readonly CommandRecord[], limits: Readonly<Record<string, unknown>>): readonly CommandRecord[] {
+  const ids = new Set(records.map((record) => record.id));
+  for (const [id, memoryMiB] of Object.entries(limits)) {
+    if (!ids.has(id)) throw new Error(`The limits name ${id}, which is not a command record.`);
+    if (integerIn(memoryMiB, 64, 16384) === undefined) throw new Error(`The limit of ${id} is not an integer from 64 to 16384.`);
+  }
+  return records.map((record) => {
+    const memoryMiB = limits[record.id];
+    return typeof memoryMiB === "number" ? { ...record, memoryMiB } : record;
+  });
+}
+
 /** The folders of one run of the gate. Each folder is an absolute POSIX path. The container mounts each at the same path. */
 export interface CommandHost {
   /** The image of each container, for example `node:26-bookworm-slim`. */
@@ -157,6 +173,12 @@ export function containerOf(record: Pick<CommandRecord, "memoryMiB" | "cpus" | "
   };
 }
 
+/**
+ * The limit that stopped a command. `memory`: the memory limit of its container, or the heap limit of V8, which V8 sets
+ * from the memory of the container. `time`: the time limit of its record.
+ */
+export type CommandStop = "memory" | "time";
+
 /** The end of one command in the gate. */
 export interface CommandVerdict {
   readonly id: string;
@@ -169,6 +191,8 @@ export interface CommandVerdict {
   readonly state: "passed" | "failed" | "skipped";
   /** The reason of a failure or a skip, in one sentence. A pass has no reason. */
   readonly reason?: string;
+  /** The limit that stopped a failed command. A failure for a different reason has none. */
+  readonly stop?: CommandStop;
   /** The time from the start of the container to its end, in seconds. A skip has no time. */
   readonly seconds?: number;
   /**
@@ -199,10 +223,11 @@ function tailOf(text: string): string | undefined {
   return tail.length <= TAIL_CHARACTERS ? tail : tail.slice(-TAIL_CHARACTERS);
 }
 
-/** This function gives the reason of a failure from the end of a container, or `undefined` for a pass. */
-function failureOf(record: CommandRecord, exit: ChildExit): string | undefined {
-  if (exit.oomKilled === true) return `The memory limit of ${record.memoryMiB} MiB stopped the command.`;
-  if (exit.timedOut === true) return `The command took more than ${record.limitSeconds} seconds.`;
+/** This function gives the reason of a failure from the end of a container and its stop, or `undefined` for a pass. */
+function failureOf(record: CommandRecord, exit: ChildExit, stop: LimitStop | undefined): string | undefined {
+  if (stop === "time") return `The command took more than ${record.limitSeconds} seconds.`;
+  if (stop === "memory") return `The memory limit of ${record.memoryMiB} MiB stopped the command.`;
+  if (stop === "heap") return `V8 stopped the command at its heap limit, which comes from the memory limit of ${record.memoryMiB} MiB.`;
   if (exit.error !== undefined) return `The command did not end: ${exit.error}.`;
   if (exit.code !== 0) return `The command ended with code ${String(exit.code)}.`;
   if (record.outputContains !== undefined && !exit.stdout.includes(record.outputContains)) return `The standard output does not contain the text ${JSON.stringify(record.outputContains)}.`;
@@ -226,13 +251,16 @@ export function verdictOf(record: CommandRecord, exit: ChildExit, seconds: numbe
     ...(exit.cgroupPeak === undefined ? {} : { peakBytes: exit.cgroupPeak }),
     ...(exit.cgroupWorkingSet === undefined ? {} : { workingSetBytes: exit.cgroupWorkingSet }),
   };
-  const reason = failureOf(record, exit);
+  const limit = limitStopOf(exit);
+  const reason = failureOf(record, exit, limit);
   if (reason === undefined) return { ...base, state: "passed" };
+  // A heap stop is a memory stop: V8 sets its heap limit from the memory of the container.
+  const stop: CommandStop | undefined = limit === undefined ? undefined : limit === "time" ? "time" : "memory";
   const parts = [
     ["Standard output", tailOf(exit.stdout)],
     ["Standard error", tailOf(exit.stderr)],
   ].flatMap(([label, tail]) => (tail === undefined ? [] : [`${label}:\n${tail}`]));
-  return { ...base, state: "failed", reason, ...(parts.length === 0 ? {} : { tail: parts.join("\n\n") }) };
+  return { ...base, state: "failed", reason, ...(stop === undefined ? {} : { stop }), ...(parts.length === 0 ? {} : { tail: parts.join("\n\n") }) };
 }
 
 /** The options of `runCommands`. */

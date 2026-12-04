@@ -4,9 +4,14 @@
 # when the memory limit or the time limit stops a command, or when a command fails. The gate comes from the base branch,
 # so a pull request cannot change its own gate.
 #
-# The measured limits (roadmap C53): a run that is not a pull request keeps one line of JSON for each command, with its
-# time and the memory peak of its container. A dispatch with the input runs starts the gate that many times on one
-# commit. Then the job limits gives the limit of each command from 5 runs or more, and keeps the changed records as a patch.
+# The measured limits (roadmaps C53 and C64): a run that is not a pull request keeps one line of JSON for each command.
+# The line has the state, the stop, the time and the memory of the command, and the commit and the time of the run. A
+# dispatch with the input runs starts the gate that many times on one commit.
+#
+# The job measures reads the lines of the runs of main in the last 30 days and gives the limit of each command. A memory
+# stop raises a limit at once. A lower limit needs passed runs on 20 commits over 14 days. On the schedule and on a
+# dispatch, the job checks starts the gate 10 times under the proposed lower limits. The job write keeps the raises and
+# the checked lower limits as a patch of the records.
 name: Commands
 
 on:
@@ -148,7 +153,7 @@ jobs:
           if [ "$EVENT" = pull_request ]; then
             node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE"
           else
-            node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE" --out "$OUT" --run "$RUN"
+            node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE" --out "$OUT" --run "$RUN" --commit "$GITHUB_SHA"
           fi
       - name: Keep the lines of the run
         if: ${{ !cancelled() && github.event_name != 'pull_request' }}
@@ -187,12 +192,137 @@ jobs:
           fi
           echo "Each run of the commands gate passed." | tee -a "$GITHUB_STEP_SUMMARY"
 
-  # The memory measure of each command from the runs of one dispatch. A command that failed in a run gets no measure,
-  # and the report tells why. The job writes no limit (roadmap C64).
-  limits:
+  # The measure and the limit of each command from the runs of main in the last 30 days and from the runs of this run. A
+  # pull request reads the runs of main with its own tool, and keeps nothing. The job keeps the lines and the proposed
+  # lower limits for the jobs checks and write.
+  measures:
     name: Measures from the runs
     needs: [changes, commands]
-    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.changes.outputs.match == 'true' }}
+    if: ${{ !cancelled() && needs.changes.outputs.match == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      proposals: ${{ steps.limits.outputs.proposals }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: Install the gate
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+      # An artifact lives 30 days, so the window is 30 days. Most runs of main do not start the gate, so the step lists the
+      # artifacts of the lines, not the runs. A run of a pull request has the branch of the pull request, not main.
+      - name: Download the lines of the earlier runs of main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUNS: ${{ runner.temp }}/measures/runs
+        run: |
+          ids=$(gh api -X GET "repos/$REPO/actions/artifacts" -f per_page=100 --paginate --jq "
+            .artifacts[]
+            | select((.name | startswith(\"commands-run-\")) and (.expired | not)
+              and .workflow_run.head_branch == \"main\"
+              and .workflow_run.head_repository_id == .workflow_run.repository_id
+              and .workflow_run.id != $GITHUB_RUN_ID)
+            | .workflow_run.id" | sort -u)
+          found=0
+          for id in $ids; do
+            gh run download "$id" -R "$REPO" --pattern 'commands-run-*' --dir "$RUNS/$id"
+            found=$((found + 1))
+          done
+          echo "The measures read the lines of $found earlier runs of main." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Download the lines of this run
+        if: ${{ github.event_name != 'pull_request' }}
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: commands-run-*
+          path: ${{ runner.temp }}/measures/runs/${{ github.run_id }}
+      - name: Give the measure and the limit of each command
+        id: limits
+        env:
+          MEASURES: ${{ runner.temp }}/measures
+        run: |
+          node packages/gates/src/limits-main.ts "$MEASURES/runs" --root "$GITHUB_WORKSPACE" --proposals "$MEASURES/proposals.json"
+          echo "proposals=$(jq -r 'length > 0' "$MEASURES/proposals.json")" >> "$GITHUB_OUTPUT"
+      - name: Keep the lines and the proposals
+        if: ${{ github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: commands-measures
+          path: ${{ runner.temp }}/measures
+          if-no-files-found: error
+          retention-days: 30
+
+  # The check runs of the proposed lower limits: the gate starts 10 times, each command of a proposal under its lower
+  # limit. A failure under a lower limit is a result of the check and not a failure of the job.
+  checks:
+    name: Check run
+    needs: [changes, measures]
+    if: ${{ !cancelled() && needs.measures.outputs.proposals == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        check: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    env:
+      IMAGE: node:26-bookworm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: data
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: gate
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          package-json-file: gate/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: Install the gate
+        working-directory: gate
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+      - name: Pull the image
+        run: docker pull --quiet "$IMAGE"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: commands-measures
+          path: ${{ runner.temp }}/measures
+      - name: Start each command, with the proposed lower limits
+        continue-on-error: true
+        env:
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}-check-${{ matrix.check }}
+          OUT: ${{ runner.temp }}/checks/check-${{ matrix.check }}.jsonl
+        run: |
+          mkdir -p "$(dirname "$OUT")"
+          node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE" \
+            --limits "$RUNNER_TEMP/measures/proposals.json" --out "$OUT" --run "$RUN" --commit "$GITHUB_SHA"
+      - name: Keep the lines of the check run
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: limits-check-${{ matrix.check }}
+          path: ${{ runner.temp }}/checks/check-${{ matrix.check }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  # The new limits: each raise, and each lower limit with 10 check runs that passed in its time bound. The job keeps the
+  # changed records as a patch, and a person applies it in a pull request.
+  write:
+    name: New limits
+    needs: [changes, measures, checks]
+    if: ${{ !cancelled() && needs.measures.result == 'success' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -207,8 +337,34 @@ jobs:
         run: pnpm install --frozen-lockfile --filter "@canon/gates..."
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: commands-run-*
-          path: ${{ runner.temp }}/runs
-          merge-multiple: true
-      - name: Give the measure of each command from the runs
-        run: node packages/gates/src/limits-main.ts "$RUNNER_TEMP/runs" --root "$GITHUB_WORKSPACE"
+          name: commands-measures
+          path: ${{ runner.temp }}/measures
+      - name: Download the lines of the check runs
+        if: ${{ needs.checks.result == 'success' || needs.checks.result == 'failure' }}
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: limits-check-*
+          path: ${{ runner.temp }}/checks
+      # Fewer than 10 check runs give no lower limit, so a lost check run keeps the limit.
+      - name: Write the new limits to the records
+        run: |
+          checks=()
+          if [ -n "$(find "$RUNNER_TEMP/checks" -name '*.jsonl' 2>/dev/null)" ]; then
+            checks=(--checks "$RUNNER_TEMP/checks")
+          fi
+          node packages/gates/src/limits-main.ts "$RUNNER_TEMP/measures/runs" --root "$GITHUB_WORKSPACE" "${checks[@]}" --write
+          git diff -- ontology/command > "$RUNNER_TEMP/limits.patch"
+          if [ -s "$RUNNER_TEMP/limits.patch" ]; then
+            { echo; echo "The patch of the new limits, for a pull request:"; echo; echo '```diff'; cat "$RUNNER_TEMP/limits.patch"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            rm "$RUNNER_TEMP/limits.patch"
+            echo "No memory limit changes." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the patch
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: commands-limits
+          path: ${{ runner.temp }}/limits.patch
+          if-no-files-found: ignore
+          retention-days: 30
