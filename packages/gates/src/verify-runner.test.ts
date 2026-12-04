@@ -20,9 +20,9 @@ function sha(bytes: Uint8Array): string {
 }
 
 /** A real runner on a new folder. The checkout gives that folder, so a test needs no network. */
-function localRunner(outputLimitBytes?: number): { runner: Runner; temp: string } {
+function localRunner(limits: { outputLimitBytes?: number; stdoutLimitBytes?: number } = {}): { runner: Runner; temp: string } {
   const temp = mkdtempSync(join(tmpdir(), "canon-verify-"));
-  const real = createRunner({ temp, path: process.env["PATH"] ?? "", outputLimitBytes });
+  const real = createRunner({ temp, path: process.env["PATH"] ?? "", ...limits });
   return { runner: { ...real, checkout: () => Promise.resolve(temp) }, temp };
 }
 
@@ -66,7 +66,7 @@ describe("createRunner", () => {
 
   it("refuses at once when the run writes 1 byte past the output limit and then sleeps", async () => {
     // The probe of the class: an output without end. Before, the gate held the output and waited for the time limit.
-    const { runner } = localRunner(1000);
+    const { runner } = localRunner({ stdoutLimitBytes: 1000 });
     const started = Date.now();
     const sleeper = [process.execPath, "-e", "process.stdout.write('x'.repeat(1001)); setTimeout(() => {}, 60000)"];
     const verdict = await verifyResult(record(sleeper, Buffer.alloc(1001, "x")), runner);
@@ -74,4 +74,17 @@ describe("createRunner", () => {
     expect(verdict.verdict).toBe("failed");
     expect(verdict.detail).toContain("wrote more than the output limit of the gate");
   }, 40_000);
+
+  it("verifies a standard output larger than the standard error limit, and stops a run at the standard error limit", async () => {
+    // Standard output goes to the hash as a stream, so its limit is not the limit of the memory.
+    const { runner } = localRunner({ outputLimitBytes: 64 * 1024 });
+    const bytes = chunkBytes();
+    const verdict = await verifyResult(record([process.execPath, "-e", CHUNKS], bytes), runner);
+    expect(verdict.verdict).toBe("verified");
+    const noisy = [process.execPath, "-e", "process.stderr.write('e'.repeat(70000)); setTimeout(() => {}, 60000)"];
+    const started = Date.now();
+    const stopped = await verifyResult(record(noisy, Buffer.alloc(0)), runner);
+    expect(Date.now() - started).toBeLessThan(15_000);
+    expect([stopped.verdict, stopped.detail.includes("wrote more than the output limit of the gate")]).toEqual(["failed", true]);
+  }, 60_000);
 });

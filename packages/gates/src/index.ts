@@ -30,7 +30,7 @@ export {
   type ResultVerdict,
   type Runner,
 } from "./verify.ts";
-export { createRunner, OUTPUT_LIMIT_BYTES, type RunnerOptions } from "./verify-runner.ts";
+export { createRunner, OUTPUT_LIMIT_BYTES, STDOUT_LIMIT_BYTES, type RunnerOptions } from "./verify-runner.ts";
 export {
   COMMAND_FOLDER,
   commandOrder,

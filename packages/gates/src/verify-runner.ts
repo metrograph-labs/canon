@@ -7,8 +7,14 @@ import { createSha256 } from "@mark1russell7/rigor-generators";
 import { runCommand } from "@procedures/shell/command";
 import type { CommandOutcome, CommandRequest, OutputDigest, Runner } from "./verify.ts";
 
-/** The output limit of the gate: the most bytes of each output stream of one command (64 MiB). */
+/** The limit of standard error of one command (64 MiB). The runner keeps standard error in memory. */
 export const OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
+
+/**
+ * The limit of standard output of one command (8 GiB). The runner hashes it as a stream, so only the spool file of a
+ * check uses this space, on the disk of the host.
+ */
+export const STDOUT_LIMIT_BYTES = 8 * 1024 * 1024 * 1024;
 
 /** The options of `createRunner`. */
 export interface RunnerOptions {
@@ -16,8 +22,10 @@ export interface RunnerOptions {
   readonly temp: string;
   /** The value of `PATH` of the host. */
   readonly path: string;
-  /** The most bytes of each output stream of one command. The default is `OUTPUT_LIMIT_BYTES`. */
+  /** The most bytes of standard error of one command. The default is `OUTPUT_LIMIT_BYTES`. */
   readonly outputLimitBytes?: number | undefined;
+  /** The most bytes of standard output of one command. The default is `STDOUT_LIMIT_BYTES`. */
+  readonly stdoutLimitBytes?: number | undefined;
 }
 
 function lastLine(text: string): string {
@@ -59,11 +67,12 @@ function digestSink(spool: string | undefined): DigestSink {
 /**
  * This function gives the real runner of the gate. A command gets only the variables of its request (`inheritEnv:
  * false`). The runner hashes standard output as a stream. A kept output goes to a spool file in `temp`, and a later
- * command reads that file as a stream on its standard input. When an output stream passes the limit, the runner stops
+ * command reads that file as a stream on its standard input. When an output stream passes its limit, the runner stops
  * the command at once.
  */
 export function createRunner(options: RunnerOptions): Runner {
   const limit = options.outputLimitBytes ?? OUTPUT_LIMIT_BYTES;
+  const stdoutLimit = options.stdoutLimitBytes ?? STDOUT_LIMIT_BYTES;
   let spools = 0;
   return {
     async checkout(repository, commit, timeoutMs) {
@@ -95,6 +104,7 @@ export function createRunner(options: RunnerOptions): Runner {
           inheritEnv: false,
           timeout: request.timeoutMs,
           maxOutputBytes: limit,
+          maxStdoutBytes: stdoutLimit,
           onLimit: "stop",
           stdoutTo: out.sink,
         });
