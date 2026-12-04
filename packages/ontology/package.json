@@ -82,7 +82,7 @@
     "@mark1russell7/quantity": "^0.5.3",
     "@mark1russell7/rigor-statistics": "^0.2.42",
     "@mark1russell7/text": "^0.0.32",
-    "@procedures/gh": "^0.69.9",
+    "@procedures/gh": "^0.70.0",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "polite-crawler": "^0.8.1",
