@@ -155,7 +155,8 @@ describe("the list of the open targets", () => {
 
   it("has the old targets page as a forward: to the list, and a link with a record id to the page About", () => {
     expect(targets).toContain('location.replace(location.hash.length > 1 ? "../about/" + location.hash : "../?targets");');
-    expect(targets).toContain('<link rel="canonical" href="../?targets">');
+    // Vite reads the href of a link element as a file, so the page has no canonical link: `../?targets` is no file.
+    expect(targets).not.toContain('rel="canonical"');
     expect(targets).toContain('<meta name="robots" content="noindex">');
     expect(targets).toContain('<a href="../?targets">The open targets of canon</a>');
     expect(targets).toMatch(/<link rel="icon" href="[^"]+">/);
