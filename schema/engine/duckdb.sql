@@ -297,6 +297,8 @@ SELECT
   CAST(attrs->>'cpus' AS DOUBLE) AS "cpus",
   CAST(attrs->>'limitSeconds' AS DOUBLE) AS "limitSeconds",
   CAST(attrs->>'network' AS BOOLEAN) AS "network",
+  attrs->>'input' AS "input",
+  attrs->>'outputContains' AS "outputContains",
   envelope->>'scope' AS envelope_scope,
   envelope->>'valid_from' AS envelope_valid_from,
   envelope->>'valid_to' AS envelope_valid_to,

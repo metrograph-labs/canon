@@ -33,6 +33,10 @@ export interface CommandRecord {
   readonly network: boolean;
   /** The ids of the commands that end before this command starts: its relations `depends-on`. */
   readonly after: readonly string[];
+  /** The text on the standard input of the command. The input then ends. With no input, the command reads the end at once. */
+  readonly input?: string;
+  /** A text that the standard output of the command contains. The gate fails a command whose output does not contain it. */
+  readonly outputContains?: string;
 }
 
 /** The error of a command record that the gate cannot read. */
@@ -74,10 +78,12 @@ export function parseCommandRecord(text: string, path: string): CommandRecord {
   const cpus = integerIn(attrs["cpus"], 1, 4) ?? fail("cpus", "an integer from 1 to 4");
   const limitSeconds = integerIn(attrs["limitSeconds"], 1, 3000) ?? fail("limitSeconds", "an integer from 1 to 3000");
   const network = typeof attrs["network"] === "boolean" ? attrs["network"] : fail("network", "true or false");
+  const input = attrs["input"] === undefined || typeof attrs["input"] === "string" ? attrs["input"] : fail("input", "a text");
+  const outputContains = attrs["outputContains"] === undefined || (typeof attrs["outputContains"] === "string" && attrs["outputContains"].length > 0) ? attrs["outputContains"] : fail("outputContains", "a text that is not empty");
   const edges = value["edges"] ?? [];
   if (!Array.isArray(edges)) fail("edges", "a list");
   const after = (edges as unknown[]).flatMap((edge) => (isRecord(edge) && edge["type"] === "depends-on" && typeof edge["to"] === "string" ? [edge["to"]] : []));
-  return { id: value["id"], summary, argv, memoryMiB, cpus, limitSeconds, network, after };
+  return { id: value["id"], summary, argv, memoryMiB, cpus, limitSeconds, network, after, ...(input === undefined ? {} : { input }), ...(outputContains === undefined ? {} : { outputContains }) };
 }
 
 /**
@@ -186,6 +192,7 @@ function failureOf(record: CommandRecord, exit: ChildExit): string | undefined {
   if (exit.timedOut === true) return `The command took more than ${record.limitSeconds} seconds.`;
   if (exit.error !== undefined) return `The command did not end: ${exit.error}.`;
   if (exit.code !== 0) return `The command ended with code ${String(exit.code)}.`;
+  if (record.outputContains !== undefined && !exit.stdout.includes(record.outputContains)) return `The standard output does not contain the text ${JSON.stringify(record.outputContains)}.`;
   return undefined;
 }
 
@@ -224,14 +231,15 @@ export interface RunOptions {
 
 /**
  * This function starts each command in its own container, in the order of `commandOrder`. A command starts only when
- * each command that it depends on passed. Else it is a skip. Each command gets the time limit of its record.
+ * each command that it depends on passed. Else it is a skip. Each command gets the time limit of its record. A command
+ * with an `input` reads it on its standard input, and then reads the end of the input.
  */
 export async function runCommands(records: readonly CommandRecord[], host: CommandHost, options: RunOptions = {}): Promise<readonly CommandVerdict[]> {
   const now = options.now ?? (() => performance.now());
   const run = async (record: CommandRecord): Promise<CommandVerdict> => {
     const start = containerStart(containerOf(record, host, options.start));
     const begin = now();
-    const exit = await start(record.argv, { timeoutMs: record.limitSeconds * 1000, maxBuffer: MAX_OUTPUT, cwd: host.root });
+    const exit = await start(record.argv, { timeoutMs: record.limitSeconds * 1000, maxBuffer: MAX_OUTPUT, cwd: host.root, ...(record.input === undefined ? {} : { input: record.input }) });
     return verdictOf(record, exit, (now() - begin) / 1000);
   };
   const states = new Map<string, CommandVerdict["state"]>();

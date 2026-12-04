@@ -1,0 +1,20 @@
+{
+  "id": "command.canon-mcp",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command starts the MCP server of canon from npm. The server answers the request initialize, and stops at the end of its input.",
+    "argv": [
+      "npx",
+      "-y",
+      "@mark1russell7/canon-mcp",
+      "--root",
+      "."
+    ],
+    "memoryMiB": 1024,
+    "cpus": 1,
+    "limitSeconds": 300,
+    "network": true,
+    "input": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2025-06-18\",\"capabilities\":{},\"clientInfo\":{\"name\":\"canon-commands-gate\",\"version\":\"1\"}}}\n",
+    "outputContains": "\"serverInfo\":{\"name\":\"canon\""
+  }
+}
