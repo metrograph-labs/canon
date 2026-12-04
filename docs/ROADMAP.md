@@ -46,7 +46,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C67 | The diagram parts of three more docs sites | later | core | C31 | A part that draws records goes to `visuals` or `splay`, not to the entry `/react`. The sites are coeval, polite-crawler and systems. |
 | C68 | A React preset of a docs site in the template | later | core | C31, C65 | A new React docs site has no preset, so it copies the kit from a site. A preset that imports `site-pages` stops the next copy. |
 | C43 | The other cloned code with a home | done | core | C30 | A person read three more groups of the clone report. Six records of true copies give six claimable move-copy targets. The copy in the bundles action is the code of the home, which a build writes. |
-| C59 | The clone report has no generated bundle | open | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
+| C59 | The clone report has no generated bundle | done | core | C43 | The duplication atlas counts a generated bundle as a copy. After the atlas skips generated files, a new read of the report has no group of the bundles. |
 | C44 | The checks of the import pull request start with no person | done | core | C26 | The version App opens the pull request of each import, so its checks start. The pull request gets auto-merge, so the import of each day gets to `main` with no person. |
 
 ## Math
