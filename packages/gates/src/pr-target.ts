@@ -1,10 +1,13 @@
-// The target gate: each pull request names the target or the roadmap item that it closes.
+// The target gate: each pull request names the target or the roadmap item that it closes, or the proposal that it adds.
 // This module imports only modules of Node.js.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 /** The folder of the target records, relative to the root of the repository. */
 export const TARGET_FOLDER = "ontology/target";
+
+/** The folder of the proposal records, relative to the root of the repository. */
+export const PROPOSAL_FOLDER = "ontology/proposal";
 
 /** The roadmap file, relative to the root of the repository. */
 export const ROADMAP_FILE = "docs/ROADMAP.md";
@@ -34,12 +37,14 @@ export interface KnownIds {
   readonly targets: ReadonlySet<string>;
   /** The id of each row of the roadmap. */
   readonly items: ReadonlySet<string>;
+  /** The id of each proposal record that the pull request adds. Without a read of the head, no proposal is known. */
+  readonly proposals?: ReadonlySet<string>;
 }
 
 /** One name that a pull request gives, with its line. */
 export interface NamedId {
-  /** The kind of the line: `Target: <id>` or `Roadmap: <id>`. */
-  readonly kind: "target" | "roadmap";
+  /** The kind of the line: `Target: <id>`, `Roadmap: <id>` or `Proposal: <id>`. */
+  readonly kind: NameKind;
   readonly id: string;
   /** This field is `true` when the id is a known id of its kind. */
   readonly known: boolean;
@@ -56,20 +61,26 @@ export interface TargetVerdict {
   readonly reason?: string;
 }
 
-const LINE = /^[ \t>*-]*(Target|Roadmap)[ \t]*:[ \t]*`?([^\s`]+)`?[ \t]*$/gimu;
+/** The kind of a name line. */
+export type NameKind = "target" | "roadmap" | "proposal";
+
+const LINE = /^[ \t>*-]*(Target|Roadmap|Proposal)[ \t]*:[ \t]*`?([^\s`]+)`?[ \t]*$/gimu;
 
 /**
- * This function finds each line `Target: <id>` and `Roadmap: <id>` of a body. The key word ignores case, and code font
- * around the id is permitted. A line in a code block counts too: the body is plain text for this gate.
+ * This function finds each line `Target: <id>`, `Roadmap: <id>` and `Proposal: <id>` of a body. The key word ignores
+ * case, and code font around the id is permitted. A line in a code block counts too: the body is plain text for this gate.
  */
-export function namesOf(body: string | null): { kind: "target" | "roadmap"; id: string }[] {
-  const names: { kind: "target" | "roadmap"; id: string }[] = [];
+export function namesOf(body: string | null): { kind: NameKind; id: string }[] {
+  const names: { kind: NameKind; id: string }[] = [];
   for (const match of (body ?? "").matchAll(LINE)) {
-    const key = (match[1] ?? "").toLowerCase();
-    const id = match[2] ?? "";
-    names.push({ kind: key === "target" ? "target" : "roadmap", id });
+    names.push({ kind: (match[1] ?? "").toLowerCase() as NameKind, id: match[2] ?? "" });
   }
   return names;
+}
+
+/** This function tells if the proposal `id` is known: the pull request adds it, and its id names the author. */
+function isOwnProposal(id: string, author: string, known: KnownIds): boolean {
+  return known.proposals?.has(id) === true && id.startsWith(`proposal.${author.toLowerCase()}.`);
 }
 
 /** This function tells why a pull request needs no name, or gives `undefined` when it needs one. */
@@ -88,13 +99,14 @@ export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetV
   const names: NamedId[] = namesOf(pr.body).map(({ kind, id }) => ({
     kind,
     id,
-    known: (kind === "target" ? known.targets : known.items).has(id),
+    known: kind === "proposal" ? isOwnProposal(id, pr.author, known) : (kind === "target" ? known.targets : known.items).has(id),
   }));
   const problems: string[] = [];
   if (names.length === 0) {
     problems.push(
       "The body names no target. Add the line `Target: <id>` with the id of a record of `ontology/target/`. " +
-        "A maintenance change of the roadmap adds the line `Roadmap: <id>` with the id of its row.",
+        "A maintenance change of the roadmap adds the line `Roadmap: <id>` with the id of its row. " +
+        "A pull request that proposes work adds the line `Proposal: <id>` with the id of its proposal.",
     );
   }
   for (const name of names) {
@@ -102,7 +114,9 @@ export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetV
     problems.push(
       name.kind === "target"
         ? `The target \`${name.id}\` is not a record of \`${TARGET_FOLDER}/\` on the base branch.`
-        : `The roadmap item \`${name.id}\` is not a row of \`${ROADMAP_FILE}\` on the base branch.`,
+        : name.kind === "roadmap"
+          ? `The roadmap item \`${name.id}\` is not a row of \`${ROADMAP_FILE}\` on the base branch.`
+          : `The proposal \`${name.id}\` is not a record that the pull request adds to \`${PROPOSAL_FOLDER}/\` with an id that starts with \`proposal.${pr.author.toLowerCase()}.\`.`,
     );
   }
   return { verdict: problems.length === 0 ? "named" : "refused", names, problems };
@@ -115,22 +129,46 @@ export function roadmapIds(text: string): Set<string> {
   return ids;
 }
 
+/** This function gives the JSON object of a text, or `undefined` for a text that is not a JSON object. It does not throw an error. */
+function objectOf(text: string): { readonly id?: unknown; readonly kind?: unknown } | undefined {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * This function gives the id of each record of kind `kind` in the folder `folder` of the checkout `root`. A missing
+ * folder gives no ids. The files can come from a pull request, so the function reads only the regular files of the real
+ * folder: a link gives no id. A file that is not a JSON object gives no id, and the check of the ontology reports it.
+ */
+function idsIn(root: string, folder: string, kind: string): Set<string> {
+  const ids = new Set<string>();
+  const path = join(root, folder);
+  if (!existsSync(path) || realpathSync(path) !== join(realpathSync(root), folder)) return ids;
+  for (const entry of readdirSync(path, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const record = objectOf(readFileSync(join(path, entry.name), "utf8"));
+    if (record?.kind === kind && typeof record.id === "string") ids.add(record.id);
+  }
+  return ids;
+}
+
 /**
  * This function reads the known ids of the repository at `root`. They are the `id` of each target record in
- * `ontology/target/` and the id of each row of `docs/ROADMAP.md`. A missing folder or file gives no ids.
+ * `ontology/target/` and the id of each row of `docs/ROADMAP.md`. A missing folder or file gives no ids. With the
+ * checkout `head` of the pull request, the proposals are the proposal records of `head` that `root` does not have.
  */
-export function readKnownIds(root: string): KnownIds {
-  const targets = new Set<string>();
-  const folder = join(root, TARGET_FOLDER);
-  if (existsSync(folder)) {
-    for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")).sort()) {
-      const record = JSON.parse(readFileSync(join(folder, file), "utf8")) as { id?: unknown; kind?: unknown };
-      if (record.kind === "target" && typeof record.id === "string") targets.add(record.id);
-    }
-  }
+export function readKnownIds(root: string, head?: string): KnownIds {
+  const targets = idsIn(root, TARGET_FOLDER, "target");
   const roadmap = join(root, ROADMAP_FILE);
   const items = existsSync(roadmap) ? roadmapIds(readFileSync(roadmap, "utf8")) : new Set<string>();
-  return { targets, items };
+  if (head === undefined) return { targets, items };
+  const old = idsIn(root, PROPOSAL_FOLDER, "proposal");
+  const proposals = new Set([...idsIn(head, PROPOSAL_FOLDER, "proposal")].filter((id) => !old.has(id)));
+  return { targets, items, proposals };
 }
 
 /** This function gives the report of a verdict as Markdown, for the summary of the CI job. */
@@ -141,7 +179,7 @@ export function reportOf(result: TargetVerdict): string {
     return lines.join("\n");
   }
   for (const name of result.names) {
-    const label = name.kind === "target" ? "Target" : "Roadmap";
+    const label = name.kind === "target" ? "Target" : name.kind === "roadmap" ? "Roadmap" : "Proposal";
     lines.push(`- ${label} \`${name.id}\`: ${name.known ? "known" : "not known"}`);
   }
   if (result.names.length > 0) lines.push("");

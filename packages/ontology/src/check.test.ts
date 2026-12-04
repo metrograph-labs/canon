@@ -202,3 +202,48 @@ describe("checkOntology and the scopes of the results", () => {
     expect(problemsOf([count("count.2026-12-04", [row("Find copy", 5, 3)])]).join(" ")).toMatch(/pattern/);
   });
 });
+
+describe("checkOntology and the proposals", () => {
+  const map = [source, area, repository("rigor", [homeOf()]), repository("app")];
+  /** A proposal of Octocat with the attributes `attrs` and the relations `edges`. */
+  const proposal = (attrs: Readonly<Record<string, unknown>> = {}, edges: readonly EdgeRecord[] = [{ type: "about", to: "area.statistics" }], id = "proposal.octocat.weights"): EntityRecord => ({
+    id,
+    kind: "proposal",
+    attrs: { title: "Weighted quantiles", home: "acme/rigor", size: "S", acceptance: { text: "A weighted quantile exists.", checks: ["A test calls it."] }, why: "Two apps need it.", proposer: "Octocat", ...attrs },
+    edges,
+  });
+  const at = pathOfId("proposal.octocat.weights");
+
+  it("accepts a proposal to the home of its area, and a proposal to canon with no area", () => {
+    expect(problemsOf([...map, proposal()])).toEqual([]);
+    expect(problemsOf([...map, proposal({ home: "metrograph-labs/canon" }, [])])).toEqual([]);
+  });
+
+  it("refuses an id that does not name the proposer", () => {
+    expect(problemsOf([...map, proposal({}, undefined, "proposal.someone.weights")])).toEqual([
+      `${pathOfId("proposal.someone.weights")}: The id of the proposal starts with proposal.octocat, the proposer in lower case, so that two contributors do not use one id.`,
+    ]);
+  });
+
+  it("refuses a home that is not the home of the area, and a home that is not a home of the map", () => {
+    expect(problemsOf([...map, proposal({ home: "acme/app" })])).toEqual([`${at}: The home of area.statistics is acme/rigor, so the work of the proposal goes to acme/rigor, not to acme/app.`]);
+    expect(problemsOf([...map, proposal({ home: "acme/app" }, [])])).toEqual([`${at}: acme/app is not a home of the map of homes. The work of a proposal goes to a home of the map, or to metrograph-labs/canon.`]);
+  });
+
+  it("refuses a pull request of another repository", () => {
+    expect(problemsOf([...map, proposal({ closed_by: "https://github.com/acme/rigor/pull/7" })])).toEqual([]);
+    expect(problemsOf([...map, proposal({ closed_by: "https://github.com/acme/app/pull/7" })])).toEqual([
+      `${at}: The pull request https://github.com/acme/app/pull/7 is not a pull request of the home acme/rigor.`,
+    ]);
+  });
+
+  it("refuses a proposal with the work of another target, with no regard to case, spaces and the order of the checks", () => {
+    const work = { text: "A weighted quantile exists.", checks: ["A test calls it.", "The docs tell it."] };
+    const copy = proposal({ acceptance: { text: "a  weighted quantile EXISTS", checks: ["The docs tell it", "A test calls it."] } }, undefined, "proposal.octocat.again");
+    expect(problemsOf([...map, proposal({ acceptance: work }), copy])).toEqual([
+      `${pathOfId("proposal.octocat.again")}: The proposal asks for the work of target.proposed.octocat.weights. Choose that target, or change the acceptance of the proposal.`,
+      `${at}: The proposal asks for the work of target.proposed.octocat.again. Choose that target, or change the acceptance of the proposal.`,
+    ]);
+    expect(problemsOf([...map, proposal({ acceptance: work }), { ...copy, attrs: { ...copy.attrs, home: "metrograph-labs/canon" }, edges: [] }])).toEqual([]);
+  });
+});

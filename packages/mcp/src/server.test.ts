@@ -1,8 +1,20 @@
 // The tests of the six tools, through a client of the MCP SDK on an in-memory transport, over the clone of this
 // repository.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-import { type BoardIssue, findRoot, type IssueApi, issueText, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import {
+  type BoardIssue,
+  findRoot,
+  GRAMMAR_FILE,
+  type IssueApi,
+  issueText,
+  pathOfId,
+  RECORD_SCHEMA_FILE,
+  readOntology,
+  targetId,
+  targetsOf,
+} from "@mark1russell7/canon-ontology";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it } from "vitest";
@@ -89,6 +101,33 @@ describe("the MCP server of canon", () => {
     expect(String(target["record"])).toMatch(/^ontology\/target\/.+\.json$/);
     const missing = await client.callTool({ name: "get_target", arguments: { id: "target.none" } });
     expect(missing.isError).toBe(true);
+  });
+
+  it("gives the proposer of the target of a proposal", async () => {
+    const fixture = mkdtempSync(join(tmpdir(), "canon-proposal-"));
+    closers.push(() => Promise.resolve(rmSync(fixture, { recursive: true, force: true })));
+    for (const file of [GRAMMAR_FILE, RECORD_SCHEMA_FILE]) {
+      mkdirSync(dirname(join(fixture, file)), { recursive: true });
+      copyFileSync(join(root, file), join(fixture, file));
+    }
+    const id = "proposal.octocat.weighted-quantile";
+    const record = {
+      id,
+      kind: "proposal",
+      attrs: {
+        title: "A weighted quantile",
+        home: "metrograph-labs/canon",
+        size: "S",
+        acceptance: { text: "The ontology has a weighted quantile.", checks: ["A test compares it with repeated values."] },
+        why: "Two repositories calculate a weighted median.",
+        proposer: "Octocat",
+      },
+    };
+    mkdirSync(dirname(join(fixture, pathOfId(id))), { recursive: true });
+    writeFileSync(join(fixture, pathOfId(id)), JSON.stringify(record));
+    const client = await connect({ root: fixture });
+    const { target } = (await call(client, "get_target", { id: targetId("proposed", id) })) as { target: Record<string, unknown> };
+    expect(target).toMatchObject({ gap: "proposed", claimable: true, proposer: "Octocat", after: [] });
   });
 
   // An agent of a proof board knows only the Lean name of its statement (roadmap C12)

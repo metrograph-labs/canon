@@ -323,4 +323,72 @@ describe("targetsOf", () => {
   it("gives targets that agree with the grammar", () => {
     expect(checkOntology(ontologyOf([...records, ...targetsOf(ontology)]))).toEqual([]);
   });
+
+  describe("the proposals of contributors", () => {
+    /** A proposal of the contributor Octocat for the home acme/rigor, about the area statistics. */
+    const proposal = (name: string, attrs: Readonly<Record<string, unknown>> = {}, envelope?: Envelope): EntityRecord => ({
+      id: `proposal.octocat.${name}`,
+      kind: "proposal",
+      attrs: { title: `The work ${name}`, home: "acme/rigor", size: "S", acceptance: { text: `The work ${name} exists.`, checks: ["A test calls it."] }, why: "A need.", proposer: "Octocat", ...attrs },
+      ...(envelope === undefined ? {} : { envelope }),
+      edges: [{ type: "about", to: "area.statistics" }],
+    });
+    const run = (...more: readonly EntityRecord[]): ReadonlyMap<string, TargetRecord> => {
+      const ontology = ontologyOf([...records, ...more]);
+      expect(checkOntology(ontology)).toEqual([]);
+      return byId(targetsOf(ontology));
+    };
+
+    it("gives a claimable target with the work of a live proposal, about the proposal and its area", () => {
+      const target = run(proposal("weights")).get("target.proposed.octocat.weights");
+      expect(target?.attrs).toEqual({
+        title: "The work weights",
+        gap: "proposed",
+        home: "acme/rigor",
+        area: "area.statistics",
+        size: "S",
+        claimable: true,
+        acceptance: { text: "The work weights exists.", checks: ["A test calls it."] },
+        why: "A need.",
+        proposer: "Octocat",
+      });
+      expect(target?.edges?.map((edge) => edge.to)).toEqual(["proposal.octocat.weights", "area.statistics"]);
+    });
+
+    it("finds the repository of the home with no regard to the case of the letters", () => {
+      const moved = records.map((record) => (record.id === "repository.acme.rigor" ? { ...record, attrs: { ...record.attrs, exists: false } } : record));
+      const ontology = ontologyOf([...moved, proposal("weights", { home: "Acme/Rigor" })]);
+      expect(byId(targetsOf(ontology)).get("target.proposed.octocat.weights")?.attrs.claimable).toBe(false);
+    });
+
+    it("gives a claimable target for a proposal to the ontology, which has no repository record", () => {
+      const target = run({ ...proposal("reads", { home: ONTOLOGY_REPOSITORY }), edges: [] }).get("target.proposed.octocat.reads");
+      expect(target?.attrs).toMatchObject({ home: ONTOLOGY_REPOSITORY, claimable: true });
+      expect(target?.attrs.area).toBeUndefined();
+    });
+
+    it("gives no target for a proposal with a pull request that does its work, or a proposal that is not live", () => {
+      const closed = proposal("weights", { closed_by: "https://github.com/acme/rigor/pull/7" });
+      expect(run(closed).has("target.proposed.octocat.weights")).toBe(false);
+      const retired = proposal("weights", {}, { retired_from: "repository.acme.rigor" });
+      expect(run(retired).has("target.proposed.octocat.weights")).toBe(false);
+    });
+
+    it("keeps only the open targets of the list after, and makes the target claimable when none is open", () => {
+      const first = targetId("build-function", "function.acme.rigor.median");
+      const gone = targetId("build-function", "function.acme.rigor.mode");
+      const waits = run(proposal("weights", { after: [first, gone] })).get("target.proposed.octocat.weights");
+      expect(waits?.attrs).toMatchObject({ claimable: false, after: [first] });
+      const free = run(proposal("weights", { after: [gone] })).get("target.proposed.octocat.weights");
+      expect(free?.attrs.claimable).toBe(true);
+      expect(free?.attrs.after).toBeUndefined();
+    });
+
+    it("gives proposed targets that agree with the grammar, and a second run gives the same targets", () => {
+      const ontology = ontologyOf([...records, proposal("weights"), proposal("ranks")]);
+      const first = targetsOf(ontology);
+      expect(checkOntology(ontologyOf([...records, proposal("weights"), proposal("ranks"), ...first]))).toEqual([]);
+      expect(targetsOf(ontologyOf([...records, proposal("weights"), proposal("ranks"), ...first]))).toEqual(first);
+    });
+  });
 });
