@@ -16,7 +16,8 @@ import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
 import { sky as builtSky } from "virtual:canon-sky";
 import type { Sky } from "./globe-data.ts";
-import { GLOBE_HOME, sceneThemeOf, type SceneView, startGlobe } from "./live-globe.ts";
+import { GLOBE_HOME } from "./globe-view.ts";
+import { sceneThemeOf, type SceneView, startGlobe } from "./live-globe.ts";
 import type { MapPick } from "./live-map.ts";
 import { closePanel, onPanelClose, onPanelShow, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
 import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
@@ -37,9 +38,6 @@ export const GLOBE_LABEL =
 /** The turn of the globe at the start: the time of one turn in seconds, and the count of turns. */
 const SPIN = { seconds: 90, turns: 1 } as const;
 
-/** The time in ms after the start of the page when the still has settled and its stacks have risen (`kernel.css`, `still.ts`). */
-const STILL_DONE_MS = 1_400;
-
 /** The time of the fade from the still to the live map, in ms. `home-scene.css` has the same time. */
 const FADE_MS = 600;
 
@@ -51,11 +49,6 @@ const MAP_KEYS = new Set(["n", "p", "t", "f"]);
 
 /** The kinds of box that are records of the ontology. The root and the group with no home are not records. */
 const RECORD_KINDS: ReadonlySet<string> = new Set(["repository", "area", "package"]);
-
-/** This function gives a promise that ends after `ms` milliseconds. */
-function wait(ms: number): Promise<void> {
-  return new Promise((done) => setTimeout(done, ms));
-}
 
 /**
  * This function starts the live scene over the still of the kernel. It gives false and keeps the still when the page
@@ -206,18 +199,16 @@ export function startScene(): boolean {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repaint);
   new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
-  // The live map comes in when the still has settled and its stacks have risen, so the two motions do not overlap.
+  // The live map comes in when the still has settled (`kernel.css`), so the two motions do not overlap. The still of the globe has no motion of its own.
   const settled = still.getAnimations().map((animation) => animation.finished.catch(() => undefined));
-  void Promise.all(settled)
-    .then(() => wait(Math.max(0, STILL_DONE_MS - performance.now())))
-    .then(() => {
-      requestAnimationFrame(() => {
-        frame.classList.add("is-live");
-        tube?.show();
-        document.body.dataset["mode"] = "live";
-        performance.mark("canon-3d-live");
-        setTimeout(spin, FADE_MS);
-      });
+  void Promise.all(settled).then(() => {
+    requestAnimationFrame(() => {
+      frame.classList.add("is-live");
+      tube?.show();
+      document.body.dataset["mode"] = "live";
+      performance.mark("canon-3d-live");
+      setTimeout(spin, FADE_MS);
     });
+  });
   return true;
 }

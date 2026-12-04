@@ -1,55 +1,37 @@
 /**
- * The stills of the 3D map (roadmap C69): orthographic pictures of the scene as SVG, with no browser. The kernel page
- * shows a still under the word (roadmap C102). It stays when the browser has no WebGL 2 (roadmap C104).
- * - `drawStill` of `@mark1russell7/visuals/slabs` draws each still (roadmap C106). This module gives the colors of canon.
+ * The stills of the 3D map (roadmap C69): pictures of the globe as SVG, with no browser. The kernel page shows a still
+ * under the word (roadmap C102). It stays when the browser has no WebGL 2 (roadmap C104).
+ * - `drawGlobeStill` of `@mark1russell7/visuals/globe-still` draws each still (roadmap C124). It uses the camera of a stage.
+ * - The still has the view, the grid and the colors of the live globe (`globe-view.ts`, `scene-colors.ts`). So the live
+ *   globe comes in over the still with no jump.
  * - The build draws four stills: wide and tall, each in the light theme and the dark theme.
  */
-import { drawStill, SLAB_ANGLES, type Still, type StillColors } from "@mark1russell7/visuals/slabs";
+import { drawGlobeStill, type GlobeStill } from "@mark1russell7/visuals/globe-still";
+import { globeAreas } from "./globe-data.ts";
+import { FIELD_OF_VIEW, GLOBE_GRID, GLOBE_HOME, globeColorsOf, globeViewAt } from "./globe-view.ts";
+import { SCENE_COLORS, type SceneColorTheme } from "./scene-colors.ts";
 import type { Scene } from "./stack.ts";
 
 /**
  * The theme of a still. Each still has the colors of one theme. An `img` or a CSS picture cannot see the theme of its
  * page, so the page chooses the still of its theme (roadmap C102).
  */
-export type StillTheme = "light" | "dark";
-
-/**
- * The colors of the faces in each theme: one tone for each depth of box, and the stacks. In the dark theme, each level
- * is a clear step lighter than its parent, and each top face has a thin light edge. So the map does not sink into the dark page.
- */
-export const STILL_COLORS: Readonly<Record<StillTheme, StillColors>> = {
-  light: {
-    levels: [
-      { top: "#ecece8", south: "#d6d6d0", side: "#d6d6d0" },
-      { top: "#e0e0db", south: "#c4c4bd", side: "#cfcfc9" },
-      { top: "#d2d2cc", south: "#b5b5ad", side: "#c1c1ba" },
-      { top: "#c5c5be", south: "#a6a69e", side: "#b3b3ab" },
-    ],
-    stack: { top: "#5a76dd", south: "#2346c4", side: "#1a379f" },
-    line: { color: "#fbfbfa", opacity: 0.55 },
-  },
-  dark: {
-    levels: [
-      { top: "#2a2a27", south: "#1e1e1c", side: "#1e1e1c" },
-      { top: "#373733", south: "#262624", side: "#2e2e2b" },
-      { top: "#46463f", south: "#30302d", side: "#3a3a36" },
-      { top: "#58584f", south: "#3c3c38", side: "#48483f" },
-    ],
-    stack: { top: "#d6e6ff", south: "#8ab8ff", side: "#5f8fe0" },
-    line: { color: "#161615", opacity: 0.55 },
-    edge: { color: "#fff", opacity: 0.08 },
-  },
-};
+export type StillTheme = SceneColorTheme;
 
 /** The two themes, in the order of the files of the build. */
 export const STILL_THEMES: readonly StillTheme[] = ["light", "dark"];
 
 /**
- * This function draws the still of `scene` in the colors of `theme`. A tall still is for a phone: the long side of the map
- * goes down the screen. The live map has the same cameras, so it comes in over the still with no jump.
+ * The shape of each still, as its width divided by its height. The box of the map on the kernel page has this shape, and
+ * the live globe fills that box. A tall still is for a phone. The shapes are near the shapes of the old stills of the flat map.
  */
-export function stillOf(scene: Scene, tall: boolean, theme: StillTheme): Still {
-  return drawStill(scene, tall ? SLAB_ANGLES.tall : SLAB_ANGLES.wide, STILL_COLORS[theme]);
+export const STILL_ASPECT = { wide: 2.3, tall: 0.56 } as const;
+
+/** This function draws the still of the globe of `scene` in the colors of `theme`. */
+export function stillOf(scene: Scene, tall: boolean, theme: StillTheme): GlobeStill {
+  const colors = globeColorsOf((name) => SCENE_COLORS[theme][name]);
+  const aspect = tall ? STILL_ASPECT.tall : STILL_ASPECT.wide;
+  return drawGlobeStill(globeAreas(scene), globeViewAt(GLOBE_HOME), colors, { fieldOfView: FIELD_OF_VIEW, aspect, grid: GLOBE_GRID });
 }
 
 /** This function gives the name of the file of a still under `map/`, for example `still-tall-dark.svg`. */
