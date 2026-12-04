@@ -2,7 +2,7 @@
  * The probe of the 3D map page (roadmap C69). The site check starts it on the page `/map/` at each width.
  *
  * - The page shows the live map, or the still when the browser has no WebGL 2.
- * - The live map is a canvas with a name for a screen reader, and it takes the keyboard focus.
+ * - The live map is a canvas with a name for a screen reader. It has the keyboard focus when the page opens.
  * - The keys `F` and `T` show the flat view and the 3D view, and press their buttons.
  * - The key `N` selects the tallest stack, and the panel tells its box and its count. `Esc` closes the panel.
  * - A second `Esc` follows the link back to the kernel. The probe stops that navigation, so the page stays.
@@ -37,8 +37,8 @@ if (mode === "live") {
   check("the live map is a canvas with a name", canvas instanceof HTMLCanvasElement && (canvas.getAttribute("aria-label") ?? "").startsWith("The map of homes"), canvas?.getAttribute("aria-label"));
   check("the canvas has the role application", canvas?.getAttribute("role") === "application", canvas?.getAttribute("role"));
   if (canvas instanceof HTMLCanvasElement) {
+    check("the map has the keyboard focus when the page opens", document.activeElement === canvas, document.activeElement?.tagName);
     canvas.focus();
-    check("the canvas takes the keyboard focus", document.activeElement === canvas, document.activeElement?.tagName);
     press(canvas, "f");
     check("the key F presses the button Flat", $('[data-view="flat"]')?.getAttribute("aria-pressed") === "true");
     press(canvas, "t");

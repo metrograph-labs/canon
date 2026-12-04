@@ -121,6 +121,8 @@ if (stage === undefined) {
   document.body.dataset["mode"] = "live";
   // The stage draws its first frame in the next animation frame. This callback comes after it, so the mark is the time of that frame.
   requestAnimationFrame(() => performance.mark("canon-3d-live"));
+  // The map takes the keyboard focus when the page opens, so the arrow keys, `N` and `P` work at once (roadmap C93).
+  stage.canvas.focus({ preventScroll: true });
   root.addEventListener("pointermove", (event) => {
     // The tip goes to the left of the pointer when it does not fit on its right.
     const right = event.offsetX + 14 + tip.offsetWidth <= root.clientWidth;
