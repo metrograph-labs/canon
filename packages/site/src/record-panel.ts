@@ -23,7 +23,7 @@ const scene = built as Scene;
 const boxes = new Map(scene.boxes.map((box) => [box.id, box]));
 
 /** This function gives the id of the record of a link: the id of a record, or the full Lean name of a problem. */
-export function recordOf(linked: string): string | undefined {
+function idOfLink(linked: string): string | undefined {
   return canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
 }
 
@@ -70,7 +70,7 @@ export function showLinked(linked: string): void {
     closeView();
     return;
   }
-  const id = recordOf(linked);
+  const id = idOfLink(linked);
   const detail = id === undefined ? undefined : detailOf(canon, id);
   if (detail === undefined) {
     showView("No record", `The map has no record with the id ${linked}.`, []);
