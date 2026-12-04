@@ -193,7 +193,8 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
 
 1. Merge the code of the computation in its home repository first. The record names that commit.
 2. Write the program so that it writes its answer to standard output, and nothing else.
-   The gate keeps at most 64 MiB (67,108,864 bytes) of standard output. A run with a longer output fails the gate.
+   The gate hashes standard output as a stream and keeps no copy in memory.
+   The gate stops a run at once, and the run fails, when standard output passes 8 GiB or standard error passes 64 MiB.
 3. Give the input as `input`, and the seed as `seed`. The program reads the seed from `CANON_SEED`.
 4. Write each command as an argv list. The gate starts each command with no shell.
    Each command gets only `PATH`, `HOME`, `TZ=UTC`, `LC_ALL=C` and `CANON_SEED`. `HOME` is a new empty folder for each result.
