@@ -143,16 +143,35 @@ function repositoryOf(item: unknown): string | undefined {
   return url?.startsWith(prefix) ? url.slice(prefix.length).toLowerCase() : undefined;
 }
 
+/** A closed target: its id, its kind, the login of the person who closed it and the time of the merge. */
+export interface ClosedTarget {
+  readonly target: string;
+  /** The target kind of a target of the gap `kind`, or undefined for a target of another gap. */
+  readonly kind: PointKind | undefined;
+  readonly login: string;
+  /** This value is true when the team closed the target. */
+  readonly team: boolean;
+  /** The time of the merge, as ISO 8601. */
+  readonly at: string;
+}
+
+/** The closed targets of one read of the search, and the merged pull requests that name a target of the map. */
+export interface Closed {
+  /** The closed targets, in the order of their merges. */
+  readonly targets: readonly ClosedTarget[];
+  /** This count is the merged pull requests that name a target that the map still has. */
+  readonly waiting: number;
+}
+
 /**
- * This function gives the points from the items of the search. One merged pull request gives at most one point: the
- * target of its first line `Target:`. The repository of the pull request is in the map, and the map no longer has the
- * target. One target gives one point, to the pull request that merged first. A bot gets no point. A target that the team
- * closed counts for the team: an account of the team, or an author with the association `OWNER`, `MEMBER` or `COLLABORATOR`.
+ * This function gives the closed targets from the items of the search. One merged pull request closes at most one target:
+ * the target of its first line `Target:`. The repository of the pull request is in the map, and the map no longer has the
+ * target. One target has one closer: the author of the pull request that merged first. A bot closes no target.
  *
- * A target of a target kind gives a point only when the site derives the kind (roadmap C110). When another person closes
- * it, the proposer of the kind also gets one point. A proposer of the team gets no point.
+ * The team closed a target when its author is an account of the team, or has the association `OWNER`, `MEMBER` or
+ * `COLLABORATOR`. A target of a target kind that the site does not derive is not in the list (roadmap C110).
  */
-export function pointsOf(read: PointItems, rules: PointRules): Points {
+export function closedOf(read: PointItems, rules: PointRules): Closed {
   const repositories = new Set(rules.repositories.map((repository) => repository.toLowerCase()));
   const live = new Set(rules.live);
   const team = rules.team ?? teamLogins();
@@ -168,7 +187,40 @@ export function pointsOf(read: PointItems, rules: PointRules): Points {
     merged.push({ target, kind, at, item });
   }
   merged.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
-  const paid = new Set<string>();
+  const closed = new Set<string>();
+  const targets: ClosedTarget[] = [];
+  let waiting = 0;
+  for (const { target, kind, at, item } of merged) {
+    if (live.has(target)) {
+      waiting += 1;
+      continue;
+    }
+    if (closed.has(target)) continue;
+    const user = recordOf(item, "user");
+    const login = textOf(user, "login");
+    if (login === undefined || textOf(user, "type") === "Bot") continue;
+    closed.add(target);
+    const inside = isTeamOf(team, login) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "");
+    targets.push({ target, kind, login, team: inside, at });
+  }
+  return { targets, waiting };
+}
+
+/** This function tells if a login is an account of the team. GitHub logins ignore case. */
+function isTeamOf(team: readonly string[], login: string): boolean {
+  return team.some((member) => member.toLowerCase() === login.toLowerCase());
+}
+
+/**
+ * This function gives the points from the items of the search. Each closed target of `closedOf` gives one point to the
+ * person who closed it. A target that the team closed counts for the team, and gives no point.
+ *
+ * A target of a target kind gives a point only when the site derives the kind (roadmap C110). When another person closes
+ * it, the proposer of the kind also gets one point. A proposer of the team gets no point.
+ */
+export function pointsOf(read: PointItems, rules: PointRules): Points {
+  const team = rules.team ?? teamLogins();
+  const { targets, waiting } = closedOf(read, rules);
   // GitHub logins ignore case, so the counts go by the login in lower case. A person keeps the first form of the login.
   const counts = new Map<string, PersonPoints>();
   const add = (login: string): void => {
@@ -176,22 +228,11 @@ export function pointsOf(read: PointItems, rules: PointRules): Points {
     counts.set(login.toLowerCase(), { login: old?.login ?? login, points: (old?.points ?? 0) + 1 });
   };
   let teamCount = 0;
-  let waiting = 0;
   let proposed = 0;
-  const isTeam = (login: string): boolean => team.some((member) => member.toLowerCase() === login.toLowerCase());
-  for (const { target, kind, item } of merged) {
-    if (live.has(target)) {
-      waiting += 1;
-      continue;
-    }
-    if (paid.has(target)) continue;
-    const user = recordOf(item, "user");
-    const login = textOf(user, "login");
-    if (login === undefined || textOf(user, "type") === "Bot") continue;
-    paid.add(target);
-    if (isTeam(login) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "")) teamCount += 1;
+  for (const { kind, login, team: inside } of targets) {
+    if (inside) teamCount += 1;
     else add(login);
-    if (kind === undefined || kind.proposer.toLowerCase() === login.toLowerCase() || isTeam(kind.proposer)) continue;
+    if (kind === undefined || kind.proposer.toLowerCase() === login.toLowerCase() || isTeamOf(team, kind.proposer)) continue;
     proposed += 1;
     add(kind.proposer);
   }

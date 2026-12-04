@@ -1,10 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { siteRuns } from "@canon/gates";
+import { type RunsRead, siteRuns } from "@canon/gates";
 import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { Still } from "@mark1russell7/visuals/slabs";
 import { defineConfig, type Plugin } from "vite";
 import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
+import { readSky } from "./scripts/sky-data.ts";
+import { EMPTY_SKY } from "./src/globe-data.ts";
+import { canonOf } from "./src/model.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { buildScene } from "./src/scene.ts";
 import type { Scene } from "./src/stack.ts";
@@ -26,6 +29,15 @@ function mapCommit(): { sha: string; at: string } | null {
   }
 }
 
+/** The one read of the runs of a build. The file of the runs and the comets of the globe use it (roadmap C113). */
+let runsRead: Promise<RunsRead> | undefined;
+
+/** This function gives the read of the runs, and reads the runs only the first time. */
+function runsOnce(): Promise<RunsRead> {
+  runsRead ??= siteRuns(process.env);
+  return runsRead;
+}
+
 /**
  * This plugin writes the file of the contribution runs into the build (roadmap C19). The build reads the runs from
  * GitHub with `GITHUB_TOKEN`. With no token, or when GitHub refuses the read, the file has no runs and a note.
@@ -35,7 +47,7 @@ function runsFile(): Plugin {
     name: "canon-runs",
     apply: "build",
     async generateBundle() {
-      const read = await siteRuns(process.env);
+      const read = await runsOnce();
       if (read.note !== undefined) this.warn(read.note);
       this.emitFile({ type: "asset", fileName: RUNS_FILE, source: JSON.stringify(read) });
     },
@@ -48,6 +60,12 @@ const MAP_MODULE = "virtual:canon-map";
 /** The module of the targets of the target kinds (roadmap C110). `data.ts` imports it. */
 const KINDS_MODULE = "virtual:canon-kinds";
 
+/** The module of the sky of the globe: the cups of the closed targets and the comets of the runs (roadmap C113). */
+const SKY_MODULE = "virtual:canon-sky";
+
+/** The ids of the virtual modules of the plugin `mapScene`. */
+const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, KINDS_MODULE, SKY_MODULE]);
+
 /**
  * This plugin gives the scene of the 3D map to the home page, and writes its four stills into the build (roadmap C69). It
  * reads the ontology of the repository and lays out the flat map one time. Thus the page loads no layout code.
@@ -57,6 +75,9 @@ const KINDS_MODULE = "virtual:canon-kinds";
  *
  * The plugin also derives the targets of each target kind (roadmap C110). A target of a kind has no file, so the scene
  * and the module `virtual:canon-kinds` get the targets from the plugin.
+ *
+ * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads it from GitHub. The dev server
+ * and the tests read nothing from GitHub, so their sky is empty.
  */
 function mapScene(): Plugin {
   let ontology: Ontology | undefined;
@@ -64,6 +85,7 @@ function mapScene(): Plugin {
   let scene: Scene | undefined;
   let stills: Map<string, Still> | undefined;
   let base = "/";
+  let build = false;
   const ontologyOf = (): Ontology => {
     ontology ??= readOntology(fileURLToPath(new URL("../..", import.meta.url)));
     return ontology;
@@ -72,8 +94,9 @@ function mapScene(): Plugin {
     kinds ??= kindDataOf(ontologyOf());
     return kinds;
   };
+  const recordsOf = (): ReturnType<typeof siteRecordsOf> => siteRecordsOf(ontologyOf(), kindsOf());
   const sceneOf = (): Scene => {
-    scene ??= buildScene(siteRecordsOf(ontologyOf(), kindsOf()));
+    scene ??= buildScene(recordsOf());
     return scene;
   };
   // The four stills by the names of their files: wide and tall, light and dark.
@@ -88,6 +111,7 @@ function mapScene(): Plugin {
     name: "canon-map",
     configResolved(config) {
       base = config.base;
+      build = config.command === "build";
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
@@ -101,9 +125,14 @@ function mapScene(): Plugin {
         response.end(still.svg);
       });
     },
-    resolveId: (id) => (id === MAP_MODULE || id === KINDS_MODULE ? `\0${id}` : undefined),
-    load: (id) => {
+    resolveId: (id) => (MODULES.has(id) ? `\0${id}` : undefined),
+    async load(id) {
       if (id === `\0${MAP_MODULE}`) return `export const scene = ${JSON.stringify(sceneOf())};`;
+      if (id === `\0${SKY_MODULE}`) {
+        const sky = build ? await readSky(process.env, { canon: canonOf(recordsOf()), scene: sceneOf(), kinds: kindsOf().kinds, runs: await runsOnce() }) : EMPTY_SKY;
+        if (sky.note !== undefined) this.warn(sky.note);
+        return `export const sky = ${JSON.stringify(sky)};`;
+      }
       if (id !== `\0${KINDS_MODULE}`) return undefined;
       const { targets, kinds: pointKinds } = kindsOf();
       return `export const targets = ${JSON.stringify(targets)};\nexport const kinds = ${JSON.stringify(pointKinds)};`;

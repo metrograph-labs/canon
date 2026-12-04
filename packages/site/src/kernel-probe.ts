@@ -13,7 +13,9 @@
  *   than 140 kB with gzip.
  * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
  *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
- *   panel. The keys F and T show the flat view and the 3D view. With no WebGL 2, the still stays.
+ *   panel. The keys F and T show the flat map and the globe (roadmap C113). With no WebGL 2, the still stays.
+ * - With the live globe, the word is a tube over the button, hidden from a screen reader. The key down on the word opens
+ *   the next view of the panel, and the key up closes the panel again.
  * - A press on the still opens the list of all open targets on the page, with no new page.
  * - A link with the id of a record shows the record in the panel. A press on a relation shows the other record, the back
  *   press shows the record before, and Esc closes the view.
@@ -192,13 +194,36 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
     check("the key Esc closes the panel", Boolean(closed), panel.hidden);
   }
 
-  // The keys F and T show the flat view and the 3D view. The box of the live map tells its view in `data-view`.
+  // The keys F and T show the flat map and the globe. The box of the live map tells its view in `data-view`.
   const view = (): string | undefined => $(".kernel .map .live")?.getAttribute("data-view") ?? undefined;
+  check("the live map starts as a globe", view() === "globe", view());
   canvas.focus();
   key(canvas, "f");
-  check("the key F shows the flat view", view() === "flat", view());
+  check("the key F shows the flat map", view() === "flat", view());
   key(canvas, "t");
-  check("the key T shows the 3D view", view() === "tilt", view());
+  check("the key T shows the globe", view() === "globe", view());
+
+  // The tube of the word (roadmap C113): a picture over the button. The button keeps the focus and the press.
+  const tube = $(".kernel h1 .tube canvas");
+  if (tube instanceof HTMLCanvasElement && button instanceof HTMLButtonElement) {
+    const over = tube.getBoundingClientRect();
+    const word = button.getBoundingClientRect();
+    const off = Math.max(Math.abs(over.left - word.left), Math.abs(over.top - word.top), Math.abs(over.width - word.width), Math.abs(over.height - word.height));
+    check("the tube lies over the word", off < 1, `${off.toFixed(1)} px from the box of the word`);
+    check("the tube is hidden from a screen reader", tube.closest("[aria-hidden='true']") !== null, tube.outerHTML.slice(0, 80));
+    // The refused copy above holds the word no copy for the result time. Then the button shows the word canon again.
+    const canon = await until(() => button.textContent === "canon", 3_500);
+    check("the word stays the button canon under the tube", Boolean(canon) && getComputedStyle(tube.parentElement ?? tube).pointerEvents === "none", button.textContent);
+    button.focus();
+    key(button, "ArrowDown");
+    const strip = await until(() => $("aside.panel nav [aria-current='true']")?.getAttribute("data-view") ?? undefined, 2_000);
+    check("the key down on the word opens the next view of the panel", strip === "targets", strip ?? "no view");
+    key(button, "ArrowUp");
+    const shut = await until(() => ($("aside.panel") as HTMLElement | null)?.hidden, 2_000);
+    check("the key up on the word rolls back to canon and closes the panel", Boolean(shut), shut);
+  } else {
+    check("the live globe has the tube over the word", false, "no tube");
+  }
 } else if (mode === "still") {
   check("with no WebGL 2, the still stays", link !== null && getComputedStyle(link).visibility === "visible", link && getComputedStyle(link).visibility);
 }
