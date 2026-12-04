@@ -12,19 +12,29 @@ const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.m
 const KERNEL = { words: 4, controls: 1, links: 1 } as const;
 
 /**
- * This function gives the counts of the words, the controls and the links that the body of a page shows. It removes the
- * comments, the scripts and the styles, so only the text that a visitor sees counts. The input is a source file of the
- * site of less than 4 KiB, so a string is enough.
+ * The tokens of a page body: a comment, a script, a style or a template with its content, a tag, or a run of text.
+ * The count reads each token one time and removes nothing, so the count is not an HTML sanitizer.
+ */
+const TOKEN = /<!--[\s\S]*?-->|<(script|style|template)\b[\s\S]*?<\/\1\s*>|<[^>]*>|[^<]+/g;
+
+/**
+ * This function gives the counts of the words, the controls and the links that the body of a page shows. Comments,
+ * scripts, styles and templates do not count, so only the text that a visitor sees counts. The input is a source file
+ * of the site of less than 4 KiB, so a string is enough.
  */
 function screenCounts(html: string): { words: number; controls: number; links: number } {
   const body = /<body[^>]*>([\s\S]*)<\/body>/.exec(html)?.[1] ?? "";
-  const shown = body.replace(/<!--[\s\S]*?-->/g, "").replace(/<(script|style|template)\b[\s\S]*?<\/\1>/g, "");
-  const text = shown.replace(/<[^>]*>/g, " ").replace(/&[a-z]+;|&#\d+;/g, " ");
-  return {
-    words: text.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length,
-    controls: (shown.match(/<(button|input|select|textarea)\b/g) ?? []).length,
-    links: (shown.match(/<a\b/g) ?? []).length,
-  };
+  const counts = { words: 0, controls: 0, links: 0 };
+  for (const [token, hidden] of body.matchAll(TOKEN)) {
+    if (hidden !== undefined || token.startsWith("<!--")) continue;
+    if (token.startsWith("<")) {
+      if (/^<(button|input|select|textarea)\b/.test(token)) counts.controls += 1;
+      if (/^<a\b/.test(token)) counts.links += 1;
+      continue;
+    }
+    counts.words += token.split(/\s+|&[a-z]+;|&#\d+;/).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  }
+  return counts;
 }
 
 describe("the home page", () => {
