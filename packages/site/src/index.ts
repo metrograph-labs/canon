@@ -7,7 +7,7 @@
 import type { TargetRecord } from "@mark1russell7/canon-ontology/targets";
 import { byId, copyText, h } from "@mark1russell7/site-pages/chrome";
 import { canon } from "./data.ts";
-import { filterTargets, GAP_WORDS, partialResultsOf, targetCounts, targetPrompt } from "./model.ts";
+import { filterTargets, gapWords, partialResultsOf, targetCounts, targetPrompt } from "./model.ts";
 
 const all = targetCounts(canon.targets);
 const list = byId("targets");
@@ -27,7 +27,7 @@ function row(target: TargetRecord): HTMLElement {
       h("summary", {}, h("span", { class: "size" }, attrs.size), h("span", { class: "title" }, attrs.title), h("span", { class: "home" }, attrs.home)),
       h("p", {}, attrs.acceptance.text),
       h("ul", {}, attrs.acceptance.checks.map((check) => h("li", {}, check))),
-      h("p", { class: "quiet" }, `${GAP_WORDS[attrs.gap]}. ${attrs.why}`),
+      h("p", { class: "quiet" }, `${gapWords(attrs.gap)}. ${attrs.why}`),
       partial.length === 0 ? undefined : h("p", { class: "quiet" }, `Partial results: ${partial.map((result) => `${result.name}: ${result.summary}`).join(" · ")}`),
       h("p", { class: "quiet" }, h("code", {}, target.id)),
     ),

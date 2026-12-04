@@ -5,6 +5,7 @@
  * - The first view of the map shows at least 3 labels, and each label in the view is at least `MIN_LABEL_PX` on the screen.
  * - The button "Show all" shows more labels than the first view.
  * - Each placeholder fits in its field. A cut placeholder hides the end of its hint (roadmap C69).
+ * - A link to a record shows the record, and scrolls the map into view at each width (roadmap C105).
  *
  * The probe cannot import a module, so it holds its own copy of the limit. A test of `view.test.ts` keeps the two equal.
  */
@@ -58,5 +59,33 @@ const cut = $$("input[placeholder], textarea[placeholder]").flatMap((field) => {
   return text > room ? [`#${field.id}: ${text.toFixed(0)} px of text in ${room.toFixed(0)} px`] : [];
 });
 check("each placeholder fits in its field", cut.length === 0, cut.join(", ") || "all fit");
+
+/**
+ * A link to a record shows the record and scrolls the map into view (roadmap C105). The tools of canon send each record
+ * link to this page, and the map is below the first screen. The probe picks two records with the search field. Then it
+ * goes to the top and changes the hash to the first record, as a second link in the same tab does.
+ */
+const find = $("#find");
+const names = $$("#records option").map((option) => (option as HTMLOptionElement).value);
+const shown = (): string => $("#detail .id code")?.textContent ?? "";
+const pick = (name: string): string => {
+  if (find instanceof HTMLInputElement) {
+    find.value = name;
+    find.dispatchEvent(new Event("change"));
+  }
+  return shown();
+};
+const [linked = "", other = ""] = names.slice(0, 2).map(pick);
+check("the search field selects a record", linked !== "" && other !== "" && linked !== other, `${linked} and ${other}`);
+scrollTo({ top: 0, behavior: "instant" });
+location.hash = `#${encodeURIComponent(linked)}`;
+const mapTop = (): number => $("#graph")?.getBoundingClientRect().top ?? Number.NaN;
+const atEnd = (): boolean => scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+// The scroll ends with the map at the top of the window. On a page that is too short for that, it ends at the end of
+// the page, with the map in the top half. A check during a smooth scroll does not count.
+const settled = (): boolean => Math.abs(mapTop()) < 2 || (atEnd() && mapTop() > 0 && mapTop() < innerHeight / 2);
+await until(() => shown() === linked && settled(), 4_000);
+check("a link to a record shows the record", shown() === linked, `${shown()}, expected ${linked}`);
+check("a link to a record scrolls the map to the top of the window", settled(), `the map starts at ${mapTop().toFixed(0)} of ${innerHeight} px, at the scroll ${scrollY.toFixed(0)}`);
 
 export {};
