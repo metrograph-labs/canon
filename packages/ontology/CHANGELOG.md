@@ -1,5 +1,12 @@
 # @mark1russell7/canon-ontology
 
+## 0.7.0
+
+### Minor Changes
+
+- d7d56e9: A new target kind starts in a trial: the new kind `trial` of the grammar. The daily import draws samples of the kind, and only the samples are claimable. The closes of the samples decide if the kind goes live or is refused. The field `state` of a target kind is removed, so a record with it is not valid. `TargetCounts` has the new field `byKind`, and a count record has the rows `by_kind`. The engine keeps the keyword `maxItems`. New exports: `planTrial`, `decideTrial`, `readTrial`, `trialRecord`, `trialIdOf`, `trialStatusOf`, `kindStatesOf`, `programHashOf`, `kindTargetPrefix`, `namesOf`, `closesOfItem`, `githubCloseSearch`, their constants and their types. The command `canon trials` shows each trial, and `canon trials --write --commit <sha>` writes the next version of each trial.
+- 8405475: A contributor proposes a target kind: the kind `target-kind` of the grammar. Its program is a Vex expression that the target query evaluates at each record of one kind. Its targets have the gap `kind` and no file. The type `Gap` has a new member, so a `Record<Gap, T>` of a user needs a value for `kind`. New exports: `kindTargetsOf`, `kindProgram`, `kindSpace`, `evaluateKind`, `kindTargetId`, `textsOf`, `workKey`, their constants and their types. The command `canon kinds` shows each kind with the count of its targets and its failures. The MCP tool `get_target` gives the `target_kind` of a target.
+
 ## 0.6.1
 
 ### Patch Changes

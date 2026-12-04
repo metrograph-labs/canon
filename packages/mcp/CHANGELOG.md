@@ -1,5 +1,14 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.12
+
+### Patch Changes
+
+- 8405475: A contributor proposes a target kind: the kind `target-kind` of the grammar. Its program is a Vex expression that the target query evaluates at each record of one kind. Its targets have the gap `kind` and no file. The type `Gap` has a new member, so a `Record<Gap, T>` of a user needs a value for `kind`. New exports: `kindTargetsOf`, `kindProgram`, `kindSpace`, `evaluateKind`, `kindTargetId`, `textsOf`, `workKey`, their constants and their types. The command `canon kinds` shows each kind with the count of its targets and its failures. The MCP tool `get_target` gives the `target_kind` of a target.
+- Updated dependencies [d7d56e9]
+- Updated dependencies [8405475]
+  - @mark1russell7/canon-ontology@0.7.0
+
 ## 0.1.11
 
 ### Patch Changes
