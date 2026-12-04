@@ -4,7 +4,7 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { canonOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
-import { drawnCorners, spotOrder, stackBase, stackOverlaps } from "./stack.ts";
+import { drawnCorners, holds, spotOrder, stackBase, stackOverlaps, targetsUnder } from "./stack.ts";
 import { drawStill, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
@@ -45,6 +45,21 @@ describe("the scene of the 3D map", () => {
 
   it("is the same scene for the same records", () => {
     expect(JSON.stringify(buildScene(records))).toBe(JSON.stringify(scene));
+  });
+
+  it("gives the targets in a box: the root holds each target of the map, and a box holds the stacks of its boxes (roadmap C104)", () => {
+    const rootNode = scene.nodes.find((n) => n.kind === "root");
+    expect(rootNode).toBeDefined();
+    if (rootNode === undefined) return;
+    const all = targetsUnder(scene, rootNode);
+    const stacked = spotOrder(scene).flatMap((spot) => scene.stacks[spot] ?? []);
+    expect(all.map((t) => t.id)).toEqual(stacked.map((t) => t.id));
+    for (const node of scene.nodes) {
+      expect(holds(node, node), node.id).toBe(true);
+      const under = new Set(targetsUnder(scene, node).map((t) => t.id));
+      for (const target of scene.stacks[node.id] ?? []) expect(under.has(target.id), `${node.id} ${target.id}`).toBe(true);
+      for (const id of under) expect(all.some((t) => t.id === id), id).toBe(true);
+    }
   });
 });
 

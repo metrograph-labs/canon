@@ -191,16 +191,20 @@ export interface TargetFilter {
   readonly words?: string;
 }
 
+/** This function tells if `text` holds each word of `query`, with no attention to case. A query with no words lets each text pass. */
+export function hasWords(text: string, query: string): boolean {
+  const lower = text.toLowerCase();
+  return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => lower.includes(word));
+}
+
 /** This function gives the targets that pass the filters, in their order. */
 export function filterTargets(targets: readonly TargetRecord[], filter: TargetFilter): TargetRecord[] {
-  const words = (filter.words ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   return targets.filter((target) => {
     const attrs = target.attrs;
     if (filter.gap !== undefined && attrs.gap !== filter.gap) return false;
     if (filter.size !== undefined && attrs.size !== filter.size) return false;
     if (filter.claimable !== undefined && attrs.claimable !== filter.claimable) return false;
-    const text = [target.id, attrs.title, attrs.home, attrs.area ?? ""].join(" ").toLowerCase();
-    return words.every((word) => text.includes(word));
+    return hasWords([target.id, attrs.title, attrs.home, attrs.area ?? ""].join(" "), filter.words ?? "");
   });
 }
 
@@ -257,7 +261,10 @@ export function partialResultsOf(canon: Canon, target: TargetRecord): PartialRes
 /** The page that tells an agent how to choose, claim and close a target. */
 export const AGENTS_PAGE = `https://github.com/${ONTOLOGY_REPOSITORY}/blob/main/AGENTS.md`;
 
-/** This function gives the instruction for an agent that closes one target: the targets page copies it (roadmap C103). */
-export function targetPrompt(target: TargetRecord): string {
+/**
+ * This function gives the instruction for an agent that closes one target. The targets page (roadmap C103) and the
+ * panel of the live scene (roadmap C104) copy it.
+ */
+export function targetPrompt(target: Pick<TargetRecord, "id">): string {
   return `Read ${AGENTS_PAGE} and close the target ${target.id}.`;
 }

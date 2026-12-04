@@ -54,21 +54,22 @@ function screenCounts(html: string): { words: number; controls: number; links: n
   return counts;
 }
 
-/** The module names of the 3D code. The kernel imports none of them, so its first screen loads no 3D code. */
+/** The module names of the 3D code. The kernel imports none of them before the page is idle, so its first screen loads no 3D code. */
 const THREE_D = /^(?:three(?:\/|$)|@mark1russell7\/visuals(?:\/|$)|virtual:canon-map$)/;
 
 /**
  * This function gives each module name that a source file of the site imports, and each name that its local imports
- * import. A local import is a path that starts with a dot.
+ * import. A local import is a path that starts with a dot. With `dynamic` false, it does not follow `import("...")`.
  */
-function importsOf(file: URL, seen: Set<string> = new Set()): string[] {
+function importsOf(file: URL, dynamic = true, seen: Set<string> = new Set()): string[] {
   if (seen.has(file.href)) return [];
   seen.add(file.href);
   const names: string[] = [];
   for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
+    if (!dynamic && match[2] !== undefined) continue;
     const name = match[1] ?? match[2] ?? match[3] ?? "";
     names.push(name);
-    if (name.startsWith(".")) names.push(...importsOf(new URL(name, file), seen));
+    if (name.startsWith(".")) names.push(...importsOf(new URL(name, file), dynamic, seen));
   }
   return names;
 }
@@ -95,7 +96,7 @@ describe("the home page", () => {
   });
 
   it("opens the 3D map with its one link: the still of the map, with the name map (roadmap C102)", () => {
-    expect(home).toContain('<a class="still" href="./map/" aria-label="map" title="map"></a>');
+    expect(home).toContain('<div class="map"><a class="still" href="./map/" aria-label="map" title="map"></a></div>');
     // The build puts the picture of the still into the page as CSS, so the page holds no picture and no size of its own.
     expect(home).not.toMatch(/<img\b|<svg\b/);
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
@@ -106,10 +107,14 @@ describe("the home page", () => {
     expect(home).toContain('if (location.hash.length > 1) location.replace("./about/" + location.hash);');
   });
 
-  it("loads no 3D code: the kernel imports none, and the page has one script and no preload", () => {
-    const names = importsOf(new URL("./kernel.ts", import.meta.url));
+  it("loads no 3D code on its first screen: the kernel imports the live scene only when the page is idle (roadmap C104)", () => {
+    const names = importsOf(new URL("./kernel.ts", import.meta.url), false);
     expect(names.length).toBeGreaterThan(0);
     expect(names.filter((name) => THREE_D.test(name))).toEqual([]);
+    const script = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
+    expect([...script.matchAll(/import\(\s*"([^"]+)"\s*\)/g)].map((match) => match[1])).toEqual(["./home-scene.ts"]);
+    expect(script).toContain("requestIdleCallback(startLive");
+    expect(importsOf(new URL("./home-scene.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
     expect([...home.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1])).toEqual(["./src/kernel.ts"]);
     expect(home).not.toMatch(/rel="(?:modulepreload|preload|prefetch)"/);
   });

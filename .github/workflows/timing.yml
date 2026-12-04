@@ -1,8 +1,8 @@
-# The timing of the kernel and the 3D map (roadmap C69). The job builds the site, serves it with gzip and opens it in
-# Chromium with the throttle of a mid phone: 150 ms of latency for each request, 1.6 Mbit/s and a CPU slowdown of 4.
-# Each round opens the kernel in a new context and presses the map mark. The summary gives the median of the first
-# paint and of the time from the press to the 3D map, against the predictions. The artifact keeps one JSON line for
-# each round.
+# The timing of the home page and its live scene (roadmap C69, C104). The job builds the site, serves it with gzip and
+# opens it in Chromium with the throttle of a mid phone: 150 ms of latency for each request, 1.6 Mbit/s and a CPU
+# slowdown of 4. Each round opens the home page in a new context. The summary gives the median of the first paint and
+# of the time to the live scene, against the predictions. The artifact map-timing keeps one JSON line for each round.
+# The artifact home-shots keeps the shots of the live home page at 400 and 1280 px, in light and dark.
 #
 # The job is a measure, not a gate. A speed gate needs the limits of 5 runs or more (roadmap C80). The site check of
 # site-pages has no throttled timing pass, so canon has this job. It ends when the site check has the pass (roadmap C92).
@@ -69,7 +69,7 @@ jobs:
         with:
           command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
           browsers: chromium
-      - name: Measure the kernel and the 3D map
+      - name: Measure the home page and its live scene
         working-directory: packages/site
         env:
           ROUNDS: ${{ inputs.rounds || 7 }}
@@ -79,10 +79,16 @@ jobs:
             echo "::error::The input rounds is a whole number from 1 to 25, not $ROUNDS."
             exit 1
           fi
-          node scripts/map-timing.ts dist "$ROUNDS" "$RUNNER_TEMP/map-timing.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/map-timing.ts dist "$ROUNDS" "$RUNNER_TEMP/map-timing.jsonl" "$RUNNER_TEMP/home-shots" | tee -a "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: map-timing
           path: ${{ runner.temp }}/map-timing.jsonl
+          if-no-files-found: warn
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: home-shots
+          path: ${{ runner.temp }}/home-shots
           if-no-files-found: warn

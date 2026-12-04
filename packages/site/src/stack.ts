@@ -57,6 +57,11 @@ export function footprint(n: SceneNode): Footprint {
   return { x: n.x + n.w - STACK.dx - STACK.w, z: n.y + STACK.dz, w: STACK.w, d: STACK.d };
 }
 
+/** This function tells if the box `outer` holds the box `inner` on the ground. A box holds itself. */
+export function holds(outer: SceneNode, inner: SceneNode): boolean {
+  return inner.x >= outer.x && inner.y >= outer.y && inner.x + inner.w <= outer.x + outer.w && inner.y + inner.h <= outer.y + outer.h;
+}
+
 /** A stack that cuts into a child box: the spot of the stack, its count of targets and the id of the child box. */
 export interface StackOverlap {
   readonly spot: string;
@@ -81,7 +86,7 @@ export function stackOverlaps(scene: Scene): StackOverlap[] {
     const f = footprint(n);
     for (const m of scene.nodes) {
       if (m === n || m.depth <= n.depth) continue;
-      const inside = m.x >= n.x && m.y >= n.y && m.x + m.w <= n.x + n.w && m.y + m.h <= n.y + n.h;
+      const inside = holds(n, m);
       const cuts = f.x < m.x + m.w && m.x < f.x + f.w && f.z < m.y + m.h && m.y < f.z + f.d;
       if (inside && cuts) out.push({ spot, count: list.length, child: m.id });
     }
@@ -96,6 +101,18 @@ export function spotOrder(scene: Scene): string[] {
     .filter(([spot]) => label.has(spot))
     .sort(([a, x], [b, y]) => y.length - x.length || ((label.get(a) ?? "") < (label.get(b) ?? "") ? -1 : 1))
     .map(([spot]) => spot);
+}
+
+/**
+ * This function gives the open targets of the box `node`. These are the targets of its own stack and of each stack on
+ * a box that it holds, in the order of `spotOrder`. The box of the root gives each target of the map (roadmap C104).
+ */
+export function targetsUnder(scene: Scene, node: SceneNode): SceneTarget[] {
+  const byId = new Map(scene.nodes.map((n) => [n.id, n]));
+  return spotOrder(scene).flatMap((spot) => {
+    const box = byId.get(spot);
+    return box !== undefined && box.depth >= node.depth && holds(node, box) ? (scene.stacks[spot] ?? []) : [];
+  });
 }
 
 /** This function gives the height where each stack starts: the top of the deepest slab. Thus the tops of all stacks compare. */

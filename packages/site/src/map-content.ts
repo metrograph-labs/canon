@@ -16,10 +16,11 @@ export interface MapTheme extends StageTheme {
   readonly pick: string;
 }
 
-/** The value of a pick: the box, and the open targets on it. */
+/** The value of a pick: the box and the open targets of its stack. The field `stack` is true for a pick on the stack, not on the slab. */
 export interface MapPick {
   readonly node: SceneNode;
   readonly targets: readonly SceneTarget[];
+  readonly stack: boolean;
 }
 
 /** The pick radius of a stack on the screen, in pixels: half of a 44 px touch target. A stack at 390 px is approximately 6 px wide. */
@@ -43,10 +44,10 @@ interface Column {
 }
 
 /**
- * This function makes the content of the stage for a scene. `height` gives the height of the picture in CSS pixels, for
- * the pick radius of a thin stack.
+ * This function makes the content of the stage for a scene. For the pick radius of a thin stack, `height` gives the
+ * height of the picture in CSS pixels. `fieldOfView` gives the vertical angle of the picture in degrees.
  */
-export function mapContent(scene: Scene, height: () => number): StageContent<MapPick, MapTheme> {
+export function mapContent(scene: Scene, height: () => number, fieldOfView: number = FIELD_OF_VIEW): StageContent<MapPick, MapTheme> {
   const byId = new Map(scene.nodes.map((n) => [n.id, n]));
   const spots = Object.entries(scene.stacks).flatMap(([spot, targets]) => {
     const node = byId.get(spot);
@@ -77,7 +78,7 @@ export function mapContent(scene: Scene, height: () => number): StageContent<Map
     const x = f.x + f.w / 2;
     const z = f.z + f.d / 2;
     targets.forEach((_, k) => cubes.push({ spot: node.id, x, y: base + k * STEP + STEP / 2, z }));
-    columns.push({ pick: { node, targets }, bottom: new Vector3(x, base, z), top: new Vector3(x, base + targets.length * STEP, z) });
+    columns.push({ pick: { node, targets, stack: true }, bottom: new Vector3(x, base, z), top: new Vector3(x, base + targets.length * STEP, z) });
   }
   const stackMaterial = new MeshStandardMaterial({ roughness: 0.55, metalness: 0 });
   const stacks = new InstancedMesh(geometry, stackMaterial, cubes.length);
@@ -86,7 +87,7 @@ export function mapContent(scene: Scene, height: () => number): StageContent<Map
     stacks.setMatrixAt(i, matrix);
   });
 
-  const pickOf = (node: SceneNode): MapPick => ({ node, targets: scene.stacks[node.id] ?? [] });
+  const pickOf = (node: SceneNode, stack: boolean): MapPick => ({ node, targets: scene.stacks[node.id] ?? [], stack });
   const near = new Vector3();
   const color = new Color();
   return {
@@ -98,9 +99,9 @@ export function mapContent(scene: Scene, height: () => number): StageContent<Map
       const cube = ray.intersectObject(stacks)[0];
       const hit = cube?.instanceId === undefined ? undefined : cubes[cube.instanceId];
       const hitNode = hit === undefined ? undefined : byId.get(hit.spot);
-      if (cube !== undefined && hitNode !== undefined) return { record: hitNode.id, value: pickOf(hitNode), distance: cube.distance };
+      if (cube !== undefined && hitNode !== undefined) return { record: hitNode.id, value: pickOf(hitNode, true), distance: cube.distance };
       // A thin stack is hard to hit. Each stack whose axis passes within the pick radius of the ray wins over a slab.
-      const perPixel = (FIELD_OF_VIEW * DEG) / Math.max(1, height());
+      const perPixel = (fieldOfView * DEG) / Math.max(1, height());
       let best: { column: Column; angle: number; along: number } | undefined;
       for (const column of columns) {
         const squared = ray.ray.distanceSqToSegment(column.bottom, column.top, undefined, near);
@@ -112,7 +113,7 @@ export function mapContent(scene: Scene, height: () => number): StageContent<Map
       const slab = ray.intersectObject(slabs)[0];
       if (slab?.instanceId === undefined) return undefined;
       const node = slab.instanceId < scene.nodes.length ? scene.nodes[slab.instanceId] : plinths[slab.instanceId - scene.nodes.length];
-      return node === undefined ? undefined : { record: node.id, value: pickOf(node), distance: slab.distance };
+      return node === undefined ? undefined : { record: node.id, value: pickOf(node, false), distance: slab.distance };
     },
     paint(theme, highlight) {
       const tone = (record: string, rest: string): Color => {
