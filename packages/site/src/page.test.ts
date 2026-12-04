@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { AGENTS_PAGE } from "./model.ts";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const targets = readFileSync(new URL("../targets/index.html", import.meta.url), "utf8");
+const about = readFileSync(new URL("../about/index.html", import.meta.url), "utf8");
 const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
+const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
 
 /**
@@ -88,13 +91,19 @@ describe("the home page", () => {
     expect(home).toContain('<p id="copy-status" class="status" role="status"></p>');
     const probe = readFileSync(new URL("./kernel-probe.ts", import.meta.url), "utf8");
     expect(probe).toContain(`const PROMPT = "${PROMPT}";`);
-    const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-probe": string };
     expect(site["site-check-probe"]).toContain("/=packages/site/src/kernel-probe.ts");
   });
 
-  it("opens the 3D map with its one link: a map mark with the name map", () => {
-    expect(home).toContain('<a class="more" href="./map/" aria-label="map" title="map"><svg');
-    expect(home).toMatch(/<svg [^>]*aria-hidden="true"/);
+  it("opens the 3D map with its one link: the still of the map, with the name map (roadmap C102)", () => {
+    expect(home).toContain('<a class="still" href="./map/" aria-label="map" title="map"></a>');
+    // The build puts the picture of the still into the page as CSS, so the page holds no picture and no size of its own.
+    expect(home).not.toMatch(/<img\b|<svg\b/);
+    const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
+    expect(config).toContain("stillCss(");
+  });
+
+  it("sends a link with the id of a record to the page About, which shows the record", () => {
+    expect(home).toContain('if (location.hash.length > 1) location.replace("./about/" + location.hash);');
   });
 
   it("loads no 3D code: the kernel imports none, and the page has one script and no preload", () => {
@@ -122,29 +131,67 @@ describe("the counts of a page", () => {
   });
 });
 
+/** This function gives the ids that a script of the site reads with `byId`. */
+function idsOf(script: string): string[] {
+  return [...readFileSync(new URL(script, import.meta.url), "utf8").matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1] ?? "");
+}
+
 describe("the targets page", () => {
-  it("gives the start command and the instruction for an agent", () => {
+  it("is the list of the open targets: a title, one search field and the rows, with the ids that index.ts reads (roadmap C103)", () => {
     expect(targets).toContain("<title>canon targets</title>");
-    expect(targets).toContain("git clone https://github.com/metrograph-labs/canon &amp;&amp; cd canon");
-    expect(targets).toContain(PROMPT);
+    const ids = idsOf("./index.ts");
+    expect(new Set(ids)).toEqual(new Set(["targets", "find", "count", "waits"]));
+    for (const id of ids) expect(targets, id).toContain(`id="${id}"`);
   });
 
-  it("has the map, the target board and its filters, with the ids that index.ts reads", () => {
-    const script = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-    const ids = [...script.matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1]);
-    expect(ids.length).toBeGreaterThan(10);
-    for (const id of new Set(ids)) expect(targets, id).toContain(`id="${id}"`);
+  it("is drastically simpler than the page About: one control and two links", () => {
+    // The words: canon, About, Open targets, and the hidden name of the field, Search the targets.
+    expect(screenCounts(targets)).toEqual({ words: 7, controls: 1, links: 2, labels: 0 });
   });
 
-  it("has an icon link, so the browser does not ask for /favicon.ico", () => {
+  it("links to the home page and the page About, and sends a link with a record id to the page About", () => {
+    expect(targets).toContain('<a class="back" href="../">canon</a>');
+    expect(targets).toContain('<a href="../about/">About</a>');
+    expect(targets).toContain('if (location.hash.length > 1) location.replace("../about/" + location.hash);');
     expect(targets).toMatch(/<link rel="icon" href="[^"]+">/);
   });
 
-  it("links to the home page, the pages of site-pages and the repository", () => {
-    expect(targets).toContain('<a class="brand" href="../">canon</a>');
-    expect(targets).toContain('href="../releases/"');
-    expect(targets).toContain('href="../status/"');
-    expect(targets).toContain('href="https://github.com/metrograph-labs/canon"');
+  it("is the first page of the site check, with its probe, and the probe has the instruction of the model", () => {
+    expect(site["site-check-pages"].split(",")[0]).toBe("/targets/");
+    expect(site["site-check-probe"].split(",")[0]?.trim()).toBe("packages/site/src/targets-probe.ts");
+    const probe = readFileSync(new URL("./targets-probe.ts", import.meta.url), "utf8");
+    expect(probe).toContain(`const PROMPT_START = "Read ${AGENTS_PAGE} and close the target ";`);
+  });
+});
+
+describe("the page About", () => {
+  it("gives the start command and the instruction for an agent", () => {
+    expect(about).toContain("<title>About canon</title>");
+    expect(about).toContain("git clone https://github.com/metrograph-labs/canon &amp;&amp; cd canon");
+    expect(about).toContain(PROMPT);
+  });
+
+  it("has the map, the numbers, the points and the runs, with the ids that about.ts reads", () => {
+    const ids = idsOf("./about.ts");
+    expect(ids.length).toBeGreaterThan(10);
+    for (const id of new Set(ids)) expect(about, id).toContain(`id="${id}"`);
+  });
+
+  it("has an icon link, so the browser does not ask for /favicon.ico", () => {
+    expect(about).toMatch(/<link rel="icon" href="[^"]+">/);
+  });
+
+  it("links to the home page, the targets page, the pages of site-pages and the repository", () => {
+    expect(about).toContain('<a class="brand" href="../">canon</a>');
+    expect(about).toContain('href="../targets/"');
+    expect(about).toContain('href="../releases/"');
+    expect(about).toContain('href="../status/"');
+    expect(about).toContain('href="https://github.com/metrograph-labs/canon"');
+  });
+
+  it("is a page of the site check, with the probe of the map", () => {
+    expect(site["site-check-pages"].split(",")).toContain("/about/");
+    expect(site["site-check-probe"]).toContain("/about/=packages/site/src/check-probe.ts");
   });
 });
 
@@ -167,7 +214,6 @@ describe("the 3D map page", () => {
   });
 
   it("is a page of the site check, with its probe", () => {
-    const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
     expect(site["site-check-pages"].split(",")).toContain("/map/");
     expect(site["site-check-probe"]).toContain("/map/=packages/site/src/map-probe.ts");
   });

@@ -1,6 +1,6 @@
 /**
- * The 3D map page of canon (roadmap C69): the boxes of the flat map as slabs, with one cube for each open target. The map
- * mark of the kernel opens it, so the kernel loads no 3D code.
+ * The 3D map page of canon (roadmap C69): the boxes of the flat map as slabs, with one cube for each open target. The
+ * still of the kernel opens it (roadmap C102), so the kernel loads no 3D code.
  * - A drag or the arrow keys turn the map. The buttons and the keys `T` and `F` show the 3D view or the flat view.
  * - A click or the key `N` (next) or `P` (previous) selects a stack. The panel tells its box and its open targets.
  * - `Esc` closes the panel, and else goes back to the kernel. The back button of the browser also goes back.
@@ -12,6 +12,7 @@ import { createStage, type Stage } from "@mark1russell7/visuals/three";
 import { scene as built } from "virtual:canon-map";
 import { mapContent, type MapPick, type MapTheme } from "./map-content.ts";
 import { spotOrder, type Scene } from "./stack.ts";
+import { stillFile } from "./still.ts";
 
 /** The scene of the build. The plugin of `vite.config.ts` makes it with `buildScene`, so it has the type `Scene`. */
 const scene = built as Scene;
@@ -61,9 +62,14 @@ function show(pick: MapPick | undefined): void {
   byId("info-more").textContent = targets.length > LISTED ? `and ${targets.length - LISTED} more` : "";
 }
 
-/** This function shows the still picture: the tall still on a narrow screen, else the wide still. */
+/**
+ * This function shows the still picture: the tall still on a narrow screen, else the wide still. The still has the theme
+ * of the page: the choice of the visitor, else the theme of the system (roadmap C102).
+ */
 function showStill(): void {
-  still.src = matchMedia("(max-width: 40rem)").matches ? "./still-tall.svg" : "./still.svg";
+  const chosen = document.documentElement.dataset["theme"];
+  const dark = chosen === "dark" || (chosen !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  still.src = `./${stillFile(matchMedia("(max-width: 40rem)").matches, dark ? "dark" : "light")}`;
   document.body.dataset["mode"] = "still";
   performance.mark("canon-3d-still");
 }

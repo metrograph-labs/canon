@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { canonOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
 import { drawnCorners, spotOrder, stackBase, stackOverlaps } from "./stack.ts";
-import { drawStill, STILL_TALL, STILL_WIDE } from "./still.ts";
+import { drawStill, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -52,7 +53,7 @@ describe("the still of the 3D map", () => {
     ["wide", STILL_WIDE],
     ["tall", STILL_TALL],
   ] as const)("draws the %s still as an SVG with each stack", (_, camera) => {
-    const still = drawStill(scene, camera.yaw, camera.pitch);
+    const still = drawStill(scene, camera.yaw, camera.pitch, "light");
     expect(still.svg.startsWith("<svg")).toBe(true);
     expect(still.svg).toContain(`viewBox="${still.viewBox.join(" ")}"`);
     expect(still.viewBox).toHaveLength(4);
@@ -61,9 +62,50 @@ describe("the still of the 3D map", () => {
   });
 
   it("makes the tall still taller than it is wide, and the wide still wider than it is tall", () => {
-    const [, , wideW = 0, wideH = 0] = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch).viewBox;
-    const [, , tallW = 0, tallH = 0] = drawStill(scene, STILL_TALL.yaw, STILL_TALL.pitch).viewBox;
+    const [, , wideW = 0, wideH = 0] = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light").viewBox;
+    const [, , tallW = 0, tallH = 0] = drawStill(scene, STILL_TALL.yaw, STILL_TALL.pitch, "light").viewBox;
     expect(wideW).toBeGreaterThan(wideH);
     expect(tallH).toBeGreaterThan(tallW);
+  });
+
+  it("draws the same shapes in each theme, with the colors of that theme only", () => {
+    const light = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light");
+    const dark = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "dark");
+    const shapes = (svg: string): string => svg.replace(/<style>[\s\S]*?<\/style>/, "");
+    expect(shapes(dark.svg)).toBe(shapes(light.svg));
+    expect(dark.viewBox).toEqual(light.viewBox);
+    // A picture of a page cannot see the theme of the page, so a still with a rule of the system theme can show the wrong colors.
+    for (const still of [light, dark]) expect(still.svg).not.toContain("prefers-color-scheme");
+    expect(light.svg).toContain("#2346c4");
+    expect(dark.svg).toContain("#8ab8ff");
+  });
+});
+
+describe("the CSS of the still on the kernel page", () => {
+  const wide = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light").viewBox;
+  const tall = drawStill(scene, STILL_TALL.yaw, STILL_TALL.pitch, "light").viewBox;
+  const css = stillCss("/canon/", wide, tall);
+
+  it("gives the picture of each width and each theme, under the base of the site", () => {
+    for (const isTall of [false, true]) for (const theme of STILL_THEMES) expect(css).toContain(`url("/canon/map/${stillFile(isTall, theme)}")`);
+    expect(stillFile(true, "dark")).toBe("still-tall-dark.svg");
+  });
+
+  it("follows the theme that the visitor chose first, and else the theme of the system, as kernel.css does", () => {
+    const kernel = readFileSync(new URL("./kernel.css", import.meta.url), "utf8");
+    expect(kernel).toContain(':root[data-theme="dark"]');
+    expect(kernel).toContain(':root:not([data-theme="light"])');
+    expect(css).toContain(':root[data-theme="dark"] .kernel .still');
+    expect(css).toContain('@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kernel .still');
+  });
+
+  it("gives the aspect ratio of each still, so the box has its size before the picture loads", () => {
+    expect(css).toContain(`aspect-ratio:${wide[2]} / ${wide[3]}`);
+    expect(css).toContain(`aspect-ratio:${tall[2]} / ${tall[3]}`);
+    expect(css).toContain("@media (max-width:40rem)");
+  });
+
+  it("has balanced braces", () => {
+    expect(css.split("{").length).toBe(css.split("}").length);
   });
 });
