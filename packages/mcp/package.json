@@ -63,9 +63,9 @@
   "dependencies": {
     "@mark1russell7/canon-ontology": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@procedures/client": "^0.69.9",
-    "@procedures/gh": "^0.69.9",
-    "@procedures/mcp-server": "^0.69.9",
+    "@procedures/client": "^0.70.0",
+    "@procedures/gh": "^0.70.0",
+    "@procedures/mcp-server": "^0.70.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
