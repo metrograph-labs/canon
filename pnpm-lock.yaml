@@ -423,8 +423,8 @@ importers:
         specifier: ^0.0.32
         version: 0.0.32
       '@mark1russell7/visuals':
-        specifier: ^0.5.4
-        version: 0.5.4(three@0.187.0)(zod@4.6.7)
+        specifier: ^0.5.5
+        version: 0.5.5(three@0.187.0)(zod@4.6.7)
       ireko:
         specifier: ^0.2.9
         version: 0.2.9
@@ -1183,8 +1183,8 @@ packages:
     resolution: {integrity: sha512-yLMDxfMz2LJdt0kRhMMQK8e8auAtF2Z0wzG74pjEoFCwOhsNqwFykaf5IgqfA2V/TGdDW72TBQWSHq+8n/+CXA==}
     engines: {node: '>=22.12'}
 
-  '@mark1russell7/visuals@0.5.4':
-    resolution: {integrity: sha512-8aQMQbBuHRot437QVp2I5aPtAVJnHr8TGlgJM6yZafejpCnIVn5tWCUlQfyajRx+XSrhIBH8qXrJOqv7PUD+3w==}
+  '@mark1russell7/visuals@0.5.5':
+    resolution: {integrity: sha512-9X4Q1dJycp7iA4JVaWFmNL0fzFZgGbaGk6if8iGB88uMTiObw3980IA0uh3rCRb9DVy6TEZAmSMBK7DWA7ZL+Q==}
     engines: {node: '>=22'}
     peerDependencies:
       three: '>=0.187.0'
@@ -3424,7 +3424,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@mark1russell7/visuals@0.5.4(three@0.187.0)(zod@4.6.7)':
+  '@mark1russell7/visuals@0.5.5(three@0.187.0)(zod@4.6.7)':
     dependencies:
       '@mark1russell7/geo': 0.5.29(zod@4.6.7)
       '@mark1russell7/layout-contract': 0.12.1(zod@4.6.7)

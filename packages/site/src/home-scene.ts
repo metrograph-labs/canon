@@ -9,11 +9,11 @@
  * - With no WebGL 2, the still stays, and a press on it opens the list of all open targets.
  */
 import { h } from "@mark1russell7/site-pages/chrome";
+import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
-import { startMap, themeOf, tiltView } from "./live-map.ts";
-import type { MapPick } from "./map-content.ts";
+import { startMap, themeOf, tiltView, type MapPick } from "./live-map.ts";
 import { closePanel, onPanelClose, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
-import { countWords, KIND_WORDS, spotOrder, targetsUnder, type Scene, type SceneNode } from "./stack.ts";
+import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
@@ -62,13 +62,13 @@ export function startScene(): boolean {
   frame.append(live);
 
   const tall = matchMedia(TALL);
-  const order = spotOrder(scene);
-  const nodes = new Map(scene.nodes.map((n) => [n.id, n]));
+  const order = stackOrder(scene, labelOf);
+  const nodes = new Map(scene.boxes.map((n) => [n.id, n]));
   const counts = new Map<string, number>();
   const countOf = (node: SceneNode): number => {
     const known = counts.get(node.id);
     if (known !== undefined) return known;
-    const count = targetsUnder(scene, node).length;
+    const count = itemsUnder(scene, node, labelOf).length;
     counts.set(node.id, count);
     return count;
   };
@@ -81,7 +81,7 @@ export function startScene(): boolean {
     keys: VIEW_KEYS,
     onHover(pick) {
       tip.hidden = pick === undefined;
-      if (pick !== undefined) tip.textContent = `${pick.node.label}: ${pick.stack ? pick.targets.length : countOf(pick.node)}`;
+      if (pick !== undefined) tip.textContent = `${pick.box.label}: ${pick.stack ? pick.items.length : countOf(pick.box)}`;
     },
     onSelect(pick) {
       if (pick === undefined) closePanel();
@@ -104,7 +104,7 @@ export function startScene(): boolean {
   /** This function opens the panel for a pick: the targets of a stack, or each target in a box. */
   function open(pick: MapPick): void {
     halt();
-    const { node } = pick;
+    const node = pick.box;
     // The board is the slab of the root: all of the map. So its selection paints no box.
     const board = node.kind === "root" && !pick.stack;
     selected = order.indexOf(node.id);
@@ -114,18 +114,18 @@ export function startScene(): boolean {
       showBoard();
       return;
     }
-    const targets = pick.stack ? pick.targets : targetsUnder(scene, node);
+    const targets = pick.stack ? pick.items : itemsUnder(scene, node, labelOf);
     showTargets(node.label, `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`, targets);
   }
 
-  /** This function selects the stack at a step from the selected stack, in the order of `spotOrder`, and opens it. */
+  /** This function selects the stack at a step from the selected stack, in the order of `stackOrder`, and opens it. */
   function step(by: number): void {
     if (order.length === 0) return;
     const at = (selected + by + order.length) % order.length;
     const node = nodes.get(order[at] ?? "");
     if (node === undefined) return;
     stage?.select(node.id);
-    open({ node, targets: scene.stacks[node.id] ?? [], stack: true });
+    open({ box: node, items: scene.stacks[node.id] ?? [], stack: true });
   }
 
   // The map turns slowly from side to side, from the view of the still and back to it. The first input stops it.

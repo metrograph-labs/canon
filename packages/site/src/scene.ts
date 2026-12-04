@@ -21,14 +21,14 @@ function homeBox(home: string): string {
 export function buildScene(records: readonly EntityRecord[]): Scene {
   const model = canonOf(records);
   const placed = layout(graphInput(model));
-  const nodes: SceneNode[] = placed.nodes.map((n) => ({
+  const boxes: SceneNode[] = placed.nodes.map((n) => ({
     id: n.id,
     label: n.label,
     kind: textOf(n.data, "kind") ?? "package",
     depth: n.depth,
     ...snapRect(toRect(n)),
   }));
-  const ids = new Set(nodes.map((n) => n.id));
+  const ids = new Set(boxes.map((n) => n.id));
   const stacks = new Map<string, SceneTarget[]>();
   const loose: SceneTarget[] = [];
   const open: string[] = [];
@@ -42,5 +42,5 @@ export function buildScene(records: readonly EntityRecord[]): Scene {
     else stacks.set(spot, [...(stacks.get(spot) ?? []), facts]);
   }
   const bounds = { width: Math.round(placed.bounds.width), height: Math.round(placed.bounds.height) };
-  return { bounds, nodes, stacks: Object.fromEntries(stacks), loose, open, targets: model.targets.length };
+  return { bounds, boxes, stacks: Object.fromEntries(stacks), loose, open, targets: model.targets.length };
 }

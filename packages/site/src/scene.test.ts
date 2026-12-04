@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
+import { drawnCorners, itemsUnder, stackBase, stackOrder, stackOverlaps } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
 import { canonOf, factsOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
-import { countWords, drawnCorners, holds, openTargets, spotOrder, stackBase, stackOverlaps, targetsUnder, waitWords } from "./stack.ts";
-import { drawStill, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./still.ts";
+import { countWords, labelOf, openTargets, waitWords } from "./stack.ts";
+import { STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -47,16 +48,16 @@ describe("the scene of the 3D map", () => {
   });
 
   it("puts each stack on a box of the scene, above the deepest box", () => {
-    const ids = new Set(scene.nodes.map((n) => n.id));
+    const ids = new Set(scene.boxes.map((n) => n.id));
     for (const spot of Object.keys(scene.stacks)) expect(ids.has(spot), spot).toBe(true);
     expect(stackBase(scene)).toBeGreaterThan(0);
     expect(drawnCorners(scene).length).toBeGreaterThan(0);
   });
 
   it("orders the stacks from the tallest, then by the name of the box", () => {
-    const order = spotOrder(scene);
+    const order = stackOrder(scene, labelOf);
     expect(new Set(order)).toEqual(new Set(Object.keys(scene.stacks)));
-    const label = new Map(scene.nodes.map((n) => [n.id, n.label]));
+    const label = new Map(scene.boxes.map((n) => [n.id, n.label]));
     for (let i = 1; i < order.length; i += 1) {
       const a = scene.stacks[order[i - 1] ?? ""]?.length ?? 0;
       const b = scene.stacks[order[i] ?? ""]?.length ?? 0;
@@ -70,15 +71,14 @@ describe("the scene of the 3D map", () => {
   });
 
   it("gives the targets in a box: the root holds each target of the map, and a box holds the stacks of its boxes (roadmap C104)", () => {
-    const rootNode = scene.nodes.find((n) => n.kind === "root");
+    const rootNode = scene.boxes.find((n) => n.kind === "root");
     expect(rootNode).toBeDefined();
     if (rootNode === undefined) return;
-    const all = targetsUnder(scene, rootNode);
-    const stacked = spotOrder(scene).flatMap((spot) => scene.stacks[spot] ?? []);
+    const all = itemsUnder(scene, rootNode, labelOf);
+    const stacked = stackOrder(scene, labelOf).flatMap((spot) => scene.stacks[spot] ?? []);
     expect(all.map((t) => t.id)).toEqual(stacked.map((t) => t.id));
-    for (const node of scene.nodes) {
-      expect(holds(node, node), node.id).toBe(true);
-      const under = new Set(targetsUnder(scene, node).map((t) => t.id));
+    for (const node of scene.boxes) {
+      const under = new Set(itemsUnder(scene, node, labelOf).map((t) => t.id));
       for (const target of scene.stacks[node.id] ?? []) expect(under.has(target.id), `${node.id} ${target.id}`).toBe(true);
       for (const id of under) expect(all.some((t) => t.id === id), id).toBe(true);
     }
@@ -87,10 +87,10 @@ describe("the scene of the 3D map", () => {
 
 describe("the still of the 3D map", () => {
   it.each([
-    ["wide", STILL_WIDE],
-    ["tall", STILL_TALL],
-  ] as const)("draws the %s still as an SVG with each stack", (_, camera) => {
-    const still = drawStill(scene, camera.yaw, camera.pitch, "light");
+    ["wide", false],
+    ["tall", true],
+  ] as const)("draws the %s still as an SVG with each stack", (_, tall) => {
+    const still = stillOf(scene, tall, "light");
     expect(still.svg.startsWith("<svg")).toBe(true);
     expect(still.svg).toContain(`viewBox="${still.viewBox.join(" ")}"`);
     expect(still.viewBox).toHaveLength(4);
@@ -99,15 +99,15 @@ describe("the still of the 3D map", () => {
   });
 
   it("makes the tall still taller than it is wide, and the wide still wider than it is tall", () => {
-    const [, , wideW = 0, wideH = 0] = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light").viewBox;
-    const [, , tallW = 0, tallH = 0] = drawStill(scene, STILL_TALL.yaw, STILL_TALL.pitch, "light").viewBox;
+    const [, , wideW = 0, wideH = 0] = stillOf(scene, false, "light").viewBox;
+    const [, , tallW = 0, tallH = 0] = stillOf(scene, true, "light").viewBox;
     expect(wideW).toBeGreaterThan(wideH);
     expect(tallH).toBeGreaterThan(tallW);
   });
 
   it("draws the same shapes in each theme, with the colors of that theme only", () => {
-    const light = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light");
-    const dark = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "dark");
+    const light = stillOf(scene, false, "light");
+    const dark = stillOf(scene, false, "dark");
     const shapes = (svg: string): string => svg.replace(/<style>[\s\S]*?<\/style>/, "");
     expect(shapes(dark.svg)).toBe(shapes(light.svg));
     expect(dark.viewBox).toEqual(light.viewBox);
@@ -119,8 +119,8 @@ describe("the still of the 3D map", () => {
 });
 
 describe("the CSS of the still on the kernel page", () => {
-  const wide = drawStill(scene, STILL_WIDE.yaw, STILL_WIDE.pitch, "light").viewBox;
-  const tall = drawStill(scene, STILL_TALL.yaw, STILL_TALL.pitch, "light").viewBox;
+  const wide = stillOf(scene, false, "light").viewBox;
+  const tall = stillOf(scene, true, "light").viewBox;
   const css = stillCss("/canon/", wide, tall);
 
   it("gives the picture of each width and each theme, under the base of the site", () => {
