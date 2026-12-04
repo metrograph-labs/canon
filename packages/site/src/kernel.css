@@ -1,4 +1,4 @@
-/* The kernel page of canon (roadmap C69): one word, one press and one small link, in the middle of the screen. */
+/* The kernel page of canon (roadmap C69): the word is the press, with one small link under it, in the middle of the screen. */
 :root {
   --page: #fbfbfa;
   --ink: #1c1c1a;
@@ -50,25 +50,43 @@ body {
 
 .kernel h1 {
   margin: 0;
-  font-size: clamp(4rem, 18vw, 9rem);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-size: clamp(3.5rem, 16vw, 8rem);
   line-height: 1;
 }
 
+/*
+ * The word is the button. It is a column with the two result labels, with no height and no paint, under the word. So
+ * its width is the width of its widest label in each font, and the button keeps its size after a press.
+ */
 .kernel button {
-  min-width: 12rem;
-  min-height: 3.25rem;
-  padding: 0.85rem 2.25rem;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.14em 0.42em 0.2em;
   border: 0;
   border-radius: 999px;
   background: var(--press);
   color: var(--press-ink);
   font: inherit;
-  font-size: 1.25rem;
-  font-weight: 650;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   cursor: pointer;
   transition: transform 120ms ease, filter 120ms ease;
+}
+
+.kernel button::before {
+  content: "no copy";
+}
+
+.kernel button::after {
+  content: "copied";
+}
+
+.kernel button::before,
+.kernel button::after {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .kernel button:hover {
@@ -85,10 +103,32 @@ body {
   outline-offset: 4px;
 }
 
+/* The padding gives the link a touch target of more than 24 by 24 px (WCAG 2.2, target size). */
 .kernel .more {
+  display: inline-block;
+  padding: 0.5rem 0.75rem;
   color: var(--quiet);
   font-size: 1rem;
   text-underline-offset: 0.2em;
+}
+
+/* The status region tells a screen reader the result of a copy. It has no box on the screen. */
+.kernel .status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The instruction shows only when the browser refuses the copy. One tap selects all of it. */
+.kernel .prompt {
+  max-width: 34ch;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  user-select: all;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -71,9 +71,11 @@ describe("the probe of the site check", () => {
     expect(probe).toContain(`const MIN_LABEL_PX = ${String(MIN_LABEL_PX)};`);
   });
 
-  it("is the probe of the site config", () => {
-    const config = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as Record<string, unknown>;
-    expect(config["site-check-probe"]).toBe("packages/site/src/check-probe.ts");
+  it("is the probe of the first page of the site config, and the home page has its own probe", () => {
+    const config = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as Record<string, string>;
+    const probes = (config["site-check-probe"] ?? "").split(",").map((item) => item.trim());
+    expect(probes).toEqual(["packages/site/src/check-probe.ts", "/=packages/site/src/kernel-probe.ts"]);
+    expect(config["site-check-pages"]?.split(",")[0]).toBe("/targets/");
   });
 });
 
