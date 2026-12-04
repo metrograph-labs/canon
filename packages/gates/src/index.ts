@@ -24,10 +24,13 @@ export {
   verifyResult,
   type CommandOutcome,
   type CommandRequest,
+  type KeptOutput,
+  type OutputDigest,
   type ResultRecord,
   type ResultVerdict,
   type Runner,
 } from "./verify.ts";
+export { createRunner, OUTPUT_LIMIT_BYTES, type RunnerOptions } from "./verify-runner.ts";
 export {
   COMMAND_FOLDER,
   commandOrder,

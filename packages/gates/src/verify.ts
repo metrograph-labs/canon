@@ -2,7 +2,7 @@
 // command of a record then examines the output again (roadmap C16).
 // The core is pure: the checkout, the start of each command and the clock come from the caller.
 import { isRecord } from "@mark1russell7/optional/read";
-import { canonicalJson, sha256Hex } from "@mark1russell7/rigor-generators";
+import { canonicalJson } from "@mark1russell7/rigor-generators";
 
 /** The folder of the result records, relative to the root of the repository. */
 export const RESULT_FOLDER = "ontology/result";
@@ -27,26 +27,44 @@ export interface ResultRecord {
   readonly check?: readonly string[] | undefined;
 }
 
+/** The hash and the size of the standard output of one command. */
+export interface OutputDigest {
+  readonly sha256: string;
+  readonly bytes: number;
+}
+
+/** An output that the runner keeps. A later command can get it again as its standard input. */
+export interface KeptOutput {
+  /** The place of the output for the runner, for example the path of a file. */
+  readonly spool: string;
+}
+
 /** The outcome of one command. */
 export interface CommandOutcome {
   readonly exitCode: number;
-  /** The bytes of standard output. */
-  readonly stdout: Uint8Array;
+  /** The hash and the size of standard output. The runner reads the output as a stream and keeps no copy in memory. */
+  readonly output: OutputDigest;
+  /** The kept output, when the request has `keepOutput` and the command ended. */
+  readonly kept?: KeptOutput | undefined;
   /** The end of standard error, for the report. */
   readonly stderr: string;
   readonly timedOut: boolean;
-  /** This field is `true` when standard output was longer than the limit of the runner. */
-  readonly truncated: boolean;
+  /** This field is `true` when an output stream passed the limit of the runner. The runner then stopped the command at once. */
+  readonly overLimit: boolean;
   /** The error that kept the program from starting. */
   readonly error?: string | undefined;
+  /** The error that kept the runner from reading or keeping the output, for example a full disk. */
+  readonly outputError?: string | undefined;
 }
 
 /** The start of one command with no shell. */
 export interface CommandRequest {
   readonly argv: readonly string[];
   readonly cwd: string;
-  /** The bytes of standard input: a text as UTF-8, the bytes of an output, or `undefined` for an empty input. */
-  readonly input: string | Uint8Array | undefined;
+  /** The standard input: a text as UTF-8, a kept output that the runner reads as a stream, or `undefined` for an empty input. */
+  readonly input: string | KeptOutput | undefined;
+  /** When this field is `true`, the runner keeps the output, and the outcome gives it in `kept`. */
+  readonly keepOutput?: boolean | undefined;
   readonly env: Readonly<Record<string, string>>;
   readonly timeoutMs: number;
 }
@@ -59,7 +77,10 @@ export interface Runner {
   home(): Promise<string>;
   /** The value of `PATH` of the host. The commands find their programs in it. */
   readonly path: string;
-  /** This function starts one command. Its environment is exactly `env`, with no other variable of the host. */
+  /**
+   * This function starts one command. Its environment is exactly `env`, with no other variable of the host. When an output
+   * stream passes the limit of the runner, the runner stops the command at once.
+   */
   run(request: CommandRequest): Promise<CommandOutcome>;
   /** The time in milliseconds. */
   now(): number;
@@ -171,10 +192,29 @@ export function errorLine(text: string): string {
 }
 
 /**
+ * This function gives the sentence of a command that did not end well, or `undefined` for a command that ended with
+ * the code 0. The order is the time limit, the output limit, the start, the output and the exit code.
+ */
+function failureOf(outcome: CommandOutcome, what: string, limitSeconds: number): Pick<ResultVerdict, "verdict" | "detail"> | undefined {
+  if (outcome.timedOut) return { verdict: "timed-out", detail: `${what} passed the time limit of ${String(limitSeconds)} s.` };
+  if (outcome.overLimit) return { verdict: "failed", detail: `${what} wrote more than the output limit of the gate. The gate stopped it at once.` };
+  if (outcome.error !== undefined) return { verdict: "failed", detail: `${what} did not start: ${outcome.error}` };
+  if (outcome.outputError !== undefined) return { verdict: "failed", detail: `The gate did not keep the output of ${lowerFirst(what)}: ${outcome.outputError}` };
+  if (outcome.exitCode !== 0) return { verdict: "failed", detail: `${what} ended with code ${String(outcome.exitCode)}: ${errorLine(outcome.stderr)}` };
+  return undefined;
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/**
  * This function starts one result again. It checks out the code, and starts each setup command and then the run in the
  * time limit of the record. Then it compares the hash and the size of the output with the record. When they agree and
- * the record has a check command, the check gets the output on its standard input in the time that is left. The result
- * is verified only when the check gives the exit code 0.
+ * the record has a check command, the check gets the kept output on its standard input. It gets the time that is left.
+ * The result is verified only when the check gives the exit code 0.
+ *
+ * No step holds a whole output in memory. The runner hashes each output as a stream.
  */
 export async function verifyResult(record: ResultRecord, runner: Runner): Promise<ResultVerdict> {
   const id = record.id;
@@ -193,33 +233,32 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
     return { id, verdict: "failed", detail: `The gate did not make a new HOME folder: ${error instanceof Error ? error.message : String(error)}` };
   }
   const env = runEnvironment(record, { path: runner.path, home });
-  const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly what: string }[] = [
-    ...record.setup.map((argv, index) => ({ argv, input: undefined, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
-    { argv: record.run, input: record.input, what: `The run (${words(record.run)})` },
+  const keepOutput = record.check !== undefined;
+  const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly keepOutput: boolean; readonly what: string }[] = [
+    ...record.setup.map((argv, index) => ({ argv, input: undefined, keepOutput: false, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
+    { argv: record.run, input: record.input, keepOutput, what: `The run (${words(record.run)})` },
   ];
   let outcome: CommandOutcome | undefined;
   for (const step of steps) {
     const timeoutMs = left();
     if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${step.what} did not start: the time limit of ${String(record.limitSeconds)} s ended.` };
-    outcome = await runner.run({ argv: step.argv, cwd, input: step.input, env, timeoutMs });
-    if (outcome.timedOut) return { id, verdict: "timed-out", detail: `${step.what} passed the time limit of ${String(record.limitSeconds)} s.` };
-    if (outcome.error !== undefined) return { id, verdict: "failed", detail: `${step.what} did not start: ${outcome.error}` };
-    if (outcome.exitCode !== 0) return { id, verdict: "failed", detail: `${step.what} ended with code ${String(outcome.exitCode)}: ${errorLine(outcome.stderr)}` };
+    outcome = await runner.run({ argv: step.argv, cwd, input: step.input, keepOutput: step.keepOutput, env, timeoutMs });
+    const failure = failureOf(outcome, step.what, record.limitSeconds);
+    if (failure !== undefined) return { id, ...failure };
   }
   // The loop always ends with the run, so the outcome is the outcome of the run.
   const run = outcome as CommandOutcome;
-  if (run.truncated) return { id, verdict: "failed", detail: "The output of the run is longer than the limit of the gate." };
-  const got = { sha256: sha256Hex(run.stdout), bytes: run.stdout.length };
+  const got = { sha256: run.output.sha256, bytes: run.output.bytes };
   if (got.sha256 === record.output.sha256 && got.bytes === record.output.bytes) {
     const same = `The output has the hash of the record (${String(got.bytes)} bytes)`;
     if (record.check === undefined) return { id, verdict: "verified", detail: `${same}.`, got };
     const what = `The check (${words(record.check)})`;
     const timeoutMs = left();
     if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} did not start: the time limit of ${String(record.limitSeconds)} s ended.`, got };
-    const check = await runner.run({ argv: record.check, cwd, input: run.stdout, env, timeoutMs });
-    if (check.timedOut) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} passed the time limit of ${String(record.limitSeconds)} s.`, got };
-    if (check.error !== undefined) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} did not start: ${check.error}`, got };
-    if (check.exitCode !== 0) return { id, verdict: "failed", detail: `${same}, but ${what.toLowerCase()} ended with code ${String(check.exitCode)}: ${errorLine(check.stderr)}`, got };
+    if (run.kept === undefined) return { id, verdict: "failed", detail: `${same}, but the runner did not keep the output for ${what.toLowerCase()}.`, got };
+    const check = await runner.run({ argv: record.check, cwd, input: run.kept, env, timeoutMs });
+    const failure = failureOf(check, what, record.limitSeconds);
+    if (failure !== undefined) return { id, verdict: failure.verdict, detail: `${same}, but ${lowerFirst(failure.detail)}`, got };
     return { id, verdict: "verified", detail: `${same}, and ${what.toLowerCase()} passes.`, got };
   }
   return {

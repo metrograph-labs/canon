@@ -10,24 +10,37 @@ function sha(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function outcome(stdout: string | Uint8Array, more: Partial<CommandOutcome> = {}): CommandOutcome {
-  return { exitCode: 0, stdout: typeof stdout === "string" ? new TextEncoder().encode(stdout) : stdout, stderr: "", timedOut: false, truncated: false, ...more };
+/** The outcome of a fake command, with the bytes of its output for a kept output. */
+type FakeOutcome = CommandOutcome & { readonly bytes: Uint8Array };
+
+function outcome(stdout: string | Uint8Array, more: Partial<CommandOutcome> = {}): FakeOutcome {
+  const bytes = typeof stdout === "string" ? new TextEncoder().encode(stdout) : stdout;
+  return { exitCode: 0, output: { sha256: sha(bytes), bytes: bytes.length }, bytes, stderr: "", timedOut: false, overLimit: false, ...more };
 }
 
-/** A fake runner: each command takes `stepMs` on the clock, and `answer` gives its outcome. */
-function fakeRunner(answer: (request: CommandRequest) => CommandOutcome, options: { stepMs?: number; checkout?: () => string; home?: () => string } = {}): Runner & { requests: CommandRequest[] } {
+/**
+ * A fake runner: each command takes `stepMs` on the clock, and `answer` gives its outcome. A request with `keepOutput`
+ * gets a kept output, and `spools` holds its bytes.
+ */
+function fakeRunner(answer: (request: CommandRequest) => FakeOutcome, options: { stepMs?: number; checkout?: () => string; home?: () => string } = {}): Runner & { requests: CommandRequest[]; spools: Map<string, Uint8Array> } {
   let clock = 0;
   let homes = 0;
   const requests: CommandRequest[] = [];
+  const spools = new Map<string, Uint8Array>();
   return {
     requests,
+    spools,
     checkout: () => Promise.resolve((options.checkout ?? (() => "/work/code"))()),
     home: () => Promise.resolve((options.home ?? (() => `/work/home-${String(++homes)}`))()),
     path: "/usr/bin:/bin",
     run(request) {
       requests.push(request);
       clock += options.stepMs ?? 10;
-      return Promise.resolve(answer(request));
+      const { bytes, ...result } = answer(request);
+      if (request.keepOutput !== true) return Promise.resolve(result);
+      const spool = `/spool/${String(spools.size + 1)}`;
+      spools.set(spool, bytes);
+      return Promise.resolve({ ...result, kept: { spool } });
     },
     now: () => clock,
   };
@@ -108,6 +121,8 @@ describe("verifyResult", () => {
     expect(verdict.verdict).toBe("verified");
     // The setup starts first with no input. The run gets the input, and each command gets the seed and the fixed locale.
     expect(runner.requests.map((r) => [r.argv[0], r.input, r.cwd])).toEqual([["pnpm", undefined, "/work/code"], ["node", '{"n":3}', "/work/code"]]);
+    // A record with no check keeps no output.
+    expect(runner.requests.map((r) => r.keepOutput)).toEqual([false, false]);
     // Each command gets exactly the PATH of the host, the one new HOME of the result, the time zone, the locale and the seed.
     const env = { CANON_SEED: "s1", HOME: "/work/home-1", LC_ALL: "C", PATH: "/usr/bin:/bin", TZ: "UTC" };
     expect(runner.requests.map((r) => r.env)).toEqual([env, env]);
@@ -160,7 +175,7 @@ describe("verifyResult", () => {
     expect((await verifyResult(record("x"), fakeRunner(() => outcome("", { timedOut: true })))).verdict).toBe("timed-out");
   });
 
-  it("gives failed for a failed checkout, a program that does not start and a cut output", async () => {
+  it("gives failed for a failed checkout, a program that does not start, an output over the limit and an output not kept", async () => {
     const noCode = fakeRunner(() => outcome("x"), {
       checkout: () => {
         throw new Error("fatal: remote error: upload-pack: not our ref");
@@ -168,7 +183,10 @@ describe("verifyResult", () => {
     });
     expect((await verifyResult(record("x"), noCode)).detail).toContain("not our ref");
     expect((await verifyResult(record("x"), fakeRunner(() => outcome("", { exitCode: 1, error: "spawn nodee ENOENT" })))).detail).toContain("ENOENT");
-    expect((await verifyResult(record("x"), fakeRunner(() => outcome("x", { truncated: true })))).verdict).toBe("failed");
+    const over = await verifyResult(record("x"), fakeRunner(() => outcome("", { exitCode: 1, overLimit: true })));
+    expect([over.verdict, over.detail]).toEqual(["failed", "The run (node main.js) wrote more than the output limit of the gate. The gate stopped it at once."]);
+    const full = await verifyResult(record("x"), fakeRunner(() => outcome("x", { outputError: "ENOSPC: no space left on device, write" })));
+    expect([full.verdict, full.detail]).toEqual(["failed", "The gate did not keep the output of the run (node main.js): ENOSPC: no space left on device, write"]);
   });
 });
 
@@ -177,15 +195,34 @@ describe("verifyResult with a check command", () => {
   const checked = (more: Partial<ResultRecord> = {}): ResultRecord => record(output, { check: ["node", "check.js", "--strict"], seed: "s2", ...more });
   const isCheck = (request: CommandRequest): boolean => request.argv[1] === "check.js";
 
-  it("gives the bytes of the output to the check, in the same folder and environment, and gives verified on code 0", async () => {
+  it("gives the kept output to the check, in the same folder and environment, and gives verified on code 0", async () => {
     const runner = fakeRunner(() => outcome(output));
-    const verdict = await verifyResult(checked(), runner);
+    const verdict = await verifyResult(checked({ setup: [["pnpm", "install"]] }), runner);
     expect(verdict.verdict).toBe("verified");
     expect(verdict.detail).toContain("the check (node check.js --strict) passes");
-    const [run, check] = runner.requests;
+    const [setup, run, check] = runner.requests;
+    // Only the run keeps its output, and the check gets that kept output as its standard input.
+    expect([setup?.keepOutput, run?.keepOutput, check?.keepOutput]).toEqual([false, true, undefined]);
     expect(check?.argv).toEqual(["node", "check.js", "--strict"]);
-    expect(check?.input).toEqual(output);
+    expect(check?.input).toEqual({ spool: "/spool/1" });
+    expect(runner.spools.get("/spool/1")).toEqual(output);
     expect([check?.cwd, check?.env]).toEqual([run?.cwd, run?.env]);
+  });
+
+  it("gives failed and starts no check when the runner keeps no output", async () => {
+    const runner = fakeRunner(() => outcome(output));
+    const lost: Runner = { ...runner, run: async (request) => ({ ...(await runner.run(request)), kept: undefined }) };
+    const verdict = await verifyResult(checked(), lost);
+    expect(verdict.verdict).toBe("failed");
+    expect(verdict.detail).toContain("the runner did not keep the output");
+    expect(runner.requests.some(isCheck)).toBe(false);
+  });
+
+  it("gives failed when the check writes more than the output limit", async () => {
+    const runner = fakeRunner((r) => (isCheck(r) ? outcome("", { exitCode: 1, overLimit: true }) : outcome(output)));
+    const verdict = await verifyResult(checked(), runner);
+    expect(verdict.verdict).toBe("failed");
+    expect(verdict.detail).toContain("but the check (node check.js --strict) wrote more than the output limit of the gate.");
   });
 
   it("gives failed with the last line of standard error when the check fails", async () => {
