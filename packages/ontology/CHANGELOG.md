@@ -1,5 +1,15 @@
 # @mark1russell7/canon-ontology
 
+## 0.6.0
+
+### Minor Changes
+
+- 790b6bd: A contributor proposes a target: the kind `proposal` of the grammar, and the gap `proposed` of the target query. The type `Gap` has a new member, so a `Record<Gap, T>` of a user needs a value for `proposed`. The MCP tool `get_target` gives the `proposer` of a target.
+
+### Patch Changes
+
+- 44f2a80: The command `canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. `canon count --write` writes the count of the UTC date as a record of the new kind `count`, when the counts change. New exports: `countTargets`, `nextGoal`, `SUPPLY_GOALS`, `countRecord`, `sameCounts`, `latestCount` and their types.
+
 ## 0.5.2
 
 ### Patch Changes
