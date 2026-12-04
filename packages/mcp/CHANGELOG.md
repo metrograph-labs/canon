@@ -1,5 +1,14 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.8
+
+### Patch Changes
+
+- 1b5e399: The packages use the `@procedures` packages 0.70.1. The install has one copy of `@procedures/client`, because the verify gate also uses `@procedures/shell` 0.70.1.
+- Updated dependencies [1b5e399]
+- Updated dependencies [a7e3318]
+  - @mark1russell7/canon-ontology@0.5.2
+
 ## 0.1.7
 
 ### Patch Changes
