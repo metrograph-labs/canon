@@ -15,7 +15,7 @@ import { isLive } from "./grammar.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
-import { readOntology } from "./load.ts";
+import { readOntologyWithFacts } from "./fact-sets.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
@@ -503,7 +503,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     return 2;
   }
   try {
-    const ontology = readOntology(root);
+    const ontology = await readOntologyWithFacts(root);
     if (command === "check") return check(printer, ontology);
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);

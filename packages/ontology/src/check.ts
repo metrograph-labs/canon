@@ -4,6 +4,7 @@ import { arrayOf, readText, textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
+import { factPathOf } from "./fact-sets.ts";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
@@ -270,7 +271,9 @@ function keyOf(edge: Edge, key: readonly string[]): string {
  * new record must not make the check of a kind fail. The target gate evaluates a new kind over the records.
  *
  * - The id of a kind is `target-kind.<proposer in lower case>.<name>`.
+ * - The kind has a subject or a fact set, not the two.
  * - The subject is a kind of the grammar, and not a target or a target kind.
+ * - The fact set is a live record of kind fact-set.
  * - The program is a valid Vex expression of step A.
  */
 function checkKinds(ontology: Ontology, problems: Problem[]): void {
@@ -279,12 +282,34 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
     const login = (textOf(record.attrs, "proposer") ?? "").toLowerCase();
     const match = KIND_ID_PATTERN.exec(record.id);
     if (match?.[1] !== login) problems.push({ path, message: `The id of the target kind is target-kind.${login}.<name>: the proposer in lower case, then one name with no dot.` });
-    const subject = textOf(record.attrs, "subject") ?? "";
-    if (kindOf(ontology.grammar, subject) === undefined) problems.push({ path, message: `The subject ${subject} is not a kind of the grammar.` });
-    else if (NO_SUBJECT_KINDS.includes(subject)) problems.push({ path, message: `The subject of a target kind is not ${listOf(NO_SUBJECT_KINDS, { conjunction: "or" })}: the target query makes the targets from the other records.` });
+    const subject = textOf(record.attrs, "subject");
+    const facts = textOf(record.attrs, "facts");
+    if ((subject === undefined) === (facts === undefined)) problems.push({ path, message: "A target kind has the field subject or the field facts, not the two." });
+    if (subject !== undefined && kindOf(ontology.grammar, subject) === undefined) problems.push({ path, message: `The subject ${subject} is not a kind of the grammar.` });
+    else if (subject !== undefined && NO_SUBJECT_KINDS.includes(subject)) problems.push({ path, message: `The subject of a target kind is not ${listOf(NO_SUBJECT_KINDS, { conjunction: "or" })}: the target query makes the targets from the other records.` });
+    const set = facts === undefined ? undefined : ontology.records.find((loaded) => loaded.record.id === facts)?.record;
+    if (facts !== undefined && (set?.kind !== "fact-set" || !isLive(set))) problems.push({ path, message: `The fact set ${facts} is not a live record of kind fact-set.` });
     const program = kindProgram(textOf(record.attrs, "program") ?? "");
     if (!program.ok) problems.push({ path, message: program.reason });
   }
+}
+
+/**
+ * This function checks the fact sets. The schema of the kind checks the most part of a record. This check adds the rules
+ * that a schema cannot tell:
+ *
+ * - No two fields of a set have one name.
+ * - The envelope of a live set names one or more sources.
+ * - When the ontology has the reads of the rows, each read is valid. The problem has the path of the file of the rows.
+ */
+function checkFacts(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "fact-set" || !isLive(record)) continue;
+    const names = arrayOf(record.attrs, "fields", (field) => textOf(field, "name")) ?? [];
+    if (new Set(names).size !== names.length) problems.push({ path, message: "Two fields of the fact set have one name." });
+    if ((record.envelope?.source_ids ?? []).length === 0) problems.push({ path, message: "The envelope of a fact set names its sources in source_ids." });
+  }
+  for (const [id, read] of ontology.facts ?? []) if (!read.ok) problems.push({ path: factPathOf(id), message: read.reason });
 }
 
 /**
@@ -298,7 +323,8 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
  * - No two live relations of a kind have the same key. For example, an area has at most one home.
  * - Each id of an envelope names a record, and each source is a record of kind source.
  * - The work of each proposal goes to a home of the map, and no other target has the same work.
- * - Each target kind has an id with its proposer, a subject kind and a valid program.
+ * - Each target kind has an id with its proposer, a subject kind or a fact set, and a valid program.
+ * - No two fields of a fact set have one name, a fact set names its sources, and each read of its rows is valid.
  */
 export function checkOntology(ontology: Ontology): readonly Problem[] {
   const problems: Problem[] = [];
@@ -367,5 +393,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkCounts(ontology, problems);
   checkProposals(ontology, problems);
   checkKinds(ontology, problems);
+  checkFacts(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

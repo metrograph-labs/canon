@@ -8,7 +8,7 @@ import { escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
 import { type FilesRead, readChangedFiles } from "./pr-files.ts";
-import { checkKinds, KIND_TARGET_PREFIX, kindReportOf, withKindTargets } from "./pr-kind.ts";
+import { checkKinds, KIND_TARGET_PREFIX, kindReportOf, withHeadFacts, withKindTargets } from "./pr-kind.ts";
 import { changedRecordsOf, checkPullRequest, KIND_FOLDER, readKnownIds, reportOf, type PullRequestFacts } from "./pr-target.ts";
 
 /** The time limit of the read of the changed files. */
@@ -59,7 +59,8 @@ const facts: PullRequestFacts = {
 const known = readKnownIds(root, head);
 const changed = head === undefined ? [] : changedRecordsOf(root, head, KIND_FOLDER, "target-kind");
 const namesKindTarget = namesOf(pr.body).some((name) => name.kind === "target" && name.id.startsWith(KIND_TARGET_PREFIX) && !known.targets.has(name.id));
-const base = changed.length > 0 || namesKindTarget ? readOntology(root) : undefined;
+// The kinds read the rows of the fact sets of the base, and of the sets that the pull request adds or changes.
+const base = changed.length > 0 || namesKindTarget ? await withHeadFacts(readOntology(root), root, head) : undefined;
 const checked = checkPullRequest(facts, base === undefined ? known : withKindTargets(known, base));
 // A pull request that is not exempt and whose files the gate cannot read does not pass
 const result = files.ok || checked.verdict === "exempt" ? checked : { ...checked, verdict: "refused" as const, problems: [...checked.problems, files.reason] };

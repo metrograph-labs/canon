@@ -110,12 +110,30 @@ export interface LoadedRecord {
   readonly record: EntityRecord;
 }
 
+/** The value of one field of a row of a fact set: a text, a finite number, a boolean or a list of texts. */
+export type FactValue = string | number | boolean | readonly string[];
+
+/** One row of a fact set: its key and the value of each field of the set. */
+export interface FactRow {
+  /** The key of the row. It is unique in its set, and the rows are in the order of their keys. */
+  readonly key: string;
+  readonly fields: Readonly<Record<string, FactValue>>;
+}
+
+/** The rows of one fact set, or the reason that the read of its file fails. */
+export type FactRead = { readonly ok: true; readonly rows: readonly FactRow[] } | { readonly ok: false; readonly reason: string };
+
 /** The ontology: the grammar, the schema of a record file and each record. */
 export interface Ontology {
   readonly grammar: Grammar;
   /** The JSON Schema of one record file (`schema/record.schema.json`). */
   readonly recordSchema: JsonSchema;
   readonly records: readonly LoadedRecord[];
+  /**
+   * The read of the rows of each fact set, by the id of the set. The rows are not records: `readOntologyWithFacts`
+   * reads them as a stream. A kind that reads a set with no valid read gives no target, and a failure.
+   */
+  readonly facts?: ReadonlyMap<string, FactRead>;
 }
 
 /** A problem that the check finds: the file and the text of the problem. */

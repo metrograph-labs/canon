@@ -3,10 +3,11 @@ import { arrayOf, booleanOf, isPlainObject, numberOf, readArray, readText, recor
 import { countOf, listOf } from "@mark1russell7/text/english";
 import { edgesOf, isKindIn, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
-import { evaluateKind, KIND_ID_PATTERN, kindProgram, kindSpace, kindTargetId, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
+import { evaluateKind, factSpace, KIND_ID_PATTERN, kindProgram, kindSpace, kindTargetId, kindTargetPrefix, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
 import { hasFullScope } from "./results.ts";
 import { readTrial, trialIdOf, trialStatusOf } from "./trials.ts";
-import type { Edge, EntityRecord, GateName, Grammar, Ontology } from "./types.ts";
+import type { Space } from "@mark1russell7/vex";
+import type { Edge, EntityRecord, FactRead, GateName, Grammar, Ontology } from "./types.ts";
 
 export { leanKey, problemIdOf } from "./problems.ts";
 export type { EdgeRecord, EntityRecord } from "./types.ts";
@@ -87,11 +88,14 @@ class Graph {
   readonly byId: ReadonlyMap<string, EntityRecord>;
   /** The live relations that do not start at a target. */
   readonly edges: readonly Edge[];
+  /** The read of the rows of each fact set, when the ontology has the reads. */
+  readonly facts: ReadonlyMap<string, FactRead> | undefined;
   /** The id of each repository by its slug in lower case. The first use of `repositoryOfSlug` makes it. */
   private slugs: ReadonlyMap<string, string> | undefined;
 
   constructor(ontology: Ontology) {
     this.grammar = ontology.grammar;
+    this.facts = ontology.facts;
     this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
     this.edges = edgesOf(ontology).filter((edge) => isLive(edge) && kindOfId(edge.from) !== "target");
   }
@@ -698,7 +702,7 @@ function proposed(graph: Graph): Draft[] {
 export interface KindFailure {
   /** The id of the target kind. */
   readonly kind: string;
-  /** The record where the program fails. A failure of the whole kind has no subject. */
+  /** The record where the program fails, or a row of a fact set as `<set id>#<key>`. A failure of the whole kind has no subject. */
   readonly subject?: string;
   readonly reason: string;
 }
@@ -768,25 +772,67 @@ function kindsOf(graph: Graph): readonly EntityRecord[] {
   return [...graph.byId.values()].filter((record) => record.kind === "target-kind" && isLive(record));
 }
 
+/** The places where the program of one kind is evaluated: a space, its keys and the parts of the target at each key. */
+interface KindPlaces {
+  readonly space: Space;
+  readonly keys: readonly string[];
+  /** The id of the target at a key. */
+  readonly idOf: (key: string) => string;
+  /** The record that the target at a key is about, next to its kind. */
+  readonly aboutOf: (key: string) => string;
+  /** The subject of a failure at a key. */
+  readonly failureOf: (key: string) => string;
+}
+
 /**
- * Rule kind: each target kind gives a target at each live record of its subject kind where its program gives a record.
- * The target names the kind and its proposer. The trial record of the kind gives its state. A target of a live kind is
- * claimable when its home exists. In the state `trial`, only an open sample of the trial is claimable. A refused kind
- * gives no target. A failure at a record gives no target at that record.
+ * Rule kind: each target kind gives a target at each live record of its subject kind, or at each row of its fact set,
+ * where its program gives a record. The target names the kind and its proposer. The trial record of the kind gives its
+ * state. A target of a live kind is claimable when its home exists. In the state `trial`, only an open sample of the
+ * trial is claimable. A refused kind gives no target. A failure at a record or a row gives no target there.
  */
 function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOptions): { drafts: Draft[]; failures: KindFailure[] } {
   const drafts: Draft[] = [];
   const failures: KindFailure[] = [];
   if (kinds.length === 0) return { drafts, failures };
-  const records = [...graph.byId.values()].filter((record) => !NO_SUBJECT_KINDS.includes(record.kind) && isLive(record));
-  const slugOf = (id: string): string => {
-    const repository = graph.repositoryOf(id);
-    return repository === undefined ? "" : graph.slug(repository);
+  const types = graph.grammar.relations.map((relation) => relation.name);
+  // The two kinds of space are lazy: a run with no kind of a subject does not make the space of the records.
+  let records: { readonly list: readonly EntityRecord[]; readonly space: Space } | undefined;
+  const recordsOf = (): { readonly list: readonly EntityRecord[]; readonly space: Space } => {
+    if (records !== undefined) return records;
+    const list = [...graph.byId.values()].filter((record) => !NO_SUBJECT_KINDS.includes(record.kind) && isLive(record));
+    const slugOf = (id: string): string => {
+      const repository = graph.repositoryOf(id);
+      return repository === undefined ? "" : graph.slug(repository);
+    };
+    records = { list, space: kindSpace(list, graph.edges, types, slugOf) };
+    return records;
   };
-  const rows = kindSpace(records, graph.edges, graph.grammar.relations.map((relation) => relation.name), slugOf);
+  const factSpaces = new Map<string, Space>();
+  const placesOf = (kind: EntityRecord): KindPlaces | string => {
+    const subject = textOf(kind.attrs, "subject");
+    const facts = textOf(kind.attrs, "facts");
+    if ((subject === undefined) === (facts === undefined)) return "A target kind has a subject or a fact set, not the two.";
+    if (subject !== undefined) {
+      const { list, space } = recordsOf();
+      const keys = list.filter((record) => isKindIn(graph.grammar, record.kind, [subject])).map((record) => record.id);
+      return { space, keys, idOf: (key) => kindTargetId(kind.id, key), aboutOf: (key) => key, failureOf: (key) => key };
+    }
+    const set = facts ?? "";
+    const record = graph.byId.get(set);
+    if (record?.kind !== "fact-set" || !isLive(record)) return `The fact set ${set} is not a live record of kind fact-set.`;
+    const read = graph.facts?.get(set);
+    if (read === undefined) return `The rows of the fact set ${set} are not read. Read the ontology with readOntologyWithFacts.`;
+    if (!read.ok) return `The fact set ${set} has no valid rows: ${read.reason}`;
+    let space = factSpaces.get(set);
+    if (space === undefined) {
+      space = factSpace(read.rows, types);
+      factSpaces.set(set, space);
+    }
+    const prefix = kindTargetPrefix(kind.id);
+    return { space, keys: read.rows.map((row) => row.key), idOf: (key) => `${prefix}${key}`, aboutOf: () => set, failureOf: (key) => `${set}#${key}` };
+  };
   const clock = options.clock ?? ((): number => performance.now());
   for (const kind of kinds) {
-    const subject = textOf(kind.attrs, "subject") ?? "";
     const program = kindProgram(textOf(kind.attrs, "program") ?? "");
     if (!KIND_ID_PATTERN.test(kind.id)) {
       failures.push({ kind: kind.id, reason: "The id of the kind is not target-kind.<proposer in lower case>.<name>." });
@@ -796,30 +842,35 @@ function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOpt
       failures.push({ kind: kind.id, reason: program.reason });
       continue;
     }
+    const places = placesOf(kind);
+    if (typeof places === "string") {
+      failures.push({ kind: kind.id, reason: places });
+      continue;
+    }
     const proposer = textOf(kind.attrs, "proposer") ?? "";
     const status = options.ignoreTrials === true ? undefined : trialStatusOf(kind, readTrial(graph.byId.get(trialIdOf(kind.id))));
     if (status?.state === "refused") continue;
     const start = clock();
-    for (const record of records) {
-      if (!isKindIn(graph.grammar, record.kind, [subject])) continue;
+    for (const key of places.keys) {
       if (options.budgetMs !== undefined && clock() - start > options.budgetMs) {
         failures.push({ kind: kind.id, reason: `The kind needs more than ${String(options.budgetMs)} ms.` });
         break;
       }
-      const value = evaluateKind(program.expr, rows, record.id);
+      const value = evaluateKind(program.expr, places.space, key);
       const output = value.ok ? outputOf(graph, value.value) : value.reason;
       if (output === false) continue;
       if (typeof output === "string") {
-        failures.push({ kind: kind.id, subject: record.id, reason: output });
+        failures.push({ kind: kind.id, subject: places.failureOf(key), reason: output });
         continue;
       }
-      const id = kindTargetId(kind.id, record.id);
+      const id = places.idOf(key);
+      const about = places.aboutOf(key);
       const open = status === undefined || status.state === "live" || status.open.has(id);
       drafts.push({
         ...output,
         id,
-        subject: record.id,
-        about: [record.id, kind.id],
+        subject: about,
+        about: [about, kind.id],
         gap: "kind",
         claimable: open && graph.homeExists(output.home),
         ...(proposer !== "" ? { proposer } : {}),

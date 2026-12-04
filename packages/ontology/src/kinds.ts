@@ -1,9 +1,10 @@
-// The program of a target kind: a Vex expression that the target query evaluates at each record of one kind of record.
+// The program of a target kind: a Vex expression that the target query evaluates at each record of one kind of record,
+// or at each row of one fact set.
 // This module holds the part that knows Vex. The rule of the gap `kind` in `targets.ts` makes the targets from the values.
 import { type AnyDomain, evaluate, type Expr, isVexList, nestingError, parse, sizeError, space, type Space, stepError, type VexStep } from "@mark1russell7/vex";
 import { BoolDomain, NumDomain, TextDomain } from "@mark1russell7/vex-domains";
 import { kindOfId } from "./ids.ts";
-import type { Edge, EntityRecord } from "./types.ts";
+import type { Edge, EntityRecord, FactRow } from "./types.ts";
 
 /** The domains of a program of a target kind: numbers, booleans and texts. */
 export const KIND_DOMAINS: readonly AnyDomain[] = [NumDomain, BoolDomain, TextDomain];
@@ -39,9 +40,13 @@ export function kindProgram(text: string): KindProgram {
   return reason === undefined ? { ok: true, expr: parsed.value } : { ok: false, reason: `The program is not valid: ${reason}.` };
 }
 
-/** One record of the space of a program. A program reads its fields with a reference, for example `attrs.name`. */
+/**
+ * One record of the space of a program. A program reads its fields with a reference, for example `attrs.name`. A row of
+ * a fact set has the same shape: its key is the id, its fields are the attributes, and it has no relation.
+ */
 export interface KindRow {
   readonly id: string;
+  /** The kind of the record, or `fact` for a row of a fact set. */
   readonly kind: string;
   readonly attrs: Readonly<Record<string, unknown>>;
   /** The ids at the ends of the live relations that start at the record, for each type of relation of the grammar. */
@@ -75,6 +80,17 @@ export function kindSpace(records: readonly EntityRecord[], edges: readonly Edge
   return space.record(rows);
 }
 
+/**
+ * This function gives the space of a program over the rows of one fact set: one row for each fact, with its key as the
+ * id. Each row shares one frozen object of empty lists of the relations, so a large set keeps one copy of them.
+ */
+export function factSpace(facts: readonly FactRow[], types: readonly string[]): Space {
+  const none: Readonly<Record<string, readonly string[]>> = Object.freeze(Object.fromEntries(types.map((type) => [type, Object.freeze([])])));
+  const rows: Record<string, KindRow> = {};
+  for (const fact of facts) rows[fact.key] = { id: fact.key, kind: "fact", attrs: fact.fields, out: none, in: none, repository: "" };
+  return space.record(rows);
+}
+
 /** The value of a program at one record, or the reason that the program fails there. */
 export type KindValue = { readonly ok: true; readonly value: unknown } | { readonly ok: false; readonly reason: string };
 
@@ -97,7 +113,7 @@ export function textsOf(value: unknown): readonly string[] | undefined {
   return items?.every((item): item is string => typeof item === "string") === true ? (items as readonly string[]) : undefined;
 }
 
-/** This function gives the start of the id of each target of the kind `kind`: `target.kind.<proposer>.<name>.`. */
+/** This function gives the start of the id of each target of the kind `kind`: `target.kind.<proposer>.<name>.`. The key of a fact row follows it. */
 export function kindTargetPrefix(kind: string): string {
   return `target.kind.${kind.slice("target-kind.".length)}.`;
 }

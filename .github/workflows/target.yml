@@ -1,7 +1,7 @@
 # The target gate: each pull request names the target or the roadmap item that it closes, or the proposal or the target
 # kind that it adds (packages/gates). The ruleset of main makes the check "Target named" necessary. The gate reads the
 # known ids from the base branch, and it starts the gate of the base branch, so a pull request cannot change its own
-# gate. From the pull request, it reads only the proposal records and the target kinds. It reads the changed paths
+# gate. From the pull request, it reads only the proposal records, the target kinds and the fact sets. It reads the changed paths
 # from the API of GitHub: a pull request of a person does not change ontology/trial/ or ontology/count/.
 name: Target
 
@@ -37,9 +37,10 @@ jobs:
           path: head
           persist-credentials: false
           sparse-checkout: packages/gates
-      # The proposal records and the target kinds of the pull request are data. The gate starts no code of them. It
-      # evaluates each kind that the pull request adds or changes over the records of the base branch, so each pull
-      # request takes the two folders: a body with no kind line cannot skip the evaluation. The checkout takes the head,
+      # The proposal records, the target kinds and the fact sets of the pull request are data. The gate starts no code
+      # of them. It evaluates each kind that the pull request adds or changes over the records of the base branch and
+      # the fact sets of the pull request, so each pull request takes the four folders: a body with no kind line cannot
+      # skip the evaluation. The checkout takes the head,
       # because a pull request with a conflict has no merge ref. A deleted fork has no head repository.
       - if: github.event.pull_request.head.repo != null
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,6 +52,8 @@ jobs:
           sparse-checkout: |
             ontology/proposal
             ontology/target-kind
+            ontology/fact-set
+            facts
       - id: gate
         name: Choose the checkout of the gate
         run: |

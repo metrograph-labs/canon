@@ -115,7 +115,10 @@ export function trialIdOf(kindId: string): string {
   return `trial.${kindId.slice("target-kind.".length)}`;
 }
 
-/** This function gives the content hash of the subject and the program of a kind. Spaces in the JSON of the program do not count. */
+/**
+ * This function gives the content hash of the subject and the program of a kind, or of its fact set and its program.
+ * Spaces in the JSON of the program do not count. A new row of a set does not change the hash, as a new record does not.
+ */
 export function programHashOf(kind: EntityRecord): string {
   const text = textOf(kind.attrs, "program") ?? "";
   let program: unknown = text;
@@ -124,7 +127,9 @@ export function programHashOf(kind: EntityRecord): string {
   } catch {
     // A program that is not JSON keeps its text. The check of the kind reports it.
   }
-  return canonicalHash({ subject: textOf(kind.attrs, "subject") ?? "", program });
+  const facts = textOf(kind.attrs, "facts");
+  // A kind of a subject keeps the hash of the time before the fact sets, so its trial stays current.
+  return canonicalHash(facts === undefined ? { subject: textOf(kind.attrs, "subject") ?? "", program } : { facts, program });
 }
 
 /** This function reads one sample of a trial record, or gives `undefined` for a sample that is not valid. */

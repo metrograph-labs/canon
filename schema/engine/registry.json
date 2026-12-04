@@ -396,6 +396,88 @@
       "defaultScope": "public"
     },
     {
+      "name": "fact-set",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A set of facts from outside the ontology: the file facts/<name>.jsonl, with its fields, its count of rows, its size and its hash. The envelope names its sources. A target kind with the field facts evaluates its program at each row.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What each row is, in one line."
+          },
+          "fields": {
+            "minItems": 1,
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "The name of the field. No two fields of a set have one name."
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "number",
+                    "boolean",
+                    "texts"
+                  ],
+                  "description": "The type of the value: a text, a finite number, a boolean or a list of texts."
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The fields of each row after its key, in the order of the values of each line."
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "description": "The count of the rows of the file."
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16777216,
+            "description": "The size of the file in bytes."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The SHA-256 of the bytes of the file, as 64 lowercase hex characters."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "title",
+          "fields",
+          "rows",
+          "bytes",
+          "sha256"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
       "name": "area",
       "parent": "entity",
       "mode": "abstract",
@@ -1926,7 +2008,7 @@
       "name": "target-kind",
       "parent": "entity",
       "mode": "information",
-      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind. The trial record of the kind decides which of its targets are claimable.",
+      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind, or at each row of its fact set. The trial record of the kind decides which of its targets are claimable.",
       "attributes": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
@@ -1939,7 +2021,12 @@
           "subject": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "The kind of the records where the program is evaluated. It is not target, target-kind, trial or count."
+            "description": "The kind of the records where the program is evaluated. It is not target, target-kind, trial or count. A kind has a subject or facts, not the two."
+          },
+          "facts": {
+            "type": "string",
+            "pattern": "^fact-set\\.[a-z0-9][a-z0-9-]*$",
+            "description": "The id of a fact set. The program is evaluated at each row of the set, in the order of the keys."
           },
           "why": {
             "type": "string",
@@ -1954,7 +2041,7 @@
           "program": {
             "type": "string",
             "minLength": 2,
-            "description": "The JSON text of a Vex expression of step A, with the domains of numbers, booleans and texts. At each record of the subject kind, it gives false for no target, or a record with the fields title, home, size, acceptance and why of one target, and an optional area."
+            "description": "The JSON text of a Vex expression of step A, with the domains of numbers, booleans and texts. At each record of the subject kind, or at each row of its fact set, it gives false for no target, or a record with the fields title, home, size, acceptance and why of one target, and an optional area."
           },
           "name": {
             "not": {},
@@ -1967,7 +2054,6 @@
         },
         "required": [
           "title",
-          "subject",
           "why",
           "proposer",
           "program"

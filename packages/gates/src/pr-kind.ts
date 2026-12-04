@@ -1,9 +1,9 @@
 // The gate of a target kind: the target gate evaluates each kind that a pull request adds or changes over the records of
 // the base branch. A kind passes when it gives at least one target, fails at no record, and asks for no work twice.
-import { type EntityRecord, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, kindTargetsOf, type Ontology, pathOfId, readFacts, readFactSet, targetsOf, workKey } from "@mark1russell7/canon-ontology";
 import { isPlainObject } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
-import type { FolderRecord, KnownIds } from "./pr-target.ts";
+import { changedRecordsOf, type FolderRecord, type KnownIds } from "./pr-target.ts";
 
 /** The time in milliseconds that the gate gives to the evaluation of one kind. */
 export const KIND_BUDGET_MS = 20_000;
@@ -49,7 +49,26 @@ export function kindReportOf(verdict: KindVerdict): string {
 
 /** This function gives a record of a pull request as an entity record. A record with no object of attributes gets an empty one. */
 function entityOf(record: FolderRecord): EntityRecord {
-  return { id: record.id, kind: record.kind, attrs: isPlainObject(record.attrs) ? record.attrs : {} } as EntityRecord;
+  const envelope = (record as { readonly envelope?: unknown }).envelope;
+  return { id: record.id, kind: record.kind, attrs: isPlainObject(record.attrs) ? record.attrs : {}, ...(isPlainObject(envelope) ? { envelope } : {}) } as EntityRecord;
+}
+
+/** The folder of the records of the fact sets, relative to the root of the repository. */
+export const FACT_SET_FOLDER = "ontology/fact-set";
+
+/**
+ * This function gives the ontology of the base branch with the rows of its fact sets, and with the fact sets of the
+ * pull request. A set that the checkout `head` adds or changes replaces the set of the base, with the rows of its file
+ * in `head`. Thus a pull request can add a kind and the fact set that the kind reads.
+ */
+export async function withHeadFacts(base: Ontology, root: string, head: string | undefined): Promise<Ontology> {
+  const facts = new Map(await readFacts(root, base.records));
+  const sets = head === undefined ? [] : changedRecordsOf(root, head, FACT_SET_FOLDER, "fact-set").map(entityOf);
+  if (head === undefined || sets.length === 0) return { ...base, facts };
+  const ids = new Set(sets.map((set) => set.id));
+  for (const set of sets) facts.set(set.id, await readFactSet(head, set));
+  const records = [...base.records.filter(({ record }) => !ids.has(record.id)), ...sets.map((record) => ({ path: pathOfId(record.id), record }))];
+  return { ...base, records, facts };
 }
 
 /** This function gives the first `KIND_SHOWN` parts of a list, and the count of the other parts. */

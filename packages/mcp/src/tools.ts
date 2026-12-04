@@ -9,7 +9,7 @@ import {
   type IssueApi,
   ONTOLOGY_REPOSITORY,
   pathOfId,
-  readOntology,
+  readOntologyWithFacts,
   scopeOf,
   scopeText,
   SIZES,
@@ -145,7 +145,8 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 export function canonTools(options: CanonToolOptions): AnyProcedure[] {
   const { root } = options;
   const repository = options.repository ?? ONTOLOGY_REPOSITORY;
-  const targets = (): readonly TargetRecord[] => targetsOf(readOntology(root));
+  // The target kinds read the rows of the fact sets, so each read of the targets reads them too.
+  const targets = async (): Promise<readonly TargetRecord[]> => targetsOf(await readOntologyWithFacts(root));
   const listTargets = tool(
     "list_targets",
     {
@@ -165,7 +166,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
     },
     async (args) => {
       const largest = args.max_size === undefined ? SIZES.length - 1 : SIZES.indexOf(args.max_size);
-      const found = targets().filter(
+      const found = (await targets()).filter(
         ({ attrs }) =>
           (args.claimable === undefined || attrs.claimable === args.claimable) &&
           (args.gap === undefined || attrs.gap === args.gap) &&
@@ -198,7 +199,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async ({ id }) => {
-      const target = targets().find((candidate) => candidate.id === id);
+      const target = (await targets()).find((candidate) => candidate.id === id);
       if (target === undefined) throw new Error(`no target has the id "${id}": list_targets gives the ids`);
       const { attrs } = target;
       return {
@@ -253,7 +254,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async ({ id }) => {
-      const ontology = readOntology(root);
+      const ontology = await readOntologyWithFacts(root);
       const read = findProblem(ontology, id);
       if (read === undefined) {
         throw new Error(`no problem of canon has the id or the Lean name "${id}": give the full name with its namespaces, for example Erdos242.erdos_242`);
@@ -316,7 +317,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: CLAIMS,
     },
     async ({ id, release }, ctx) => {
-      const target = targets().find((candidate) => candidate.id === id);
+      const target = (await targets()).find((candidate) => candidate.id === id);
       if (target === undefined) throw new Error(`no target has the id "${id}": list_targets gives the ids`);
       if (!target.attrs.claimable && release !== true) {
         throw new Error(`the target "${id}" is not claimable now: only the maintainer can close it, or other targets come first`);
@@ -380,7 +381,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async () => {
-      const ontology = readOntology(root);
+      const ontology = await readOntologyWithFacts(root);
       const problems = checkOntology(ontology);
       return {
         ok: problems.length === 0,
