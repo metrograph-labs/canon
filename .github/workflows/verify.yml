@@ -71,7 +71,7 @@ jobs:
       # The install takes only the dependencies of the gate
       - name: Install the gate
         working-directory: ${{ steps.gate.outputs.dir }}
-        run: pnpm install --frozen-lockfile --filter @canon/gates
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
       - name: Self-check, a record that the gate verifies
         env:
           GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
@@ -115,7 +115,7 @@ jobs:
           dir="$DIR"
           if [ ! -f "$dir/packages/gates/fixtures/self-check-env.json" ]; then
             dir=data
-            (cd data && pnpm install --frozen-lockfile --filter @canon/gates)
+            (cd data && pnpm install --frozen-lockfile --filter "@canon/gates...")
           fi
           node "$dir/packages/gates/src/verify-main.ts" "$dir/packages/gates/fixtures/self-check-env.json"
       # The time gate of a record (roadmap C38): observed_at is not later than the time when GitHub got the pull request,
@@ -131,7 +131,7 @@ jobs:
           dir="$DIR"
           if [ ! -f "$dir/packages/gates/src/record-time-main.ts" ]; then
             dir=data
-            (cd data && pnpm install --frozen-lockfile --filter @canon/gates)
+            (cd data && pnpm install --frozen-lockfile --filter "@canon/gates...")
           fi
           gate="$GITHUB_WORKSPACE/$dir/packages/gates/src/record-time-main.ts"
           # Self-check: a record of 13:00 with a head commit dated 13:05 fails against the time of GitHub, 12:25:36.

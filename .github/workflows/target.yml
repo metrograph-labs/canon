@@ -47,7 +47,7 @@ jobs:
       # The install takes only the dependencies of the gate
       - name: Install the gate
         working-directory: ${{ steps.gate.outputs.dir }}
-        run: pnpm install --frozen-lockfile --filter @canon/gates
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
       - name: Examine the target of the pull request
         env:
           GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/pr-target-main.ts
