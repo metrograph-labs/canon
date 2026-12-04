@@ -250,6 +250,66 @@ p,
   opacity: 0.6;
 }
 
+/* The points (roadmap C69): one row for each person, with the rank, the login and the count. */
+.points-list {
+  max-width: 32rem;
+  margin: 1rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.points-list:empty {
+  display: none;
+}
+
+.points-list a {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.points-list li:first-child a {
+  border-top: 1px solid var(--line);
+}
+
+.points-list a:hover,
+.points-list a:focus-visible {
+  background: var(--panel);
+}
+
+.points-rank,
+.points-unit {
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-login {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.points-list strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.points-list[aria-busy="true"] strong {
+  opacity: 0.6;
+}
+
+.points-words p {
+  margin: 0.5rem 0 0;
+}
+
 .section-head {
   display: flex;
   flex-wrap: wrap;

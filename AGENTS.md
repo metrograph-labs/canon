@@ -239,6 +239,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 
 1. Open the pull request in the `home` repository of the target.
 2. Put this line in the body: `Target: <the id of the target>`.
+   When the map no longer has the target, you get one point on the targets page.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
 3. When the target has an issue in canon, add the line `Closes metrograph-labs/canon#<number>`.
 4. Show the evidence: the commit that you read, each command that you started, and its result.
