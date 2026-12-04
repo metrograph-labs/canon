@@ -54,10 +54,14 @@ body {
   line-height: 1;
 }
 
-/* The word is the button. Its width holds the word copied too, so the button keeps its size after a press. */
+/*
+ * The word is the button. It is a column with the two result labels, with no height and no paint, under the word. So
+ * its width is the width of its widest label in each font, and the button keeps its size after a press.
+ */
 .kernel button {
-  box-sizing: content-box;
-  min-width: 3.4em;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   padding: 0.14em 0.42em 0.2em;
   border: 0;
   border-radius: 999px;
@@ -68,6 +72,21 @@ body {
   letter-spacing: -0.04em;
   cursor: pointer;
   transition: transform 120ms ease, filter 120ms ease;
+}
+
+.kernel button::before {
+  content: "no copy";
+}
+
+.kernel button::after {
+  content: "copied";
+}
+
+.kernel button::before,
+.kernel button::after {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .kernel button:hover {

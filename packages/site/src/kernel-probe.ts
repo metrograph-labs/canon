@@ -8,6 +8,9 @@
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
  * - The link to the targets page is a target of at least 24 by 24 px (WCAG 2.2, target size).
  *
+ * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
+ * button that takes the width of its label fails in each font, not only in the fonts of one system.
+ *
  * The probe cannot import a module, so it holds its own copy of the prompt. A test of `page.test.ts` keeps the two equal.
  */
 declare const check: (name: string, ok: boolean, detail?: unknown) => void;
@@ -24,6 +27,7 @@ if (button instanceof HTMLButtonElement) {
   button.focus();
   check("the button takes the keyboard focus", document.activeElement === button);
 
+  button.style.fontFamily = "monospace";
   const width = button.getBoundingClientRect().width;
   const status = $("#copy-status");
   const copied: string[] = [];
@@ -48,10 +52,12 @@ if (button instanceof HTMLButtonElement) {
   await click(button);
   const shown = await until(() => document.getElementById("prompt-text"), 2_000);
   check("a refused copy shows the prompt", shown?.textContent === PROMPT, shown?.textContent);
+  check("the button keeps its width after a refused copy", Math.abs(button.getBoundingClientRect().width - width) < 1, `${width.toFixed(1)} px before`);
   check("a refused copy selects the prompt", getSelection()?.toString() === PROMPT, getSelection()?.toString());
   check("the shown prompt fits the screen", shown !== null && shown.getBoundingClientRect().right <= innerWidth, shown?.getBoundingClientRect().right);
   document.execCommand = execCommand;
   Reflect.deleteProperty(clipboard, "writeText");
+  button.style.fontFamily = "";
 }
 
 const link = $("a.more");
