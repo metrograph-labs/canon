@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, filterTargets, GAP_WORDS, gapWords, graphInput, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -94,15 +94,17 @@ describe("the details of a record", () => {
 });
 
 describe("the list of the targets", () => {
-  it("filters by gap, size, claim and words, and keeps the order", () => {
+  it("counts the targets by gap and by size, and each target is in one count of each", () => {
     const counts = targetCounts(canon.targets);
-    for (const [gap, n] of counts.byGap) expect(filterTargets(canon.targets, { gap })).toHaveLength(n);
-    for (const [size, n] of counts.bySize) expect(filterTargets(canon.targets, { size })).toHaveLength(n);
-    expect(filterTargets(canon.targets, { claimable: true })).toHaveLength(counts.claimable);
-    expect(filterTargets(canon.targets, {})).toEqual(canon.targets);
-    const first = canon.targets[0];
-    if (first) expect(filterTargets(canon.targets, { words: first.id.toUpperCase() })).toContain(first);
-    expect(filterTargets(canon.targets, { words: "no-such-word-in-any-target" })).toEqual([]);
+    expect(counts.byGap.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
+    expect(counts.bySize.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
+    expect(counts.claimable).toBe(canon.targets.filter((target) => target.attrs.claimable).length);
+  });
+
+  it("finds each word of a search in a text, with no attention to case, and an empty search finds each text", () => {
+    expect(hasWords("target.a The Title", "the TARGET.a")).toBe(true);
+    expect(hasWords("target.a The Title", "title other")).toBe(false);
+    expect(hasWords("any text", "  ")).toBe(true);
   });
 
   it("gives the facts of the row of each target: the work, the checks, the why after the words of its gap, and the partial results", () => {

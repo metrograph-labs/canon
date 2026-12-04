@@ -31,14 +31,16 @@ export function buildScene(records: readonly EntityRecord[]): Scene {
   const ids = new Set(nodes.map((n) => n.id));
   const stacks = new Map<string, SceneTarget[]>();
   const loose: SceneTarget[] = [];
+  const open: string[] = [];
   for (const target of model.targets) {
     const { attrs } = target;
     if (!attrs.claimable) continue;
     const spot = attrs.area !== undefined && ids.has(attrs.area) ? attrs.area : ids.has(homeBox(attrs.home)) ? homeBox(attrs.home) : undefined;
     const facts: SceneTarget = { ...factsOf(model, target), gap: attrs.gap };
+    open.push(target.id);
     if (spot === undefined) loose.push(facts);
     else stacks.set(spot, [...(stacks.get(spot) ?? []), facts]);
   }
   const bounds = { width: Math.round(placed.bounds.width), height: Math.round(placed.bounds.height) };
-  return { bounds, nodes, stacks: Object.fromEntries(stacks), loose, targets: model.targets.length };
+  return { bounds, nodes, stacks: Object.fromEntries(stacks), loose, open, targets: model.targets.length };
 }

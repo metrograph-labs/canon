@@ -16,14 +16,6 @@ const DEG = Math.PI / 180;
 /** The space around the map in a view, as a factor of the distance. */
 export const MAP_MARGIN = 1.02;
 
-/** The word for each kind of box. */
-export const KIND_WORDS: Readonly<Record<string, string>> = { repository: "home", group: "group", area: "area", package: "package", root: "map" };
-
-/** This function gives the words of a count of open targets. */
-export function countWords(count: number): string {
-  return count === 0 ? "no open target" : count === 1 ? "1 open target" : `${count} open targets`;
-}
-
 /** The colors of the page, from its CSS, so the map follows the light and dark themes. */
 export function themeOf(): MapTheme {
   const css = getComputedStyle(document.documentElement);

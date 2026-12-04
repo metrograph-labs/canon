@@ -25,7 +25,7 @@ check("the page shows the live map or its still", mode !== undefined, document.b
 
 const back = $("#back");
 check("the link back goes to the kernel", back instanceof HTMLAnchorElement && new URL(back.href).pathname === new URL("../", location.href).pathname, back?.getAttribute("href"));
-check("the page links to the targets page", $('a[href="../targets/"]') !== null);
+check("the page links to the list of the open targets", $('a[href="../?targets"]') !== null);
 let followed = 0;
 back?.addEventListener("click", (event) => {
   event.preventDefault();

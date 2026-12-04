@@ -182,30 +182,10 @@ export function relatedBoxes(canon: Canon, id: string, boxes: ReadonlySet<string
   return [...new Set([id, ...detail.relations.map((relation) => relation.id)])].filter((other) => boxes.has(other));
 }
 
-/** The filters of the target board. An absent filter lets each target pass. */
-export interface TargetFilter {
-  readonly gap?: Gap;
-  readonly size?: Size;
-  readonly claimable?: boolean;
-  /** Words that the title, the home, the area or the id of the target must hold, with no attention to case. */
-  readonly words?: string;
-}
-
 /** This function tells if `text` holds each word of `query`, with no attention to case. A query with no words lets each text pass. */
 export function hasWords(text: string, query: string): boolean {
   const lower = text.toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => lower.includes(word));
-}
-
-/** This function gives the targets that pass the filters, in their order. */
-export function filterTargets(targets: readonly TargetRecord[], filter: TargetFilter): TargetRecord[] {
-  return targets.filter((target) => {
-    const attrs = target.attrs;
-    if (filter.gap !== undefined && attrs.gap !== filter.gap) return false;
-    if (filter.size !== undefined && attrs.size !== filter.size) return false;
-    if (filter.claimable !== undefined && attrs.claimable !== filter.claimable) return false;
-    return hasWords([target.id, attrs.title, attrs.home, attrs.area ?? ""].join(" "), filter.words ?? "");
-  });
 }
 
 /** The counts of the board: all the targets, the claimable targets, and the targets of each gap and each size. */

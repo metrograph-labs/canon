@@ -10,9 +10,9 @@ import { byId } from "@mark1russell7/site-pages/chrome";
 import { stageSupported } from "@mark1russell7/visuals";
 import type { Stage } from "@mark1russell7/visuals/three";
 import { scene as built } from "virtual:canon-map";
-import { countWords, KIND_WORDS, startMap, themeOf } from "./live-map.ts";
+import { startMap, themeOf } from "./live-map.ts";
 import type { MapPick, MapTheme } from "./map-content.ts";
-import { spotOrder, type Scene } from "./stack.ts";
+import { countWords, KIND_WORDS, spotOrder, type Scene } from "./stack.ts";
 import { stillFile } from "./still.ts";
 
 /** The scene of the build. The plugin of `vite.config.ts` makes it with `buildScene`, so it has the type `Scene`. */
