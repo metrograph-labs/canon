@@ -3,9 +3,10 @@
  * screen loads no 3D code. The live map comes in over the still, at the camera of the still, so nothing jumps.
  * - A press on a stack opens a panel with its open targets. A press on a box lists the targets in that box, and a press
  *   on the board lists each target of the map. Each row has the press Copy, which copies the prompt for that target.
- * - The keys `N` and `P` select the next and the previous stack. `Esc` closes the panel.
+ * - The keys `N` and `P` select the next and the previous stack. `Esc` closes the panel. The keys `F` and `T` show the
+ *   flat view and the 3D view. The keys work also when nothing has the focus, as on the arrival at the page (roadmap C93).
  * - The map turns slowly from side to side, and it stops at the first input. With reduced motion, it does not turn.
- * - With no WebGL 2, the still stays, and a press on it opens the 3D map page.
+ * - With no WebGL 2, the still stays, and a press on it opens the list of all open targets.
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import { scene as built } from "virtual:canon-map";
@@ -34,6 +35,12 @@ const FADE_MS = 600;
 /** The query of the tall still. `stillCss` uses the same query. */
 const TALL = "(max-width: 40rem)";
 
+/** The view of each key of the stage. The stage also shows its first view, `tilt`, for the keys `Home` and `0`. */
+const VIEW_KEYS: Readonly<Record<string, string>> = { t: "tilt", f: "flat" };
+
+/** The keys of the map that work when nothing has the focus. */
+const MAP_KEYS = new Set(["n", "p", "t", "f"]);
+
 /** This function gives a promise that ends after `ms` milliseconds. */
 function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
@@ -48,7 +55,8 @@ export function startScene(): boolean {
   const still = frame?.querySelector<HTMLElement>(".still");
   if (!frame || !still) return false;
 
-  const live = h("div", { class: "live" });
+  // The attribute `data-view` tells the view of the map: `tilt` or `flat`.
+  const live = h("div", { class: "live", "data-view": "tilt" });
   const tip = h("div", { class: "tip", hidden: true });
   live.append(tip);
   frame.append(live);
@@ -69,7 +77,8 @@ export function startScene(): boolean {
   const stage = startMap(live, scene, {
     tall: tall.matches,
     fieldOfView: FIELD_OF_VIEW,
-    label: "The map of homes in 3D. Each cube is one open target. A press on a stack lists its targets. N and P select a stack.",
+    label: "The map of homes in 3D. Each cube is one open target. A press on a stack lists its targets. N and P select a stack. F and T show the flat view and the 3D view.",
+    keys: VIEW_KEYS,
     onHover(pick) {
       tip.hidden = pick === undefined;
       if (pick !== undefined) tip.textContent = `${pick.node.label}: ${pick.stack ? pick.targets.length : countOf(pick.node)}`;
@@ -144,10 +153,19 @@ export function startScene(): boolean {
   stage.canvas.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
+    const view = VIEW_KEYS[key] ?? (key === "home" || key === "0" ? "tilt" : undefined);
+    if (view !== undefined) live.dataset["view"] = view;
     if (key === "n" || key === "p") {
       event.preventDefault();
       step(key === "n" ? 1 : -1);
     }
+  });
+  // A key of the map with no focus goes to the map, so the keys work at once. The map then keeps the focus.
+  document.addEventListener("keydown", (event) => {
+    if (event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey || !MAP_KEYS.has(event.key.toLowerCase())) return;
+    event.preventDefault();
+    stage.canvas.focus({ preventScroll: true });
+    stage.canvas.dispatchEvent(new KeyboardEvent("keydown", { key: event.key, bubbles: true, cancelable: true }));
   });
   live.addEventListener("pointermove", (event) => {
     // The tip goes to the left of the pointer when it does not fit on its right.
@@ -156,6 +174,7 @@ export function startScene(): boolean {
   });
   tall.addEventListener("change", () => {
     halt();
+    live.dataset["view"] = "tilt";
     stage.setView(tiltView(tall.matches), true);
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => stage.setTheme(themeOf()));

@@ -9,6 +9,7 @@
  * - The press Copy is a target of at least 24 by 24 px (WCAG 2.2), and the placeholder fits in its field.
  * - The key Esc closes the list, and then the address has no `?targets`.
  * - The old targets page forwards to the list. It sends a link with a record id to the page About.
+ * - The old 3D map page forwards to the one page, which has the same live map.
  *
  * The probe cannot import a module, so it holds its own copy of the start of the instruction. A test of `page.test.ts`
  * keeps it equal to the agent page of `model.ts`.
@@ -119,5 +120,7 @@ const list = await arrival("targets/", `${home}?targets`);
 check("the old targets page forwards to the list", list === `${home}?targets`, list);
 const about = await arrival(`targets/#${record}`, `${home}about/#${record}`);
 check("the old targets page sends a link with a record id to the page About", record !== "" && about === `${home}about/#${record}`, about);
+const map = await arrival("map/", home);
+check("the old 3D map page forwards to the one page", map === home, map);
 
 export {};

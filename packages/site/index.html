@@ -17,10 +17,10 @@
 <link rel="stylesheet" href="./src/kernel.css">
 </head>
 <body>
-<!-- The kernel of canon (roadmap C69): the word is the press, and the still of the 3D map opens the live 3D map (C102). When the page is idle, the live map comes in over the still (C104). The test of the first screen holds the counts of words, controls and links, and the first screen loads no 3D code. The build puts the CSS of the still into the head. -->
+<!-- The kernel of canon (roadmap C69): the word is the press, and the still of the 3D map is under it (C102). When the page is idle, the live map comes in over the still (C104). With no WebGL 2, the still stays, and it opens the list of all open targets. The test of the first screen holds the counts of words, controls and links, and the first screen loads no 3D code. The build puts the CSS of the still into the head. -->
 <main class="kernel">
   <h1><button id="copy-prompt" type="button" data-prompt="Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target." aria-label="canon: copy the prompt for your agent" title="Copy the prompt for your agent">canon</button></h1>
-  <div class="map"><a class="still" href="./map/" aria-label="map" title="map"></a></div>
+  <div class="map"><a class="still" href="./?targets" aria-label="targets" title="targets"></a></div>
   <p id="copy-status" class="status" role="status"></p>
 </main>
 <script type="module" src="./src/kernel.ts"></script>

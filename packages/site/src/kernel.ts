@@ -4,9 +4,9 @@
  * again and starts the 2 seconds again. When the browser refuses the copy, the
  * page shows the instruction under the word and selects it, so a person can copy it by hand.
  *
- * The still of the 3D map opens the live 3D map (roadmap C102). When the page is idle, this script imports the live scene
- * of `home-scene.ts`, and the live map comes in over the still (roadmap C104). So the first screen loads no 3D code. With
- * the data saver of the browser, the still stays.
+ * The still of the 3D map is under the word (roadmap C102). When the page is idle, this script imports the live scene of
+ * `home-scene.ts`, and the live map comes in over the still (roadmap C104). So the first screen loads no 3D code. With
+ * the data saver of the browser, or with no WebGL 2, the still stays. A press on the still opens the list of all open targets.
  */
 import { byId, copyText } from "@mark1russell7/site-pages/chrome";
 
@@ -56,11 +56,26 @@ function startLive(): void {
   void import("./home-scene.ts").then((scene) => scene.startScene());
 }
 
+/** This function imports the panel and opens the list of all open targets. The panel has no 3D code. */
+function showBoard(): void {
+  void import("./scene-panel.ts").then((panel) => panel.showBoard());
+}
+
 /**
  * The address `?targets` opens the list of all open targets at once, also in the still mode (roadmap C104). The targets
  * page forwards to this address. `scene-panel.ts` holds the name of the parameter, and a test keeps the two equal.
  */
-if (new URLSearchParams(location.search).has("targets")) void import("./scene-panel.ts").then((panel) => panel.showBoard());
+if (new URLSearchParams(location.search).has("targets")) showBoard();
+
+/**
+ * A press on the still opens the list on this page. The live map covers the still, so only the still mode gets the
+ * press. A press with a modifier key keeps the link, which goes to the address `?targets`.
+ */
+document.querySelector(".kernel .still")?.addEventListener("click", (event) => {
+  if (!(event instanceof MouseEvent) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  showBoard();
+});
 
 /** The data saver of the browser, where the browser tells it. */
 const saveData = (navigator as Navigator & { readonly connection?: { readonly saveData?: boolean } }).connection?.saveData === true;
