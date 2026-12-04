@@ -101,7 +101,7 @@ describe("the MCP server of canon", () => {
       note: string;
     };
     const id = "problem.formal-conjectures.erdos-problems-242.erdos-242";
-    expect(problem).toMatchObject({ id, formal: "Erdos242.erdos_242", status: "open", scope: "n ≥ 3", page: `https://metrograph-labs.github.io/canon/#${id}` });
+    expect(problem).toMatchObject({ id, formal: "Erdos242.erdos_242", status: "open", scope: "n ≥ 3", page: `https://metrograph-labs.github.io/canon/about/#${id}` });
     expect(results.map((result) => result.id)).toContain("result.mark1russell7.algebra.erdos-straus-ledger-840-10000000");
     expect(results.every((result) => !result.full && result.commit.length === 40 && result.about.length > 0)).toBe(true);
     expect(target?.id).toBe("target.compute-problem.formal-conjectures.erdos-problems-242.erdos-242");

@@ -65,8 +65,11 @@ const READS: Effects = { reads: ["filesystem"], writes: [] };
 /** The effects of `claim`: it writes a comment on an issue of GitHub. */
 const CLAIMS: Effects = { reads: ["filesystem", "network"], writes: ["network"], destructive: false, idempotent: false };
 
-/** The page of the site that shows one record: the address ends with the id of the record. */
-const RECORD_PAGE = "https://metrograph-labs.github.io/canon/#";
+/**
+ * The page About of the site shows one record: the address ends with the id of the record. The link does not use the
+ * forward of the home page, so a change of the home page does not break it.
+ */
+const RECORD_PAGE = "https://metrograph-labs.github.io/canon/about/#";
 
 /** The longest time of a claim: 60 seconds. */
 const CLAIM_TIME_MS = 60_000;

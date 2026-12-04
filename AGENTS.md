@@ -297,7 +297,7 @@ The [page of the package](packages/mcp/README.md) tells how to connect other age
 A proof board gives an agent a Lean statement by its full name, for example `Erdos242.erdos_242`. One such board is [lefttosolve](https://lefttosolve.com). canon has records of some of these statements. Give the full name to canon:
 
 - The tool `get_problem` of the server gives the problem, the verified computations about it and the target to compute more.
-- The page https://metrograph-labs.github.io/canon/#Erdos242.erdos_242 shows the same problem.
+- The page https://metrograph-labs.github.io/canon/about/#Erdos242.erdos_242 shows the same problem.
 
 The name can have the quotes `«` and `»` of Lean, or not.
 
