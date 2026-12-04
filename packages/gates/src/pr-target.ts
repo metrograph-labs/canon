@@ -1,6 +1,6 @@
 // The target gate: each pull request names the target or the roadmap item that it closes, or the proposal that it adds.
 // This module imports only modules of Node.js.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 
 /** The folder of the target records, relative to the root of the repository. */
@@ -80,7 +80,7 @@ export function namesOf(body: string | null): { kind: NameKind; id: string }[] {
 
 /** This function tells if the proposal `id` is known: the pull request adds it, and its id names the author. */
 function isOwnProposal(id: string, author: string, known: KnownIds): boolean {
-  return known.proposals?.has(id) === true && id.split(".")[1] === author.toLowerCase();
+  return known.proposals?.has(id) === true && id.startsWith(`proposal.${author.toLowerCase()}.`);
 }
 
 /** This function tells why a pull request needs no name, or gives `undefined` when it needs one. */
@@ -129,13 +129,29 @@ export function roadmapIds(text: string): Set<string> {
   return ids;
 }
 
-/** This function gives the id of each record of kind `kind` in the folder `folder`. A missing folder gives no ids. */
-function idsIn(folder: string, kind: string): Set<string> {
+/** This function gives the JSON object of a text, or `undefined` for a text that is not a JSON object. It never throws. */
+function objectOf(text: string): { readonly id?: unknown; readonly kind?: unknown } | undefined {
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === "object" && value !== null ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * This function gives the id of each record of kind `kind` in the folder `folder` of the checkout `root`. A missing
+ * folder gives no ids. The files can come from a pull request, so the function reads only the regular files of the real
+ * folder: a link gives no id. A file that is not a JSON object gives no id, and the check of the ontology reports it.
+ */
+function idsIn(root: string, folder: string, kind: string): Set<string> {
   const ids = new Set<string>();
-  if (!existsSync(folder)) return ids;
-  for (const file of readdirSync(folder).filter((name) => name.endsWith(".json")).sort()) {
-    const record = JSON.parse(readFileSync(join(folder, file), "utf8")) as { id?: unknown; kind?: unknown };
-    if (record.kind === kind && typeof record.id === "string") ids.add(record.id);
+  const path = join(root, folder);
+  if (!existsSync(path) || realpathSync(path) !== join(realpathSync(root), folder)) return ids;
+  for (const entry of readdirSync(path, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
+    const record = objectOf(readFileSync(join(path, entry.name), "utf8"));
+    if (record?.kind === kind && typeof record.id === "string") ids.add(record.id);
   }
   return ids;
 }
@@ -146,12 +162,12 @@ function idsIn(folder: string, kind: string): Set<string> {
  * checkout `head` of the pull request, the proposals are the proposal records of `head` that `root` does not have.
  */
 export function readKnownIds(root: string, head?: string): KnownIds {
-  const targets = idsIn(join(root, TARGET_FOLDER), "target");
+  const targets = idsIn(root, TARGET_FOLDER, "target");
   const roadmap = join(root, ROADMAP_FILE);
   const items = existsSync(roadmap) ? roadmapIds(readFileSync(roadmap, "utf8")) : new Set<string>();
   if (head === undefined) return { targets, items };
-  const old = idsIn(join(root, PROPOSAL_FOLDER), "proposal");
-  const proposals = new Set([...idsIn(join(head, PROPOSAL_FOLDER), "proposal")].filter((id) => !old.has(id)));
+  const old = idsIn(root, PROPOSAL_FOLDER, "proposal");
+  const proposals = new Set([...idsIn(head, PROPOSAL_FOLDER, "proposal")].filter((id) => !old.has(id)));
   return { targets, items, proposals };
 }
 

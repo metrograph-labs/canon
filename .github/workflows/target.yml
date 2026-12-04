@@ -36,8 +36,13 @@ jobs:
           persist-credentials: false
           sparse-checkout: packages/gates
       # The proposal records of the pull request are data for the line `Proposal: <id>`. The gate starts no code of them.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The checkout takes the head, because a pull request with a conflict has no merge ref. A body with no proposal
+      # line skips it. The function contains ignores case.
+      - if: contains(github.event.pull_request.body, 'proposal')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
           path: proposals
           persist-credentials: false
           sparse-checkout: ontology/proposal

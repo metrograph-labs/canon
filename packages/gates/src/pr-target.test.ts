@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,20 @@ const KNOWN: KnownIds = {
   items: new Set(["C8", "C10"]),
   proposals: new Set(["proposal.someone.weights"]),
 };
+
+/** This function tells if this computer lets the tests make a link. Windows refuses a link to a user with no right to make one. */
+function canLink(): boolean {
+  const folder = mkdtempSync(join(tmpdir(), "canon-gates-"));
+  try {
+    writeFileSync(join(folder, "file"), "");
+    symlinkSync(join(folder, "file"), join(folder, "link"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
 
 function pr(body: string | null, more: Partial<PullRequestFacts> = {}): PullRequestFacts {
   return {
@@ -147,6 +161,34 @@ describe("readKnownIds", () => {
     const empty = mkdtempSync(join(tmpdir(), "canon-gates-"));
     roots.push(empty);
     expect(readKnownIds(base, empty).proposals).toEqual(new Set());
+  });
+
+  it("reads no file of the head that is not a regular JSON object: a bad file gives no id and no error", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head);
+    mkdirSync(join(head, "ontology/proposal"), { recursive: true });
+    writeFileSync(join(head, "ontology/proposal/someone.bad.json"), "{ not json: SECRET");
+    writeFileSync(join(head, "ontology/proposal/someone.null.json"), "null");
+    writeFileSync(join(head, "ontology/proposal/someone.good.json"), JSON.stringify({ id: "proposal.someone.good", kind: "proposal" }));
+    expect(readKnownIds(base, head).proposals).toEqual(new Set(["proposal.someone.good"]));
+  });
+
+  // A link of a pull request could point at any file of the runner. Making a link on Windows needs a right that most users do not have.
+  it.runIf(canLink())("reads no link of the head: not a link to a file, and not a link in place of the folder", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const outside = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head, outside);
+    writeFileSync(join(outside, "record.json"), JSON.stringify({ id: "proposal.someone.outside", kind: "proposal" }));
+    mkdirSync(join(head, "ontology/proposal"), { recursive: true });
+    symlinkSync(join(outside, "record.json"), join(head, "ontology/proposal/someone.link.json"));
+    expect(readKnownIds(base, head).proposals).toEqual(new Set());
+    const folder = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(folder);
+    mkdirSync(join(folder, "ontology"));
+    symlinkSync(outside, join(folder, "ontology/proposal"), "dir");
+    expect(readKnownIds(base, folder).proposals).toEqual(new Set());
   });
 
   it("gives no ids for a repository with no targets and no roadmap", () => {
