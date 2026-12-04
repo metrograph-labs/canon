@@ -48,7 +48,7 @@ if (mode === "live") {
     const kind = $("#info-kind")?.textContent ?? "";
     check("the key N shows a stack in the panel", info instanceof HTMLElement && !info.hidden && /open target/.test(kind), kind);
     press(canvas, "Escape");
-    check("Esc closes the panel", info instanceof HTMLElement && info.hidden);
+    check("Esc closes the panel", info instanceof HTMLElement && info.hidden === true);
     check("Esc with an open panel stays on the page", followed === 0, followed);
   }
 } else if (mode === "still") {
@@ -61,7 +61,7 @@ if (mode === "live") {
 press(document.body, "Escape");
 check("Esc goes back to the kernel", followed === 1, followed);
 
-// The site check has no throttle, so this time is not the time on a phone. The job map-timing measures that time.
+// The site check has no throttle, so this time is not the time on a phone. The workflow `timing.yml` measures that time.
 const mark = await until(() => performance.getEntriesByName(mode === "live" ? "canon-3d-live" : "canon-3d-still")[0], 10_000);
 check("the page marks the time of the map", mark !== undefined, mark === undefined ? undefined : `${Math.round(mark.startTime)} ms`);
 

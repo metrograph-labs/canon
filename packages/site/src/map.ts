@@ -6,6 +6,7 @@
  * - `Esc` closes the panel, and else goes back to the kernel. The back button of the browser also goes back.
  * - With no WebGL 2, the page shows a still picture of the same map.
  */
+import { byId } from "@mark1russell7/site-pages/chrome";
 import { fitView, stageSupported } from "@mark1russell7/visuals";
 import { createStage, type Stage } from "@mark1russell7/visuals/three";
 import { scene as built } from "virtual:canon-map";
@@ -22,13 +23,6 @@ const LISTED = 8;
 
 /** The word for each kind of box. */
 const KIND_WORDS: Readonly<Record<string, string>> = { repository: "home", group: "group", area: "area", package: "package", root: "map" };
-
-/** This function gives the element with an id. The page has each id that this script reads. */
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const element = document.getElementById(id);
-  if (element === null) throw new Error(`The map page has no element #${id}.`);
-  return element as T;
-}
 
 const root = byId("stage");
 const tip = byId("tip");

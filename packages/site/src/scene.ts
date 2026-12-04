@@ -2,9 +2,11 @@
  * The scene of the 3D map (roadmap C69), from the records of the ontology. The build makes it one time, so the map page
  * gets the boxes and the stacks as data and does not load the layout code.
  * - The boxes are the boxes of the flat map: the same ireko layout of the same input.
+ * - Each box goes on whole pixels by its edges, so two boxes that touch still touch.
  * - Each claimable target goes on a spot: its area box, or else its home box. A target with no spot counts in `off`.
  */
 import type { EntityRecord } from "@mark1russell7/canon-ontology/targets";
+import { snapRect, toRect } from "@mark1russell7/layout-contract";
 import { textOf } from "@mark1russell7/optional/read";
 import { layout } from "ireko";
 import { canonOf, graphInput } from "./model.ts";
@@ -24,10 +26,7 @@ export function buildScene(records: readonly EntityRecord[]): Scene {
     label: n.label,
     kind: textOf(n.data, "kind") ?? "package",
     depth: n.depth,
-    x: Math.round(n.x),
-    y: Math.round(n.y),
-    w: Math.round(n.width),
-    h: Math.round(n.height),
+    ...snapRect(toRect(n)),
   }));
   const ids = new Set(nodes.map((n) => n.id));
   const stacks = new Map<string, SceneTarget[]>();

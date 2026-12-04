@@ -1,5 +1,5 @@
 /**
- * The timing run of the kernel and the 3D map (roadmap C69). The job map-timing of `ci.yml` starts it on the built site.
+ * The timing run of the kernel and the 3D map (roadmap C69). The workflow `timing.yml` starts it on the built site.
  *
  * It serves `dist` with gzip and opens the site in Chromium with the throttle of a mid phone. The throttle is 150 ms of
  * latency for each request, 1.6 Mbit/s down and a CPU slowdown of 4. In each round, a new browser context opens the kernel and presses
@@ -14,7 +14,7 @@
  * This script is a shortcut. The check of site-pages has no throttled timing pass, so canon has its own. This script ends
  * when that check has the pass (roadmap C92).
  *
- * Start: `node src/map-timing.ts <dist> <rounds> <out.jsonl>`, with `PLAYWRIGHT_CORE` the folder of the package `playwright-core`.
+ * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl>`, with `PLAYWRIGHT_CORE` the folder of the package `playwright-core`.
  */
 import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
@@ -23,12 +23,13 @@ import { extname, join, normalize, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { median } from "@mark1russell7/rigor-statistics";
+import { createPrinter } from "@mark1russell7/text/print";
 
 /** The throttle of a mid phone: the mobile throttle of Lighthouse. */
-export const PHONE = { latencyMs: 150, downloadBytesPerSecond: 200_000, uploadBytesPerSecond: 93_750, cpuSlowdown: 4 } as const;
+const PHONE = { latencyMs: 150, downloadBytesPerSecond: 200_000, uploadBytesPerSecond: 93_750, cpuSlowdown: 4 } as const;
 
 /** The predictions of the C69 increment B, from before the first measure, in ms. */
-export const PREDICTED = { firstPaintMs: 670, pressToMapMs: 1_300 } as const;
+const PREDICTED = { firstPaintMs: 670, pressToMapMs: 1_300 } as const;
 
 /** The types of each file that the server sends. A text type goes with gzip. */
 const TYPES: Readonly<Record<string, { readonly type: string; readonly text: boolean }>> = {
@@ -70,7 +71,7 @@ interface Playwright {
 }
 
 /** One round of the run. */
-export interface Round {
+interface Round {
   readonly round: number;
   readonly firstPaintMs: number;
   readonly pressToMapMs: number;
@@ -160,7 +161,7 @@ async function round(browser: Browser, origin: string, sent: Map<string, number>
 }
 
 /** This function gives the table of the medians against the predictions, as Markdown. */
-export function summary(rounds: readonly Round[], browser: string): string {
+function summary(rounds: readonly Round[], browser: string): string {
   const paint = median(rounds.map((r) => r.firstPaintMs));
   const press = median(rounds.map((r) => r.pressToMapMs));
   const modes = [...new Set(rounds.map((r) => r.mode))].join(", ");
@@ -187,6 +188,7 @@ async function main(): Promise<void> {
   if (core === undefined || core === "") throw new Error("Set PLAYWRIGHT_CORE to the folder of the package playwright-core.");
   if (!Number.isInteger(rounds) || rounds < 1) throw new Error(`The count of rounds is a whole number from 1, not ${count}.`);
   const { chromium } = (await import(pathToFileURL(join(core, "index.mjs")).href)) as Playwright;
+  const printer = createPrinter({ out: process.stdout, err: process.stderr });
   const sent = new Map<string, number>();
   const server = await serve(dist, sent);
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -196,10 +198,10 @@ async function main(): Promise<void> {
     const results: Round[] = [];
     for (let i = 1; i <= rounds; i += 1) results.push(await round(browser, origin, sent, i));
     writeFileSync(out, results.map((r) => JSON.stringify(r)).join("\n") + "\n");
-    console.log(summary(results, `Chromium ${browser.version()}`));
+    printer.line(summary(results, `Chromium ${browser.version()}`));
     const errors = results.flatMap((r) => r.errors);
     if (errors.length > 0) {
-      console.error(errors.join("\n"));
+      printer.error(errors.join("\n"));
       process.exitCode = 1;
     }
   } finally {
@@ -208,4 +210,4 @@ async function main(): Promise<void> {
   }
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) await main();
+await main();
