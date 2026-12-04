@@ -211,7 +211,9 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
     const off = Math.max(Math.abs(over.left - word.left), Math.abs(over.top - word.top), Math.abs(over.width - word.width), Math.abs(over.height - word.height));
     check("the tube lies over the word", off < 1, `${off.toFixed(1)} px from the box of the word`);
     check("the tube is hidden from a screen reader", tube.closest("[aria-hidden='true']") !== null, tube.outerHTML.slice(0, 80));
-    check("the word stays the button canon under the tube", button.textContent === "canon" && getComputedStyle(tube.parentElement ?? tube).pointerEvents === "none", button.textContent);
+    // The refused copy above holds the word no copy for the result time. Then the button shows the word canon again.
+    const canon = await until(() => button.textContent === "canon", 3_500);
+    check("the word stays the button canon under the tube", Boolean(canon) && getComputedStyle(tube.parentElement ?? tube).pointerEvents === "none", button.textContent);
     button.focus();
     key(button, "ArrowDown");
     const strip = await until(() => $("aside.panel nav [aria-current='true']")?.getAttribute("data-view") ?? undefined, 2_000);
