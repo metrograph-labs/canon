@@ -43,6 +43,8 @@ describe("targetOfBody", () => {
     expect(targetOfBody("Target: target.no-such-gap.one")).toBeUndefined();
     // A target of a proposal (canon#133) gives a point.
     expect(targetOfBody("Target: target.proposed.proposal.one")).toBe("target.proposed.proposal.one");
+    // A target of a kind (canon#148) has no file, so the map never has its id. Until roadmap C110, it gives no point.
+    expect(targetOfBody("Target: target.kind.person.name.one")).toBeUndefined();
     expect(targetOfBody("Target: target.build-function.one and more")).toBeUndefined();
     expect(targetOfBody("See Target: target.build-function.one")).toBeUndefined();
     expect(targetOfBody("Target: target.constructor.one")).toBeUndefined();

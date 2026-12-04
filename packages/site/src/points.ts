@@ -101,11 +101,17 @@ export interface Points {
 /** The first line `Target: <id>` of a body, with a known gap. A line with an unknown gap is not a target. */
 const TARGET_LINE = /^Target: (target\.([a-z0-9-]+)\.[a-z0-9.-]+)[ \t]*\r?$/m;
 
-/** This function gives the id of the target that a body names, or undefined. */
+/**
+ * The gaps that give no point (roadmap C110). A target of the gap `kind` has no file in the ontology, so the map does not
+ * have its id at any time. Thus a made-up id of this gap is also a target that the map no longer has.
+ */
+const NO_POINT_GAPS: ReadonlySet<string> = new Set(["kind"]);
+
+/** This function gives the id of the target that a body names, or undefined. A gap of `NO_POINT_GAPS` gives undefined. */
 export function targetOfBody(body: string | undefined): string | undefined {
   const match = TARGET_LINE.exec(body ?? "");
   const gap = match?.[2];
-  return gap !== undefined && Object.hasOwn(GAP_WORDS, gap) ? match?.[1] : undefined;
+  return gap !== undefined && Object.hasOwn(GAP_WORDS, gap) && !NO_POINT_GAPS.has(gap) ? match?.[1] : undefined;
 }
 
 /** This function gives the repository of an item of the search as owner/name, from its `repository_url`. */
