@@ -1,0 +1,320 @@
+// The rungs of the ontology (roadmap C115): the workflow `rungs.yml` starts this file in CI, never on a shared computer.
+// - grow: it adds seeded copies of the real records to the ontology of a clone, for a goal count of targets.
+// - measure: it starts each step of the read path in a fresh process, some steps in rounds, and writes one line each.
+// - page: it gives the line of the page from the lines of the timing run of the site.
+// - table: it reads the lines of each rung and gives the table in Markdown.
+// Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
+//        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>
+//        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file>
+//        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
+import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { createInterface } from "node:readline";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { gzipSync } from "node:zlib";
+import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
+import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
+import { errorMessage } from "@mark1russell7/text";
+import { copyRecords, keyedToRelations, pageFacts, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
+
+const USAGE = [
+  "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
+  "       node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>",
+  "       node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file>",
+  "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
+].join("\n");
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const REPORT = join(HERE, "rung-report.ts");
+const STEP = join(HERE, "rung-step.ts");
+/** The longest time of one step: 30 minutes. A step at the time limit gives a line with a fault, and the run goes on. */
+const STEP_TIME_MS = 30 * 60_000;
+/** The most output of one step that the parent keeps. The large outputs go to a counter in the step. */
+const STEP_OUTPUT = 64 * 2 ** 20;
+
+/** This function writes one line of a rung to the file `out`, at once, so a stop keeps the lines before it. */
+function writeLine(out: string, line: RungLine): void {
+  appendFileSync(out, `${JSON.stringify(line)}\n`);
+  process.stdout.write(`${line.step} ${String(line.round)}: ${line.wallMs === undefined ? "" : `${(line.wallMs / 1000).toFixed(2)} s`}${line.fault === undefined ? "" : ` (${line.fault})`}\n`);
+}
+
+/** This function gives the last line of a text, with no more than 300 characters, for the reason of a fault. */
+function lastLine(text: string): string {
+  const lines = text.trim().split("\n");
+  return (lines[lines.length - 1] ?? "").slice(0, 300);
+}
+
+/** The context of the steps of one rung. */
+interface Rung {
+  readonly root: string;
+  readonly goal: number;
+  readonly out: string;
+  /** The folder of the report files of the steps. */
+  readonly reports: string;
+}
+
+/**
+ * This function starts one step and writes its line. With `report`, the step starts with the reporter, and its line
+ * has the time and the memory peak of its process and its facts. It gives the facts of the step.
+ */
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean } = {}): Promise<Readonly<Record<string, number>>> {
+  const report = options.report ?? true;
+  const file = join(rung.reports, `${String(round)}-${name.replace(/[^a-z0-9]+/gi, "-")}.json`);
+  rmSync(file, { force: true });
+  process.env["RUNG_REPORT"] = report ? file : "";
+  const start = performance.now();
+  const exit = await startProcess(report ? [process.execPath, "--import", REPORT, ...argv] : argv, { timeoutMs: STEP_TIME_MS, maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const wallMs = performance.now() - start;
+  let fault = exit.timedOut === true ? "time limit" : exit.error;
+  if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
+  let facts: Readonly<Record<string, number>> = {};
+  let peakMiB: number | undefined;
+  if (report) {
+    try {
+      const child = childLine(existsSync(file) ? readFileSync(file, "utf8") : "");
+      if (child.skipped === undefined) {
+        peakMiB = child.peakRss === undefined ? undefined : child.peakRss / 2 ** 20;
+        const extra = child.extra?.["facts"];
+        if (typeof extra === "object" && extra !== null) facts = extra as Readonly<Record<string, number>>;
+        facts = { ...facts, workMs: child.ms };
+      }
+    } catch (error) {
+      fault ??= `no report: ${errorMessage(error)}`;
+    }
+  }
+  writeLine(rung.out, {
+    format: RUNG_FORMAT,
+    rung: rung.goal,
+    step: name,
+    round,
+    wallMs,
+    ...(peakMiB === undefined ? {} : { peakMiB }),
+    exit: exit.code,
+    ...(fault === undefined ? {} : { fault }),
+    facts,
+  });
+  return facts;
+}
+
+/** This function gives the stdout of a git command, or throws with its last error line. */
+async function git(root: string, args: readonly string[]): Promise<string> {
+  const exit = await startProcess(["git", ...args], { timeoutMs: STEP_TIME_MS, maxBuffer: STEP_OUTPUT, cwd: root });
+  if (exit.code !== 0) throw new Error(`git ${args.join(" ")}: ${lastLine(exit.stderr)}`);
+  return exit.stdout;
+}
+
+/** This function gives the count and the bytes of the files of a folder and its subfolders. */
+function folderSize(folder: string): { readonly files: number; readonly bytes: number } {
+  let files = 0;
+  let bytes = 0;
+  for (const name of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
+    const stat = statSync(join(folder, name));
+    if (!stat.isFile()) continue;
+    files += 1;
+    bytes += stat.size;
+  }
+  return { files, bytes };
+}
+
+/** The command `grow`: the copies of the real records, and the target kind of the rung. */
+async function grow(root: string, goal: number, seed: string, out: string, kind: boolean): Promise<void> {
+  const start = performance.now();
+  const ontology = readOntology(root);
+  const records = ontology.records.map((loaded) => loaded.record);
+  const extra: readonly EntityRecord[] = kind ? rungKindRecords() : [];
+  const keyedTo = keyedToRelations(ontology.grammar);
+  const withKind = { ...ontology, records: [...ontology.records, ...extra.map((record) => ({ path: pathOfId(record.id), record }))] };
+  const targets = targetsOf(withKind);
+  const plan = rungPlan(goal, targets.length, targetsOfOneCopy(withKind, seed, keyedTo));
+  const folders = new Set<string>();
+  let written = 0;
+  const write = (record: EntityRecord): void => {
+    const path = join(root, pathOfId(record.id));
+    const folder = dirname(path);
+    if (!folders.has(folder)) {
+      mkdirSync(folder, { recursive: true });
+      folders.add(folder);
+    }
+    writeFileSync(path, recordText(record));
+    written += 1;
+  };
+  for (const record of extra) write(record);
+  for (const record of copyRecords(records, plan.copies, seed, keyedTo)) write(record);
+  const commit = (await git(root, ["rev-parse", "HEAD"])).trim();
+  writeLine(out, {
+    format: RUNG_FORMAT,
+    rung: goal,
+    step: "grow",
+    round: 0,
+    wallMs: performance.now() - start,
+    facts: { ...plan, written, baseKindTargets: targets.filter((target) => target.id.startsWith("target.kind.")).length },
+    seed,
+    commit,
+    env: { ...benchEnv() },
+  });
+}
+
+/** The read steps of each round: the canon CLI, the board, the MCP server and the status of git. */
+const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
+  ["check", ["cli", "check"]],
+  ["targets --check", ["cli", "targets", "--check"]],
+  ["targets --json", ["cli", "targets", "--json"]],
+  ["count --json", ["cli", "count", "--json"]],
+  ["results --json", ["cli", "results", "--json"]],
+  ["engine", ["cli", "engine"]],
+  ["board", ["board"]],
+  ["mcp", ["mcp"]],
+];
+
+/** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
+async function measure(root: string, goal: number, rounds: number, out: string): Promise<void> {
+  const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")) };
+  await step(rung, "targets --write", 1, [STEP, root, "cli", "targets", "--write"]);
+  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid"];
+  await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
+  await step(rung, "git commit", 1, ["git", ...author, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
+  await step(rung, "git gc", 1, ["git", "gc", "-q"], { report: false });
+
+  let targets = 0;
+  for (let round = 1; round <= rounds; round += 1) {
+    for (const [name, args] of READ_STEPS) {
+      const facts = await step(rung, name, round, [STEP, root, ...args]);
+      if (name === "board" && typeof facts["targets"] === "number") targets = facts["targets"];
+    }
+    await step(rung, "git status", round, ["git", "status", "--porcelain"], { report: false });
+  }
+
+  const clones = mkdtempSync(join(tmpdir(), "rung-clones-"));
+  for (let round = 1; round <= rounds; round += 1) {
+    const target = join(clones, String(round));
+    await step(rung, "git clone --depth 1", round, ["git", "clone", "-q", "--no-local", "--depth", "1", pathToFileURL(root).href, target], { report: false, cwd: clones });
+    rmSync(target, { recursive: true, force: true });
+  }
+
+  // An edit of one record: the status, the commit and the check of the ontology after one change.
+  const edited = readdirSync(join(root, "ontology", "function")).sort()[0];
+  if (edited !== undefined) {
+    const path = join(root, "ontology", "function", edited);
+    const record = JSON.parse(readFileSync(path, "utf8")) as EntityRecord;
+    writeFileSync(path, recordText({ ...record, attrs: { ...record.attrs, summary: `${String(record.attrs["summary"] ?? "")} The rung changed this summary.`.trim() } }));
+    await step(rung, "edit: git status", 1, ["git", "status", "--porcelain"], { report: false });
+    await step(rung, "edit: git commit -a", 1, ["git", ...author, "commit", "-qa", "--no-verify", "-m", "rung edit"], { report: false });
+    await step(rung, "edit: check", 1, [STEP, root, "cli", "check"]);
+  }
+
+  const pack = /size-pack: (\d+)/.exec(await git(root, ["count-objects", "-v"]))?.[1];
+  const tree = await git(root, ["cat-file", "-s", "HEAD:ontology/target"]).catch(() => "");
+  const size = folderSize(join(root, "ontology"));
+  writeLine(out, {
+    format: RUNG_FORMAT,
+    rung: goal,
+    step: "sizes",
+    round: 0,
+    facts: {
+      ...(targets > 0 ? { targets } : {}),
+      records: size.files,
+      ontologyBytes: size.bytes,
+      ...(pack === undefined ? {} : { packBytes: Number(pack) * 1024 }),
+      ...(tree.trim() === "" ? {} : { targetTreeBytes: Number(tree.trim()) }),
+    },
+  });
+
+  const site = join(root, "packages", "site");
+  const vite = join(site, "node_modules", "vite", "bin", "vite.js");
+  for (let round = 1; round <= rounds; round += 1) await step(rung, "site build", round, [vite, "build"], { cwd: site });
+  const dist = join(site, "dist");
+  if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
+}
+
+/** This function gives the sizes of the build of the site, raw and with gzip: all files, the largest file and the start files. */
+function payloadFacts(dist: string): Readonly<Record<string, number>> {
+  const facts: Record<string, number> = {};
+  let largest = 0;
+  for (const name of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
+    const stat = statSync(join(dist, name));
+    if (stat.isFile()) largest = Math.max(largest, stat.size);
+  }
+  facts["distBytes"] = folderSize(dist).bytes;
+  facts["largestFileBytes"] = largest;
+  for (const page of ["index.html", "map/index.html", "targets/index.html", "about/index.html"]) {
+    const html = join(dist, page);
+    if (!existsSync(html)) continue;
+    let raw = 0;
+    let gzip = 0;
+    const folder = dirname(html);
+    for (const file of startFiles(readFileSync(html, "utf8"))) {
+      const path = file.startsWith("/") ? join(dist, file) : existsSync(join(dist, file)) ? join(dist, file) : join(folder, file);
+      if (!existsSync(path)) continue;
+      const bytes = readFileSync(path);
+      raw += bytes.length;
+      gzip += gzipSync(bytes).length;
+    }
+    const name = relative(dist, folder) === "" ? "home" : relative(dist, folder).replaceAll("\\", "/");
+    facts[`${name} startBytes`] = raw;
+    facts[`${name} startGzipBytes`] = gzip;
+  }
+  return facts;
+}
+
+/** This function reads each JSON line of a file, one line at a time. */
+async function* jsonLines(file: string): AsyncGenerator<string, void, undefined> {
+  for await (const row of createInterface({ input: createReadStream(file), crlfDelay: Infinity })) yield row;
+}
+
+/** The command `page`: the facts of the page from the lines of the timing run. */
+async function page(timing: string, goal: number, out: string): Promise<void> {
+  const rounds: unknown[] = [];
+  for await (const row of jsonLines(timing)) {
+    if (row.trim() !== "") rounds.push(JSON.parse(row));
+  }
+  writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "page", round: 0, facts: pageFacts(rounds) });
+}
+
+/** The command `table`: the table of the lines of each .jsonl file of a folder and its subfolders. */
+async function table(folder: string, out: string | undefined): Promise<void> {
+  const lines: RungLine[] = [];
+  const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".jsonl")).sort();
+  for (const name of files) {
+    for await (const row of jsonLines(join(folder, name))) {
+      const line = rungLineOf(row);
+      if (line !== undefined) lines.push(line);
+    }
+  }
+  const grows = lines.filter((line) => line.step === "grow");
+  const head = grows.map((line) => `- ${line.rung.toLocaleString("en-US")} targets: seed ${line.seed ?? ""}, commit ${line.commit?.slice(0, 7) ?? ""}, ${String(line.facts?.["copies"] ?? "")} copies`).join("\n");
+  const text = `## The rungs of the ontology\n\n${head}\n\n${rungTable(lines)}\n`;
+  process.stdout.write(text);
+  if (out !== undefined) writeFileSync(out, text);
+  const summary = process.env["GITHUB_STEP_SUMMARY"];
+  if (summary !== undefined && summary !== "") appendFileSync(summary, text);
+}
+
+/** This function reads a whole number of 1 or more, or throws with the usage. */
+function countOf(text: string | undefined): number {
+  const value = Number(text);
+  if (!Number.isInteger(value) || value < 1) throw new Error(USAGE);
+  return value;
+}
+
+try {
+  const { values, positionals } = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" } },
+  });
+  const [command, given] = positionals;
+  if (given === undefined || positionals.length !== 2) throw new Error(USAGE);
+  const path = resolve(given);
+  const out = values.out;
+  if (command === "grow" && out !== undefined && values.seed !== undefined) await grow(path, countOf(values.goal), values.seed, out, values["no-kind"] !== true);
+  else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out);
+  else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out);
+  else if (command === "table") await table(path, out);
+  else throw new Error(USAGE);
+} catch (error) {
+  process.stderr.write(`rungs: ${errorMessage(error)}\n`);
+  process.exitCode = 1;
+}
+

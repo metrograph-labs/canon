@@ -53,9 +53,10 @@
       },
       "gate-trigger": {
         "allow": [
-          "timing.yml"
+          "timing.yml",
+          "rungs.yml"
         ],
-        "reason": "The workflow timing.yml measures the times of the site and is not a gate. It starts only on a change of the site. Roadmap C80 makes it a gate."
+        "reason": "The workflows timing.yml and rungs.yml measure and are not gates. timing.yml starts only on a change of the site, and roadmap C80 makes it a gate. rungs.yml starts on a pull request only when its driver changes, to check the driver."
       }
     }
   }
