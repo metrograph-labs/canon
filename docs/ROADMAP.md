@@ -65,7 +65,8 @@ This file is the plan of canon. The Status page of the site reads it.
 | C61 | Each home marks its speed gates | open | harness | C41 | The summary job of each bench of `rigor-bench` in each home gives `gate: speed`. Then the read drops the word rule of the speed gate. |
 | C42 | The read of the classic protection of a branch | done | harness | C20 | The import also reads the necessary checks of the classic protection of a branch, not only the rulesets. |
 | C21 | Safe local agent runs | done | harness | C10 | Each `pnpm` command of the agent page is a record of kind `command` with the memory, CPUs and time limit of the smallest computer. The workflow `Commands` starts each command in a container with those limits. |
-| C53 | The memory peak of each command | open | harness | C21 | The commands gate gives the memory peak of each command from its cgroup. Each record then has a measured memory limit, not an estimate. |
+| C53 | The memory peak of each command | in progress | harness | C21 | The commands gate gives the memory peak of each command from its cgroup. A dispatch with 5 runs gives a measured limit for each record, not an estimate. |
+| C62 | The memory peak without the page cache | later | harness | C53 | The peak of a cgroup counts the page cache, so a measured memory limit can only go down. A peak without the page cache lets a limit go up too. |
 | C54 | The MCP server as a command | open | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
 | C55 | The commands gate is a necessary check | open | harness | C21, C35 | The check `Commands fit` becomes necessary in the ruleset of canon. Then a change that breaks a command on a small computer does not merge. |
 
