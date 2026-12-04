@@ -2,8 +2,9 @@
  * The kernel page of canon (roadmap C69). The word canon is its one button. The button copies the instruction for an
  * agent, from its attribute `data-prompt`, and shows the word copied for 2 seconds. A second press in that time copies
  * again and starts the 2 seconds again. When the browser refuses the copy, the
- * page shows the instruction under the word and selects it, so a person can copy it by hand. The targets page has the
- * map, the target board and the runs.
+ * page shows the instruction under the word and selects it, so a person can copy it by hand.
+ *
+ * The map mark opens the 3D map, and the 3D map links to the targets page. This script imports no 3D code.
  */
 import { byId, copyText } from "@mark1russell7/site-pages/chrome";
 

@@ -18,6 +18,7 @@
     "@mark1russell7/rigor-testkit": "^0.2.11",
     "@mark1russell7/site-pages": "^0.8.18",
     "@types/node": "^26.6.5",
+    "@types/three": "^0.187.0",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
@@ -28,6 +29,8 @@
     "@mark1russell7/optional": "^1.6.0",
     "@mark1russell7/rigor-statistics": "^0.2.42",
     "@mark1russell7/text": "^0.0.32",
-    "ireko": "^0.2.9"
+    "@mark1russell7/visuals": "^0.5.4",
+    "ireko": "^0.2.9",
+    "three": "^0.187.0"
   }
 }

@@ -6,7 +6,8 @@
  * - A press copies the prompt, shows the word copied, keeps the width of the button and tells a screen reader.
  * - A second press in the result time copies again and keeps the word copied. Then the button shows the word canon again.
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
- * - The link to the targets page is a map mark with the name targets, and a target of at least 24 by 24 px (WCAG 2.2).
+ * - The link to the 3D map is a map mark with the name map, and a target of at least 24 by 24 px (WCAG 2.2).
+ * - The kernel loads no 3D code: its files other than the page have less than 24 kB in all. The 3D code has more than 140 kB with gzip.
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
  * button that takes the width of its label fails in each font, not only in the fonts of one system.
@@ -63,8 +64,13 @@ if (button instanceof HTMLButtonElement) {
 }
 
 const link = $("a.more");
-check("the map mark has the name targets", link?.getAttribute("aria-label") === "targets", link?.getAttribute("aria-label"));
+check("the map mark has the name map", link?.getAttribute("aria-label") === "map", link?.getAttribute("aria-label"));
 const box = link?.getBoundingClientRect();
-check("the link to the targets page is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
+check("the link to the 3D map is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
+
+// The press loads the 3D code, not the kernel. The size of a file is its size on the wire, so the limit holds with or with no gzip.
+const files = performance.getEntriesByType("resource").filter((entry): entry is PerformanceResourceTiming => entry instanceof PerformanceResourceTiming);
+const bytes = files.reduce((sum, file) => sum + file.encodedBodySize, 0);
+check("the kernel loads less than 24 kB of files, so no 3D code", bytes < 24_000, `${bytes} bytes in ${files.length} files`);
 
 export {};

@@ -1,0 +1,88 @@
+# The timing of the kernel and the 3D map (roadmap C69). The job builds the site, serves it with gzip and opens it in
+# Chromium with the throttle of a mid phone: 150 ms of latency for each request, 1.6 Mbit/s and a CPU slowdown of 4.
+# Each round opens the kernel in a new context and presses the map mark. The summary gives the median of the first
+# paint and of the time from the press to the 3D map, against the predictions. The artifact keeps one JSON line for
+# each round.
+#
+# The job is a measure, not a gate. A speed gate needs the limits of 5 runs or more (roadmap C80). The site check of
+# site-pages has no throttled timing pass, so canon has this job. It ends when the site check has the pass (roadmap C92).
+name: Timing
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - "packages/site/**"
+      - "ontology/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/timing.yml"
+  push:
+    branches: [main]
+    paths:
+      - "packages/site/**"
+      - "ontology/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/timing.yml"
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: The count of rounds, from 1 to 25.
+        type: number
+        default: 7
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its old run. Each commit of main has its own group.
+concurrency:
+  group: timing-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  timing:
+    name: Map timing
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@canon/site..."
+      # The build reads the contribution runs with the token (roadmap C19). It sends the token to no other host.
+      - name: Build the site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: pnpm --filter @canon/site run build
+      # The same browser as the site check of reusable-pages.yml
+      - name: Install the browser
+        run: npm install --prefix "$RUNNER_TEMP/site-check-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
+      - uses: mark1russell7/template/.github/actions/setup-playwright@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+        with:
+          command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
+          browsers: chromium
+      - name: Measure the kernel and the 3D map
+        working-directory: packages/site
+        env:
+          ROUNDS: ${{ inputs.rounds || 7 }}
+          PLAYWRIGHT_CORE: ${{ runner.temp }}/site-check-playwright/node_modules/playwright-core
+        run: |
+          if ! [[ "$ROUNDS" =~ ^[0-9]+$ ]] || [ "$ROUNDS" -lt 1 ] || [ "$ROUNDS" -gt 25 ]; then
+            echo "::error::The input rounds is a whole number from 1 to 25, not $ROUNDS."
+            exit 1
+          fi
+          node src/map-timing.ts dist "$ROUNDS" "$RUNNER_TEMP/map-timing.jsonl" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: map-timing
+          path: ${{ runner.temp }}/map-timing.jsonl
+          if-no-files-found: warn

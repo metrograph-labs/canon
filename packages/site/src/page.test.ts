@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const targets = readFileSync(new URL("../targets/index.html", import.meta.url), "utf8");
+const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
 
 /**
@@ -50,6 +51,25 @@ function screenCounts(html: string): { words: number; controls: number; links: n
   return counts;
 }
 
+/** The module names of the 3D code. The kernel imports none of them, so its first screen loads no 3D code. */
+const THREE_D = /^(?:three(?:\/|$)|@mark1russell7\/visuals(?:\/|$)|virtual:canon-map$)/;
+
+/**
+ * This function gives each module name that a source file of the site imports, and each name that its local imports
+ * import. A local import is a path that starts with a dot.
+ */
+function importsOf(file: URL, seen: Set<string> = new Set()): string[] {
+  if (seen.has(file.href)) return [];
+  seen.add(file.href);
+  const names: string[] = [];
+  for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
+    const name = match[1] ?? match[2] ?? match[3] ?? "";
+    names.push(name);
+    if (name.startsWith(".")) names.push(...importsOf(new URL(name, file), seen));
+  }
+  return names;
+}
+
 describe("the home page", () => {
   it("is the kernel: its first screen has the words, controls and links of the last version, and no more", () => {
     expect(screenCounts(home)).toEqual(KERNEL);
@@ -72,9 +92,17 @@ describe("the home page", () => {
     expect(site["site-check-probe"]).toContain("/=packages/site/src/kernel-probe.ts");
   });
 
-  it("opens the targets page with its one link: a map mark with the name targets", () => {
-    expect(home).toContain('<a class="more" href="./targets/" aria-label="targets" title="targets"><svg');
+  it("opens the 3D map with its one link: a map mark with the name map", () => {
+    expect(home).toContain('<a class="more" href="./map/" aria-label="map" title="map"><svg');
     expect(home).toMatch(/<svg [^>]*aria-hidden="true"/);
+  });
+
+  it("loads no 3D code: the kernel imports none, and the page has one script and no preload", () => {
+    const names = importsOf(new URL("./kernel.ts", import.meta.url));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names.filter((name) => THREE_D.test(name))).toEqual([]);
+    expect([...home.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1])).toEqual(["./src/kernel.ts"]);
+    expect(home).not.toMatch(/rel="(?:modulepreload|preload|prefetch)"/);
   });
 
   it("has an icon link, so the browser does not ask for /favicon.ico", () => {
@@ -117,5 +145,30 @@ describe("the targets page", () => {
     expect(targets).toContain('href="../releases/"');
     expect(targets).toContain('href="../status/"');
     expect(targets).toContain('href="https://github.com/metrograph-labs/canon"');
+  });
+});
+
+describe("the 3D map page", () => {
+  it("has the ids that map.ts reads", () => {
+    const script = readFileSync(new URL("./map.ts", import.meta.url), "utf8");
+    const ids = [...script.matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1]);
+    expect(ids.length).toBeGreaterThan(5);
+    for (const id of new Set(ids)) expect(map, id).toContain(`id="${id}"`);
+  });
+
+  it("loads the 3D code, and the test of the import names finds it", () => {
+    expect(importsOf(new URL("./map.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
+  });
+
+  it("goes back to the kernel, and links to the targets page", () => {
+    expect(map).toContain('<a class="back" id="back" href="../">canon</a>');
+    expect(map).toContain('<a href="../targets/">All targets</a>');
+    expect(map).toMatch(/<link rel="icon" href="[^"]+">/);
+  });
+
+  it("is a page of the site check, with its probe", () => {
+    const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
+    expect(site["site-check-pages"].split(",")).toContain("/map/");
+    expect(site["site-check-probe"]).toContain("/map/=packages/site/src/map-probe.ts");
   });
 });
