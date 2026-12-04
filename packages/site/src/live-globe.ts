@@ -4,13 +4,15 @@
  *   above their stacks as satellites, a cup stands on a home for each closed target, and each run is a comet.
  * - The flat view is the flat map of slabs from above (roadmap C104), with a stack of cubes for each spot.
  * - The colors come from the CSS variables of the page, so the scene follows the light and dark themes.
+ * - The view and the colors of the globe are in `globe-view.ts`, so the still of the globe has them too (roadmap C124).
  */
 import { fitView, type StageView } from "@mark1russell7/visuals";
-import { createGlobe, globeView, type GlobeStyle, type GlobeTheme } from "@mark1russell7/visuals/globe";
+import { createGlobe, type GlobeTheme } from "@mark1russell7/visuals/globe";
 import { createComets, createCups, createSatellites, type OrbitTheme } from "@mark1russell7/visuals/orbits";
 import { SLAB_ANGLES, SLAB_MARGIN } from "@mark1russell7/visuals/slabs";
 import { createStage, slabContent, stackContents, type SlabTheme, type Stage, type StageContent } from "@mark1russell7/visuals/three";
-import { cupAnchors, globeAreas, type LatLon, satelliteAnchors, type Sky, stackPlaces } from "./globe-data.ts";
+import { cupAnchors, globeAreas, satelliteAnchors, type Sky, stackPlaces } from "./globe-data.ts";
+import { FIELD_OF_VIEW, GLOBE_GRID, GLOBE_HOME, globeColorsOf, globeViewAt } from "./globe-view.ts";
 import { themeOf, type MapPick } from "./live-map.ts";
 import type { Scene } from "./stack.ts";
 
@@ -19,26 +21,6 @@ export type SceneTheme = SlabTheme & GlobeTheme & OrbitTheme;
 
 /** The two views of the scene: the globe, and the flat map from above. */
 export type SceneView = "globe" | "flat";
-
-/** The place below the camera of the first view. It is north of the middle of the map, so the camera looks down on the satellites. */
-export const GLOBE_HOME: LatLon = { lat: 22, lon: 0 };
-
-/** The latitudes that the camera stays in when it turns to a home. A camera over a pole turns badly. */
-const CAMERA_LAT = 40;
-
-/** The cap of the globe that a view shows, in degrees: a half of the ball. */
-const GLOBE_CAP = 90;
-
-/** The space around the cap, as a factor of the height of the camera above the surface. The satellites and the comets are in it. */
-const GLOBE_MARGIN = 1.5;
-
-/** The vertical angle of the picture, in degrees. The flat map and the globe use the same angle. */
-export const FIELD_OF_VIEW = 18;
-
-/** This function gives the view of the globe from above a place, with room for the satellites and the comets. */
-export function globeViewAt(place: LatLon): StageView {
-  return globeView({ lat: Math.max(-CAMERA_LAT, Math.min(CAMERA_LAT, place.lat)), lon: place.lon }, GLOBE_CAP, GLOBE_MARGIN);
-}
 
 /** The angles of the flat map in a tall picture: from above, with the turn of the tall still, so the long side goes down. */
 const FLAT_TALL = { polar: SLAB_ANGLES.flat.polar, azimuth: SLAB_ANGLES.tall.azimuth } as const;
@@ -50,14 +32,9 @@ export const FLAT_VIEW: StageView = (frame) => fitView(frame.aspect < 1 ? FLAT_T
 export function sceneThemeOf(): SceneTheme {
   const css = getComputedStyle(document.documentElement);
   const value = (name: string): string => css.getPropertyValue(name).trim();
-  const level = (fill: string): GlobeStyle => ({ fill, line: value("--line") });
   return {
     ...themeOf(),
-    ball: value("--l0"),
-    grid: value("--line"),
-    shade: value("--ground"),
-    styles: { "level-1": level(value("--l1")), "level-2": level(value("--l2")), "level-3": level(value("--l3")) },
-    other: level(value("--l1")),
+    ...globeColorsOf((name) => value(`--${name}`)),
     hovered: value("--hover"),
     selected: value("--pick"),
     satellite: value("--press"),
@@ -99,7 +76,7 @@ export function startGlobe(root: HTMLElement, scene: Scene, sky: Sky, start: Glo
   const places = stackPlaces(scene);
   const globeContent = (): StageContent<MapPick, SceneTheme> =>
     stackContents<MapPick, SceneTheme>([
-      createGlobe<MapPick>({ areas: globeAreas(scene), grid: 15 }),
+      createGlobe<MapPick>({ areas: globeAreas(scene), grid: GLOBE_GRID }),
       createCups<MapPick>({ anchors: cupAnchors(scene, sky.cups), radius: 1 }),
       createSatellites<MapPick>({ anchors: satelliteAnchors(scene), radius: 1 }),
       createComets({ radius: 1, tails: sky.tails }),

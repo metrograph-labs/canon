@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { drawnCorners, itemsUnder, stackBase, stackOrder, stackOverlaps } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
@@ -7,7 +8,9 @@ import { canonOf, factsOf } from "./model.ts";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { buildScene } from "./scene.ts";
 import { countWords, labelOf, openTargets, waitWords } from "./stack.ts";
-import { STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
+import { globeAreas } from "./globe-data.ts";
+import { SCENE_COLOR_NAMES, SCENE_COLORS, sceneColorsCss } from "./scene-colors.ts";
+import { STILL_ASPECT, STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // The records of the build: each file of the ontology, and the targets of the target kinds (roadmap C110).
@@ -91,18 +94,21 @@ describe("the still of the 3D map", () => {
   it.each([
     ["wide", false],
     ["tall", true],
-  ] as const)("draws the %s still as an SVG with each stack", (_, tall) => {
+  ] as const)("draws the %s still of the globe as an SVG, with the areas of the map", (_, tall) => {
     const still = stillOf(scene, tall, "light");
     expect(still.svg.startsWith("<svg")).toBe(true);
     expect(still.svg).toContain(`viewBox="${still.viewBox.join(" ")}"`);
     expect(still.viewBox).toHaveLength(4);
-    expect(still.stacks).toBe(Object.keys(scene.stacks).length);
-    expect(still.paths).toBeGreaterThan(0);
+    // The grid, the surfaces of the areas in sight and their edges.
+    expect(still.paths).toBeGreaterThan(3);
+    expect(globeAreas(scene).length).toBeGreaterThan(0);
   });
 
-  it("makes the tall still taller than it is wide, and the wide still wider than it is tall", () => {
+  it("gives each still the shape of the box of the map, so the live globe fills the same box", () => {
     const [, , wideW = 0, wideH = 0] = stillOf(scene, false, "light").viewBox;
     const [, , tallW = 0, tallH = 0] = stillOf(scene, true, "light").viewBox;
+    expect(wideW / wideH).toBeCloseTo(STILL_ASPECT.wide, 2);
+    expect(tallW / tallH).toBeCloseTo(STILL_ASPECT.tall, 2);
     expect(wideW).toBeGreaterThan(wideH);
     expect(tallH).toBeGreaterThan(tallW);
   });
@@ -110,13 +116,29 @@ describe("the still of the 3D map", () => {
   it("draws the same shapes in each theme, with the colors of that theme only", () => {
     const light = stillOf(scene, false, "light");
     const dark = stillOf(scene, false, "dark");
-    const shapes = (svg: string): string => svg.replace(/<style>[\s\S]*?<\/style>/, "");
+    const shapes = (svg: string): string => svg.replace(/<style>[\s\S]*?<\/style>/u, "");
     expect(shapes(dark.svg)).toBe(shapes(light.svg));
     expect(dark.viewBox).toEqual(light.viewBox);
     // A picture of a page cannot see the theme of the page, so a still with a rule of the system theme can show the wrong colors.
     for (const still of [light, dark]) expect(still.svg).not.toContain("prefers-color-scheme");
-    expect(light.svg).toContain("#2346c4");
-    expect(dark.svg).toContain("#8ab8ff");
+    // The ball has the color of the live ball, from the same source.
+    expect(light.svg).toContain(`.b{fill:${SCENE_COLORS.light.l0}}`);
+    expect(dark.svg).toContain(`.b{fill:${SCENE_COLORS.dark.l0}}`);
+  });
+
+  it("keeps each still under 20 kB with gzip, so the first screen stays light", () => {
+    // The flat still had 15 kB with gzip (roadmap C69). A still of the globe with a step of 1 degree had 59 kB (roadmap C124).
+    for (const tall of [false, true]) expect(gzipSync(stillOf(scene, tall, "light").svg).length).toBeLessThan(20_000);
+  });
+});
+
+describe("the colors of the scene", () => {
+  it("writes scene-colors.css from scene-colors.ts, so the live globe and its still have one source of colors", async () => {
+    await expect(sceneColorsCss()).toMatchFileSnapshot("./scene-colors.css");
+  });
+
+  it("gives each theme a hex color for each name", () => {
+    for (const theme of STILL_THEMES) for (const name of SCENE_COLOR_NAMES) expect(SCENE_COLORS[theme][name]).toMatch(/^#[\da-f]{6}$/u);
   });
 });
 

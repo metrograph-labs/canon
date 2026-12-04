@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { type RunsRead, siteRuns } from "@canon/gates";
 import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
-import type { Still } from "@mark1russell7/visuals/slabs";
+import type { GlobeStill } from "@mark1russell7/visuals/globe-still";
 import { defineConfig, type Plugin } from "vite";
 import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
 import { readSky } from "./scripts/sky-data.ts";
@@ -67,7 +67,7 @@ const SKY_MODULE = "virtual:canon-sky";
 const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, KINDS_MODULE, SKY_MODULE]);
 
 /**
- * This plugin gives the scene of the 3D map to the home page, and writes its four stills into the build (roadmap C69). It
+ * This plugin gives the scene of the 3D map to the home page, and writes the four stills of its globe into the build (roadmap C69, C124). It
  * reads the ontology of the repository and lays out the flat map one time. Thus the page loads no layout code.
  *
  * The kernel page shows the still under the word (roadmap C102). The plugin puts the CSS of the still into
@@ -83,7 +83,7 @@ function mapScene(): Plugin {
   let ontology: Ontology | undefined;
   let kinds: KindData | undefined;
   let scene: Scene | undefined;
-  let stills: Map<string, Still> | undefined;
+  let stills: Map<string, GlobeStill> | undefined;
   let base = "/";
   let build = false;
   const ontologyOf = (): Ontology => {
@@ -100,7 +100,7 @@ function mapScene(): Plugin {
     return scene;
   };
   // The four stills by the names of their files: wide and tall, light and dark.
-  const stillsOf = (): Map<string, Still> => {
+  const stillsOf = (): Map<string, GlobeStill> => {
     stills ??= new Map(
       [false, true].flatMap((tall) => STILL_THEMES.map((theme) => [stillFile(tall, theme), stillOf(sceneOf(), tall, theme)] as const)),
     );
