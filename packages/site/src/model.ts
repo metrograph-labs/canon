@@ -266,6 +266,45 @@ export function partialResultsOf(canon: Canon, target: TargetRecord): PartialRes
   return (target.attrs.partial ?? []).map((id) => ({ id, name: shortName(canon, id), summary: textOf(canon.byId.get(id)?.attrs, "summary") ?? "" }));
 }
 
+/**
+ * The facts of an open target that its row shows (roadmap C104). The build puts them into the scene, so the home page
+ * lists the targets with no copy of the ontology.
+ */
+export interface TargetFacts {
+  readonly id: string;
+  readonly title: string;
+  readonly size: string;
+  readonly home: string;
+  /** The work of the target: the text of its acceptance. */
+  readonly work: string;
+  readonly checks: readonly string[];
+  /** The words of the gap and the why of the target, in one sentence. */
+  readonly why: string;
+  /** The partial results of the target in one line, or an empty text. */
+  readonly partial: string;
+}
+
+/** This function gives the facts of a target for its row. */
+export function factsOf(canon: Canon, target: TargetRecord): TargetFacts {
+  const { attrs } = target;
+  const partial = partialResultsOf(canon, target);
+  return {
+    id: target.id,
+    title: attrs.title,
+    size: attrs.size,
+    home: attrs.home,
+    work: attrs.acceptance.text,
+    checks: attrs.acceptance.checks,
+    why: `${gapWords(attrs.gap)}. ${attrs.why}`,
+    partial: partial.length === 0 ? "" : `Partial results: ${partial.map((result) => `${result.name}: ${result.summary}`).join(" · ")}`,
+  };
+}
+
+/** This function gives the text that a search of the rows reads: the id, the title and the home of a target. */
+export function factsText(facts: Pick<TargetFacts, "id" | "title" | "home">): string {
+  return [facts.id, facts.title, facts.home].join(" ");
+}
+
 /** The page that tells an agent how to choose, claim and close a target. */
 export const AGENTS_PAGE = `https://github.com/${ONTOLOGY_REPOSITORY}/blob/main/AGENTS.md`;
 

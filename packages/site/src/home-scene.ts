@@ -11,8 +11,9 @@ import { copyText, h } from "@mark1russell7/site-pages/chrome";
 import { scene as built } from "virtual:canon-map";
 import { countWords, KIND_WORDS, startMap, themeOf, tiltView } from "./live-map.ts";
 import type { MapPick } from "./map-content.ts";
-import { hasWords, targetPrompt } from "./model.ts";
+import { factsText, hasWords, targetPrompt } from "./model.ts";
 import { spotOrder, targetsUnder, type Scene, type SceneNode, type SceneTarget } from "./stack.ts";
+import { targetRow } from "./target-row.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
@@ -42,7 +43,7 @@ function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
 }
 
-/** The panel of the scene: a list of open targets, each with the press Copy. */
+/** The panel of the scene: a list of open targets. A press on a row opens its details, and each row has the press Copy. */
 interface Panel {
   readonly element: HTMLElement;
   show(title: string, kind: string, targets: readonly SceneTarget[]): void;
@@ -61,17 +62,9 @@ function makePanel(onClose: () => void): Panel {
   const element = h("aside", { "class": "panel", "hidden": true, "aria-labelledby": "scene-name" }, h("header", {}, heading, close), find, list);
   let shown: readonly SceneTarget[] = [];
 
-  const row = (target: SceneTarget): HTMLElement =>
-    h(
-      "li",
-      { class: "row" },
-      h("span", { class: "size" }, target.size),
-      h("span", { class: "title" }, target.title),
-      h("button", { "type": "button", "class": "copy", "data-id": target.id, "aria-label": `Copy the instruction for an agent: ${target.title}` }, "Copy"),
-    );
   const render = (): void => {
-    const rows = shown.filter((target) => hasWords(`${target.id} ${target.title}`, find.value));
-    list.replaceChildren(...(rows.length === 0 ? [h("li", { class: "empty" }, "No target has these words.")] : rows.map(row)));
+    const rows = shown.filter((target) => hasWords(factsText(target), find.value));
+    list.replaceChildren(...(rows.length === 0 ? [h("li", { class: "empty" }, "No target has these words.")] : rows.map(targetRow)));
   };
 
   find.addEventListener("input", render);
@@ -165,7 +158,8 @@ export function startScene(): boolean {
     const board = node.kind === "root" && !pick.stack;
     if (board) stage?.select(undefined);
     selected = order.indexOf(node.id);
-    const targets = pick.stack ? pick.targets : targetsUnder(scene, node);
+    // The board lists each open target: the targets of the stacks, then the loose targets with no box on the map.
+    const targets = pick.stack ? pick.targets : board ? [...targetsUnder(scene, node), ...scene.loose] : targetsUnder(scene, node);
     const words = `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`;
     panel.show(board ? "All open targets" : node.label, board ? countWords(targets.length) : words, targets);
   }

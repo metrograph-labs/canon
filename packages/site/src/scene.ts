@@ -9,7 +9,7 @@ import type { EntityRecord } from "@mark1russell7/canon-ontology/targets";
 import { snapRect, toRect } from "@mark1russell7/layout-contract";
 import { textOf } from "@mark1russell7/optional/read";
 import { layout } from "ireko";
-import { canonOf, graphInput } from "./model.ts";
+import { canonOf, factsOf, graphInput } from "./model.ts";
 import type { Scene, SceneNode, SceneTarget } from "./stack.ts";
 
 /** This function gives the id of the box of the home repository `owner/name` in the layout. */
@@ -30,17 +30,15 @@ export function buildScene(records: readonly EntityRecord[]): Scene {
   }));
   const ids = new Set(nodes.map((n) => n.id));
   const stacks = new Map<string, SceneTarget[]>();
-  let off = 0;
+  const loose: SceneTarget[] = [];
   for (const target of model.targets) {
     const { attrs } = target;
     if (!attrs.claimable) continue;
     const spot = attrs.area !== undefined && ids.has(attrs.area) ? attrs.area : ids.has(homeBox(attrs.home)) ? homeBox(attrs.home) : undefined;
-    if (spot === undefined) {
-      off += 1;
-      continue;
-    }
-    stacks.set(spot, [...(stacks.get(spot) ?? []), { id: target.id, title: attrs.title, size: attrs.size, gap: attrs.gap }]);
+    const facts: SceneTarget = { ...factsOf(model, target), gap: attrs.gap };
+    if (spot === undefined) loose.push(facts);
+    else stacks.set(spot, [...(stacks.get(spot) ?? []), facts]);
   }
   const bounds = { width: Math.round(placed.bounds.width), height: Math.round(placed.bounds.height) };
-  return { bounds, nodes, stacks: Object.fromEntries(stacks), off, targets: model.targets.length };
+  return { bounds, nodes, stacks: Object.fromEntries(stacks), loose, targets: model.targets.length };
 }

@@ -134,18 +134,35 @@
   list-style: none;
 }
 
+/* A row: the target at the left, and its press Copy at the right. A press on the summary opens the details below it. */
 .panel .row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 0.6rem;
   padding: 0.55rem 0.5rem;
   border-top: 1px solid var(--line);
 }
 
+.panel summary {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  column-gap: 0.6rem;
+  padding: 0.2rem 0;
+  border-radius: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.panel summary::-webkit-details-marker {
+  display: none;
+}
+
 .panel .size {
-  min-width: 2rem;
-  padding: 0.1rem 0.35rem;
+  grid-row: span 2;
+  align-self: start;
+  margin-top: 0.1rem;
+  padding: 0.1rem 0;
   border-radius: 6px;
   background: color-mix(in srgb, var(--ink) 9%, transparent);
   color: var(--quiet);
@@ -158,6 +175,38 @@
   font-size: 0.95rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.panel summary:hover .title,
+.panel details[open] .title {
+  color: var(--press);
+}
+
+.panel .home {
+  grid-column: 2;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+/* The details of a target start under its title. */
+.panel details > :not(summary) {
+  margin: 0.45rem 0 0 2.85rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.panel details ul {
+  padding-left: 1.1rem;
+}
+
+.panel .quiet {
+  color: var(--quiet);
+}
+
+.panel code {
+  font-size: 0.8rem;
 }
 
 .panel .copy {

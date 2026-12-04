@@ -1,10 +1,12 @@
 /**
  * The scene of the 3D map (roadmap C69). Each box of the flat map is a slab, and a stack of cubes shows its open
- * targets. The build, the still and the live view use this one module. It has no import, so a browser loads it.
+ * targets. The build, the still and the live view use this one module. It imports only types, so it adds no other code
+ * to a page.
  * - A box holds its children 24 units in from its top-left corner. The header band above the children stays free.
  * - So the stack stands at the east end of that band, and its cubes do not cut into a child box.
  * - The home of these marks is `@mark1russell7/visuals` (roadmap C77). This copy ends when canon imports them from there.
  */
+import type { TargetFacts } from "./model.ts";
 
 /** The height of one slab. */
 export const LEVEL = 10;
@@ -27,20 +29,20 @@ export interface SceneNode {
   readonly h: number;
 }
 
-/** An open target of a stack. */
-export interface SceneTarget {
-  readonly id: string;
-  readonly title: string;
-  readonly size: string;
+/** An open target of the scene: the facts of its row, and its gap. */
+export interface SceneTarget extends TargetFacts {
   readonly gap: string;
 }
 
-/** The scene: the bounds of the layout, its boxes, the stack of each spot, the targets with no spot and the count of all targets. */
+/**
+ * The scene: the bounds of the layout, its boxes, the stack of each spot and the count of all targets. The open targets
+ * with no spot are `loose`. A loose target has no box on the map, but the list of all open targets shows it.
+ */
 export interface Scene {
   readonly bounds: { readonly width: number; readonly height: number };
   readonly nodes: readonly SceneNode[];
   readonly stacks: Readonly<Record<string, readonly SceneTarget[]>>;
-  readonly off: number;
+  readonly loose: readonly SceneTarget[];
   readonly targets: number;
 }
 
