@@ -4,6 +4,7 @@
  *
  * - The first view of the map shows at least 3 labels, and each label in the view is at least `MIN_LABEL_PX` on the screen.
  * - The button "Show all" shows more labels than the first view.
+ * - Each placeholder fits in its field. A cut placeholder hides the end of its hint (roadmap C69).
  *
  * The probe cannot import a module, so it holds its own copy of the limit. A test of `view.test.ts` keeps the two equal.
  */
@@ -42,5 +43,20 @@ if (all) {
   const more = await until(() => labelSizes().length > first.length, 5_000);
   check("Show all shows more labels than the first view", Boolean(more), `${labelSizes().length} labels after, ${first.length} before`);
 }
+
+/**
+ * Each placeholder fits in its field at this width. A canvas measures the text in the font of the field. The space for the
+ * text is the width of the field without its padding and its border.
+ */
+const ruler = document.createElement("canvas").getContext("2d");
+const cut = $$("input[placeholder], textarea[placeholder]").flatMap((field) => {
+  if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field.getClientRects().length === 0 || !ruler) return [];
+  const style = getComputedStyle(field);
+  ruler.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const room = field.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+  const text = ruler.measureText(field.placeholder).width;
+  return text > room ? [`#${field.id}: ${text.toFixed(0)} px of text in ${room.toFixed(0)} px`] : [];
+});
+check("each placeholder fits in its field", cut.length === 0, cut.join(", ") || "all fit");
 
 export {};
