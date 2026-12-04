@@ -1,8 +1,10 @@
-// The API of the issues of a GitHub repository, for the target board. It sends each request through a REST client of
-// @procedures/gh, which holds the limits of GitHub.
-import { arrayOf, numberOf, readArray, recordOf, textOf, timeOf } from "@mark1russell7/optional/read";
+// The API of the issues of a GitHub repository, for the target board, and the search of the merged pull requests that
+// close the samples of a trial. It sends each request through a REST client of @procedures/gh, which holds the limits of GitHub.
+import { arrayOf, booleanOf, numberOf, readArray, recordOf, textOf, timeOf } from "@mark1russell7/optional/read";
 import type { RestAnswer, RestClient, RestRequest } from "@procedures/gh";
 import { type BoardIssue, type IssueApi, type IssueChange, type IssueText, TARGET_LABEL } from "./board.ts";
+import { namesOf } from "./names.ts";
+import type { TargetClose } from "./trials.ts";
 
 /** The most items of one page of a list. */
 const PAGE = 100;
@@ -123,5 +125,49 @@ export function githubIssueApi(client: Pick<RestClient, "request">, repository: 
     async comment(number, text) {
       await send({ method: "POST", path: `${base}/issues/${String(number)}/comments`, body: { body: text } }, "a comment");
     },
+  };
+}
+
+/** The most results that the search API of GitHub gives for one query. */
+const SEARCH_MOST = 1_000;
+
+/**
+ * This function gives a close for each line `Target: <id>` of a merged pull request of the search API whose id starts
+ * with `prefix`. A pull request that is not merged, or an item with a missing field, gives no close.
+ */
+export function closesOfItem(item: unknown, prefix: string): readonly TargetClose[] {
+  const repositoryUrl = textOf(item, "repository_url") ?? "";
+  const at = repositoryUrl.indexOf("/repos/");
+  const repository = at < 0 ? "" : repositoryUrl.slice(at + "/repos/".length);
+  const author = textOf(recordOf(item, "user"), "login");
+  const mergedAt = textOf(recordOf(item, "pull_request"), "merged_at");
+  const url = textOf(item, "html_url");
+  if (!/^[^/\s]+\/[^/\s]+$/u.test(repository) || author === undefined || mergedAt === undefined || url === undefined) return [];
+  return namesOf(textOf(item, "body") ?? "")
+    .filter((name) => name.kind === "target" && name.id.startsWith(prefix))
+    .map((name) => ({ target: name.id, repository, author, mergedAt, url }));
+}
+
+/**
+ * This function gives the search of the merged pull requests that name a target with the id prefix `prefix`, in each
+ * public repository. The search reads at most 10 pages. More results than the search API gives throw an
+ * `IssueApiError`, because a part of the closes is not a valid read.
+ */
+export function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): (prefix: string) => Promise<readonly TargetClose[]> {
+  return async (prefix) => {
+    const phrase = prefix.replace(/\.$/u, "");
+    const closes: TargetClose[] = [];
+    for (let page = 1; page <= MAX_PAGES; page += 1) {
+      const query = { q: `"${phrase}" in:body is:pr is:merged`, per_page: String(PAGE), page: String(page) };
+      const answer = await client.request({ method: "GET", path: "/search/issues", query }, signal);
+      if (answer.status >= 400) throw new IssueApiError(`GitHub refused a search of the pull requests of ${phrase} with the status ${String(answer.status)}.`, answer.status);
+      const total = numberOf(answer.body, "total_count") ?? 0;
+      if (booleanOf(answer.body, "incomplete_results") === true) throw new IssueApiError(`The search of the pull requests of ${phrase} timed out at GitHub, so its results are not complete.`, answer.status);
+      if (total > SEARCH_MOST) throw new IssueApiError(`The search of the pull requests of ${phrase} gives ${String(total)} results, more than the ${String(SEARCH_MOST)} that GitHub gives.`, answer.status);
+      const items = arrayOf(answer.body, "items", (item: unknown) => item) ?? [];
+      for (const item of items) closes.push(...closesOfItem(item, prefix));
+      if (items.length < PAGE) break;
+    }
+    return closes;
   };
 }

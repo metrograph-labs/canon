@@ -2,12 +2,11 @@
 // of its last commit, and the merge or the close. A run is a pure function of these public facts. Thus each read of the
 // same facts gives the same run and the same trace ids, and a second export gives the same trace.
 // The reads go through a client that the caller gives, so this module has no effect of its own.
-import { targetOfIssue } from "@mark1russell7/canon-ontology";
+import { namesOf, targetOfIssue } from "@mark1russell7/canon-ontology";
 import { arrayOf, booleanOf, numberOf, recordOf, textOf, timeOf } from "@mark1russell7/optional/read";
 import type { KeyValue, OtlpSpan, TracesExport } from "@mark1russell7/otel-ts/otlp";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import type { RestClient } from "@procedures/gh";
-import { namesOf } from "./pr-target.ts";
 
 /** The repository of the runs. */
 export const RUNS_REPOSITORY = "metrograph-labs/canon";

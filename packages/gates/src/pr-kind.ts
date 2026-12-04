@@ -61,6 +61,7 @@ function shown(parts: readonly string[]): string {
 /**
  * This function examines the kinds that a pull request adds or changes, over the ontology `base` of the base branch.
  * The base ontology has the old version of a changed kind. The work of its old targets does not count as other work.
+ * A new or changed kind starts in trial, so the gate counts the targets with a home, not the claimable targets.
  */
 export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], options: KindGateOptions = {}): KindVerdict {
   const lines: string[] = [];
@@ -72,9 +73,9 @@ export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], optio
   const work = new Map<string, string>();
   for (const target of targetsOf(base)) if (target.attrs.target_kind === undefined || !changed.has(target.attrs.target_kind)) work.set(workKey(target.attrs.home, target.attrs.acceptance), target.id);
   for (const kind of kinds) {
-    const { targets, failures } = kindTargetsOf(base, { kinds: [entityOf(kind)], budgetMs: options.budgetMs ?? KIND_BUDGET_MS, ...(options.clock === undefined ? {} : { clock: options.clock }) });
-    const claimable = targets.filter((target) => target.attrs.claimable).length;
-    lines.push(`- Kind \`${kind.id}\`: ${String(targets.length)} targets over the records of the base branch, ${String(claimable)} claimable.`);
+    const { targets, failures } = kindTargetsOf(base, { kinds: [entityOf(kind)], ignoreTrials: true, budgetMs: options.budgetMs ?? KIND_BUDGET_MS, ...(options.clock === undefined ? {} : { clock: options.clock }) });
+    const homed = targets.filter((target) => target.attrs.claimable).length;
+    lines.push(`- Kind \`${kind.id}\`: ${String(targets.length)} targets over the records of the base branch, ${String(homed)} with a home. The kind starts in trial, so only the samples that the daily import draws are claimable.`);
     const whole = failures.filter((failure) => failure.subject === undefined);
     const atRecords = failures.filter((failure) => failure.subject !== undefined);
     for (const failure of whole) problems.push(`The target kind \`${kind.id}\` is not valid: ${failure.reason}`);

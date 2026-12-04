@@ -51,6 +51,7 @@ export const ENGINE_KEYWORDS: ReadonlySet<string> = new Set([
   "format",
   "items",
   "maximum",
+  "maxItems",
   "minItems",
   "minLength",
   "minimum",

@@ -10,6 +10,7 @@ import { GRAMMAR_FILE, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
 import { KIND_PROGRAM_LIMIT, kindProgram, kindTargetId, textsOf } from "./kinds.ts";
 import { readOntology } from "./load.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, type TargetRecord, targetsOf } from "./targets.ts";
+import { programHashOf, trialRecord, type TrialSample, type TrialState } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -55,13 +56,17 @@ function kind(program: Expr | string, attrs: Readonly<Record<string, unknown>> =
     attrs: {
       title: "The entry of each function",
       subject: "function",
-      state: "live",
       why: "A function with no entry has no path to its code.",
       proposer: "Octocat",
       program: typeof program === "string" ? program : programText(program),
       ...attrs,
     },
   };
+}
+
+/** The trial record of the kind `record` in the state `state`, with the samples `samples`. */
+function trialOf(record: EntityRecord, state: TrialState, samples: readonly TrialSample[] = []): EntityRecord {
+  return trialRecord({ kind: record.id, programHash: programHashOf(record), started: "2026-12-01", state, reason: "The test gives the state.", samples });
 }
 
 function fn(slug: string, attrs: Readonly<Record<string, unknown>>): EntityRecord {
@@ -107,8 +112,9 @@ describe("textsOf", () => {
 describe("kindTargetsOf", () => {
   const run = (...more: readonly EntityRecord[]): ReturnType<typeof kindTargetsOf> => kindTargetsOf(ontologyOf([...records, ...more]));
 
-  it("gives a claimable target at each record where the program gives a record, about the record and the kind", () => {
-    const { targets, failures } = run(kind(entryProgram()));
+  it("gives a claimable target of a live kind at each record where the program gives a record, about the record and the kind", () => {
+    const entries = kind(entryProgram());
+    const { targets, failures } = run(entries, trialOf(entries, "live"));
     expect(failures).toEqual([]);
     expect(targets.map((target) => target.id)).toEqual([kindTargetId("target-kind.octocat.function-entry", MEDIAN)]);
     const [target] = targets;
@@ -127,18 +133,32 @@ describe("kindTargetsOf", () => {
     expect(target?.edges?.map((edge) => edge.to)).toEqual([MEDIAN, "target-kind.octocat.function-entry"]);
   });
 
-  it("gives targets with no claim for a kind in trial, and for a home that does not exist", () => {
-    expect(run(kind(entryProgram(), { state: "trial" })).targets.map((target) => target.attrs.claimable)).toEqual([false]);
-    expect(run(kind(entryProgram({ home: lit("acme/nowhere") }))).targets.map((target) => target.attrs.claimable)).toEqual([false]);
-    expect(run(kind(entryProgram({ home: lit("acme/rigor") }))).targets.map((target) => target.attrs.claimable)).toEqual([true]);
+  it("gives a claim only to a live kind and an open sample of a kind in trial, at a home that exists", () => {
+    const claims = (...more: readonly EntityRecord[]): readonly boolean[] => run(...more).targets.map((target) => target.attrs.claimable);
+    const entries = kind(entryProgram());
+    const sample: TrialSample = { target: kindTargetId(entries.id, MEDIAN), home: ONTOLOGY_REPOSITORY, drawn: "2026-12-01", commit: "a".repeat(40), outcome: "pending" };
+    expect(claims(entries)).toEqual([false]);
+    expect(claims(entries, trialOf(entries, "trial"))).toEqual([false]);
+    expect(claims(entries, trialOf(entries, "trial", [sample]))).toEqual([true]);
+    expect(claims(entries, trialOf(entries, "trial", [{ ...sample, outcome: "time", decided: "2026-12-04" }]))).toEqual([false]);
+    expect(run(entries, trialOf(entries, "refused")).targets).toEqual([]);
+    // A trial of another version of the program does not count
+    expect(claims(kind(entryProgram({ size: lit("M") })), trialOf(entries, "live"))).toEqual([false]);
+    const nowhere = kind(entryProgram({ home: lit("acme/nowhere") }));
+    expect(claims(nowhere, trialOf(nowhere, "live"))).toEqual([false]);
+    const rigor = kind(entryProgram({ home: lit("acme/rigor") }));
+    expect(claims(rigor, trialOf(rigor, "live"))).toEqual([true]);
+    expect(kindTargetsOf(ontologyOf([...records, entries]), { ignoreTrials: true }).targets.map((target) => target.attrs.claimable)).toEqual([true]);
   });
 
-  it("gives the targets in targetsOf, and the targets agree with the grammar", () => {
-    const ontology = ontologyOf([...records, kind(entryProgram())]);
+  it("gives the targets in targetsOf, and the targets and the trial agree with the grammar", () => {
+    const entries = kind(entryProgram());
+    const sample: TrialSample = { target: kindTargetId(entries.id, MEDIAN), home: ONTOLOGY_REPOSITORY, drawn: "2026-12-01", commit: "a".repeat(40), outcome: "pending" };
+    const ontology = ontologyOf([...records, entries, trialOf(entries, "trial", [sample])]);
     expect(checkOntology(ontology)).toEqual([]);
     const targets: readonly TargetRecord[] = targetsOf(ontology);
     expect(targets.some((target) => target.attrs.gap === "kind")).toBe(true);
-    expect(checkOntology(ontologyOf([...records, kind(entryProgram()), ...targets]))).toEqual([]);
+    expect(checkOntology(ontologyOf([...records, entries, ...targets]))).toEqual([]);
   });
 
   it("gives a failure with the record for a value that is not a target", () => {
@@ -193,7 +213,7 @@ describe("the check of the target kinds", () => {
   it("finds an id with another proposer, a subject that is not a kind or is a target, and a program that is not valid", () => {
     expect(problems(kind(entryProgram(), { proposer: "someone" }))).toEqual([expect.stringContaining("target-kind.someone.<name>")]);
     expect(problems(kind(entryProgram(), { subject: "widget" }))).toEqual([expect.stringContaining("is not a kind of the grammar")]);
-    expect(problems(kind(entryProgram(), { subject: "target" }))).toEqual([expect.stringContaining("is not target or target-kind")]);
+    expect(problems(kind(entryProgram(), { subject: "target" }))).toEqual([expect.stringContaining("is not target, target-kind, trial or count")]);
     expect(problems(kind("[1, 2]"))).toEqual([expect.stringContaining("not a Vex expression")]);
   });
 });
@@ -226,10 +246,25 @@ describe("runCli with target kinds", () => {
     expect((await run(["targets", "--json"])).out).toContain("target.kind.octocat.function-entry.acme.rigor.median");
   });
 
-  it("shows each kind with its counts, and each failure with exit code 1", async () => {
+  it("plans the trial of each kind: the first plan draws the samples, and an open sample needs the closes of GitHub", async () => {
+    const before = await run(["trials"]);
+    expect(before.code).toBe(0);
+    expect(before.out).toMatch(/target-kind\.octocat\.function-entry\s+trial\s+no samples/u);
+    expect((await run(["trials", "--write", "--commit", "main"])).code).toBe(2);
+    const commit = "b".repeat(40);
+    expect((await run(["trials", "--write", "--commit", commit])).code).toBe(0);
+    expect(readdirSync(join(copy, "ontology/trial"))).toEqual(["octocat.function-entry.json"]);
+    expect((await run(["trials"])).out).toMatch(/target-kind\.octocat\.function-entry\s+trial\s+1 open, 0 closed/u);
+    expect((await run(["check"])).code).toBe(0);
+    const again = await run(["trials", "--write", "--commit", commit]);
+    expect(again.code).toBe(2);
+    expect(again.out).toContain("Set GITHUB_TOKEN");
+  });
+
+  it("shows each kind with its state and counts, and each failure with exit code 1", async () => {
     const good = await run(["kinds"]);
     expect(good.code).toBe(0);
-    expect(good.out).toMatch(/target-kind\.octocat\.function-entry\s+1\s+1\s+0/u);
+    expect(good.out).toMatch(/target-kind\.octocat\.function-entry\s+trial\s+1\s+1\s+0/u);
     write(kind(app("if", lit(true), output({ title: ref(["attrs", "nothing"]) }), lit(false)), {}, "target-kind.octocat.broken"));
     const bad = await run(["kinds"]);
     expect(bad.code).toBe(1);

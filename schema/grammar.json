@@ -713,7 +713,7 @@
       "name": "target-kind",
       "parent": null,
       "mode": "information",
-      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind. A kind in the state trial gives targets that are not claimable.",
+      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind. The trial record of the kind decides which of its targets are claimable.",
       "facets": [],
       "attributes": {
         "type": "object",
@@ -721,7 +721,6 @@
         "required": [
           "title",
           "subject",
-          "state",
           "why",
           "proposer",
           "program"
@@ -735,14 +734,7 @@
           "subject": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "The kind of the records where the program is evaluated. It is not target or target-kind."
-          },
-          "state": {
-            "enum": [
-              "trial",
-              "live"
-            ],
-            "description": "trial: the targets of the kind are not claimable yet. live: a target is claimable when its home exists."
+            "description": "The kind of the records where the program is evaluated. It is not target, target-kind, trial or count."
           },
           "why": {
             "type": "string",
@@ -758,6 +750,117 @@
             "type": "string",
             "minLength": 2,
             "description": "The JSON text of a Vex expression of step A, with the domains of numbers, booleans and texts. At each record of the subject kind, it gives false for no target, or a record with the fields title, home, size, acceptance and why of one target, and an optional area."
+          }
+        }
+      }
+    },
+    {
+      "name": "trial",
+      "parent": null,
+      "mode": "information",
+      "description": "The trial of one target kind. The daily import draws a few targets of the kind, and only these samples are claimable. The share of the samples that people close decides if the kind goes live or is refused.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_kind",
+          "program_hash",
+          "started",
+          "state",
+          "reason",
+          "samples"
+        ],
+        "properties": {
+          "target_kind": {
+            "type": "string",
+            "pattern": "^target-kind\\.[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$",
+            "description": "The id of the target kind. The id of the trial is trial.<proposer>.<name> of the kind."
+          },
+          "program_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The SHA-256 of the canonical JSON of the subject and the program of the kind. A change of the program starts a new trial."
+          },
+          "started": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "The UTC date of the start of the trial."
+          },
+          "state": {
+            "enum": [
+              "trial",
+              "live",
+              "refused"
+            ],
+            "description": "trial: only the open samples are claimable. live: each target with a home is claimable. refused: the kind gives no target."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The reason of the state, in one sentence."
+          },
+          "samples": {
+            "type": "array",
+            "maxItems": 20,
+            "description": "The targets that the trial drew, in the order of the draws.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "home",
+                "drawn",
+                "commit",
+                "outcome"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "pattern": "^target\\.kind\\.",
+                  "description": "The id of the target."
+                },
+                "home": {
+                  "type": "string",
+                  "pattern": "^[^/\\s]+/[^/\\s]+$",
+                  "description": "The home of the target, as owner/name."
+                },
+                "drawn": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "The UTC date of the draw."
+                },
+                "commit": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{40}$",
+                  "description": "The commit of main that seeded the draw."
+                },
+                "outcome": {
+                  "enum": [
+                    "pending",
+                    "closed",
+                    "gone",
+                    "time"
+                  ],
+                  "description": "pending: open. closed: a merged pull request of another person names it, and the kind does not give it at this time. gone: the kind does not give it at this time, with no such pull request. time: open for more than 30 days."
+                },
+                "decided": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "description": "The UTC date of the outcome. A pending sample has no date."
+                },
+                "pr": {
+                  "type": "string",
+                  "pattern": "^https://",
+                  "description": "The URL of the pull request that closed the sample."
+                },
+                "author": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}(\\[bot\\])?$",
+                  "description": "The GitHub login of the author of that pull request."
+                }
+              }
+            }
           }
         }
       }
@@ -847,7 +950,7 @@
           },
           "target_kind": {
             "type": "string",
-            "pattern": "^target-kind.[a-z0-9][a-z0-9-]*.[a-z0-9][a-z0-9-]*$",
+            "pattern": "^target-kind\\.[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$",
             "description": "The id of the target kind that makes the target. Only a target of the gap kind has it."
           }
         }
@@ -857,7 +960,7 @@
       "name": "count",
       "parent": null,
       "mode": "information",
-      "description": "The count of the targets on one day: all targets and the claimable targets, in total, by gap and by size. The daily import writes a count only when the count changes, so a count holds until the next count.",
+      "description": "The count of the targets on one day: all targets and the claimable targets, in total, by gap, by size and by target kind. The daily import writes a count only when the count changes, so a count holds until the next count.",
       "facets": [],
       "attributes": {
         "type": "object",
@@ -945,6 +1048,45 @@
                   "type": "integer",
                   "minimum": 0,
                   "description": "The count of the claimable targets of the group."
+                }
+              }
+            }
+          },
+          "by_kind": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The count of each target kind, in the order of the ids, with the state of its trial. A count before the trials has no rows.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "state",
+                "total",
+                "claimable"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^target-kind\\.[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$"
+                },
+                "state": {
+                  "enum": [
+                    "trial",
+                    "live",
+                    "refused"
+                  ],
+                  "description": "The state of the trial of the kind."
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the targets of the kind."
+                },
+                "claimable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the claimable targets of the kind."
                 }
               }
             }

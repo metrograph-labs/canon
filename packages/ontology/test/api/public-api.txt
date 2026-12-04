@@ -68,6 +68,7 @@ KIND_DOMAINS: build/index.d.mts#KIND_DOMAINS
 KIND_ID_PATTERN: build/index.d.mts#KIND_ID_PATTERN
 KIND_PROGRAM_LIMIT: build/index.d.mts#KIND_PROGRAM_LIMIT
 KIND_STEP: build/index.d.mts#KIND_STEP
+type KindCount: build/index.d.mts#KindCount
 type KindDef: build/targets.chunk.d.mts#KindDef
 type KindFailure: build/targets.chunk.d.mts#KindFailure
 type KindMode: build/targets.chunk.d.mts#KindMode
@@ -76,11 +77,14 @@ type KindProgram: build/index.d.mts#KindProgram
 type KindRow: build/index.d.mts#KindRow
 type KindTargets: build/targets.chunk.d.mts#KindTargets
 type KindValue: build/index.d.mts#KindValue
+LIVE_COUNT_LIMIT: build/index.d.mts#LIVE_COUNT_LIMIT
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
 MUTATION_LANE: build/index.d.mts#MUTATION_LANE
 NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
 NO_SUBJECT_KINDS: build/index.d.mts#NO_SUBJECT_KINDS
+type Name: build/index.d.mts#Name
+type NameKind: build/index.d.mts#NameKind
 type NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
 type NoRead: build/index.d.mts#NoRead
 type NpmFact: build/index.d.mts#NpmFact
@@ -106,16 +110,29 @@ type ResultClaim: build/index.d.mts#ResultClaim
 SCOPE_MODULUS_LIMIT: build/index.d.mts#SCOPE_MODULUS_LIMIT
 SIZES: build/targets.chunk.d.mts#SIZES
 SUPPLY_GOALS: build/index.d.mts#SUPPLY_GOALS
+type SampleOutcome: build/index.d.mts#SampleOutcome
 type Scope: build/index.d.mts#Scope
 type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
+TRIAL_DAYS: build/index.d.mts#TRIAL_DAYS
+TRIAL_FLOOR: build/index.d.mts#TRIAL_FLOOR
+TRIAL_MOST: build/index.d.mts#TRIAL_MOST
+TRIAL_WAVE: build/index.d.mts#TRIAL_WAVE
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
+type TargetClose: build/index.d.mts#TargetClose
 type TargetCount: build/index.d.mts#TargetCount
 type TargetCounts: build/index.d.mts#TargetCounts
 type TargetPick: build/index.d.mts#TargetPick
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 type TestGates: build/targets.chunk.d.mts#TestGates
 type Tree: build/index.d.mts#Tree
+type Trial: build/index.d.mts#Trial
+type TrialDecision: build/index.d.mts#TrialDecision
+type TrialInput: build/index.d.mts#TrialInput
+type TrialSample: build/index.d.mts#TrialSample
+type TrialState: build/index.d.mts#TrialState
+type TrialStatus: build/index.d.mts#TrialStatus
+type TrialTarget: build/index.d.mts#TrialTarget
 USAGE: build/index.d.mts#USAGE
 USER_AGENT: build/index.d.mts#USER_AGENT
 type UrlAnswers: build/index.d.mts#UrlAnswers
@@ -133,11 +150,13 @@ claimFails: build/index.d.mts#claimFails
 claimTimeOf: build/index.d.mts#claimTimeOf
 cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
+closesOfItem: build/index.d.mts#closesOfItem
 compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 countRecord: build/index.d.mts#countRecord
 countTargets: build/index.d.mts#countTargets
 decideClaim: build/index.d.mts#decideClaim
+decideTrial: build/index.d.mts#decideTrial
 edgesOf: build/index.d.mts#edgesOf
 engineAddOn: build/index.d.mts#engineAddOn
 engineRegistry: build/index.d.mts#engineRegistry
@@ -149,6 +168,7 @@ findRoot: build/index.d.mts#findRoot
 formalKeyOf: build/targets.chunk.d.mts#formalKeyOf
 gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
 gatesOf: build/index.d.mts#gatesOf
+githubCloseSearch: build/index.d.mts#githubCloseSearch
 githubIssueApi: build/index.d.mts#githubIssueApi
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 hasFullScope: build/index.d.mts#hasFullScope
@@ -166,13 +186,16 @@ kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
 kindProgram: build/index.d.mts#kindProgram
 kindSpace: build/index.d.mts#kindSpace
+kindStatesOf: build/index.d.mts#kindStatesOf
 kindTargetId: build/index.d.mts#kindTargetId
+kindTargetPrefix: build/index.d.mts#kindTargetPrefix
 kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
 latestCount: build/index.d.mts#latestCount
 leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
+namesOf: build/index.d.mts#namesOf
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
 nextGoal: build/index.d.mts#nextGoal
 npmFactOf: build/index.d.mts#npmFactOf
@@ -183,14 +206,17 @@ pathOfId: build/index.d.mts#pathOfId
 pickCandidates: build/index.d.mts#pickCandidates
 pickTarget: build/index.d.mts#pickTarget
 planBoard: build/index.d.mts#planBoard
+planTrial: build/index.d.mts#planTrial
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
 problemIdOf: build/targets.chunk.d.mts#problemIdOf
+programHashOf: build/index.d.mts#programHashOf
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
 readOntology: build/index.d.mts#readOntology
 readScope: build/index.d.mts#readScope
 readTestGates: build/index.d.mts#readTestGates
+readTrial: build/index.d.mts#readTrial
 recordText: build/index.d.mts#recordText
 recordsFromAtlas: build/index.d.mts#recordsFromAtlas
 recordsFromHomes: build/index.d.mts#recordsFromHomes
@@ -212,6 +238,9 @@ textsOf: build/index.d.mts#textsOf
 timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
+trialIdOf: build/index.d.mts#trialIdOf
+trialRecord: build/index.d.mts#trialRecord
+trialStatusOf: build/index.d.mts#trialStatusOf
 withTestGates: build/index.d.mts#withTestGates
 workKey: build/index.d.mts#workKey
 
@@ -414,6 +443,7 @@ interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   readonly now?: (() => number) | undefined;
   readonly fetch?: UrlFetch | undefined;
+  readonly closes?: ((prefix: string) => Promise<readonly TargetClose[]>) | undefined;
 }
 
 ### build/index.d.mts#CloneClass
@@ -550,6 +580,12 @@ export declare const KIND_PROGRAM_LIMIT = 2e4;
 ### build/index.d.mts#KIND_STEP
 export declare const KIND_STEP: VexStep;
 
+### build/index.d.mts#KindCount
+interface KindCount extends TargetCount {
+  readonly kind: string;
+  readonly state: TrialState;
+}
+
 ### build/index.d.mts#KindProgram
 type KindProgram = {
   readonly ok: true;
@@ -578,6 +614,9 @@ type KindValue = {
   readonly reason: string;
 };
 
+### build/index.d.mts#LIVE_COUNT_LIMIT
+export declare const LIVE_COUNT_LIMIT = 1e4;
+
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
@@ -586,6 +625,15 @@ export declare const MUTATION_LANE = "mutation.json";
 
 ### build/index.d.mts#NO_SUBJECT_KINDS
 export declare const NO_SUBJECT_KINDS: readonly string[];
+
+### build/index.d.mts#Name
+interface Name {
+  readonly kind: NameKind;
+  readonly id: string;
+}
+
+### build/index.d.mts#NameKind
+type NameKind = "target" | "roadmap" | "proposal" | "kind";
 
 ### build/index.d.mts#NoRead
 interface NoRead {
@@ -662,6 +710,9 @@ export declare const SCOPE_MODULUS_LIMIT = 1e6;
 ### build/index.d.mts#SUPPLY_GOALS
 export declare const SUPPLY_GOALS: readonly number[];
 
+### build/index.d.mts#SampleOutcome
+type SampleOutcome = "pending" | "closed" | "gone" | "time";
+
 ### build/index.d.mts#Scope
 interface Scope {
   readonly variable: string;
@@ -674,6 +725,27 @@ interface Scope {
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
 
+### build/index.d.mts#TRIAL_DAYS
+export declare const TRIAL_DAYS = 30;
+
+### build/index.d.mts#TRIAL_FLOOR
+export declare const TRIAL_FLOOR = .5;
+
+### build/index.d.mts#TRIAL_MOST
+export declare const TRIAL_MOST = 20;
+
+### build/index.d.mts#TRIAL_WAVE
+export declare const TRIAL_WAVE = 5;
+
+### build/index.d.mts#TargetClose
+interface TargetClose {
+  readonly target: string;
+  readonly repository: string;
+  readonly author: string;
+  readonly mergedAt: string;
+  readonly url: string;
+}
+
 ### build/index.d.mts#TargetCount
 interface TargetCount {
   readonly total: number;
@@ -684,6 +756,7 @@ interface TargetCount {
 interface TargetCounts extends TargetCount {
   readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
   readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
+  readonly byKind: readonly KindCount[];
 }
 
 ### build/index.d.mts#TargetPick
@@ -697,6 +770,61 @@ interface TargetPick {
 ### build/index.d.mts#Tree
 interface Tree {
   readonly files: ReadonlyMap<string, string>;
+}
+
+### build/index.d.mts#Trial
+interface Trial {
+  readonly kind: string;
+  readonly programHash: string;
+  readonly started: string;
+  readonly state: TrialState;
+  readonly reason: string;
+  readonly samples: readonly TrialSample[];
+}
+
+### build/index.d.mts#TrialDecision
+interface TrialDecision {
+  readonly state: TrialState;
+  readonly reason: string;
+}
+
+### build/index.d.mts#TrialInput
+interface TrialInput {
+  readonly kind: EntityRecord;
+  readonly trial: Trial | undefined;
+  readonly targets: readonly TrialTarget[];
+  readonly closes: readonly TargetClose[];
+  readonly others: number;
+  readonly date: string;
+  readonly commit: string;
+}
+
+### build/index.d.mts#TrialSample
+interface TrialSample {
+  readonly target: string;
+  readonly home: string;
+  readonly drawn: string;
+  readonly commit: string;
+  readonly outcome: SampleOutcome;
+  readonly decided?: string;
+  readonly pr?: string;
+  readonly author?: string;
+}
+
+### build/index.d.mts#TrialState
+type TrialState = "trial" | "live" | "refused";
+
+### build/index.d.mts#TrialStatus
+interface TrialStatus {
+  readonly state: TrialState;
+  readonly open: ReadonlySet<string>;
+}
+
+### build/index.d.mts#TrialTarget
+interface TrialTarget {
+  readonly id: string;
+  readonly home: string;
+  readonly homeExists: boolean;
 }
 
 ### build/index.d.mts#USAGE
@@ -754,6 +882,9 @@ export declare function cloneGroups(atlas: Atlas, records: readonly EntityRecord
 ### build/index.d.mts#cloneReport
 export declare function cloneReport(groups: readonly CloneGroup[], records: readonly EntityRecord[], floor?: number): string;
 
+### build/index.d.mts#closesOfItem
+export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
+
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
 
@@ -761,10 +892,13 @@ export declare function conventionsVersion(): string;
 export declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
 
 ### build/index.d.mts#countTargets
-export declare function countTargets(targets: readonly TargetRecord[]): TargetCounts;
+export declare function countTargets(targets: readonly TargetRecord[], kinds?: ReadonlyMap<string, TrialState>): TargetCounts;
 
 ### build/index.d.mts#decideClaim
 export declare function decideClaim(input: ClaimInput): ClaimDecision;
+
+### build/index.d.mts#decideTrial
+export declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
 
 ### build/index.d.mts#edgesOf
 export declare function edgesOf(ontology: Ontology): readonly Edge[];
@@ -794,6 +928,9 @@ export declare function gateRepositoriesOf(records: readonly EntityRecord[], rep
 export declare function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | undefined>, rules: {
   readonly checks: readonly string[];
 } | NoRead): Readonly<Record<GateName, GateFact>>;
+
+### build/index.d.mts#githubCloseSearch
+export declare function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): (prefix: string) => Promise<readonly TargetClose[]>;
 
 ### build/index.d.mts#githubIssueApi
 export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
@@ -848,8 +985,14 @@ export declare function kindProgram(text: string): KindProgram;
 ### build/index.d.mts#kindSpace
 export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space;
 
+### build/index.d.mts#kindStatesOf
+export declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, TrialState>;
+
 ### build/index.d.mts#kindTargetId
 export declare function kindTargetId(kind: string, subject: string): string;
+
+### build/index.d.mts#kindTargetPrefix
+export declare function kindTargetPrefix(kind: string): string;
 
 ### build/index.d.mts#latestCount
 export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
@@ -862,6 +1005,9 @@ export declare function loadIntoEngine(registry: Registry, records: readonly Loa
 
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### build/index.d.mts#namesOf
+export declare function namesOf(body: string | null): Name[];
 
 ### build/index.d.mts#necessaryChecksOf
 export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
@@ -895,11 +1041,17 @@ export declare function pickTarget(candidates: readonly TargetRecord[], issues: 
 ### build/index.d.mts#planBoard
 export declare function planBoard(input: BoardInput): readonly BoardAction[];
 
+### build/index.d.mts#planTrial
+export declare function planTrial(input: TrialInput): Trial;
+
 ### build/index.d.mts#planWrite
 export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan;
 
 ### build/index.d.mts#politeFetch
 export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
+
+### build/index.d.mts#programHashOf
+export declare function programHashOf(kind: EntityRecord): string;
 
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
@@ -915,6 +1067,9 @@ export declare function readScope(value: unknown): Scope | string;
 
 ### build/index.d.mts#readTestGates
 export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
+
+### build/index.d.mts#readTrial
+export declare function readTrial(record: EntityRecord | undefined): Trial | undefined;
 
 ### build/index.d.mts#recordText
 export declare function recordText(record: EntityRecord): string;
@@ -972,6 +1127,15 @@ export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
 
 ### build/index.d.mts#treeUrl
 export declare function treeUrl(repository: GateRepository): string;
+
+### build/index.d.mts#trialIdOf
+export declare function trialIdOf(kindId: string): string;
+
+### build/index.d.mts#trialRecord
+export declare function trialRecord(trial: Trial): EntityRecord;
+
+### build/index.d.mts#trialStatusOf
+export declare function trialStatusOf(kind: EntityRecord, trial: Trial | undefined): TrialStatus;
 
 ### build/index.d.mts#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
@@ -1172,6 +1336,7 @@ interface KindOptions {
   readonly kinds?: readonly EntityRecord[];
   readonly budgetMs?: number;
   readonly clock?: () => number;
+  readonly ignoreTrials?: boolean;
 }
 
 ### build/targets.chunk.d.mts#KindTargets

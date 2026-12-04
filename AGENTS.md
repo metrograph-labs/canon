@@ -321,7 +321,7 @@ To close the target, open a pull request of canon with the line `Target: <id>`. 
 
 A target kind is a query. It gives a target at each record of one kind of record that has a gap. One kind can give many targets.
 
-1. Choose the subject: a kind of `schema/grammar.json`, for example `function`. The subject is not `target` or `target-kind`.
+1. Choose the subject: a kind of `schema/grammar.json`, for example `function`. The subject is not `target`, `target-kind`, `trial` or `count`.
 2. Write the program: a [Vex](https://metrograph-labs.github.io/vex/) expression in its JSON form.
 3. At a record with no gap, make the program give `false`. At a record with a gap, make it give the fields of a target.
 4. Write one record in `ontology/target-kind/<your login in lower case>.<name>.json`. Put the JSON text of the program in the field `program`.
@@ -478,7 +478,6 @@ The record of the kind keeps the JSON text of the program. `JSON.stringify` of t
   "attrs": {
     "title": "The entry of each function that exists",
     "subject": "function",
-    "state": "trial",
     "why": "A function with no entry has no path to its code.",
     "proposer": "octocat",
     "program": "{\"tag\":\"app\",\"op\":\"if\", ... }"
@@ -486,12 +485,12 @@ The record of the kind keeps the JSON text of the program. `JSON.stringify` of t
 }
 ```
 
-A kind in the state `trial` gives targets that no agent can claim. A kind in the state `live` gives claimable targets when their home exists.
+A new kind starts in a trial. The section [The trial of a kind](#the-trial-of-a-kind) tells how it goes live.
 
 The check of the ontology refuses a target kind in these conditions:
 
 - The id does not start with `target-kind.<proposer in lower case>.`.
-- The subject is not a kind of the grammar, or it is `target` or `target-kind`.
+- The subject is not a kind of the grammar, or it is `target`, `target-kind`, `trial` or `count`.
 - The program is not a Vex expression of step A, or it has more than 20,000 characters.
 
 The gate `Target named` evaluates each kind that your pull request adds or changes, over the records of the base branch. It refuses the kind in these conditions:
@@ -503,6 +502,22 @@ The gate `Target named` evaluates each kind that your pull request adds or chang
 - The pull request adds or changes more than one kind.
 
 A target of a kind closes when its work is done: then the program gives `false` at its record.
+
+### The trial of a kind
+
+A new kind gives no claimable target at first. The daily import draws a few of its targets as samples, and only the samples are claimable. The import keeps the record of the trial in `ontology/trial/`.
+
+- The import draws a sample only from a target with a home. A home with many targets does not get many samples.
+- A trial has at most 5 open samples at one time, and at most 20 samples in all.
+- A sample closes when a merged pull request names it and the program gives `false` at its record. The proposer and bots do not close samples.
+- A sample that is open for more than 30 days times out. A sample that the kind does not give at this time, with no such pull request, is gone.
+- The kind goes live when the low end of the Wilson interval of the closed samples is 0.5 or more. An open sample and a time-out count as failures.
+- The kind is refused when that is not possible with the samples that are left. A refused kind gives no claimable target.
+- A live kind gives a claimable target at each record with a gap, when the home of the target exists.
+- A kind that takes the count of targets past 10,000 stays in the trial. The limit goes up when the site and the board hold more targets.
+- A change of the program or of the subject starts a new trial.
+
+`pnpm canon trials` shows the state and the samples of each kind. Do not change `ontology/trial/` or `ontology/count/` in a pull request: the gate `Target named` refuses it.
 
 ## Rules
 

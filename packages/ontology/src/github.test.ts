@@ -1,6 +1,6 @@
 import type { RestAnswer, RestClient, RestRequest } from "@procedures/gh";
 import { describe, expect, it } from "vitest";
-import { claimTimeOf, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
+import { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 
 /** A fake REST client: it answers by `METHOD path`, and records each request. */
 function fakeClient(routes: Readonly<Record<string, (request: RestRequest) => RestAnswer>>): Pick<RestClient, "request"> & { readonly sent: RestRequest[] } {
@@ -93,5 +93,46 @@ describe("githubIssueApi", () => {
     await expect(refusal).rejects.toBeInstanceOf(IssueApiError);
     await expect(refusal).rejects.toMatchObject({ status: 403, message: expect.not.stringContaining("secret") });
     await expect(githubIssueApi(fakeClient({ "POST /repos/acme/canon/issues": () => ok({}) }), "acme/canon", signal).create({ title: "T", body: "B", labels: [] })).rejects.toThrow(/no issue/);
+  });
+});
+
+describe("closesOfItem", () => {
+  const pull = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
+    repository_url: "https://api.github.com/repos/acme/rigor",
+    user: { login: "octocat" },
+    pull_request: { merged_at: "2026-12-03T10:00:00Z" },
+    html_url: "https://github.com/acme/rigor/pull/4",
+    body: "Target: `target.kind.someone.entries.acme.rigor.median`\nTarget: target.find-copy.a\nTarget: target.kind.someone.sizes.b",
+    ...fields,
+  });
+
+  it("gives a close for each target line of the kind, with the repository, the author and the time of the merge", () => {
+    expect(closesOfItem(pull(), "target.kind.someone.entries.")).toEqual([
+      { target: "target.kind.someone.entries.acme.rigor.median", repository: "acme/rigor", author: "octocat", mergedAt: "2026-12-03T10:00:00Z", url: "https://github.com/acme/rigor/pull/4" },
+    ]);
+  });
+
+  it("gives no close for a pull request that is not merged, or with a missing field", () => {
+    const prefix = "target.kind.someone.entries.";
+    expect(closesOfItem(pull({ pull_request: { merged_at: null } }), prefix)).toEqual([]);
+    expect(closesOfItem(pull({ user: null }), prefix)).toEqual([]);
+    expect(closesOfItem(pull({ repository_url: "https://api.github.com/repos/acme" }), prefix)).toEqual([]);
+  });
+});
+
+describe("githubCloseSearch", () => {
+  const search = (body: unknown): Pick<RestClient, "request"> & { readonly sent: RestRequest[] } => fakeClient({ "GET /search/issues": () => ok(body) });
+  const hit = { repository_url: "https://api.github.com/repos/acme/rigor", user: { login: "octocat" }, pull_request: { merged_at: "2026-12-03T10:00:00Z" }, html_url: "https://github.com/acme/rigor/pull/4", body: "Target: target.kind.someone.entries.x" };
+
+  it("searches the merged pull requests that name the prefix, and gives their closes", async () => {
+    const client = search({ total_count: 1, incomplete_results: false, items: [hit] });
+    expect(await githubCloseSearch(client, signal)("target.kind.someone.entries.")).toHaveLength(1);
+    expect(client.sent[0]?.query?.["q"]).toBe('"target.kind.someone.entries" in:body is:pr is:merged');
+  });
+
+  it("throws for a refusal, a search that is not complete and more results than the search gives", async () => {
+    await expect(githubCloseSearch(fakeClient({}), signal)("target.kind.a.b.")).rejects.toBeInstanceOf(IssueApiError);
+    await expect(githubCloseSearch(search({ total_count: 1, incomplete_results: true, items: [hit] }), signal)("target.kind.a.b.")).rejects.toThrow(/not complete/);
+    await expect(githubCloseSearch(search({ total_count: 1001, incomplete_results: false, items: [hit] }), signal)("target.kind.a.b.")).rejects.toThrow(/1001 results/);
   });
 });

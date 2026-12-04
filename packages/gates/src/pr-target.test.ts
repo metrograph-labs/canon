@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { changedRecordsOf, checkPullRequest, KIND_FOLDER, namesOf, readKnownIds, reportOf, roadmapIds, type KnownIds, type PullRequestFacts } from "./pr-target.ts";
+import { changedRecordsOf, checkPullRequest, KIND_FOLDER, readKnownIds, reportOf, roadmapIds, type KnownIds, type PullRequestFacts } from "./pr-target.ts";
 
 const KNOWN: KnownIds = {
   targets: new Set(["target.find-copy.mark1russell7.algebra.random"]),
@@ -36,33 +36,6 @@ function pr(body: string | null, more: Partial<PullRequestFacts> = {}): PullRequ
     ...more,
   };
 }
-
-describe("namesOf", () => {
-  it("finds the target line and the roadmap line, in any case and with code font", () => {
-    const body = "Some text.\n\nTarget: `target.a.b`\n- roadmap: C8\n> TARGET : target.c\nNo Target: here.";
-    expect(namesOf(body)).toEqual([
-      { kind: "target", id: "target.a.b" },
-      { kind: "roadmap", id: "C8" },
-      { kind: "target", id: "target.c" },
-    ]);
-  });
-
-  it("finds the proposal line", () => {
-    expect(namesOf("Proposal: `proposal.someone.weights`\n- PROPOSAL: proposal.someone.ranks")).toEqual([
-      { kind: "proposal", id: "proposal.someone.weights" },
-      { kind: "proposal", id: "proposal.someone.ranks" },
-    ]);
-  });
-
-  it("finds no name in an empty body", () => {
-    expect(namesOf(null)).toEqual([]);
-    expect(namesOf("")).toEqual([]);
-  });
-
-  it("finds no name in a sentence that only tells about a target", () => {
-    expect(namesOf("This closes the target: target.a and more.")).toEqual([]);
-  });
-});
 
 describe("checkPullRequest", () => {
   it("passes a pull request that names a known target", () => {
@@ -114,7 +87,6 @@ describe("checkPullRequest", () => {
   });
 
   it("passes a target kind that the pull request adds or changes, when its id names the author", () => {
-    expect(namesOf("Kind: `target-kind.someone.entries`")).toEqual([{ kind: "kind", id: "target-kind.someone.entries" }]);
     expect(checkPullRequest(pr("Kind: target-kind.someone.entries"), KNOWN).verdict).toBe("named");
   });
 
@@ -135,6 +107,20 @@ describe("checkPullRequest", () => {
     const own = { headRepo: "metrograph-labs/canon", headRef: "release-train/template" };
     expect(checkPullRequest(pr(null, own), KNOWN).verdict).toBe("exempt");
     expect(checkPullRequest(pr(null, { ...own, headRepo: "someone/canon" }), KNOWN).verdict).toBe("refused");
+    expect(checkPullRequest(pr(null, { headRepo: "metrograph-labs/canon", headRef: "import/run-12" }), KNOWN).verdict).toBe("exempt");
+  });
+
+  it("refuses a change of the folders that only the import writes, and names at most three paths", () => {
+    const named = "Target: target.find-copy.mark1russell7.algebra.random";
+    expect(checkPullRequest(pr(named, { files: ["ontology/target-kind/someone.entries.json", "README.md"] }), KNOWN).verdict).toBe("named");
+    const trial = checkPullRequest(pr(named, { files: ["ontology/trial/someone.entries.json"] }), KNOWN);
+    expect(trial.verdict).toBe("refused");
+    expect(trial.problems).toEqual(["The pull request changes `ontology/trial/someone.entries.json`. Only the daily import writes `ontology/trial/` and `ontology/count/`, so remove these changes from the pull request."]);
+    const counts = ["ontology/count/2026-12-01.json", "ontology/count/2026-12-02.json", "ontology/count/2026-12-03.json", "ontology/count/2026-12-04.json", "ontology/count/2026-12-04.json"];
+    expect(checkPullRequest(pr(named, { files: counts }), KNOWN).problems[0]).toContain("`ontology/count/2026-12-03.json` and 1 more.");
+    // The old path of a renamed file counts too
+    expect(checkPullRequest(pr(named, { files: ["ontology/target/x.json", "ontology/count/2026-12-01.json"] }), KNOWN).verdict).toBe("refused");
+    expect(checkPullRequest(pr(null, { author: "canon-version[bot]", authorType: "Bot", files: counts }), KNOWN).verdict).toBe("exempt");
   });
 });
 

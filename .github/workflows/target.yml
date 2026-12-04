@@ -1,7 +1,8 @@
 # The target gate: each pull request names the target or the roadmap item that it closes, or the proposal or the target
 # kind that it adds (packages/gates). The ruleset of main makes the check "Target named" necessary. The gate reads the
 # known ids from the base branch, and it starts the gate of the base branch, so a pull request cannot change its own
-# gate. From the pull request, it reads only the proposal records and the target kinds.
+# gate. From the pull request, it reads only the proposal records and the target kinds. It reads the changed paths
+# from the API of GitHub: a pull request of a person does not change ontology/trial/ or ontology/count/.
 name: Target
 
 on:
@@ -11,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 concurrency:
   group: target-${{ github.event.pull_request.number }}
@@ -66,4 +68,5 @@ jobs:
       - name: Examine the target of the pull request
         env:
           GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/pr-target-main.ts
+          GITHUB_TOKEN: ${{ github.token }}
         run: node "$GATE" base proposals
