@@ -6,7 +6,7 @@
  * - A press copies the prompt, shows the word copied, keeps the width of the button and tells a screen reader.
  * - A second press in the result time copies nothing, and then the button shows the word canon again.
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
- * - The link to the targets page is a target of at least 24 by 24 px (WCAG 2.2, target size).
+ * - The link to the targets page is a map mark with the name targets, and a target of at least 24 by 24 px (WCAG 2.2).
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
  * button that takes the width of its label fails in each font, not only in the fonts of one system.
@@ -61,6 +61,7 @@ if (button instanceof HTMLButtonElement) {
 }
 
 const link = $("a.more");
+check("the map mark has the name targets", link?.getAttribute("aria-label") === "targets", link?.getAttribute("aria-label"));
 const box = link?.getBoundingClientRect();
 check("the link to the targets page is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
 

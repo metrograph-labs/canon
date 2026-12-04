@@ -15,10 +15,10 @@
 <link rel="stylesheet" href="./src/kernel.css">
 </head>
 <body>
-<!-- The kernel of canon (roadmap C69): the word is the press. The test of the first screen holds the counts of words, controls and links. -->
+<!-- The kernel of canon (roadmap C69): the word is the press, and a small map mark opens the targets page. The test of the first screen holds the counts of words, controls and links. -->
 <main class="kernel">
   <h1><button id="copy-prompt" type="button" data-prompt="Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target." aria-label="canon: copy the prompt for your agent" title="Copy the prompt for your agent">canon</button></h1>
-  <a class="more" href="./targets/">targets</a>
+  <a class="more" href="./targets/" aria-label="targets" title="targets"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M6 7 12 12 18 6M12 12v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6" cy="7" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="19" r="2.6"/></svg></a>
   <p id="copy-status" class="status" role="status"></p>
 </main>
 <script type="module" src="./src/kernel.ts"></script>

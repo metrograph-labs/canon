@@ -103,13 +103,19 @@ body {
   outline-offset: 4px;
 }
 
-/* The padding gives the link a touch target of more than 24 by 24 px (WCAG 2.2, target size). */
+/* The map mark: a small graph of four homes. Its box of 44 px is the touch target (WCAG 2.2 asks for 24 px or more). */
 .kernel .more {
-  display: inline-block;
-  padding: 0.5rem 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   color: var(--quiet);
-  font-size: 1rem;
-  text-underline-offset: 0.2em;
+  fill: currentColor;
+}
+
+.kernel .more:hover {
+  color: var(--ink);
 }
 
 /* The status region tells a screen reader the result of a copy. It has no box on the screen. */
