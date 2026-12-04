@@ -92,10 +92,13 @@ type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
 type ResultClaim: build/index.d.mts#ResultClaim
 SCOPE_MODULUS_LIMIT: build/index.d.mts#SCOPE_MODULUS_LIMIT
 SIZES: build/targets.chunk.d.mts#SIZES
+SUPPLY_GOALS: build/index.d.mts#SUPPLY_GOALS
 type Scope: build/index.d.mts#Scope
 type Size: build/targets.chunk.d.mts#Size
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
+type TargetCount: build/index.d.mts#TargetCount
+type TargetCounts: build/index.d.mts#TargetCounts
 type TargetPick: build/index.d.mts#TargetPick
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 type TestGates: build/targets.chunk.d.mts#TestGates
@@ -119,6 +122,7 @@ cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
 compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
+countTargets: build/index.d.mts#countTargets
 decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
 engineAddOn: build/index.d.mts#engineAddOn
@@ -150,6 +154,7 @@ lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
+nextGoal: build/index.d.mts#nextGoal
 npmFactOf: build/index.d.mts#npmFactOf
 npmLatestUrl: build/index.d.mts#npmLatestUrl
 npmPackageId: build/index.d.mts#npmPackageId
@@ -577,6 +582,9 @@ interface ResultClaim {
 ### build/index.d.mts#SCOPE_MODULUS_LIMIT
 export declare const SCOPE_MODULUS_LIMIT = 1e6;
 
+### build/index.d.mts#SUPPLY_GOALS
+export declare const SUPPLY_GOALS: readonly number[];
+
 ### build/index.d.mts#Scope
 interface Scope {
   readonly variable: string;
@@ -588,6 +596,18 @@ interface Scope {
 
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
+
+### build/index.d.mts#TargetCount
+interface TargetCount {
+  readonly total: number;
+  readonly claimable: number;
+}
+
+### build/index.d.mts#TargetCounts
+interface TargetCounts extends TargetCount {
+  readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
+  readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
+}
 
 ### build/index.d.mts#TargetPick
 interface TargetPick {
@@ -659,6 +679,9 @@ export declare function cloneReport(groups: readonly CloneGroup[], records: read
 
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
+
+### build/index.d.mts#countTargets
+export declare function countTargets(targets: readonly TargetRecord[]): TargetCounts;
 
 ### build/index.d.mts#decideClaim
 export declare function decideClaim(input: ClaimInput): ClaimDecision;
@@ -749,6 +772,9 @@ export declare function makeId(kind: string, ...parts: readonly string[]): strin
 export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
   readonly checks: readonly string[];
 } | NoRead;
+
+### build/index.d.mts#nextGoal
+export declare function nextGoal(claimable: number): number | undefined;
 
 ### build/index.d.mts#npmFactOf
 export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;

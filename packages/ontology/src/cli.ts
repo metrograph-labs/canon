@@ -8,6 +8,7 @@ import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
+import { countTargets, nextGoal } from "./count.ts";
 import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
 import { readHomeFacts } from "./facts.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
@@ -33,6 +34,8 @@ Commands:
   targets --pick [--seed <text>] [--json]
                      Give one random claimable target of size XS or S, with no claim and no open pull request.
                      The same seed gives the same target. Exit code 1 when no target is free.
+  count              Show the count of the targets and of the claimable targets by gap, and the next goal.
+  count --json       Give the count as JSON: in total, by gap and by size.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
@@ -151,6 +154,26 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
     { head: ["claimable", "size", "repository", "title"] },
   );
   printer.line(`${String(list.filter((target) => target.attrs.claimable).length)} of ${String(list.length)} targets are claimable.`);
+  return 0;
+}
+
+/** This function does the command `count`. It gives the exit code. */
+function count(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  const counts = countTargets(targetsOf(ontology));
+  if (flags.has("--json")) {
+    printer.json(counts);
+    return 0;
+  }
+  const rows = Object.entries(counts.byGap).flatMap(([gap, group]) => (group === undefined ? [] : [{ gap, ...group }]));
+  rows.sort((a, b) => b.claimable - a.claimable || b.total - a.total || (a.gap < b.gap ? -1 : 1));
+  printer.table(
+    rows.map(({ gap, claimable, total }) => [gap, claimable, total]),
+    { head: ["gap", "claimable", "targets"] },
+  );
+  const number = (value: number): string => value.toLocaleString("en-US");
+  const goal = nextGoal(counts.claimable);
+  const next = goal === undefined ? "Each goal is reached." : `The next goal is ${number(goal)} claimable targets: ${number(goal - counts.claimable)} more.`;
+  printer.line(`${number(counts.claimable)} of ${number(counts.total)} targets are claimable. ${next}`);
   return 0;
 }
 
@@ -352,6 +375,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "check") return check(printer, ontology);
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
+    if (command === "count") return count(printer, ontology, flags);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);
