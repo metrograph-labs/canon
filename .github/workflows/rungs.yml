@@ -1,0 +1,201 @@
+name: Rungs
+
+# The rungs of the ontology (roadmap C115). Seeded copies of the real records grow the ontology of a clone to each
+# goal count of targets. Each step of the read path then starts in a fresh process: the check, the target query, the
+# count, the board, the MCP tools, git, the build of the site and the timing of the page. The table of the rungs goes
+# to the summary of the run, and the lines of each rung go to an artifact. The runs are slow, so a person starts them.
+# A pull request that changes the driver runs one small rung of one round: the gate of the driver, with no measure.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - "packages/gates/src/rung*.ts"
+      - ".github/workflows/rungs.yml"
+  workflow_dispatch:
+    inputs:
+      rungs:
+        description: The goal counts of targets, separated by spaces. Each is a whole number from 1000 to 1000000.
+        type: string
+        default: "10000 100000"
+      seed:
+        description: The seed of the copies. The same seed gives the same copies.
+        type: string
+        default: rungs-1
+      rounds:
+        description: The count of rounds of each timed step, from 1 to 9.
+        type: number
+        default: 3
+      page_rounds:
+        description: The count of rounds of the timing of the page, from 0 to 9. With 0, the run does not time the page.
+        type: number
+        default: 3
+      kind:
+        description: Add a target kind that gives a target at each function, so each read evaluates a kind.
+        type: boolean
+        default: true
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rungs-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: The rungs
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      rungs: ${{ steps.rungs.outputs.rungs }}
+      rounds: ${{ steps.rungs.outputs.rounds }}
+      page_rounds: ${{ steps.rungs.outputs.page_rounds }}
+      seed: ${{ steps.rungs.outputs.seed }}
+      kind: ${{ steps.rungs.outputs.kind }}
+    steps:
+      - id: rungs
+        env:
+          EVENT: ${{ github.event_name }}
+          RUNGS: ${{ inputs.rungs }}
+          ROUNDS: ${{ inputs.rounds }}
+          PAGE_ROUNDS: ${{ inputs.page_rounds }}
+          SEED: ${{ inputs.seed }}
+          KIND: ${{ inputs.kind }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            RUNGS=1000 ROUNDS=1 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
+          fi
+          if [ -z "$SEED" ] || [ "${#SEED}" -gt 100 ]; then
+            echo "::error::The input seed is a text of 1 to 100 characters."
+            exit 1
+          fi
+          if ! [[ "$ROUNDS" =~ ^[1-9]$ ]]; then
+            echo "::error::The input rounds is a whole number from 1 to 9, not $ROUNDS."
+            exit 1
+          fi
+          if ! [[ "$PAGE_ROUNDS" =~ ^[0-9]$ ]]; then
+            echo "::error::The input page_rounds is a whole number from 0 to 9, not $PAGE_ROUNDS."
+            exit 1
+          fi
+          list=()
+          for rung in $RUNGS; do
+            if ! [[ "$rung" =~ ^[1-9][0-9]*$ ]] || [ "$rung" -lt 1000 ] || [ "$rung" -gt 1000000 ]; then
+              echo "::error::Each rung is a whole number from 1000 to 1000000, not $rung."
+              exit 1
+            fi
+            list+=("$rung")
+          done
+          if [ "${#list[@]}" -eq 0 ] || [ "${#list[@]}" -gt 6 ]; then
+            echo "::error::Give from 1 to 6 rungs, not ${#list[@]}."
+            exit 1
+          fi
+          {
+            echo "rungs=[$(IFS=,; echo "${list[*]}")]"
+            echo "rounds=$ROUNDS"
+            echo "page_rounds=$PAGE_ROUNDS"
+            echo "seed=$SEED"
+            echo "kind=$KIND"
+          } >> "$GITHUB_OUTPUT"
+
+  rung:
+    name: Rung ${{ matrix.rung }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        rung: ${{ fromJSON(needs.plan.outputs.rungs) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@c806bf0cd1b27756c64676a96e83fec71972934b # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Grow the ontology
+        env:
+          RUNG: ${{ matrix.rung }}
+          SEED: ${{ needs.plan.outputs.seed }}
+          KIND: ${{ needs.plan.outputs.kind }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/rung"
+          kind=()
+          if [ "$KIND" != "true" ]; then kind=(--no-kind); fi
+          node packages/gates/src/rungs-main.ts grow . --goal "$RUNG" --seed "$SEED" --out "$RUNNER_TEMP/rung/lines.jsonl" "${kind[@]}"
+      - name: Measure the read path
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUNG: ${{ matrix.rung }}
+          ROUNDS: ${{ needs.plan.outputs.rounds }}
+        run: node packages/gates/src/rungs-main.ts measure . --goal "$RUNG" --rounds "$ROUNDS" --out "$RUNNER_TEMP/rung/lines.jsonl"
+      - name: Install the browser
+        if: needs.plan.outputs.page_rounds != '0' && hashFiles('packages/site/dist/index.html') != ''
+        run: npm install --prefix "$RUNNER_TEMP/site-check-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
+      - if: needs.plan.outputs.page_rounds != '0' && hashFiles('packages/site/dist/index.html') != ''
+        uses: mark1russell7/template/.github/actions/setup-playwright@c806bf0cd1b27756c64676a96e83fec71972934b # main
+        with:
+          command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
+          browsers: chromium
+      - name: Time the page
+        if: needs.plan.outputs.page_rounds != '0' && hashFiles('packages/site/dist/index.html') != ''
+        continue-on-error: true
+        timeout-minutes: 45
+        working-directory: packages/site
+        env:
+          PAGE_ROUNDS: ${{ needs.plan.outputs.page_rounds }}
+          PLAYWRIGHT_CORE: ${{ runner.temp }}/site-check-playwright/node_modules/playwright-core
+        run: node scripts/map-timing.ts dist "$PAGE_ROUNDS" "$RUNNER_TEMP/rung/map-timing.jsonl"
+      - name: The line of the page
+        if: always()
+        env:
+          RUNG: ${{ matrix.rung }}
+        run: |
+          if [ -s "$RUNNER_TEMP/rung/map-timing.jsonl" ]; then
+            node packages/gates/src/rungs-main.ts page "$RUNNER_TEMP/rung/map-timing.jsonl" --goal "$RUNG" --out "$RUNNER_TEMP/rung/lines.jsonl"
+          else
+            echo "The run has no timing of the page."
+          fi
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rung-${{ matrix.rung }}
+          path: ${{ runner.temp }}/rung
+          if-no-files-found: warn
+
+  table:
+    name: The table of the rungs
+    needs: [plan, rung]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@c806bf0cd1b27756c64676a96e83fec71972934b # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: rung-*
+          path: ${{ runner.temp }}/rungs
+      - name: Write the table
+        run: node packages/gates/src/rungs-main.ts table "$RUNNER_TEMP/rungs" --out "$RUNNER_TEMP/rungs-table.md"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rungs-table
+          path: ${{ runner.temp }}/rungs-table.md
+          if-no-files-found: warn
