@@ -14,8 +14,9 @@ import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
-import { targetsOf } from "./targets.ts";
+import { ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, type WritePlan } from "./write.ts";
@@ -29,6 +30,9 @@ Commands:
   targets --json     Give the targets as JSON.
   targets --write    Write the targets to ontology/target/.
   targets --check    Exit code 1 when the files of ontology/target/ do not agree with the query.
+  targets --pick [--seed <text>] [--json]
+                     Give one random claimable target of size XS or S, with no claim and no open pull request.
+                     The same seed gives the same target. Exit code 1 when no target is free.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
@@ -43,7 +47,7 @@ Commands:
                      Read the duplication atlas, and show the cloned code that no home covers, as Markdown.
                      The report keeps a class with n or more copied syntax nodes (default ${String(CLONE_FLOOR)}).
 
-The commands board and claim read the token of GitHub from GITHUB_TOKEN. The commands import and clones
+The commands board, claim and targets --pick read the token of GitHub from GITHUB_TOKEN. The commands import and clones
 send it to the API of GitHub when it is set. They make each request at the pace of its host.
 
 The root is the folder of ${GRAMMAR_FILE}: the current folder or a parent of it.`;
@@ -255,6 +259,38 @@ async function board(printer: Printer, ontology: Ontology, args: readonly string
   return 0;
 }
 
+/**
+ * This function does the command `targets --pick` (roadmap C71). It gives the exit code: 1 when no target is free. With
+ * no token, the pick reads only the list, and it tells the agent to look for a claim before the work.
+ */
+async function pick(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
+  const now = (options.now ?? Date.now)();
+  const seed = valueOf(args, "--seed") ?? String(now);
+  const api = options.issues?.();
+  const issues = api === undefined ? [] : await api.issues();
+  const candidates = pickCandidates(targetsOf(ontology), issues, now);
+  const result = await pickTarget(candidates, issues, seed, (id) => (api === undefined ? Promise.resolve(false) : api.hasOpenPull(id)));
+  const { target, issue } = result;
+  if (args.includes("--json")) {
+    const picked = target === undefined ? null : { id: target.id, title: target.attrs.title, size: target.attrs.size, home: target.attrs.home };
+    printer.json({ seed, claimsRead: api !== undefined, candidates: result.candidates, skipped: result.skipped, target: picked, issue: issue ?? null });
+    return target === undefined ? 1 : 0;
+  }
+  if (api === undefined) printer.warn("GITHUB_TOKEN is not set, so the pick did not read the claims and the pull requests. Do section 2 of AGENTS.md before the work.");
+  for (const id of result.skipped) printer.status("info", `An open pull request names ${id}.`);
+  if (target === undefined) {
+    const tried = Math.min(PICK_TRIES, result.candidates);
+    printer.status("fail", `No target of size XS or S is free: ${String(tried)} tried of ${String(result.candidates)}. Start \`pnpm canon targets\`, and choose one.`);
+    return 1;
+  }
+  printer.line(target.id);
+  printer.line(target.attrs.title);
+  printer.line(`size ${target.attrs.size}, home ${target.attrs.home}`);
+  printer.line(issue === undefined ? "No issue: the pull request is the claim." : `Claim issue #${String(issue)}: https://github.com/${ONTOLOGY_REPOSITORY}/issues/${String(issue)}`);
+  printer.status("ok", `One of ${String(result.candidates)} free targets, from the seed ${seed}. Give --seed ${seed} to get it again.`);
+  return 0;
+}
+
 /** This function runs the command `claim`. It gives the exit code. */
 async function claim(printer: Printer, ontology: Ontology, args: readonly string[], options: CliOptions): Promise<number> {
   const number = Number(valueOf(args, "--issue"));
@@ -314,6 +350,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
   try {
     const ontology = readOntology(root);
     if (command === "check") return check(printer, ontology);
+    if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);

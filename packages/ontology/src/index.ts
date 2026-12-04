@@ -7,6 +7,7 @@ export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneG
 export { type CliOptions, findRoot, runCli, USAGE } from "./cli.ts";
 export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS, engineAddOn, EngineGrammarError, type EngineLoad, engineRegistry, loadIntoEngine } from "./engine.ts";
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
+export { PICK_SIZES, PICK_TRIES, pickCandidates, pickTarget, type TargetPick } from "./pick.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
 export { claimTimeOf, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
