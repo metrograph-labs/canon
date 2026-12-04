@@ -1,5 +1,12 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [a0f348d]
+  - @mark1russell7/canon-ontology@0.5.0
+
 ## 0.1.5
 
 ### Patch Changes
