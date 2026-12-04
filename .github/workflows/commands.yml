@@ -3,6 +3,10 @@
 # record and no swap, the first CPUs of the runner and no network when the record has network false. The gate fails
 # when the memory limit or the time limit stops a command, or when a command fails. The gate comes from the base branch,
 # so a pull request cannot change its own gate.
+#
+# The measured limits (roadmap C53): a run that is not a pull request keeps one line of JSON for each command, with its
+# time and the memory peak of its container. A dispatch with the input runs starts the gate that many times on one
+# commit. Then the job limits gives the limit of each command from 5 runs or more, and keeps the changed records as a patch.
 name: Commands
 
 on:
@@ -22,6 +26,11 @@ on:
   schedule:
     - cron: "52 6 * * 1"
   workflow_dispatch:
+    inputs:
+      runs:
+        description: The count of runs of the gate on one commit, from 1 to 10. The limits need 5 runs or more.
+        type: number
+        default: 1
 
 defaults:
   run:
@@ -46,7 +55,18 @@ jobs:
       pull-requests: read
     outputs:
       match: ${{ steps.changes.outputs.match }}
+      runs: ${{ steps.runs.outputs.list }}
     steps:
+      # Each event but a dispatch with the input runs gives one run.
+      - id: runs
+        env:
+          RUNS: ${{ inputs.runs || 1 }}
+        run: |
+          if ! [[ "$RUNS" =~ ^[0-9]+$ ]] || [ "$RUNS" -lt 1 ] || [ "$RUNS" -gt 10 ]; then
+            echo "::error::The input runs is a whole number from 1 to 10, not $RUNS."
+            exit 1
+          fi
+          echo "list=[$(seq -s , 1 "$RUNS")]" >> "$GITHUB_OUTPUT"
       - id: changes
         uses: mark1russell7/template/.github/actions/changes@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
         with:
@@ -59,12 +79,19 @@ jobs:
             AGENTS.md
             .github/workflows/commands.yml
 
+  # The runs of the gate. GitHub adds the number of the run to the name. A skipped job of a matrix does not give the
+  # names of its runs, so the job fit gives the check of a pull request.
   commands:
-    name: Commands fit
+    name: Commands run
     needs: changes
     if: needs.changes.outputs.match == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        run: ${{ fromJSON(needs.changes.outputs.runs) }}
     env:
       # The image of a small computer of a contributor: Debian with Node.js 26, git and no pnpm. The summary names its
       # digest, because the tag moves.
@@ -98,7 +125,7 @@ jobs:
           node-version: 26
       - name: Install the gate
         working-directory: gate
-        run: pnpm install --frozen-lockfile --filter @canon/gates
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
       - name: Pull the image
         run: |
           docker pull --quiet "$IMAGE"
@@ -111,5 +138,87 @@ jobs:
           else
             echo "The image has no Corepack, so the command npm install --global corepack is necessary." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+      # A pull request starts the gate of its base branch, so only a run of one commit keeps the lines of the run.
       - name: Start each command with the limits of its record
-        run: node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE"
+        env:
+          EVENT: ${{ github.event_name }}
+          RUN: ${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.run }}
+          OUT: ${{ runner.temp }}/commands-${{ matrix.run }}.jsonl
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE"
+          else
+            node gate/packages/gates/src/commands-main.ts "$GITHUB_WORKSPACE/data" "$IMAGE" --out "$OUT" --run "$RUN"
+          fi
+      - name: Keep the lines of the run
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: commands-run-${{ matrix.run }}
+          path: ${{ runner.temp }}/commands-${{ matrix.run }}.jsonl
+          if-no-files-found: error
+          retention-days: 30
+
+  # The check of a pull request: it passes when each run passed, or when no file of the gate changed.
+  fit:
+    name: Commands fit
+    needs: [changes, commands]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read the result of each run
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          MATCH: ${{ needs.changes.outputs.match }}
+          COMMANDS: ${{ needs.commands.result }}
+        run: |
+          if [ "$CHANGES" != success ]; then
+            echo "::error::The job of the files of the gate ended with the result $CHANGES."
+            exit 1
+          fi
+          if [ "$MATCH" != true ]; then
+            echo "No file of the commands gate changed, so the gate did not start." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$COMMANDS" != success ]; then
+            echo "::error::The runs of the commands gate ended with the result $COMMANDS."
+            exit 1
+          fi
+          echo "Each run of the commands gate passed." | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The limit of each command from the runs of one dispatch. A command that failed in a run gets no new limit, and the
+  # report tells why.
+  limits:
+    name: Limits from the runs
+    needs: [changes, commands]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && needs.changes.outputs.match == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@70eeda93984c781d36e52e10d9a26dd1213babf0 # main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+      - name: Install the gate
+        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: commands-run-*
+          path: ${{ runner.temp }}/runs
+          merge-multiple: true
+      - name: Give the limit of each command from the runs
+        run: |
+          node packages/gates/src/limits-main.ts "$RUNNER_TEMP/runs" --root "$GITHUB_WORKSPACE" --write
+          git diff -- ontology/command > "$RUNNER_TEMP/command-limits.patch"
+          git diff --stat -- ontology/command
+      - name: Keep the changed records
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: command-limits
+          path: ${{ runner.temp }}/command-limits.patch
+          if-no-files-found: error
+          retention-days: 30

@@ -7,7 +7,7 @@
       "pnpm",
       "typecheck"
     ],
-    "memoryMiB": 2048,
+    "memoryMiB": 463,
     "cpus": 2,
     "limitSeconds": 600,
     "network": false

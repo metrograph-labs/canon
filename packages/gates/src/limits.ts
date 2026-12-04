@@ -1,0 +1,311 @@
+// The measured limits of the command records (roadmap C53). Each run of the commands gate writes one line of JSON for
+// each command: its state, its time and the memory peak of its container. The memory limits come from 5 or more runs,
+// with the rule of the gate limits of rigor-bench: the worst value plus the spread of the values. The times of the runs
+// are only a measure. A runner of CI is faster than the smallest computer, so the time limits stay (roadmap C63).
+import type { EntityRecord } from "@mark1russell7/canon-ontology";
+import { escapeMarkdown } from "@mark1russell7/text";
+import { isRecord, numberOf, textOf } from "@mark1russell7/optional/read";
+import { runLimit } from "@mark1russell7/rigor-bench";
+import type { CommandRecord, CommandVerdict } from "./commands.ts";
+
+/** The format of each line of the records of a run. A change of the fields changes this text. */
+export const COMMAND_RUN_FORMAT = "canon-command-run/1";
+
+/** The fewest passed runs of a command that give a limit, as in the rule of the gate limits. */
+export const LIMIT_RUNS = 5;
+
+/** The bytes of one MiB. */
+const MIB = 1024 * 1024;
+
+/** The range of the field `memoryMiB` of a command record, in MiB, as in `schema/grammar.json`. */
+const MEMORY_RANGE = { min: 64, max: 16384 } as const;
+
+/** The range of the field `limitSeconds` of a command record, as in `schema/grammar.json`. */
+const TIME_RANGE = { min: 1, max: 3000 } as const;
+
+/** One line of the records of a run: the end of one command in one run of the gate. */
+export interface CommandRun {
+  /** The label of the run. In CI, it is the id of the workflow run and the number of its cell. */
+  readonly run: string;
+  readonly id: string;
+  readonly state: CommandVerdict["state"];
+  /** The memory limit of the record in the run, in MiB. */
+  readonly memoryMiB: number;
+  /** The time limit of the record in the run, in seconds. */
+  readonly limitSeconds: number;
+  /** The time of the command, in seconds. A skip has no time. */
+  readonly seconds?: number;
+  /** The memory peak of the container of the command, in bytes. A skip has no peak. */
+  readonly peakBytes?: number;
+}
+
+/** This function gives the line of the records of a run for one verdict, with no line end. */
+export function runLineOf(verdict: CommandVerdict, run: string): string {
+  return JSON.stringify({
+    format: COMMAND_RUN_FORMAT,
+    run,
+    id: verdict.id,
+    state: verdict.state,
+    memoryMiB: verdict.memoryMiB,
+    limitSeconds: verdict.limitSeconds,
+    ...(verdict.seconds === undefined ? {} : { seconds: verdict.seconds }),
+    ...(verdict.peakBytes === undefined ? {} : { peakBytes: verdict.peakBytes }),
+  });
+}
+
+/** The error of a line of the records of a run that the tool cannot read. */
+export class CommandRunError extends Error {
+  /** The file and the line number of the bad line, for example `runs/a.jsonl:3`. */
+  readonly where: string;
+
+  constructor(where: string, message: string) {
+    super(`${where}: ${message}`);
+    this.name = "CommandRunError";
+    this.where = where;
+  }
+}
+
+/** The states of a verdict. */
+const STATES: ReadonlySet<string> = new Set<CommandVerdict["state"]>(["passed", "failed", "skipped"]);
+
+/** This function gives the value of a field when it is a finite number of 0 or more. Each other value gives `undefined`. */
+function amountOf(value: unknown, key: string): number | undefined {
+  const amount = numberOf(value, key);
+  return amount !== undefined && Number.isFinite(amount) && amount >= 0 ? amount : undefined;
+}
+
+/**
+ * This function reads one line of the records of a run. It throws a `CommandRunError` for a line that is not JSON, a
+ * line of a different format, or a field of the wrong type. A field that can be absent must have the right type.
+ */
+export function parseRunLine(text: string, where: string): CommandRun {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch (error) {
+    throw new CommandRunError(where, `the line is not JSON (${error instanceof Error ? error.message : String(error)}).`);
+  }
+  if (!isRecord(value) || textOf(value, "format") !== COMMAND_RUN_FORMAT) throw new CommandRunError(where, `the line is not an object of the format ${COMMAND_RUN_FORMAT}.`);
+  const fail = (field: string, what: string): never => {
+    throw new CommandRunError(where, `the field ${field} is not ${what}.`);
+  };
+  const run = textOf(value, "run") ?? fail("run", "a text");
+  const id = textOf(value, "id") ?? fail("id", "a text");
+  const state = textOf(value, "state");
+  if (state === undefined || !STATES.has(state)) fail("state", "passed, failed or skipped");
+  const memoryMiB = amountOf(value, "memoryMiB") ?? fail("memoryMiB", "a number of 0 or more");
+  const limitSeconds = amountOf(value, "limitSeconds") ?? fail("limitSeconds", "a number of 0 or more");
+  const seconds = amountOf(value, "seconds");
+  if (seconds === undefined && value["seconds"] !== undefined) fail("seconds", "a number of 0 or more");
+  const peakBytes = amountOf(value, "peakBytes");
+  if (peakBytes === undefined && value["peakBytes"] !== undefined) fail("peakBytes", "a number of 0 or more");
+  return {
+    run,
+    id,
+    state: state as CommandVerdict["state"],
+    memoryMiB,
+    limitSeconds,
+    ...(seconds === undefined ? {} : { seconds }),
+    ...(peakBytes === undefined ? {} : { peakBytes }),
+  };
+}
+
+/** The measures of one command over the runs. */
+export interface CommandMeasures {
+  /** The label of each run of the command, in the order of the lines. */
+  readonly runs: string[];
+  /** The time of each passed run, in seconds. */
+  readonly seconds: number[];
+  /** The memory peak of each passed run that has a peak, in bytes. */
+  readonly peaks: number[];
+  /** The label and the state of each run that did not pass. */
+  readonly misses: { readonly run: string; readonly state: "failed" | "skipped" }[];
+  /** Each memory limit of the record in the runs, in MiB. */
+  readonly memoryLimits: Set<number>;
+  /** Each time limit of the record in the runs, in seconds. */
+  readonly timeLimits: Set<number>;
+}
+
+/** The measures of each command, by its id. */
+export type RunMeasures = Map<string, CommandMeasures>;
+
+/**
+ * This function adds the lines of one file of records to `measures`, one line at a time. It skips an empty line. It
+ * throws a `CommandRunError` for a bad line, and for a second line of one command in one run. It gives the count of
+ * lines that it added.
+ */
+export async function addRunLines(measures: RunMeasures, lines: AsyncIterable<string>, source: string): Promise<number> {
+  let number = 0;
+  let added = 0;
+  for await (const line of lines) {
+    number += 1;
+    if (line.trim() === "") continue;
+    const where = `${source}:${number}`;
+    const run = parseRunLine(line, where);
+    let measure = measures.get(run.id);
+    if (measure === undefined) {
+      measure = { runs: [], seconds: [], peaks: [], misses: [], memoryLimits: new Set(), timeLimits: new Set() };
+      measures.set(run.id, measure);
+    }
+    if (measure.runs.includes(run.run)) throw new CommandRunError(where, `the run ${run.run} has a second line for ${run.id}.`);
+    measure.runs.push(run.run);
+    measure.memoryLimits.add(run.memoryMiB);
+    measure.timeLimits.add(run.limitSeconds);
+    if (run.state === "passed") {
+      if (run.seconds !== undefined) measure.seconds.push(run.seconds);
+      if (run.peakBytes !== undefined) measure.peaks.push(run.peakBytes);
+    } else {
+      measure.misses.push({ run: run.run, state: run.state });
+    }
+    added += 1;
+  }
+  return added;
+}
+
+/** A limit of a command from its runs. */
+export interface MeasuredLimit {
+  /** The limit of the record in the runs. */
+  readonly now: number;
+  /** The limit from the runs, in the range of the record. */
+  readonly proposed: number;
+  /** The worst value of the runs: the highest time or peak. */
+  readonly worst: number;
+  /** The spread of the values: the highest value minus the lowest value. */
+  readonly spread: number;
+  /** The count of the values. */
+  readonly count: number;
+}
+
+/** The limits of one command from its runs. */
+export interface CommandLimit {
+  readonly id: string;
+  /** The count of the runs of the command. */
+  readonly runs: number;
+  /** The memory limit in MiB. A command with too few passed runs has no memory limit. */
+  readonly memory?: MeasuredLimit;
+  /**
+   * The time measure of the runs, in seconds, with the worst time plus the spread in its field `proposed`. The record
+   * keeps its time limit (roadmap C63). A command with too few passed runs has no time measure.
+   */
+  readonly time?: MeasuredLimit;
+  /** The reasons that a limit stays as it is, each in one sentence. */
+  readonly notes: readonly string[];
+}
+
+/** The options of `limitsOf`. */
+export interface LimitOptions {
+  /** The fewest passed runs that give a limit. The default is `LIMIT_RUNS`. */
+  readonly minimum?: number;
+}
+
+/** This function gives the words for the count of runs that did not pass, for example `1 failure and 2 skips`. */
+function missText(misses: CommandMeasures["misses"]): string {
+  const failures = misses.filter((miss) => miss.state === "failed").length;
+  const skips = misses.length - failures;
+  const parts = [
+    ...(failures === 0 ? [] : [`${failures} ${failures === 1 ? "failure" : "failures"}`]),
+    ...(skips === 0 ? [] : [`${skips} ${skips === 1 ? "skip" : "skips"}`]),
+  ];
+  return parts.join(" and ");
+}
+
+/**
+ * This function gives the time measure of a command from the times of its passed runs. Its field `proposed` is the worst
+ * time plus the spread, rounded up to a whole second, in the range of the record. No record gets this value (roadmap C63).
+ */
+function timeLimitOf(record: CommandRecord, seconds: readonly number[], minimum: number, notes: string[]): MeasuredLimit {
+  const { limit, worst, spread } = runLimit(seconds, { minimum });
+  const measured = Math.max(TIME_RANGE.min, Math.ceil(limit));
+  if (measured > TIME_RANGE.max) notes.push(`The time limit from the runs is ${measured} seconds, above the most of ${TIME_RANGE.max} seconds of a record.`);
+  return { now: record.limitSeconds, proposed: Math.min(measured, TIME_RANGE.max), worst, spread, count: seconds.length };
+}
+
+/**
+ * This function gives the memory limit of a command from the peaks of its passed runs. The measured limit is the worst
+ * peak plus the spread, rounded up to a whole MiB. The peak of a cgroup counts the page cache of the files of the
+ * command, and the kernel frees that cache only at the limit. Thus a peak can fill the limit with no need of that
+ * memory. Each passed run shows that the limit of the record is sufficient. Thus the limit only goes down.
+ */
+function memoryLimitOf(record: CommandRecord, peaks: readonly number[], minimum: number, notes: string[]): MeasuredLimit {
+  const { limit, worst, spread } = runLimit(
+    peaks.map((bytes) => bytes / MIB),
+    { minimum },
+  );
+  const measured = Math.max(MEMORY_RANGE.min, Math.ceil(limit));
+  if (measured >= record.memoryMiB) {
+    notes.push("The worst peak with its spread reaches the memory limit. The page cache can fill a limit, so the runs give no lower limit.");
+  }
+  return { now: record.memoryMiB, proposed: Math.min(measured, record.memoryMiB), worst, spread, count: peaks.length };
+}
+
+/**
+ * This function gives the limits of each command record from the measures of its runs, in the order of the records.
+ * A command with a failure or a skip in a run gets no limit: the limit of that run stopped the measure. A command
+ * whose runs had other limits than its record gets no limit. A measure of a command with no record comes last.
+ */
+export function limitsOf(records: readonly CommandRecord[], measures: RunMeasures, options: LimitOptions = {}): readonly CommandLimit[] {
+  const minimum = options.minimum ?? LIMIT_RUNS;
+  const limits = records.map((record): CommandLimit => {
+    const measure = measures.get(record.id);
+    if (measure === undefined) return { id: record.id, runs: 0, notes: ["No run has the command."] };
+    const runs = measure.runs.length;
+    if (measure.misses.length > 0) {
+      return { id: record.id, runs, notes: [`The command did not pass in ${measure.misses.length} of ${runs} runs (${missText(measure.misses)}), so the runs give no limit.`] };
+    }
+    const others = [...measure.memoryLimits].some((value) => value !== record.memoryMiB) || [...measure.timeLimits].some((value) => value !== record.limitSeconds);
+    if (others) return { id: record.id, runs, notes: ["The runs had other limits than the record, so the runs give no limit."] };
+    const notes: string[] = [];
+    const time = measure.seconds.length >= minimum ? timeLimitOf(record, measure.seconds, minimum, notes) : undefined;
+    if (time === undefined) notes.push(`The command has ${measure.seconds.length} runs with a time. A time limit needs ${minimum} runs or more.`);
+    const memory = measure.peaks.length >= minimum ? memoryLimitOf(record, measure.peaks, minimum, notes) : undefined;
+    if (memory === undefined) notes.push(`The command has ${measure.peaks.length} runs with a memory peak. A memory limit needs ${minimum} runs or more.`);
+    return { id: record.id, runs, ...(memory === undefined ? {} : { memory }), ...(time === undefined ? {} : { time }), notes };
+  });
+  const known = new Set(records.map((record) => record.id));
+  const strays = [...measures].filter(([id]) => !known.has(id)).map(([id, measure]): CommandLimit => ({ id, runs: measure.runs.length, notes: ["No command record has this id."] }));
+  return [...limits, ...strays];
+}
+
+/**
+ * This function gives a record with the memory limit of `limit` in its field `memoryMiB`. The other fields stay. The
+ * time limit stays too: a runner of CI is faster than the smallest computer, so its times do not give that limit
+ * (roadmap C63).
+ */
+export function withLimits(record: EntityRecord, limit: CommandLimit): EntityRecord {
+  if (limit.memory === undefined) return record;
+  return { ...record, attrs: { ...record.attrs, memoryMiB: limit.memory.proposed } };
+}
+
+/** This function gives the cell of one limit: the limit of the record and, after a change, the new limit. */
+function limitCell(limit: MeasuredLimit | undefined, unit: string): string {
+  if (limit === undefined) return "";
+  return limit.proposed === limit.now ? `${limit.now} ${unit}` : `${limit.now} ${unit} → ${limit.proposed} ${unit}`;
+}
+
+/** This function gives the cell of the worst value of a limit with its spread. */
+function worstCell(limit: MeasuredLimit | undefined, unit: string): string {
+  return limit === undefined ? "" : `${limit.worst.toFixed(1)} ${unit} (spread ${limit.spread.toFixed(1)})`;
+}
+
+/**
+ * This function gives the report of the limits as Markdown. The report has one row for each command, with its worst
+ * values, its limit and its new limit. The first line counts the runs and the limits that change.
+ */
+export function reportOfLimits(limits: readonly CommandLimit[], measures: RunMeasures): string {
+  const runs = new Set([...measures.values()].flatMap((measure) => measure.runs)).size;
+  const changes = limits.filter((limit) => limit.memory !== undefined && limit.memory.proposed !== limit.memory.now).length;
+  const rows = limits.map((limit) =>
+    [limit.id, String(limit.runs), worstCell(limit.memory, "MiB"), limitCell(limit.memory, "MiB"), worstCell(limit.time, "s"), limit.time === undefined ? "" : `${limit.time.now} s`, limit.notes.join(" ")]
+      .map(escapeMarkdown)
+      .join(" | "),
+  );
+  return [
+    `${runs} runs of the commands gate give new memory limits for ${changes} of ${limits.length} commands. Each memory limit is the worst peak plus the spread.`,
+    "The time limits stay. A runner of CI is faster than the smallest computer, so its times do not give that limit (roadmap C63).",
+    "",
+    "| Command | Runs | Worst peak | Memory | Worst time | Time limit | Notes |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...rows.map((row) => `| ${row} |`),
+    "",
+  ].join("\n");
+}

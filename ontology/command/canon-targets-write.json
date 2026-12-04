@@ -9,7 +9,7 @@
       "targets",
       "--write"
     ],
-    "memoryMiB": 512,
+    "memoryMiB": 121,
     "cpus": 2,
     "limitSeconds": 120,
     "network": false

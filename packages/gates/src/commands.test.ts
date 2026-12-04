@@ -26,18 +26,26 @@ function recordText(attrs: Record<string, unknown> = {}, more: Record<string, un
 }
 
 const PASS: ChildExit = { stdout: "", stderr: "", code: 0 };
+const MIB = 1024 * 1024;
 
-/** A fake Docker: `answer` gives the end of each `docker run`. Each `docker inspect` gives the value `oomKilled`. */
-function fakeDocker(answer: (argv: readonly string[]) => ChildExit & { readonly oom?: boolean }): StartChild & { readonly runs: (readonly string[])[] } {
+/** The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker, and `cgroup` is the line of the shell in the container. */
+type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonly bytes: number; readonly kills: number } };
+
+/**
+ * A fake Docker: `answer` gives the end of each `docker run`. Each `docker inspect` gives the value `oomKilled`. For a
+ * container with its own cgroup namespace, the fake writes the line of the peak script of rigor-bench at the end of stderr.
+ */
+function fakeDocker(answer: (argv: readonly string[]) => FakeEnd): StartChild & { readonly runs: (readonly string[])[] } {
   const runs: (readonly string[])[] = [];
   let oom = false;
   const start = (argv: readonly string[]): Promise<ChildExit> => {
     if (argv[1] === "inspect") return Promise.resolve({ stdout: oom ? "true\n" : "false\n", stderr: "", code: 0 });
     if (argv[1] !== "run") return Promise.resolve(PASS);
     runs.push(argv);
-    const { oom: stopped, ...exit } = answer(argv);
+    const { oom: stopped, cgroup, ...exit } = answer(argv);
     oom = stopped === true;
-    return Promise.resolve(exit);
+    const line = cgroup === undefined || flag(argv, "--cgroupns") !== "private" ? "" : `\n${flag(argv, "--name")} ${cgroup.bytes} ${cgroup.kills}\n`;
+    return Promise.resolve({ ...exit, stderr: exit.stderr + line });
   };
   return Object.assign(start, { runs });
 }
@@ -88,7 +96,7 @@ describe("containerOf", () => {
   it("gives the limits of the record to the container", () => {
     const docker = fakeDocker(() => PASS);
     const options = containerOf({ memoryMiB: 512, cpus: 2, network: false }, HOST, docker);
-    expect(options).toMatchObject({ image: "node:test", memory: 512 * 1024 * 1024, swap: 0, cpuset: "0-1", network: "none", mounts: ["/work/canon", "/work/home", "/work/tools"] });
+    expect(options).toMatchObject({ image: "node:test", memory: 512 * 1024 * 1024, swap: 0, cpuset: "0-1", network: "none", mounts: ["/work/canon", "/work/home", "/work/tools"], peak: true });
     expect(options.env?.["PATH"]?.startsWith("/work/tools/bin:")).toBe(true);
     expect(options.env?.["NPM_CONFIG_PREFIX"]).toBe("/work/tools");
     expect(containerOf({ memoryMiB: 2048, cpus: 1, network: true }, HOST).network).toBe("bridge");
@@ -136,7 +144,33 @@ describe("runCommands", () => {
       expect(flag(argv, "--cpuset-cpus")).toBe(cpusetOf(verdict.cpus));
       expect(flag(argv, "--network")).toBe(verdict.network ? "bridge" : "none");
       expect(flag(argv, "--workdir")).toBe("/work/canon");
+      // The shell of the peak script starts the argv in a container with its own cgroup
+      expect(flag(argv, "--cgroupns")).toBe("private");
+      expect(argv.slice(argv.indexOf("/bin/sh"), argv.indexOf("/bin/sh") + 2)).toEqual(["/bin/sh", "-c"]);
     }
+  });
+
+  it("gives the memory peak of the cgroup of each command, and keeps its line out of the tail", async () => {
+    const docker = fakeDocker((argv) => {
+      if (argv.includes("b")) return { ...PASS, code: 1, stderr: "x\n", cgroup: { bytes: 300 * MIB, kills: 0 } };
+      // The field of Docker misses the stop, and the count oom_kill of the cgroup gives it
+      if (argv.includes("c")) return { ...PASS, code: 137, cgroup: { bytes: 512 * MIB, kills: 1 } };
+      if (argv.includes("d")) return PASS;
+      return { ...PASS, cgroup: { bytes: 100 * MIB, kills: 0 } };
+    });
+    const ids = ["a", "b", "c", "d"];
+    const result = await runCommands(ids.map((id) => command(`command.${id}`, { argv: ["pnpm", id] })), HOST, { start: docker });
+    expect(result.map((verdict) => [verdict.state, verdict.peakBytes])).toEqual([
+      ["passed", 100 * MIB],
+      ["failed", 300 * MIB],
+      ["failed", 512 * MIB],
+      ["passed", undefined],
+    ]);
+    expect(result[1]?.tail).toBe("Standard error:\nx");
+    expect(result[2]?.reason).toBe("The memory limit of 512 MiB stopped the command.");
+    const report = reportOfCommands(result);
+    expect(report).toContain("| command\\.a | pnpm a | 512 MiB | 100\\.0 MiB | 2 | no |");
+    expect(report).toContain("| command\\.d | pnpm d | 512 MiB |  | 2 | no |");
   });
 
   it("skips each command after a failure of a command that it depends on", async () => {
