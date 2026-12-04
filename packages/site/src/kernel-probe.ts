@@ -163,6 +163,19 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
       Reflect.deleteProperty(navigator.clipboard, "writeText");
     }
 
+    // A press on the summary of a row opens the details of its target: the work, the checks, the why and the id.
+    const summary = panel.querySelector<HTMLElement>(".row summary");
+    if (summary) {
+      await click(summary);
+      const details = summary.parentElement;
+      const opened = details instanceof HTMLDetailsElement && details.open;
+      const facts = opened ? [...details.children].filter((part) => part !== summary && (part.textContent ?? "").trim() !== "").length : 0;
+      check("a press on a row opens the details of its target", opened && facts >= 3, `${facts} parts`);
+      const id = details?.querySelector("code")?.textContent ?? "";
+      check("the details give the id of the target of the row", id !== "" && id === details?.parentElement?.querySelector<HTMLButtonElement>("button.copy")?.dataset["id"], id);
+      check("the summary gives the home of the target", (summary.querySelector(".home")?.textContent ?? "") !== "", summary.querySelector(".home")?.textContent);
+    }
+
     const name = panel.querySelector("h2")?.textContent;
     canvas.focus();
     key(canvas, "p");

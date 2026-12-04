@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
-import { canonOf } from "./model.ts";
+import { canonOf, factsOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
 import { drawnCorners, holds, spotOrder, stackBase, stackOverlaps, targetsUnder } from "./stack.ts";
 import { drawStill, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./still.ts";
@@ -16,8 +16,20 @@ describe("the scene of the 3D map", () => {
     const claimable = canonOf(records).targets.filter((target) => target.attrs.claimable).length;
     const stacked = Object.values(scene.stacks).reduce((sum, stack) => sum + stack.length, 0);
     expect(claimable).toBeGreaterThan(0);
-    expect(stacked + scene.off).toBe(claimable);
+    expect(stacked + scene.loose.length).toBe(claimable);
     expect(stacked).toBeGreaterThan(0);
+  });
+
+  it("gives each target of a stack and each loose target the facts of its row, so the home page needs no ontology", () => {
+    const model = canonOf(records);
+    const byId = new Map(model.targets.map((target) => [target.id, target]));
+    const all = [...Object.values(scene.stacks).flat(), ...scene.loose];
+    expect(new Set(all.map((target) => target.id)).size).toBe(all.length);
+    for (const shown of all) {
+      const target = byId.get(shown.id);
+      expect(target, shown.id).toBeDefined();
+      if (target) expect(shown).toEqual({ ...factsOf(model, target), gap: target.attrs.gap });
+    }
   });
 
   it("has no stack that cuts into a child box", () => {
