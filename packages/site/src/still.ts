@@ -38,20 +38,36 @@ const LEVEL_CLASS: Readonly<Record<string, string>> = { root: "r", repository: "
  */
 export type StillTheme = "light" | "dark";
 
-/** The colors of the faces in each theme. */
+/**
+ * The motion of a still: each stack rises from its plinth one time when the picture loads, in three groups. A picture
+ * of a page plays the animation with no script. With reduced motion, the stacks do not move.
+ */
+const MOTION = `
+.k{transform-box:fill-box;transform-origin:50% 100%;animation:u .7s cubic-bezier(.2,.9,.3,1.15) both}
+.k:nth-child(3n){animation-delay:.14s}.k:nth-child(3n+1){animation-delay:.28s}
+@keyframes u{from{transform:scaleY(0);opacity:0}}
+@media (prefers-reduced-motion:reduce){.k{animation:none}}`.trim();
+
+/**
+ * The colors of the faces in each theme. In the dark theme, each level is a clear step lighter than its parent, and
+ * each top face has a thin light edge. So the map does not sink into the dark page.
+ */
 const STYLE: Readonly<Record<StillTheme, string>> = {
   light: `
 .r.t{fill:#ecece8}.r.f,.r.s{fill:#d6d6d0}
 .h.t{fill:#e0e0db}.h.f{fill:#c4c4bd}.h.s{fill:#cfcfc9}
 .a.t{fill:#d2d2cc}.a.f{fill:#b5b5ad}.a.s{fill:#c1c1ba}
 .p.t{fill:#c5c5be}.p.f{fill:#a6a69e}.p.s{fill:#b3b3ab}
-.k .t{fill:#5a76dd}.k .f{fill:#2346c4}.k .s{fill:#1a379f}.k .l{fill:none;stroke:#fbfbfa;stroke-opacity:.55;stroke-width:2}`.trim(),
+.k .t{fill:#5a76dd}.k .f{fill:#2346c4}.k .s{fill:#1a379f}.k .l{fill:none;stroke:#fbfbfa;stroke-opacity:.55;stroke-width:2}
+${MOTION}`.trim(),
   dark: `
-.r.t{fill:#242422}.r.f,.r.s{fill:#1b1b1a}
-.h.t{fill:#2e2e2b}.h.f{fill:#222220}.h.s{fill:#282826}
-.a.t{fill:#3a3a37}.a.f{fill:#2b2b29}.a.s{fill:#323230}
-.p.t{fill:#474743}.p.f{fill:#353532}.p.s{fill:#3e3e3a}
-.k .t{fill:#b3d0ff}.k .f{fill:#8ab8ff}.k .s{fill:#6b9ae6}.k .l{fill:none;stroke:#161615;stroke-opacity:.55;stroke-width:2}`.trim(),
+.r.t{fill:#2a2a27}.r.f,.r.s{fill:#1e1e1c}
+.h.t{fill:#373733}.h.f{fill:#262624}.h.s{fill:#2e2e2b}
+.a.t{fill:#46463f}.a.f{fill:#30302d}.a.s{fill:#3a3a36}
+.p.t{fill:#58584f}.p.f{fill:#3c3c38}.p.s{fill:#48483f}
+.r.t,.h.t,.a.t,.p.t{stroke:#fff;stroke-opacity:.08;stroke-width:1;vector-effect:non-scaling-stroke}
+.k .t{fill:#d6e6ff}.k .f{fill:#8ab8ff}.k .s{fill:#5f8fe0}.k .l{fill:none;stroke:#161615;stroke-opacity:.55;stroke-width:2}
+${MOTION}`.trim(),
 };
 
 /** The two themes, in the order of the files of the build. */
