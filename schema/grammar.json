@@ -727,6 +727,105 @@
           }
         }
       }
+    },
+    {
+      "name": "count",
+      "parent": null,
+      "mode": "information",
+      "description": "The count of the targets on one day: all targets and the claimable targets, in total, by gap and by size. The daily import writes a count only when the count changes, so a count holds until the next count.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "total",
+          "claimable",
+          "by_gap",
+          "by_size"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "The day of the count, as a UTC date. The id of the record is count.<date>."
+          },
+          "base_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit of main that the count read. The count of the daily import also has the changes of that import."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The count of all targets."
+          },
+          "claimable": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The count of the claimable targets. A claim on the target board does not change it."
+          },
+          "by_gap": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The count of each gap that has a target, in the alphabetical order of the gaps. A new gap needs no change of the grammar.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gap",
+                "total",
+                "claimable"
+              ],
+              "properties": {
+                "gap": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the targets of the group."
+                },
+                "claimable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the claimable targets of the group."
+                }
+              }
+            }
+          },
+          "by_size": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "The count of each size that has a target, from XS to XL.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "size",
+                "total",
+                "claimable"
+              ],
+              "properties": {
+                "size": {
+                  "$ref": "#/$defs/size"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the targets of the group."
+                },
+                "claimable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "The count of the claimable targets of the group."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "relations": [

@@ -4,7 +4,7 @@ export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LI
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
-export { countTargets, nextGoal, SUPPLY_GOALS, type TargetCount, type TargetCounts } from "./count.ts";
+export { type CountFacts, countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS, type TargetCount, type TargetCounts } from "./count.ts";
 export { type CliOptions, findRoot, runCli, USAGE } from "./cli.ts";
 export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS, engineAddOn, EngineGrammarError, type EngineLoad, engineRegistry, loadIntoEngine } from "./engine.ts";
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";

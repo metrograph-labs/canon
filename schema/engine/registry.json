@@ -1943,6 +1943,128 @@
       "defaultScope": "public"
     },
     {
+      "name": "count",
+      "parent": "entity",
+      "mode": "information",
+      "description": "The count of the targets on one day: all targets and the claimable targets, in total, by gap and by size. The daily import writes a count only when the count changes, so a count holds until the next count.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "The day of the count, as a UTC date. The id of the record is count.<date>."
+          },
+          "base_commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit of main that the count read. The count of the daily import also has the changes of that import."
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The count of all targets."
+          },
+          "claimable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "The count of the claimable targets. A claim on the target board does not change it."
+          },
+          "by_gap": {
+            "uniqueItems": true,
+            "description": "The count of each gap that has a target, in the alphabetical order of the gaps. A new gap needs no change of the grammar.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "gap": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "The count of the targets of the group."
+                },
+                "claimable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "The count of the claimable targets of the group."
+                }
+              },
+              "required": [
+                "gap",
+                "total",
+                "claimable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "by_size": {
+            "uniqueItems": true,
+            "description": "The count of each size that has a target, from XS to XL.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "size": {
+                  "type": "string",
+                  "enum": [
+                    "XS",
+                    "S",
+                    "M",
+                    "L",
+                    "XL"
+                  ],
+                  "description": "XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more."
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "The count of the targets of the group."
+                },
+                "claimable": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "The count of the claimable targets of the group."
+                }
+              },
+              "required": [
+                "size",
+                "total",
+                "claimable"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "date",
+          "total",
+          "claimable",
+          "by_gap",
+          "by_size"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
       "name": "has-facet",
       "parent": "relation",
       "mode": "relation",

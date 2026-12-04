@@ -8,19 +8,19 @@ import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas
 import { applyBoard, type BoardAction, BOARD_LIMIT, claimCommandOf, decideClaim, isExpired, type IssueApi, planBoard, targetOfIssue } from "./board.ts";
 import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
-import { countTargets, nextGoal } from "./count.ts";
+import { countRecord, countTargets, latestCount, nextGoal, sameCounts, type TargetCounts } from "./count.ts";
 import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
 import { readHomeFacts } from "./facts.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
-import { GRAMMAR_FILE } from "./ids.ts";
+import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
 import { ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
-import { applyPlan, isEmptyPlan, planWrite, type WritePlan } from "./write.ts";
+import { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
 
 /** The help text of the command line. */
 export const USAGE: string = `Usage: canon <command> [--root <folder>]
@@ -36,6 +36,8 @@ Commands:
                      The same seed gives the same target. Exit code 1 when no target is free.
   count              Show the count of the targets and of the claimable targets by gap, and the next goal.
   count --json       Give the count as JSON: in total, by gap and by size.
+  count --write [--commit <sha>]
+                     Write the count of the UTC date to ontology/count/, when the counts differ from the latest count.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
@@ -157,9 +159,40 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
   return 0;
 }
 
+/**
+ * This function writes the count record of the UTC date, when the counts differ from the latest count record. A second
+ * write on one day replaces the record of the day. It gives the exit code.
+ */
+function writeCount(printer: Printer, root: string, ontology: Ontology, counts: TargetCounts, args: readonly string[], options: CliOptions): number {
+  const commit = valueOf(args, "--commit");
+  if (commit !== undefined && !/^[0-9a-f]{40}$/.test(commit)) {
+    printer.status("fail", `The value of --commit is not the SHA of a commit: ${commit === "" ? "it is empty" : commit}. Give 40 hex characters in lower case.`);
+    return 2;
+  }
+  const date = new Date((options.now ?? Date.now)()).toISOString().slice(0, 10);
+  const latest = latestCount(ontology.records.map(({ record }) => record));
+  const latestDate = String(latest?.attrs["date"] ?? "");
+  if (latest !== undefined && latestDate > date) {
+    printer.status("fail", `The latest count ${latest.id} has a date after the UTC date ${date}. Examine the clock of this computer.`);
+    return 1;
+  }
+  if (latest !== undefined && sameCounts(latest, counts)) {
+    printer.status("ok", `The counts agree with ${latest.id}, so the command writes no file.`);
+    return 0;
+  }
+  const record = countRecord(counts, { date, baseCommit: commit });
+  const plan: WritePlan = { write: new Map([[pathOfId(record.id), recordText(record)]]), remove: [], keep: [] };
+  applyPlan(root, plan);
+  showPlan(printer, plan);
+  printer.status("ok", `${String(counts.claimable)} of ${String(counts.total)} targets are claimable.`);
+  return 0;
+}
+
 /** This function does the command `count`. It gives the exit code. */
-function count(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+function count(printer: Printer, root: string, ontology: Ontology, args: readonly string[], options: CliOptions): number {
+  const flags = new Set(args);
   const counts = countTargets(targetsOf(ontology));
+  if (flags.has("--write")) return writeCount(printer, root, ontology, counts, args, options);
   if (flags.has("--json")) {
     printer.json(counts);
     return 0;
@@ -375,7 +408,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "check") return check(printer, ontology);
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
-    if (command === "count") return count(printer, ontology, flags);
+    if (command === "count") return count(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);

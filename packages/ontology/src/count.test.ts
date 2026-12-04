@@ -1,9 +1,16 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
-import { describe, expect, it } from "vitest";
-import { findRoot, runCli } from "./cli.ts";
-import { countTargets, nextGoal, SUPPLY_GOALS } from "./count.ts";
+import { afterAll, describe, expect, it } from "vitest";
+import { checkOntology } from "./check.ts";
+import { type CliOptions, findRoot, runCli } from "./cli.ts";
+import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS } from "./count.ts";
+import { GRAMMAR_FILE, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
+import type { EntityRecord } from "./types.ts";
+import { recordText } from "./write.ts";
 
 function target(name: string, gap: Gap, size: Size, claimable: boolean): TargetRecord {
   return {
@@ -60,13 +67,58 @@ describe("nextGoal", () => {
   });
 });
 
+describe("the count record", () => {
+  const counts = countTargets([target("a", "test-gate", "S", true), target("b", "find-copy", "XS", false)]);
+  const record = countRecord(counts, { date: "2026-12-04", baseCommit: "a".repeat(40) });
+
+  it("has the id of its date, and the counts as attributes", () => {
+    expect(record).toEqual({
+      id: "count.2026-12-04",
+      kind: "count",
+      attrs: {
+        date: "2026-12-04",
+        base_commit: "a".repeat(40),
+        total: 2,
+        claimable: 1,
+        by_gap: [
+          { gap: "find-copy", total: 1, claimable: 0 },
+          { gap: "test-gate", total: 1, claimable: 1 },
+        ],
+        by_size: [
+          { size: "XS", total: 1, claimable: 0 },
+          { size: "S", total: 1, claimable: 1 },
+        ],
+      },
+    });
+    expect(countRecord(counts, { date: "2026-12-04" }).attrs).not.toHaveProperty("base_commit");
+  });
+
+  it("has the same counts after a read of its file, also with other keys in another order", () => {
+    const read = JSON.parse(recordText(record)) as EntityRecord;
+    const reordered: EntityRecord = { ...read, attrs: { ...read.attrs, by_gap: [{ claimable: 1, total: 1, gap: "test-gate" }, { gap: "find-copy", claimable: 0, total: 1 }] } };
+    const twice: EntityRecord = { ...read, attrs: { ...read.attrs, by_gap: [{ gap: "find-copy", total: 1, claimable: 0 }, { gap: "find-copy", total: 1, claimable: 1 }] } };
+    expect(sameCounts(read, counts)).toBe(true);
+    expect(sameCounts(reordered, counts)).toBe(true);
+    expect(sameCounts(countRecord(counts, { date: "2026-12-09" }), counts)).toBe(true);
+    expect(sameCounts(record, countTargets([target("a", "test-gate", "S", true)]))).toBe(false);
+    expect(sameCounts({ ...record, attrs: { date: "2026-12-04" } }, counts)).toBe(false);
+    expect(sameCounts(twice, counts)).toBe(false);
+  });
+
+  it("gives the count record with the latest date", () => {
+    const at = (date: string): EntityRecord => countRecord(counts, { date });
+    expect(latestCount([at("2026-12-02"), at("2026-12-10"), target("a", "test-gate", "S", true), at("2026-12-09")])?.id).toBe("count.2026-12-10");
+    expect(latestCount([target("a", "test-gate", "S", true)])).toBeUndefined();
+  });
+});
+
 describe("runCli count", () => {
   const root = findRoot(import.meta.dirname) ?? ".";
 
-  async function run(args: readonly string[]): Promise<{ code: number; out: string }> {
+  async function run(args: readonly string[], options: CliOptions = {}, cwd = root): Promise<{ code: number; out: string }> {
     let out = "";
     const sink = { write: (text: string) => (out += text) };
-    const code = await runCli(args, createPrinter({ out: sink, err: sink }), root);
+    const code = await runCli(args, createPrinter({ out: sink, err: sink }), cwd, options);
     return { code, out };
   }
 
@@ -85,5 +137,42 @@ describe("runCli count", () => {
     expect(out).toMatch(/gap\s+claimable\s+targets/);
     expect(out).toContain(`${number(claimable)} of ${number(total)} targets are claimable.`);
     expect(out).toContain(goal === undefined ? "Each goal is reached." : `The next goal is ${number(goal)} claimable targets: ${number(goal - claimable)} more.`);
+  });
+
+  describe("--write", () => {
+    const copy = mkdtempSync(join(tmpdir(), "canon-count-"));
+    for (const file of [GRAMMAR_FILE, RECORD_SCHEMA_FILE]) {
+      mkdirSync(dirname(join(copy, file)), { recursive: true });
+      cpSync(join(root, file), join(copy, file));
+    }
+    cpSync(join(root, ONTOLOGY_FOLDER), join(copy, ONTOLOGY_FOLDER), { recursive: true });
+    afterAll(() => rmSync(copy, { recursive: true, force: true }));
+    const day = (date: string): CliOptions => ({ now: () => Date.parse(`${date}T07:40:00Z`) });
+    const commit = "b".repeat(40);
+    const file = (date: string): string => join(copy, pathOfId(`count.${date}`));
+
+    it("writes the count of the day when the latest count differs, and then no file while the counts stay the same", async () => {
+      const old = countRecord({ total: 0, claimable: 0, byGap: {}, bySize: {} }, { date: "2026-12-01" });
+      mkdirSync(dirname(file("2026-12-01")), { recursive: true });
+      writeFileSync(file("2026-12-01"), recordText(old));
+
+      const first = await run(["count", "--write", "--commit", commit, "--root", copy], day("2026-12-04"));
+      const counts = countTargets(targetsOf(readOntology(copy)));
+      expect(first.code).toBe(0);
+      expect(first.out).toContain(`write ${pathOfId("count.2026-12-04")}`);
+      expect(readFileSync(file("2026-12-04"), "utf8")).toBe(recordText(countRecord(counts, { date: "2026-12-04", baseCommit: commit })));
+      expect(checkOntology(readOntology(copy))).toEqual([]);
+
+      const next = await run(["count", "--write", "--root", copy], day("2026-12-05"));
+      expect(next.code).toBe(0);
+      expect(next.out).toContain("The counts agree with count.2026-12-04, so the command writes no file.");
+      expect(existsSync(file("2026-12-05"))).toBe(false);
+    });
+
+    it("refuses a date before the latest count, and a commit that is not a SHA", async () => {
+      expect((await run(["count", "--write", "--root", copy], day("2026-12-03"))).code).toBe(1);
+      expect((await run(["count", "--write", "--commit", "main", "--root", copy], day("2026-12-06"))).code).toBe(2);
+      expect(existsSync(file("2026-12-06"))).toBe(false);
+    });
   });
 });

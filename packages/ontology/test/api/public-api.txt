@@ -34,6 +34,7 @@ type CliOptions: build/index.d.mts#CliOptions
 type CloneClass: build/index.d.mts#CloneClass
 type CloneGroup: build/index.d.mts#CloneGroup
 type CloneMember: build/index.d.mts#CloneMember
+type CountFacts: build/index.d.mts#CountFacts
 ENGINE_FOLDER: build/index.d.mts#ENGINE_FOLDER
 ENGINE_FORMATS: build/index.d.mts#ENGINE_FORMATS
 ENGINE_GENERATE_OPTIONS: build/index.d.mts#ENGINE_GENERATE_OPTIONS
@@ -122,6 +123,7 @@ cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
 compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
+countRecord: build/index.d.mts#countRecord
 countTargets: build/index.d.mts#countTargets
 decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
@@ -149,6 +151,7 @@ issueOfItem: build/index.d.mts#issueOfItem
 issueText: build/index.d.mts#issueText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
+latestCount: build/index.d.mts#latestCount
 leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
@@ -181,6 +184,7 @@ repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 resultClaimsOf: build/index.d.mts#resultClaimsOf
 rulesUrl: build/index.d.mts#rulesUrl
 runCli: build/index.d.mts#runCli
+sameCounts: build/index.d.mts#sameCounts
 sameScope: build/index.d.mts#sameScope
 scopeOf: build/index.d.mts#scopeOf
 scopeText: build/index.d.mts#scopeText
@@ -407,6 +411,12 @@ interface CloneMember {
   readonly file: string;
   readonly line: number;
   readonly name: string;
+}
+
+### build/index.d.mts#CountFacts
+interface CountFacts {
+  readonly date: string;
+  readonly baseCommit?: string | undefined;
 }
 
 ### build/index.d.mts#ENGINE_FOLDER
@@ -680,6 +690,9 @@ export declare function cloneReport(groups: readonly CloneGroup[], records: read
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
 
+### build/index.d.mts#countRecord
+export declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
+
 ### build/index.d.mts#countTargets
 export declare function countTargets(targets: readonly TargetRecord[]): TargetCounts;
 
@@ -758,6 +771,9 @@ export declare function kindOf(grammar: Grammar, name: string): KindDef | undefi
 
 ### build/index.d.mts#kindOfId
 export declare function kindOfId(id: string): string;
+
+### build/index.d.mts#latestCount
+export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
 
 ### build/index.d.mts#lineageOf
 export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
@@ -850,6 +866,9 @@ export declare function rulesUrl(repository: GateRepository): string;
 
 ### build/index.d.mts#runCli
 export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
+
+### build/index.d.mts#sameCounts
+export declare function sameCounts(record: EntityRecord, counts: TargetCounts): boolean;
 
 ### build/index.d.mts#sameScope
 export declare function sameScope(a: Scope, b: Scope): boolean;

@@ -159,6 +159,48 @@ function checkFormalNames(ontology: Ontology, problems: Problem[]): void {
   }
 }
 
+/** This function gives the total and the claimable count of a group, or `undefined` when the group is not a pair of numbers. */
+function pairOf(value: unknown): { readonly total: number; readonly claimable: number } | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const { total, claimable } = value as Readonly<Record<string, unknown>>;
+  return typeof total === "number" && typeof claimable === "number" ? { total, claimable } : undefined;
+}
+
+/**
+ * This function checks each count record. The id of the record has its date. Each group has one row only, and no
+ * more claimable targets than targets. The rows of `by_gap` and of `by_size` add up to the totals. The schema of the
+ * kind finds the other errors.
+ */
+function checkCounts(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "count") continue;
+    const date = record.attrs["date"];
+    if (typeof date === "string" && record.id !== `count.${date}`) problems.push({ path, message: `The id of the count of ${date} is count.${date}, not ${record.id}.` });
+    const all = pairOf(record.attrs);
+    if (all === undefined) continue;
+    if (all.claimable > all.total) problems.push({ path, message: `The count has ${String(all.claimable)} claimable targets, more than its ${String(all.total)} targets.` });
+    for (const [field, key] of [["by_gap", "gap"], ["by_size", "size"]] as const) {
+      const rows = record.attrs[field];
+      if (!Array.isArray(rows)) continue;
+      const sum = { total: 0, claimable: 0 };
+      const seen = new Set<string>();
+      for (const row of rows as readonly unknown[]) {
+        const pair = pairOf(row);
+        if (pair === undefined) continue;
+        const name = String((row as Readonly<Record<string, unknown>>)[key]);
+        if (seen.has(name)) problems.push({ path, message: `The group ${name} has more than one row in ${field}.` });
+        seen.add(name);
+        if (pair.claimable > pair.total) problems.push({ path, message: `The group ${name} of ${field} has ${String(pair.claimable)} claimable targets, more than its ${String(pair.total)} targets.` });
+        sum.total += pair.total;
+        sum.claimable += pair.claimable;
+      }
+      if (sum.total !== all.total || sum.claimable !== all.claimable) {
+        problems.push({ path, message: `The groups of ${field} add up to ${String(sum.claimable)} of ${String(sum.total)}, not to the totals ${String(all.claimable)} of ${String(all.total)}.` });
+      }
+    }
+  }
+}
+
 function keyOf(edge: Edge, key: readonly string[]): string {
   return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
 }
@@ -238,5 +280,6 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   }
   checkScopes(ontology, problems);
   checkFormalNames(ontology, problems);
+  checkCounts(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

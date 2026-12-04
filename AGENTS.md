@@ -260,6 +260,7 @@ CI starts the same gates and more. A pull request merges only when each necessar
 - When a check fails, read its log, correct the cause, and push again.
 - Do not weaken a gate, skip a test or delete a check.
 - Do not change a file in `ontology/target/` by hand. Start `pnpm canon targets --write`.
+- Do not add or change a file in `ontology/count/`. The daily import writes the count of the targets.
 
 ### Who merges
 
