@@ -2,11 +2,12 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { siteRuns } from "@canon/gates";
 import { readOntology } from "@mark1russell7/canon-ontology";
+import type { Still } from "@mark1russell7/visuals/slabs";
 import { defineConfig, type Plugin } from "vite";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { buildScene } from "./src/scene.ts";
 import type { Scene } from "./src/stack.ts";
-import { drawStill, type Still, STILL_TALL, STILL_THEMES, STILL_WIDE, stillCss, stillFile } from "./src/still.ts";
+import { STILL_THEMES, stillCss, stillFile, stillOf } from "./src/still.ts";
 
 // The Pages workflow sets SITE_BASE to "/canon". A local build uses the root.
 const site = process.env["SITE_BASE"];
@@ -44,10 +45,10 @@ function runsFile(): Plugin {
 const MAP_MODULE = "virtual:canon-map";
 
 /**
- * This plugin gives the scene of the 3D map to the map page, and writes its four stills into the build (roadmap C69). It
- * reads the ontology of the repository and lays out the flat map one time. Thus the map page loads no layout code.
+ * This plugin gives the scene of the 3D map to the home page, and writes its four stills into the build (roadmap C69). It
+ * reads the ontology of the repository and lays out the flat map one time. Thus the page loads no layout code.
  *
- * The kernel page shows the still as its link to the 3D map (roadmap C102). The plugin puts the CSS of the still into
+ * The kernel page shows the still under the word (roadmap C102). The plugin puts the CSS of the still into
  * the kernel page: the picture and the aspect ratio for each width and each theme. The dev server serves the stills.
  */
 function mapScene(): Plugin {
@@ -61,10 +62,7 @@ function mapScene(): Plugin {
   // The four stills by the names of their files: wide and tall, light and dark.
   const stillsOf = (): Map<string, Still> => {
     stills ??= new Map(
-      [false, true].flatMap((tall) => {
-        const camera = tall ? STILL_TALL : STILL_WIDE;
-        return STILL_THEMES.map((theme) => [stillFile(tall, theme), drawStill(sceneOf(), camera.yaw, camera.pitch, theme)] as const);
-      }),
+      [false, true].flatMap((tall) => STILL_THEMES.map((theme) => [stillFile(tall, theme), stillOf(sceneOf(), tall, theme)] as const)),
     );
     return stills;
   };
@@ -103,8 +101,8 @@ export default defineConfig({
   base: site ? `${site.replace(/\/$/, "")}/` : "/",
   build: {
     target: "es2022",
-    // Four pages: the kernel at the root, the 3D map that its still opens, the list of the open targets (roadmap C103),
-    // and the page About with the map of homes, the numbers, the points and the runs.
+    // Four pages: the one page at the root, and the page About with the map of homes, the numbers, the points and the
+    // runs. The old pages of the 3D map and of the open targets forward to the one page (roadmap C104).
     rolldownOptions: {
       input: {
         index: fileURLToPath(new URL("index.html", import.meta.url)),

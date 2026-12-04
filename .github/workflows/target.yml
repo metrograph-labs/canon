@@ -1,6 +1,7 @@
-# The target gate: each pull request names the target or the roadmap item that it closes (packages/gates). The ruleset
-# of main makes the check "Target named" necessary. The gate reads the known ids from the base branch, and it starts
-# the gate of the base branch, so a pull request cannot change its own gate.
+# The target gate: each pull request names the target or the roadmap item that it closes, or the proposal that it adds
+# (packages/gates). The ruleset of main makes the check "Target named" necessary. The gate reads the known ids from the
+# base branch, and it starts the gate of the base branch, so a pull request cannot change its own gate. From the pull
+# request, it reads only the proposal records.
 name: Target
 
 on:
@@ -34,6 +35,17 @@ jobs:
           path: head
           persist-credentials: false
           sparse-checkout: packages/gates
+      # The proposal records of the pull request are data for the line `Proposal: <id>`. The gate starts no code of them.
+      # The checkout takes the head, because a pull request with a conflict has no merge ref. A body with no proposal
+      # line skips it. The function contains ignores case.
+      - if: contains(github.event.pull_request.body, 'proposal')
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: proposals
+          persist-credentials: false
+          sparse-checkout: ontology/proposal
       - id: gate
         name: Choose the checkout of the gate
         run: |
@@ -51,4 +63,4 @@ jobs:
       - name: Examine the target of the pull request
         env:
           GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/pr-target-main.ts
-        run: node "$GATE" base
+        run: node "$GATE" base proposals

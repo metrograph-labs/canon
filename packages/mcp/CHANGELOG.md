@@ -1,5 +1,14 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.10
+
+### Patch Changes
+
+- 790b6bd: A contributor proposes a target: the kind `proposal` of the grammar, and the gap `proposed` of the target query. The type `Gap` has a new member, so a `Record<Gap, T>` of a user needs a value for `proposed`. The MCP tool `get_target` gives the `proposer` of a target.
+- Updated dependencies [44f2a80]
+- Updated dependencies [790b6bd]
+  - @mark1russell7/canon-ontology@0.6.0
+
 ## 0.1.9
 
 ### Patch Changes

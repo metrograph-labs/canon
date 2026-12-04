@@ -78,9 +78,8 @@ describe("the probe of the site check", () => {
       "packages/site/src/targets-probe.ts",
       "/=packages/site/src/kernel-probe.ts",
       "/about/=packages/site/src/check-probe.ts",
-      "/map/=packages/site/src/map-probe.ts",
     ]);
-    expect(config["site-check-pages"]?.split(",")[0]).toBe("/targets/");
+    expect(config["site-check-pages"]?.split(",")[0]).toBe("/?targets");
   });
 });
 

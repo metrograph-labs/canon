@@ -44,6 +44,7 @@ const GAPS = [
   "find-home",
   "compute-problem",
   "test-gate",
+  "proposed",
 ] as const satisfies readonly Gap[];
 
 /** The options of the tools. */
@@ -203,6 +204,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
           why: z.string(),
           after: z.array(z.string()),
           partial: z.array(z.string()).describe("the live results about the problem that do not have the scope of the problem: the target stays open"),
+          proposer: z.string().optional().describe("the GitHub login of the contributor who proposed the work"),
           record: z.string(),
           pull_request_line: z.string(),
         }),
@@ -220,6 +222,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
           why: attrs.why,
           after: [...(attrs.after ?? [])],
           partial: [...(attrs.partial ?? [])],
+          ...(attrs.proposer === undefined ? {} : { proposer: attrs.proposer }),
           record: pathOfId(target.id),
           pull_request_line: `Target: ${target.id}`,
         },

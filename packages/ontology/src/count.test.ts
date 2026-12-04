@@ -146,6 +146,8 @@ describe("runCli count", () => {
       cpSync(join(root, file), join(copy, file));
     }
     cpSync(join(root, ONTOLOGY_FOLDER), join(copy, ONTOLOGY_FOLDER), { recursive: true });
+    // The daily import adds a count record each day. The tests write their own counts, so the copy keeps no real count.
+    rmSync(join(copy, ONTOLOGY_FOLDER, "count"), { recursive: true, force: true });
     afterAll(() => rmSync(copy, { recursive: true, force: true }));
     const day = (date: string): CliOptions => ({ now: () => Date.parse(`${date}T07:40:00Z`) });
     const commit = "b".repeat(40);

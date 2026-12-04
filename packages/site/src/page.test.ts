@@ -60,12 +60,13 @@ const THREE_D = /^(?:three(?:\/|$)|@mark1russell7\/visuals(?:\/|$)|virtual:canon
 /**
  * This function gives each module name that a source file of the site imports, and each name that its local imports
  * import. A local import is a path that starts with a dot. With `dynamic` false, it does not follow `import("...")`.
+ * The build removes each `import type`, so a type import adds no code and is not in the list.
  */
 function importsOf(file: URL, dynamic = true, seen: Set<string> = new Set()): string[] {
   if (seen.has(file.href)) return [];
   seen.add(file.href);
   const names: string[] = [];
-  for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
+  for (const match of readFileSync(file, "utf8").matchAll(/(?:import|export)\s(?!type\s)[^;]*?from\s+"([^"]+)"|import\(\s*"([^"]+)"\s*\)|import\s+"([^"]+)"/g)) {
     if (!dynamic && match[2] !== undefined) continue;
     const name = match[1] ?? match[2] ?? match[3] ?? "";
     names.push(name);
@@ -95,8 +96,11 @@ describe("the home page", () => {
     expect(site["site-check-probe"]).toContain("/=packages/site/src/kernel-probe.ts");
   });
 
-  it("opens the 3D map with its one link: the still of the map, with the name map (roadmap C102)", () => {
-    expect(home).toContain('<div class="map"><a class="still" href="./map/" aria-label="map" title="map"></a></div>');
+  it("has one link: the still of the map, which opens the list of all open targets (roadmap C102, C104)", () => {
+    expect(home).toContain('<div class="map"><a class="still" href="./?targets" aria-label="targets" title="targets"></a></div>');
+    // The kernel opens the list on this page. A press with a modifier key keeps the link.
+    const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
+    expect(kernel).toContain('document.querySelector(".kernel .still")?.addEventListener("click"');
     // The build puts the picture of the still into the page as CSS, so the page holds no picture and no size of its own.
     expect(home).not.toMatch(/<img\b|<svg\b/);
     const config = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8");
@@ -112,8 +116,12 @@ describe("the home page", () => {
     expect(names.length).toBeGreaterThan(0);
     expect(names.filter((name) => THREE_D.test(name))).toEqual([]);
     const script = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
-    expect([...script.matchAll(/import\(\s*"([^"]+)"\s*\)/g)].map((match) => match[1])).toEqual(["./home-scene.ts"]);
+    expect([...script.matchAll(/import\(\s*"([^"]+)"\s*\)/g)].map((match) => match[1])).toEqual(["./home-scene.ts", "./scene-panel.ts"]);
     expect(script).toContain("requestIdleCallback(startLive");
+    // The address ?targets imports the panel at once. The panel has the data of the scene, but no 3D code.
+    const panel = importsOf(new URL("./scene-panel.ts", import.meta.url));
+    expect(panel).toContain("virtual:canon-map");
+    expect(panel.filter((name) => THREE_D.test(name) && name !== "virtual:canon-map")).toEqual([]);
     expect(importsOf(new URL("./home-scene.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
     expect([...home.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1])).toEqual(["./src/kernel.ts"]);
     expect(home).not.toMatch(/rel="(?:modulepreload|preload|prefetch)"/);
@@ -141,28 +149,27 @@ function idsOf(script: string): string[] {
   return [...readFileSync(new URL(script, import.meta.url), "utf8").matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1] ?? "");
 }
 
-describe("the targets page", () => {
-  it("is the list of the open targets: a title, one search field and the rows, with the ids that index.ts reads (roadmap C103)", () => {
-    expect(targets).toContain("<title>canon targets</title>");
-    const ids = idsOf("./index.ts");
-    expect(new Set(ids)).toEqual(new Set(["targets", "find", "count", "waits"]));
-    for (const id of ids) expect(targets, id).toContain(`id="${id}"`);
+describe("the list of the open targets", () => {
+  it("is the address ?targets of the one page: the kernel opens the list at once, with the parameter of the panel (roadmap C104)", () => {
+    const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
+    const panel = readFileSync(new URL("./scene-panel.ts", import.meta.url), "utf8");
+    expect(panel).toContain('export const TARGETS_PARAM = "targets";');
+    expect(kernel).toContain('if (new URLSearchParams(location.search).has("targets")) showBoard();');
+    expect(kernel).toContain('void import("./scene-panel.ts").then((panel) => panel.showBoard());');
   });
 
-  it("is drastically simpler than the page About: one control and two links", () => {
-    // The words: canon, About, Open targets, and the hidden name of the field, Search the targets.
-    expect(screenCounts(targets)).toEqual({ words: 7, controls: 1, links: 2, labels: 0 });
-  });
-
-  it("links to the home page and the page About, and sends a link with a record id to the page About", () => {
-    expect(targets).toContain('<a class="back" href="../">canon</a>');
-    expect(targets).toContain('<a href="../about/">About</a>');
-    expect(targets).toContain('if (location.hash.length > 1) location.replace("../about/" + location.hash);');
+  it("has the old targets page as a forward: to the list, and a link with a record id to the page About", () => {
+    expect(targets).toContain('location.replace(location.hash.length > 1 ? "../about/" + location.hash : "../?targets");');
+    // Vite reads the href of a link element as a file, so the page has no canonical link: `../?targets` is no file.
+    expect(targets).not.toContain('rel="canonical"');
+    expect(targets).toContain('<meta name="robots" content="noindex">');
+    expect(targets).toContain('<a href="../?targets">The open targets of canon</a>');
     expect(targets).toMatch(/<link rel="icon" href="[^"]+">/);
+    expect(targets).not.toContain("<script type=\"module\"");
   });
 
   it("is the first page of the site check, with its probe, and the probe has the instruction of the model", () => {
-    expect(site["site-check-pages"].split(",")[0]).toBe("/targets/");
+    expect(site["site-check-pages"].split(",")[0]).toBe("/?targets");
     expect(site["site-check-probe"].split(",")[0]?.trim()).toBe("packages/site/src/targets-probe.ts");
     const probe = readFileSync(new URL("./targets-probe.ts", import.meta.url), "utf8");
     expect(probe).toContain(`const PROMPT_START = "Read ${AGENTS_PAGE} and close the target ";`);
@@ -186,9 +193,10 @@ describe("the page About", () => {
     expect(about).toMatch(/<link rel="icon" href="[^"]+">/);
   });
 
-  it("links to the home page, the targets page, the pages of site-pages and the repository", () => {
+  it("links to the home page, the list of the open targets, the pages of site-pages and the repository", () => {
     expect(about).toContain('<a class="brand" href="../">canon</a>');
-    expect(about).toContain('href="../targets/"');
+    expect(about).toContain('href="../?targets"');
+    expect(about).not.toContain('href="../targets/"');
     expect(about).toContain('href="../releases/"');
     expect(about).toContain('href="../status/"');
     expect(about).toContain('href="https://github.com/metrograph-labs/canon"');
@@ -200,26 +208,18 @@ describe("the page About", () => {
   });
 });
 
-describe("the 3D map page", () => {
-  it("has the ids that map.ts reads", () => {
-    const script = readFileSync(new URL("./map.ts", import.meta.url), "utf8");
-    const ids = [...script.matchAll(/byId(?:<[^>]+>)?\("([\w-]+)"\)/g)].map((match) => match[1]);
-    expect(ids.length).toBeGreaterThan(5);
-    for (const id of new Set(ids)) expect(map, id).toContain(`id="${id}"`);
-  });
-
-  it("loads the 3D code, and the test of the import names finds it", () => {
-    expect(importsOf(new URL("./map.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
-  });
-
-  it("goes back to the kernel, and links to the targets page", () => {
-    expect(map).toContain('<a class="back" id="back" href="../">canon</a>');
-    expect(map).toContain('<a href="../targets/">All targets</a>');
+describe("the old 3D map page", () => {
+  it("forwards to the one page, which has the same live map (roadmap C104)", () => {
+    expect(map).toContain('location.replace("../");');
+    expect(map).toContain('<meta name="robots" content="noindex">');
+    expect(map).toContain('<a href="../">The map of canon</a>');
     expect(map).toMatch(/<link rel="icon" href="[^"]+">/);
+    expect(map).not.toContain('<script type="module"');
   });
 
-  it("is a page of the site check, with its probe", () => {
-    expect(site["site-check-pages"].split(",")).toContain("/map/");
-    expect(site["site-check-probe"]).toContain("/map/=packages/site/src/map-probe.ts");
+  it("is no page of the site check: the probe of the list opens it and checks the forward", () => {
+    expect(site["site-check-pages"].split(",")).not.toContain("/map/");
+    const probe = readFileSync(new URL("./targets-probe.ts", import.meta.url), "utf8");
+    expect(probe).toContain('await arrival("map/", home)');
   });
 });

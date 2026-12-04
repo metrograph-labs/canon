@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,7 +7,22 @@ import { checkPullRequest, namesOf, readKnownIds, reportOf, roadmapIds, type Kno
 const KNOWN: KnownIds = {
   targets: new Set(["target.find-copy.mark1russell7.algebra.random"]),
   items: new Set(["C8", "C10"]),
+  proposals: new Set(["proposal.someone.weights"]),
 };
+
+/** This function tells if this computer lets the tests make a link. Windows refuses a link to a user with no right to make one. */
+function canLink(): boolean {
+  const folder = mkdtempSync(join(tmpdir(), "canon-gates-"));
+  try {
+    writeFileSync(join(folder, "file"), "");
+    symlinkSync(join(folder, "file"), join(folder, "link"));
+    return true;
+  } catch {
+    return false;
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
 
 function pr(body: string | null, more: Partial<PullRequestFacts> = {}): PullRequestFacts {
   return {
@@ -28,6 +43,13 @@ describe("namesOf", () => {
       { kind: "target", id: "target.a.b" },
       { kind: "roadmap", id: "C8" },
       { kind: "target", id: "target.c" },
+    ]);
+  });
+
+  it("finds the proposal line", () => {
+    expect(namesOf("Proposal: `proposal.someone.weights`\n- PROPOSAL: proposal.someone.ranks")).toEqual([
+      { kind: "proposal", id: "proposal.someone.weights" },
+      { kind: "proposal", id: "proposal.someone.ranks" },
     ]);
   });
 
@@ -78,6 +100,18 @@ describe("checkPullRequest", () => {
     );
   });
 
+  it("passes a proposal that the pull request adds, when its id names the author", () => {
+    expect(checkPullRequest(pr("Proposal: proposal.someone.weights"), KNOWN).verdict).toBe("named");
+    expect(checkPullRequest(pr("Proposal: proposal.someone.weights", { author: "SomeOne" }), KNOWN).verdict).toBe("named");
+  });
+
+  it("refuses a proposal of another author, a proposal that the pull request does not add, and a proposal with no read of the head", () => {
+    const other = checkPullRequest(pr("Proposal: proposal.someone.weights", { author: "another" }), KNOWN);
+    expect(other.problems).toEqual(["The proposal `proposal.someone.weights` is not a record that the pull request adds to `ontology/proposal/` with an id that starts with `proposal.another.`."]);
+    expect(checkPullRequest(pr("Proposal: proposal.someone.ranks"), KNOWN).verdict).toBe("refused");
+    expect(checkPullRequest(pr("Proposal: proposal.someone.weights"), { targets: KNOWN.targets, items: KNOWN.items }).verdict).toBe("refused");
+  });
+
   it("exempts a bot", () => {
     const result = checkPullRequest(pr(null, { author: "renovate[bot]", authorType: "Bot" }), KNOWN);
     expect(result.verdict).toBe("exempt");
@@ -113,6 +147,48 @@ describe("readKnownIds", () => {
     writeFileSync(join(root, "ontology/target/b.json"), JSON.stringify({ id: "area.b", kind: "area" }));
     writeFileSync(join(root, "docs/ROADMAP.md"), "| ID | Item |\n| --- | --- |\n| C8 | The gate |\n");
     expect(readKnownIds(root)).toEqual({ targets: new Set(["target.a"]), items: new Set(["C8"]) });
+  });
+
+  it("reads as proposals only the proposal records of the head that the base does not have", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head);
+    for (const root of [base, head]) mkdirSync(join(root, "ontology/proposal"), { recursive: true });
+    writeFileSync(join(base, "ontology/proposal/someone.old.json"), JSON.stringify({ id: "proposal.someone.old", kind: "proposal" }));
+    for (const name of ["old", "new"]) writeFileSync(join(head, `ontology/proposal/someone.${name}.json`), JSON.stringify({ id: `proposal.someone.${name}`, kind: "proposal" }));
+    writeFileSync(join(head, "ontology/proposal/other.json"), JSON.stringify({ id: "target.other", kind: "target" }));
+    expect(readKnownIds(base, head).proposals).toEqual(new Set(["proposal.someone.new"]));
+    const empty = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(empty);
+    expect(readKnownIds(base, empty).proposals).toEqual(new Set());
+  });
+
+  it("reads no file of the head that is not a regular JSON object: a bad file gives no id and no error", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head);
+    mkdirSync(join(head, "ontology/proposal"), { recursive: true });
+    writeFileSync(join(head, "ontology/proposal/someone.bad.json"), "{ not json: SECRET");
+    writeFileSync(join(head, "ontology/proposal/someone.null.json"), "null");
+    writeFileSync(join(head, "ontology/proposal/someone.good.json"), JSON.stringify({ id: "proposal.someone.good", kind: "proposal" }));
+    expect(readKnownIds(base, head).proposals).toEqual(new Set(["proposal.someone.good"]));
+  });
+
+  // A link of a pull request could point at any file of the runner. Making a link on Windows needs a right that most users do not have.
+  it.runIf(canLink())("reads no link of the head: not a link to a file, and not a link in place of the folder", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const outside = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head, outside);
+    writeFileSync(join(outside, "record.json"), JSON.stringify({ id: "proposal.someone.outside", kind: "proposal" }));
+    mkdirSync(join(head, "ontology/proposal"), { recursive: true });
+    symlinkSync(join(outside, "record.json"), join(head, "ontology/proposal/someone.link.json"));
+    expect(readKnownIds(base, head).proposals).toEqual(new Set());
+    const folder = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(folder);
+    mkdirSync(join(folder, "ontology"));
+    symlinkSync(outside, join(folder, "ontology/proposal"), "dir");
+    expect(readKnownIds(base, folder).proposals).toEqual(new Set());
   });
 
   it("gives no ids for a repository with no targets and no roadmap", () => {

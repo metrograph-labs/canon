@@ -5,30 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>canon targets</title>
-<meta name="description" content="The open targets of canon: the gaps in the map of open-source code that an agent or a person can close.">
+<meta name="robots" content="noindex">
 <!-- The icon of the site. Without an icon link, the browser asks for /favicon.ico and logs a 404 error. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%232346c4%22%2F%3E%3Cpath%20d%3D%22M10%207h8l5%205v13H10z%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M18%207v5h5z%22%20fill%3D%22%23e7ecfd%22%2F%3E%3C%2Fsvg%3E">
 <script>
-  // This page showed a record for a link with its id before roadmap C103. At this time, the page About shows the record.
-  if (location.hash.length > 1) location.replace("../about/" + location.hash);
-  // The theme before the first paint: the choice of the visitor on the page About, else the theme of the system.
-  try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  // The list of the open targets is on the one page since roadmap C104. A link with a record id goes to the page About (C103).
+  location.replace(location.hash.length > 1 ? "../about/" + location.hash : "../?targets");
 </script>
-<link rel="stylesheet" href="../src/list.css">
 </head>
 <body>
-<!-- The targets page of canon (roadmap C103): the open targets that an agent can take, one search field, and one row for each target with a press that copies the prompt for an agent. -->
-<header class="bar">
-  <a class="back" href="../">canon</a>
-  <a href="../about/">About</a>
-</header>
-<main class="list">
-  <h1>Open targets</h1>
-  <p id="count" class="quiet" aria-live="polite"></p>
-  <label class="find"><span class="hidden">Search the targets</span><input id="find" type="search" placeholder="Search the targets" autocomplete="off"></label>
-  <ol id="targets" class="rows"></ol>
-  <p id="waits" class="quiet"></p>
-</main>
-<script type="module" src="../src/index.ts"></script>
+<!-- The old targets page of canon (roadmap C103). It forwards to the list of the one page. With no script, this link does it. -->
+<p><a href="../?targets">The open targets of canon</a></p>
 </body>
 </html>

@@ -1,8 +1,9 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
-import { AGENTS_PAGE, canonOf, detailOf, filterTargets, GAP_WORDS, gapWords, graphInput, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, relatedBoxes, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const records = readOntology(root).records.map((loaded) => loaded.record);
@@ -94,19 +95,48 @@ describe("the details of a record", () => {
 });
 
 describe("the list of the targets", () => {
-  it("filters by gap, size, claim and words, and keeps the order", () => {
+  it("counts the targets by gap and by size, and each target is in one count of each", () => {
     const counts = targetCounts(canon.targets);
-    for (const [gap, n] of counts.byGap) expect(filterTargets(canon.targets, { gap })).toHaveLength(n);
-    for (const [size, n] of counts.bySize) expect(filterTargets(canon.targets, { size })).toHaveLength(n);
-    expect(filterTargets(canon.targets, { claimable: true })).toHaveLength(counts.claimable);
-    expect(filterTargets(canon.targets, {})).toEqual(canon.targets);
-    const first = canon.targets[0];
-    if (first) expect(filterTargets(canon.targets, { words: first.id.toUpperCase() })).toContain(first);
-    expect(filterTargets(canon.targets, { words: "no-such-word-in-any-target" })).toEqual([]);
+    expect(counts.byGap.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
+    expect(counts.bySize.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
+    expect(counts.claimable).toBe(canon.targets.filter((target) => target.attrs.claimable).length);
+  });
+
+  it("finds each word of a search in a text, with no attention to case, and an empty search finds each text", () => {
+    expect(hasWords("target.a The Title", "the TARGET.a")).toBe(true);
+    expect(hasWords("target.a The Title", "title other")).toBe(false);
+    expect(hasWords("any text", "  ")).toBe(true);
+  });
+
+  it("gives the facts of the row of each target: the work, the checks, the why after the words of its gap, and the partial results", () => {
+    for (const target of canon.targets) {
+      const facts = factsOf(canon, target);
+      expect(facts).toMatchObject({ id: target.id, title: target.attrs.title, size: target.attrs.size, home: target.attrs.home });
+      expect(facts.work).toBe(target.attrs.acceptance.text);
+      expect(facts.checks).toEqual(target.attrs.acceptance.checks);
+      expect(facts.why).toBe(`${gapWords(target.attrs.gap)}. ${target.attrs.why}`);
+      const partial = partialResultsOf(canon, target);
+      if (partial.length === 0) expect(facts.partial).toBe("");
+      else expect(facts.partial).toBe(`Partial results: ${partial.map((result) => `${result.name}: ${result.summary}`).join(" · ")}`);
+    }
+  });
+
+  it("searches the rows by the id, the title and the home of a target", () => {
+    expect(factsText({ id: "target.a", title: "The title", home: "@scope/home" })).toBe("target.a The title @scope/home");
   });
 
   it("has words for each gap of the targets", () => {
     for (const target of canon.targets) expect(GAP_WORDS[target.attrs.gap]).toBeTruthy();
+  });
+
+  it("has words for each gap of the ontology, also a gap with no live target", () => {
+    // The ontology has the gaps only as a type, so the test reads the type from the source. A new gap with no words here
+    // fails at its own pull request, also before it has a target. Roadmap C107 makes it a type error.
+    const source = readFileSync(new URL("../../ontology/src/targets.ts", import.meta.url), "utf8");
+    const union = /export type Gap =([^;]+);/.exec(source)?.[1] ?? "";
+    const gaps = [...union.matchAll(/"([a-z-]+)"/g)].map((match) => match[1] ?? "");
+    expect(gaps).toContain("proposed");
+    expect(gaps.filter((gap) => !Object.hasOwn(GAP_WORDS, gap))).toEqual([]);
   });
 
   it("gives words for a gap with no words of its own, so a new gap of the ontology does not stop the site", () => {

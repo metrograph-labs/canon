@@ -3,16 +3,17 @@
  * screen loads no 3D code. The live map comes in over the still, at the camera of the still, so nothing jumps.
  * - A press on a stack opens a panel with its open targets. A press on a box lists the targets in that box, and a press
  *   on the board lists each target of the map. Each row has the press Copy, which copies the prompt for that target.
- * - The keys `N` and `P` select the next and the previous stack. `Esc` closes the panel.
+ * - The keys `N` and `P` select the next and the previous stack. `Esc` closes the panel. The keys `F` and `T` show the
+ *   flat view and the 3D view. The keys work also when nothing has the focus, as on the arrival at the page (roadmap C93).
  * - The map turns slowly from side to side, and it stops at the first input. With reduced motion, it does not turn.
- * - With no WebGL 2, the still stays, and a press on it opens the 3D map page.
+ * - With no WebGL 2, the still stays, and a press on it opens the list of all open targets.
  */
-import { copyText, h } from "@mark1russell7/site-pages/chrome";
+import { h } from "@mark1russell7/site-pages/chrome";
+import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
-import { countWords, KIND_WORDS, startMap, themeOf, tiltView } from "./live-map.ts";
-import type { MapPick } from "./map-content.ts";
-import { hasWords, targetPrompt } from "./model.ts";
-import { spotOrder, targetsUnder, type Scene, type SceneNode, type SceneTarget } from "./stack.ts";
+import { startMap, themeOf, tiltView, type MapPick } from "./live-map.ts";
+import { closePanel, onPanelClose, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
+import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
@@ -31,74 +32,18 @@ const STILL_DONE_MS = 1_400;
 /** The time of the fade from the still to the live map, in ms. `home-scene.css` has the same time. */
 const FADE_MS = 600;
 
-/** A list with more targets than this count gets a search field. */
-const SEARCH_FROM = 8;
-
 /** The query of the tall still. `stillCss` uses the same query. */
 const TALL = "(max-width: 40rem)";
+
+/** The view of each key of the stage. The stage also shows its first view, `tilt`, for the keys `Home` and `0`. */
+const VIEW_KEYS: Readonly<Record<string, string>> = { t: "tilt", f: "flat" };
+
+/** The keys of the map that work when nothing has the focus. */
+const MAP_KEYS = new Set(["n", "p", "t", "f"]);
 
 /** This function gives a promise that ends after `ms` milliseconds. */
 function wait(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
-}
-
-/** The panel of the scene: a list of open targets, each with the press Copy. */
-interface Panel {
-  readonly element: HTMLElement;
-  show(title: string, kind: string, targets: readonly SceneTarget[]): void;
-  hide(): void;
-}
-
-/** This function makes the panel, hidden, at the end of the page. The panel starts `onClose` when a person closes it. */
-function makePanel(onClose: () => void): Panel {
-  const name = h("h2", { id: "scene-name" });
-  const kind = h("p", { class: "kind" });
-  const close = h("button", { "type": "button", "class": "close", "aria-label": "Close" }, "×");
-  const find = h("input", { "type": "search", "placeholder": "Search these targets", "aria-label": "Search these targets", "autocomplete": "off" });
-  const list = h("ol", { class: "rows" });
-  // A screen reader tells the name and the count of a new panel, not each row.
-  const heading = h("div", { "aria-live": "polite", "aria-atomic": "true" }, name, kind);
-  const element = h("aside", { "class": "panel", "hidden": true, "aria-labelledby": "scene-name" }, h("header", {}, heading, close), find, list);
-  let shown: readonly SceneTarget[] = [];
-
-  const row = (target: SceneTarget): HTMLElement =>
-    h(
-      "li",
-      { class: "row" },
-      h("span", { class: "size" }, target.size),
-      h("span", { class: "title" }, target.title),
-      h("button", { "type": "button", "class": "copy", "data-id": target.id, "aria-label": `Copy the instruction for an agent: ${target.title}` }, "Copy"),
-    );
-  const render = (): void => {
-    const rows = shown.filter((target) => hasWords(`${target.id} ${target.title}`, find.value));
-    list.replaceChildren(...(rows.length === 0 ? [h("li", { class: "empty" }, "No target has these words.")] : rows.map(row)));
-  };
-
-  find.addEventListener("input", render);
-  close.addEventListener("click", onClose);
-  list.addEventListener("click", (event) => {
-    const button = (event.target as Element).closest<HTMLButtonElement>("button[data-id]");
-    const id = button?.dataset["id"];
-    if (button && id !== undefined) void copyText(button, targetPrompt({ id }));
-  });
-  document.body.append(element);
-
-  return {
-    element,
-    show(title, words, targets) {
-      name.textContent = title;
-      kind.textContent = words;
-      shown = targets;
-      find.value = "";
-      find.hidden = targets.length <= SEARCH_FROM;
-      render();
-      list.scrollTop = 0;
-      element.hidden = false;
-    },
-    hide() {
-      element.hidden = true;
-    },
-  };
 }
 
 /**
@@ -110,19 +55,20 @@ export function startScene(): boolean {
   const still = frame?.querySelector<HTMLElement>(".still");
   if (!frame || !still) return false;
 
-  const live = h("div", { class: "live" });
+  // The attribute `data-view` tells the view of the map: `tilt` or `flat`.
+  const live = h("div", { class: "live", "data-view": "tilt" });
   const tip = h("div", { class: "tip", hidden: true });
   live.append(tip);
   frame.append(live);
 
   const tall = matchMedia(TALL);
-  const order = spotOrder(scene);
-  const nodes = new Map(scene.nodes.map((n) => [n.id, n]));
+  const order = stackOrder(scene, labelOf);
+  const nodes = new Map(scene.boxes.map((n) => [n.id, n]));
   const counts = new Map<string, number>();
   const countOf = (node: SceneNode): number => {
     const known = counts.get(node.id);
     if (known !== undefined) return known;
-    const count = targetsUnder(scene, node).length;
+    const count = itemsUnder(scene, node, labelOf).length;
     counts.set(node.id, count);
     return count;
   };
@@ -131,13 +77,14 @@ export function startScene(): boolean {
   const stage = startMap(live, scene, {
     tall: tall.matches,
     fieldOfView: FIELD_OF_VIEW,
-    label: "The map of homes in 3D. Each cube is one open target. A press on a stack lists its targets. N and P select a stack.",
+    label: "The map of homes in 3D. Each cube is one open target. A press on a stack lists its targets. N and P select a stack. F and T show the flat view and the 3D view.",
+    keys: VIEW_KEYS,
     onHover(pick) {
       tip.hidden = pick === undefined;
-      if (pick !== undefined) tip.textContent = `${pick.node.label}: ${pick.stack ? pick.targets.length : countOf(pick.node)}`;
+      if (pick !== undefined) tip.textContent = `${pick.box.label}: ${pick.stack ? pick.items.length : countOf(pick.box)}`;
     },
     onSelect(pick) {
-      if (pick === undefined) close();
+      if (pick === undefined) closePanel();
       else open(pick);
     },
   });
@@ -148,41 +95,43 @@ export function startScene(): boolean {
     return false;
   }
 
-  const panel = makePanel(close);
-
-  /** This function closes the panel and clears the selection. */
-  function close(): void {
-    stage?.select(undefined);
-    panel.hide();
+  // The panel of `scene-panel.ts` closes with its press × and the key Esc. Then the map clears its selection.
+  onPanelClose(() => {
+    stage.select(undefined);
     selected = -1;
-  }
+  });
 
   /** This function opens the panel for a pick: the targets of a stack, or each target in a box. */
   function open(pick: MapPick): void {
     halt();
-    const { node } = pick;
+    const node = pick.box;
     // The board is the slab of the root: all of the map. So its selection paints no box.
     const board = node.kind === "root" && !pick.stack;
-    if (board) stage?.select(undefined);
     selected = order.indexOf(node.id);
-    const targets = pick.stack ? pick.targets : targetsUnder(scene, node);
-    const words = `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`;
-    panel.show(board ? "All open targets" : node.label, board ? countWords(targets.length) : words, targets);
+    // The board lists each open target of the map, also the loose targets with no box.
+    if (board) {
+      stage?.select(undefined);
+      showBoard();
+      return;
+    }
+    const targets = pick.stack ? pick.items : itemsUnder(scene, node, labelOf);
+    showTargets(node.label, `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`, targets);
   }
 
-  /** This function selects the stack at a step from the selected stack, in the order of `spotOrder`, and opens it. */
+  /** This function selects the stack at a step from the selected stack, in the order of `stackOrder`, and opens it. */
   function step(by: number): void {
     if (order.length === 0) return;
     const at = (selected + by + order.length) % order.length;
     const node = nodes.get(order[at] ?? "");
     if (node === undefined) return;
     stage?.select(node.id);
-    open({ node, targets: scene.stacks[node.id] ?? [], stack: true });
+    open({ box: node, items: scene.stacks[node.id] ?? [], stack: true });
   }
 
   // The map turns slowly from side to side, from the view of the still and back to it. The first input stops it.
   let turning = 0;
-  let halted = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The map does not turn under a panel that is open at the start, for the address `?targets`.
+  let halted = matchMedia("(prefers-reduced-motion: reduce)").matches || panelOpen();
   function halt(): void {
     halted = true;
     cancelAnimationFrame(turning);
@@ -204,15 +153,19 @@ export function startScene(): boolean {
   stage.canvas.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key.toLowerCase();
+    const view = VIEW_KEYS[key] ?? (key === "home" || key === "0" ? "tilt" : undefined);
+    if (view !== undefined) live.dataset["view"] = view;
     if (key === "n" || key === "p") {
       event.preventDefault();
       step(key === "n" ? 1 : -1);
     }
   });
+  // A key of the map with no focus goes to the map, so the keys work at once. The map then keeps the focus.
   document.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || event.defaultPrevented || panel.element.hidden) return;
+    if (event.target !== document.body || event.altKey || event.ctrlKey || event.metaKey || !MAP_KEYS.has(event.key.toLowerCase())) return;
     event.preventDefault();
-    close();
+    stage.canvas.focus({ preventScroll: true });
+    stage.canvas.dispatchEvent(new KeyboardEvent("keydown", { key: event.key, bubbles: true, cancelable: true }));
   });
   live.addEventListener("pointermove", (event) => {
     // The tip goes to the left of the pointer when it does not fit on its right.
@@ -221,6 +174,7 @@ export function startScene(): boolean {
   });
   tall.addEventListener("change", () => {
     halt();
+    live.dataset["view"] = "tilt";
     stage.setView(tiltView(tall.matches), true);
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => stage.setTheme(themeOf()));

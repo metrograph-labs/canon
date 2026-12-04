@@ -6,14 +6,15 @@
  * - A press copies the prompt, shows the word copied, keeps the width of the button and tells a screen reader.
  * - A second press in the result time copies again and keeps the word copied. Then the button shows the word canon again.
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
- * - The link to the 3D map is the still of the map (roadmap C102), with the name map. It is on the first screen.
+ * - The one link is the still of the map (roadmap C102), with the name targets. It is on the first screen.
  * - The still has the theme of the page and the shape of the screen, also when the visitor chose a theme. The page loads
  *   that still first, and no still of the other theme.
  * - The first screen loads no 3D code: the code files before the idle import have less than 24 kB in all. The 3D code has more
  *   than 140 kB with gzip.
  * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
- *   open the panel of a stack. Its press Copy copies the prompt for one target, and Esc closes the panel. With no WebGL 2,
- *   the still stays.
+ *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
+ *   panel. The keys F and T show the flat view and the 3D view. With no WebGL 2, the still stays.
+ * - A press on the still opens the list of all open targets on the page, with no new page.
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
  * button that takes the width of its label fails in each font, not only in the fonts of one system.
@@ -70,9 +71,9 @@ if (button instanceof HTMLButtonElement) {
 }
 
 const link = $("a.still");
-check("the still has the name map", link?.getAttribute("aria-label") === "map", link?.getAttribute("aria-label"));
+check("the still has the name targets", link?.getAttribute("aria-label") === "targets", link?.getAttribute("aria-label"));
 const box = link?.getBoundingClientRect();
-check("the link to the 3D map is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
+check("the still is at least 24 by 24 px", box !== undefined && box.width >= 24 && box.height >= 24, box && `${box.width.toFixed(1)} by ${box.height.toFixed(1)} px`);
 check("the still is on the first screen", box !== undefined && box.bottom <= innerHeight && box.right <= innerWidth, box && `bottom ${box.bottom.toFixed(0)} of ${innerHeight} px`);
 
 /** The file of the still that the CSS of the page gives, for example `still-tall-dark.svg`. */
@@ -134,15 +135,17 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
   check("the still goes out when the live map comes in", Boolean(shown), getComputedStyle(link).visibility);
   check("the page has no side scroll with the live map", document.documentElement.scrollWidth <= innerWidth, `${document.documentElement.scrollWidth} of ${innerWidth} px`);
 
-  // The keys of the live map: N opens the panel of the first stack, and P opens the panel of the last stack.
+  // The keys of the live map: N opens the panel of the first stack, and P opens the panel of the last stack. The probe
+  // sends N with no focus, as on the arrival at the page, so a key that works only on the map fails here (roadmap C93).
   const key = (target: EventTarget, name: string): void => void target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
-  canvas.focus();
-  key(canvas, "n");
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+  key(document.body, "n");
   const panel = await until(() => {
     const element = $("aside.panel");
     return element instanceof HTMLElement && !element.hidden ? element : undefined;
   }, 2_000);
-  check("the key N opens the panel of a stack", panel !== undefined, panel?.outerHTML.slice(0, 80));
+  check("the key N with no focus opens the panel of a stack", panel !== undefined, panel?.outerHTML.slice(0, 80));
+  check("after the key N, the map has the focus", document.activeElement === canvas, document.activeElement?.tagName);
   if (panel) {
     const rows = panel.querySelectorAll(".row");
     const copies = panel.querySelectorAll<HTMLButtonElement>(".row button.copy");
@@ -163,6 +166,19 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
       Reflect.deleteProperty(navigator.clipboard, "writeText");
     }
 
+    // A press on the summary of a row opens the details of its target: the work, the checks, the why and the id.
+    const summary = panel.querySelector<HTMLElement>(".row summary");
+    if (summary) {
+      await click(summary);
+      const details = summary.parentElement;
+      const opened = details instanceof HTMLDetailsElement && details.open;
+      const facts = opened ? [...details.children].filter((part) => part !== summary && (part.textContent ?? "").trim() !== "").length : 0;
+      check("a press on a row opens the details of its target", opened && facts >= 3, `${facts} parts`);
+      const id = details?.querySelector("code")?.textContent ?? "";
+      check("the details give the id of the target of the row", id !== "" && id === details?.parentElement?.querySelector<HTMLButtonElement>("button.copy")?.dataset["id"], id);
+      check("the summary gives the home of the target", (summary.querySelector(".home")?.textContent ?? "") !== "", summary.querySelector(".home")?.textContent);
+    }
+
     const name = panel.querySelector("h2")?.textContent;
     canvas.focus();
     key(canvas, "p");
@@ -173,8 +189,37 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
     const closed = await until(() => panel.hidden, 2_000);
     check("the key Esc closes the panel", Boolean(closed), panel.hidden);
   }
+
+  // The keys F and T show the flat view and the 3D view. The box of the live map tells its view in `data-view`.
+  const view = (): string | undefined => $(".kernel .map .live")?.getAttribute("data-view") ?? undefined;
+  canvas.focus();
+  key(canvas, "f");
+  check("the key F shows the flat view", view() === "flat", view());
+  key(canvas, "t");
+  check("the key T shows the 3D view", view() === "tilt", view());
 } else if (mode === "still") {
   check("with no WebGL 2, the still stays", link !== null && getComputedStyle(link).visibility === "visible", link && getComputedStyle(link).visibility);
+}
+
+// A press on the still opens the list of all open targets on this page, with no new page. In the live mode the live map
+// covers the still, so the probe sends the press to the link itself. A guard stops the link if the page does not.
+if (link instanceof HTMLElement) {
+  let stayed: boolean | undefined;
+  const guard = (event: Event): void => {
+    stayed = event.defaultPrevented;
+    event.preventDefault();
+  };
+  addEventListener("click", guard);
+  link.click();
+  removeEventListener("click", guard);
+  check("a press on the still stays on the page", stayed === true, stayed);
+  const board = await until(() => {
+    const element = $("aside.panel");
+    return element instanceof HTMLElement && !element.hidden && element.querySelector("h2")?.textContent === "All open targets" ? element : undefined;
+  }, 4_000);
+  check("a press on the still opens the list of all open targets", board !== undefined, $("aside.panel h2")?.textContent);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  await until(() => board?.hidden, 2_000);
 }
 
 export {};

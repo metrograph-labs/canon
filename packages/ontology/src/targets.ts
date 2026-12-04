@@ -32,7 +32,8 @@ export type Gap =
   | "make-repository"
   | "find-home"
   | "compute-problem"
-  | "test-gate";
+  | "test-gate"
+  | "proposed";
 
 /** The repository of the ontology. A target that adds records to the ontology goes to it. */
 export const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
@@ -57,6 +58,8 @@ export type TargetAttrs = {
   readonly after?: readonly string[];
   /** The ids of the live results about the problem of the target that do not have the scope of the problem. */
   readonly partial?: readonly string[];
+  /** The GitHub login of the contributor who proposed the work. Only a target of the gap `proposed` has it. */
+  readonly proposer?: string;
 };
 
 /** A record of kind target. */
@@ -69,6 +72,8 @@ export interface TargetRecord extends EntityRecord {
 class Graph {
   readonly byId: ReadonlyMap<string, EntityRecord>;
   private readonly edges: readonly Edge[];
+  /** The id of each repository by its slug in lower case. The first use of `repositoryOfSlug` makes it. */
+  private slugs: ReadonlyMap<string, string> | undefined;
 
   constructor(ontology: Ontology) {
     this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
@@ -109,6 +114,12 @@ class Graph {
   /** This function gives the repository as owner/name. */
   slug(repositoryId: string): string {
     return `${this.text(repositoryId, "owner")}/${this.text(repositoryId, "name")}`;
+  }
+
+  /** This function gives the id of the repository `slug` (owner/name), or `undefined`. As on GitHub, the case of a letter does not count. */
+  repositoryOfSlug(slug: string): string | undefined {
+    this.slugs ??= new Map([...this.byId.values()].filter((record) => record.kind === "repository").map((record) => [this.slug(record.id).toLowerCase(), record.id]));
+    return this.slugs.get(slug.toLowerCase());
   }
 
   /** This function gives the home of an area, with the state of the relation home-of. */
@@ -160,6 +171,11 @@ interface Draft extends Omit<TargetAttrs, "after"> {
   /** The records that the target is about. The default is the subject. */
   readonly about?: readonly string[];
   readonly after?: readonly string[];
+  /**
+   * True when a person wrote the list `after`. The query then keeps only the open targets of the list. The target is
+   * claimable only when the list has no open target.
+   */
+  readonly settle?: boolean;
 }
 
 /** This function reads the size and the acceptance of a record, when it has them. */
@@ -619,6 +635,42 @@ function testGate(graph: Graph): Draft[] {
   return drafts;
 }
 
+/**
+ * Rule proposed: each live proposal with no pull request that does its work gives a target with the work of the
+ * proposal. The target is about the proposal and the records of the proposal. It is claimable when its home exists and
+ * no target of the list `after` of the proposal is open. The check refuses a proposal whose home is not a home of the map.
+ */
+function proposed(graph: Graph): Draft[] {
+  const drafts: Draft[] = [];
+  for (const [id, record] of graph.byId) {
+    if (record.kind !== "proposal" || !isLive(record) || record.attrs["closed_by"] !== undefined) continue;
+    const home = graph.text(id, "home");
+    const { size = "M", acceptance } = workOf(record);
+    if (home === "" || acceptance === undefined) continue;
+    const ends = graph.out(id, "about").map((edge) => edge.to);
+    const area = ends.find((end) => kindOfId(end) === "area");
+    const repository = graph.repositoryOfSlug(home);
+    const after = arrayOf(record.attrs, "after", readText) ?? [];
+    const proposer = graph.text(id, "proposer");
+    drafts.push({
+      subject: id,
+      about: [id, ...ends],
+      gap: "proposed",
+      title: graph.text(id, "title"),
+      home,
+      ...(area !== undefined ? { area } : {}),
+      size,
+      claimable: home.toLowerCase() === ONTOLOGY_REPOSITORY || (repository !== undefined && graph.byId.get(repository)?.attrs["exists"] === true),
+      acceptance,
+      why: graph.text(id, "why"),
+      ...(proposer !== "" ? { proposer } : {}),
+      ...(after.length > 0 ? { after } : {}),
+      settle: true,
+    });
+  }
+  return drafts;
+}
+
 /** This function gives the order of two targets: the claimable targets first, then the smaller, then by id. */
 export function compareTargets(a: TargetRecord, b: TargetRecord): number {
   if (a.attrs.claimable !== b.attrs.claimable) return a.attrs.claimable ? -1 : 1;
@@ -642,14 +694,20 @@ export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
     ...findHome(graph),
     ...computeProblem(graph),
     ...testGate(graph),
+    ...proposed(graph),
   ];
+  const open = new Set(drafts.map((draft) => targetId(draft.gap, draft.subject)));
   return drafts
-    .map(({ subject, about = [subject], after, ...attrs }): TargetRecord => ({
-      id: targetId(attrs.gap, subject),
-      kind: "target",
-      attrs: after === undefined ? attrs : { ...attrs, after },
-      envelope: { derived: true },
-      edges: about.map((to) => ({ type: "about", to })),
-    }))
+    .map(({ subject, about = [subject], after, settle = false, ...rest }): TargetRecord => {
+      const kept = settle ? after?.filter((id) => open.has(id)) : after;
+      const attrs = settle && kept !== undefined && kept.length > 0 ? { ...rest, claimable: false } : rest;
+      return {
+        id: targetId(attrs.gap, subject),
+        kind: "target",
+        attrs: kept === undefined || (settle && kept.length === 0) ? attrs : { ...attrs, after: kept },
+        envelope: { derived: true },
+        edges: about.map((to) => ({ type: "about", to })),
+      };
+    })
     .sort(compareTargets);
 }

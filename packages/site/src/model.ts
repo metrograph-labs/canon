@@ -182,30 +182,10 @@ export function relatedBoxes(canon: Canon, id: string, boxes: ReadonlySet<string
   return [...new Set([id, ...detail.relations.map((relation) => relation.id)])].filter((other) => boxes.has(other));
 }
 
-/** The filters of the target board. An absent filter lets each target pass. */
-export interface TargetFilter {
-  readonly gap?: Gap;
-  readonly size?: Size;
-  readonly claimable?: boolean;
-  /** Words that the title, the home, the area or the id of the target must hold, with no attention to case. */
-  readonly words?: string;
-}
-
 /** This function tells if `text` holds each word of `query`, with no attention to case. A query with no words lets each text pass. */
 export function hasWords(text: string, query: string): boolean {
   const lower = text.toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => lower.includes(word));
-}
-
-/** This function gives the targets that pass the filters, in their order. */
-export function filterTargets(targets: readonly TargetRecord[], filter: TargetFilter): TargetRecord[] {
-  return targets.filter((target) => {
-    const attrs = target.attrs;
-    if (filter.gap !== undefined && attrs.gap !== filter.gap) return false;
-    if (filter.size !== undefined && attrs.size !== filter.size) return false;
-    if (filter.claimable !== undefined && attrs.claimable !== filter.claimable) return false;
-    return hasWords([target.id, attrs.title, attrs.home, attrs.area ?? ""].join(" "), filter.words ?? "");
-  });
 }
 
 /** The counts of the board: all the targets, the claimable targets, and the targets of each gap and each size. */
@@ -234,7 +214,7 @@ export function targetCounts(targets: readonly TargetRecord[]): TargetCounts {
 
 /**
  * The words of each gap on the board. A new gap of the ontology has no words here before the site adds them, so the map
- * is partial and `gapWords` gives a fallback. A test keeps words here for each gap of the live targets.
+ * is partial and `gapWords` gives a fallback. A test keeps words here for each gap of the type `Gap` of the ontology.
  */
 export const GAP_WORDS: Readonly<Partial<Record<Gap, string>>> = {
   "build-function": "Build a function",
@@ -247,6 +227,7 @@ export const GAP_WORDS: Readonly<Partial<Record<Gap, string>>> = {
   "find-home": "Find a home",
   "compute-problem": "Compute a problem",
   "test-gate": "Add a test gate",
+  "proposed": "Do the proposed work",
 };
 
 /** This function gives the words of a gap. A gap with no words in `GAP_WORDS` gives `Close the gap <gap>`. */
@@ -264,6 +245,45 @@ export interface PartialResult {
 /** This function gives the partial results of a target, in the order of the target, with the name and the summary of each. */
 export function partialResultsOf(canon: Canon, target: TargetRecord): PartialResult[] {
   return (target.attrs.partial ?? []).map((id) => ({ id, name: shortName(canon, id), summary: textOf(canon.byId.get(id)?.attrs, "summary") ?? "" }));
+}
+
+/**
+ * The facts of an open target that its row shows (roadmap C104). The build puts them into the scene, so the home page
+ * lists the targets with no copy of the ontology.
+ */
+export interface TargetFacts {
+  readonly id: string;
+  readonly title: string;
+  readonly size: string;
+  readonly home: string;
+  /** The work of the target: the text of its acceptance. */
+  readonly work: string;
+  readonly checks: readonly string[];
+  /** The words of the gap and the why of the target, in one sentence. */
+  readonly why: string;
+  /** The partial results of the target in one line, or an empty text. */
+  readonly partial: string;
+}
+
+/** This function gives the facts of a target for its row. */
+export function factsOf(canon: Canon, target: TargetRecord): TargetFacts {
+  const { attrs } = target;
+  const partial = partialResultsOf(canon, target);
+  return {
+    id: target.id,
+    title: attrs.title,
+    size: attrs.size,
+    home: attrs.home,
+    work: attrs.acceptance.text,
+    checks: attrs.acceptance.checks,
+    why: `${gapWords(attrs.gap)}. ${attrs.why}`,
+    partial: partial.length === 0 ? "" : `Partial results: ${partial.map((result) => `${result.name}: ${result.summary}`).join(" · ")}`,
+  };
+}
+
+/** This function gives the text that a search of the rows reads: the id, the title and the home of a target. */
+export function factsText(facts: Pick<TargetFacts, "id" | "title" | "home">): string {
+  return [facts.id, facts.title, facts.home].join(" ");
 }
 
 /** The page that tells an agent how to choose, claim and close a target. */

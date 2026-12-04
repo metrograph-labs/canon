@@ -4,6 +4,7 @@ export {
   EXEMPT_BRANCH_PREFIXES,
   exemption,
   namesOf,
+  PROPOSAL_FOLDER,
   readKnownIds,
   reportOf,
   roadmapIds,
@@ -11,6 +12,7 @@ export {
   TARGET_FOLDER,
   type KnownIds,
   type NamedId,
+  type NameKind,
   type PullRequestFacts,
   type TargetVerdict,
 } from "./pr-target.ts";

@@ -1,5 +1,5 @@
 {
-  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. The file with no page is the probe of the first page of site-check-pages: the targets page (C103). It presses Copy and searches the list. The page About has the probe of the map, where the first view has readable labels at each width (C33). The home page is the kernel (C69). Its own probe presses the word, makes the clipboard refuse, checks that the still of the 3D map has the theme of the page, and holds the code of the first screen under 24 kB, so it loads no 3D code. When the page is idle, the live map comes in over the still (C104). The probe opens the panel of a stack with the keys N and P, presses Copy and closes the panel with Esc. The still opens the 3D map (C102). Its probe works the map with the keyboard, in the live mode or the still mode. check:conventions parses the roadmap on each pull request (roadmap-parses). The build gets GITHUB_TOKEN to read the contribution runs (roadmap C19).",
+  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. The file with no page is the probe of the first page of site-check-pages: the list of the open targets, at the address ?targets of the home page (C103, C104). It presses Copy, opens a row, searches the list, closes it with Esc, and checks that the old pages of the targets and of the 3D map forward to the one page. The page About has the probe of the map, where the first view has readable labels at each width (C33). The home page is the kernel (C69). Its own probe presses the word, makes the clipboard refuse, checks that the still of the 3D map has the theme of the page, and holds the code of the first screen under 24 kB, so it loads no 3D code. When the page is idle, the live map comes in over the still (C104). The probe opens the panel of a stack with the keys N and P with no focus on the map, shows the flat view and the 3D view with F and T, presses Copy and closes the panel with Esc. A press on the still opens the list of all open targets. check:conventions parses the roadmap on each pull request (roadmap-parses). The build gets GITHUB_TOKEN to read the contribution runs (roadmap C19).",
   "build": "pnpm --filter @canon/site run build",
   "out": "packages/site/dist",
   "env": { "SITE_BASE": "/{repo}" },
@@ -7,7 +7,7 @@
   "site-name": "canon",
   "roadmap": "docs/ROADMAP.md",
   "site-check": true,
-  "site-check-pages": "/targets/,/,/about/,/map/,/releases/,/status/",
+  "site-check-pages": "/?targets,/,/about/,/releases/,/status/",
   "github-token": true,
-  "site-check-probe": "packages/site/src/targets-probe.ts, /=packages/site/src/kernel-probe.ts, /about/=packages/site/src/check-probe.ts, /map/=packages/site/src/map-probe.ts"
+  "site-check-probe": "packages/site/src/targets-probe.ts, /=packages/site/src/kernel-probe.ts, /about/=packages/site/src/check-probe.ts"
 }
