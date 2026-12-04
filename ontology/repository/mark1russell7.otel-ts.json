@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/otel-ts",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -46,9 +46,7 @@
             "package.json"
           ],
           "checks": [
-            "Measure memory OK",
-            "measure",
-            "verdict"
+            "Measure memory OK"
           ]
         },
         "rigs": {

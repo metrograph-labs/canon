@@ -15,7 +15,7 @@
         "The next import of canon gives the speed gate of metrograph-labs/alerts with `exists: true`."
       ]
     },
-    "why": "The read of metrograph-labs/alerts on the branch main does not find a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`."
+    "why": "The read of metrograph-labs/alerts on the branch main does not find a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`."
   },
   "envelope": {
     "derived": true

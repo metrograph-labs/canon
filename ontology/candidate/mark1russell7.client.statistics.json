@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "b5620f291132f2051ddba3c4e9e7a68e360d574d",
+    "commit": "5e6b6c7ebf8715c346428d816afd3cd35ba14059",
     "places": [
       {
         "file": "packages/client-mongo/bench/tenant-report.ts",

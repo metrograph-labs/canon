@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A three.js viewer of a room model, with the placed objects, the outlets and the circuits as data.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -43,7 +43,7 @@
           "exists": false,
           "missing": [
             "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
-            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
           ]
         },
         "rigs": {

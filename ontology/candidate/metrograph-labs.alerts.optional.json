@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.alerts.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "503213d9ffd9e7f1ee6f884d077b1bba43224fe8",
+    "commit": "77065a43f48f691431b2a87c550ce1ab4c10f21c",
     "places": [
       {
         "file": "packages/channel-twilio/src/outage.ts",

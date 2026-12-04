@@ -8,7 +8,7 @@
     "exists": true,
     "description": "One-job CI runners for trusted jobs: a source of queued jobs, trust rules as data, and a provider that makes one machine for one job.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -42,7 +42,7 @@
           "exists": false,
           "missing": [
             "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
-            "a job that starts a bench: the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
           ]
         },
         "rigs": {

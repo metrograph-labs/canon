@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
     "test_gates": {
-      "read_at": "2026-12-03T14:32:06Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -56,6 +56,7 @@
             "MongoDB (the second look of the speed gate, job ${{ matrix.job }})",
             "MongoDB (the speed gate of the store, job ${{ matrix.job }})",
             "MongoDB (the verdict of the speed gate)",
+            "MongoDB speed OK",
             "Publish to npm",
             "Real MongoDB and Docker",
             "Repository checks (catalogs, imports, packages, lifecycle, coverage)",
@@ -75,39 +76,15 @@
           "files": [
             ".github/workflows/ci.yml",
             ".github/workflows/event-fan-out.yml",
-            ".github/workflows/live-limits.yml",
-            ".github/workflows/llm-speed.yml",
-            ".github/workflows/nightly.yml",
-            ".github/workflows/paired-bench.yml",
-            ".github/workflows/stream-cost.yml",
             "package.json",
             "packages/client-mongo/package.json",
             "packages/client/package.json",
             "packages/llm/package.json"
           ],
           "checks": [
-            "Benchmarks",
             "CI OK",
-            "Coverage run ${{ matrix.run }}",
             "Fan-out OK",
-            "MongoDB (a change of the store)",
-            "MongoDB (the first look of the speed gate)",
-            "MongoDB (the second look of the speed gate, job ${{ matrix.job }})",
-            "MongoDB (the speed gate of the store, job ${{ matrix.job }})",
-            "MongoDB (the verdict of the speed gate)",
-            "Paired bench run ${{ matrix.run }}",
-            "Paired bench verdicts",
-            "Real MongoDB and Docker",
-            "Repository checks (catalogs, imports, packages, lifecycle, coverage)",
-            "Speed run on ${{ matrix.runner }}",
-            "The spread of the coverage runs",
-            "WebSocket and HTTP soak (10 minutes each)",
-            "Windows (Node 24) run ${{ matrix.run }}",
-            "event fan-out (job ${{ matrix.job }})",
-            "live limits (job ${{ matrix.job }})",
-            "plan",
-            "report",
-            "stream cost (job ${{ matrix.job }}${{ matrix.case != 'all' && format(', {0}', matrix.case) || '' }})"
+            "MongoDB speed OK"
           ]
         },
         "rigs": {

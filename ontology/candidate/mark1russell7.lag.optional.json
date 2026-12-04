@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.lag.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "e8518ab8ac159158d9cd6239e13968f556fc1a79",
+    "commit": "70455e1d61b724098b5db8c357238bfadb9dab7a",
     "places": [
       {
         "file": "packages/site/src/content/frontmatter.ts",

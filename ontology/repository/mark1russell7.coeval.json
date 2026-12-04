@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -36,25 +36,10 @@
           "necessary": true,
           "files": [
             ".github/workflows/bench.yml",
-            ".github/workflows/chain-memory.yml",
-            ".github/workflows/ladder-plain.yml",
-            ".github/workflows/levels.yml",
-            ".github/workflows/measure.yml",
             "packages/core/package.json"
           ],
           "checks": [
-            "Measure OK",
-            "Speed OK",
-            "bench (run ${{ matrix.run }})",
-            "ladder (run ${{ matrix.run }})",
-            "ladder-flip",
-            "ladder-plain / *",
-            "ladder-verdict",
-            "levels",
-            "mode (part ${{ matrix.part }})",
-            "mode-verdict",
-            "run ${{ matrix.run }}",
-            "verdict"
+            "Speed OK"
           ]
         },
         "rigs": {

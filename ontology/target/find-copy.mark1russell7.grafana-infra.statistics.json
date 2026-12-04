@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of statistics in mark1russell7/grafana-infra at the commit 4f3f4b68738a. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of statistics in mark1russell7/grafana-infra at the commit d783219c058a. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

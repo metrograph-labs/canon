@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Edge routing for large graphs: fractal highways, bundles by rule, plugs and zoom levels, with a benchmark of the strategies.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-04T09:56:02Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -38,22 +38,11 @@
           "exists": true,
           "necessary": true,
           "files": [
-            ".github/workflows/bench.yml",
-            ".github/workflows/case-order.yml",
-            ".github/workflows/portfolio.yml",
-            ".github/workflows/screen.yml",
+            ".github/workflows/sections-gate.yml",
             "packages/core/package.json"
           ],
           "checks": [
-            "Screen OK",
-            "join",
-            "land",
-            "part (${{ matrix.part.name }})",
-            "promotion",
-            "report",
-            "screen",
-            "stamps",
-            "time / *"
+            "Sections gate OK"
           ]
         },
         "rigs": {

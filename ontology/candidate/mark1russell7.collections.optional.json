@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.collections.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d8d2bb64010dc6223a95f42d32d76095a7d5821c",
+    "commit": "630c9bdb56d50a48ca3c10d56201cf6f46c70bf4",
     "places": [
       {
         "file": "packages/collections/src/impl/summary-tree.ts",

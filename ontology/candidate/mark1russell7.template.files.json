@@ -2,18 +2,8 @@
   "id": "candidate.mark1russell7.template.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "58475793eabe052472899ace85d9ac7ceda959b7",
+    "commit": "730a4be60645dc53941cbf8a37610c22e880a9b3",
     "places": [
-      {
-        "file": ".github/actions/bundles/private-names.mjs",
-        "line": 88,
-        "name": "globToRegExp"
-      },
-      {
-        "file": ".github/actions/bundles/select.mjs",
-        "line": 139,
-        "name": "globToRegExp"
-      },
       {
         "file": ".github/actions/changeset-check/check.ts",
         "line": 90,
