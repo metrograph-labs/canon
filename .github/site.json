@@ -1,5 +1,5 @@
 {
-  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. The probe operates on the first page of site-check-pages: the targets page, where the first view of the map has readable labels at each width (C33). The home page is the kernel (C69). Its own probe presses the word and makes the clipboard refuse. check:conventions parses the roadmap on each pull request (roadmap-parses). The build gets GITHUB_TOKEN to read the contribution runs (roadmap C19).",
+  "$comment": "The site config of canon (CI.md of the template, \"The site config\"). pages.yml deploys this site from main, and the job site of ci.yml checks it on each pull request. The check opens each page in a browser at 360, 400 and 1280 pixels, in light and dark. The probe operates on the first page of site-check-pages: the targets page, where the first view of the map has readable labels at each width (C33). The home page is the kernel (C69). Its own probe presses the word, makes the clipboard refuse and holds the kernel under 24 kB, so it loads no 3D code. The map mark opens the 3D map (C69). Its probe works the map with the keyboard, in the live mode or the still mode. check:conventions parses the roadmap on each pull request (roadmap-parses). The build gets GITHUB_TOKEN to read the contribution runs (roadmap C19).",
   "build": "pnpm --filter @canon/site run build",
   "out": "packages/site/dist",
   "env": { "SITE_BASE": "/{repo}" },
@@ -7,7 +7,7 @@
   "site-name": "canon",
   "roadmap": "docs/ROADMAP.md",
   "site-check": true,
-  "site-check-pages": "/targets/,/,/releases/,/status/",
+  "site-check-pages": "/targets/,/,/map/,/releases/,/status/",
   "github-token": true,
-  "site-check-probe": "packages/site/src/check-probe.ts, /=packages/site/src/kernel-probe.ts"
+  "site-check-probe": "packages/site/src/check-probe.ts, /=packages/site/src/kernel-probe.ts, /map/=packages/site/src/map-probe.ts"
 }

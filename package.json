@@ -50,6 +50,12 @@
       "no-console": {
         "fail": true,
         "reason": "A new repository starts with no console call. Output for a person goes to the printer of @mark1russell7/text/print, and a diagnostic goes to a log record of @mark1russell7/otel-ts."
+      },
+      "gate-trigger": {
+        "allow": [
+          "timing.yml"
+        ],
+        "reason": "The workflow timing.yml measures the times of the site and is not a gate. It starts only on a change of the site. Roadmap C80 makes it a gate."
       }
     }
   }
