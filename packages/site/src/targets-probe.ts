@@ -118,8 +118,8 @@ const arrival = async (path: string, expected: string): Promise<string> => {
 const record = button?.dataset["id"] ?? "";
 const list = await arrival("targets/", `${home}?targets`);
 check("the old targets page forwards to the list", list === `${home}?targets`, list);
-const about = await arrival(`targets/#${record}`, `${home}about/#${record}`);
-check("the old targets page sends a link with a record id to the page About", record !== "" && about === `${home}about/#${record}`, about);
+const linked = await arrival(`targets/#${record}`, `${home}#${record}`);
+check("the old targets page sends a link with a record id to the record on the one page", record !== "" && linked === `${home}#${record}`, linked);
 const map = await arrival("map/", home);
 check("the old 3D map page forwards to the one page", map === home, map);
 

@@ -12,7 +12,7 @@ import { h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
 import { scene as built } from "virtual:canon-map";
 import { startMap, themeOf, tiltView, type MapPick } from "./live-map.ts";
-import { closePanel, onPanelClose, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
+import { closePanel, onPanelClose, onPanelShow, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
 import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
@@ -40,6 +40,9 @@ const VIEW_KEYS: Readonly<Record<string, string>> = { t: "tilt", f: "flat" };
 
 /** The keys of the map that work when nothing has the focus. */
 const MAP_KEYS = new Set(["n", "p", "t", "f"]);
+
+/** The kinds of box that are records of the ontology. The root and the group with no home are not records. */
+const RECORD_KINDS: ReadonlySet<string> = new Set(["repository", "area", "package"]);
 
 /** This function gives a promise that ends after `ms` milliseconds. */
 function wait(ms: number): Promise<void> {
@@ -115,7 +118,9 @@ export function startScene(): boolean {
       return;
     }
     const targets = pick.stack ? pick.items : itemsUnder(scene, node, labelOf);
-    showTargets(node.label, `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`, targets);
+    // A home, an area and a package are records, so their panel links to the view of the record.
+    const record = RECORD_KINDS.has(node.kind) ? node.id : "";
+    showTargets(node.label, `${KIND_WORDS[node.kind] ?? node.kind} · ${countWords(targets.length)}`, targets, "", record);
   }
 
   /** This function selects the stack at a step from the selected stack, in the order of `stackOrder`, and opens it. */
@@ -149,6 +154,13 @@ export function startScene(): boolean {
     turning = requestAnimationFrame(turn);
   }
   for (const type of ["pointerdown", "wheel", "keydown"] as const) addEventListener(type, halt, { capture: true, passive: true });
+
+  // A view of a record selects its box, so the map shows the place of the record. The map does not turn under a view.
+  onPanelShow((box) => {
+    halt();
+    stage.select(box);
+    selected = box === undefined ? -1 : order.indexOf(box);
+  });
 
   stage.canvas.addEventListener("keydown", (event) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;

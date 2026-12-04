@@ -1,5 +1,5 @@
 /*
- * The panel of the one page (roadmap C104): a list of open targets over the map. `scene-panel.ts` loads this file. The
+ * The panel of the one page (roadmap C104): a list of open targets, or a view of a record, over the map. `scene-panel.ts` loads this file. The
  * live scene and the address `?targets` use the panel.
  */
 /* The panel floats on the right of a wide screen, and at the bottom of a phone. */
@@ -48,6 +48,7 @@
   margin: 0.15rem 0 0;
   color: var(--quiet);
   font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .panel .close {
@@ -191,6 +192,83 @@
   border-top: 1px solid var(--line);
   color: var(--quiet);
   font-size: 0.875rem;
+}
+
+.panel a {
+  color: var(--press);
+}
+
+/* A view in place of the list, for example a record (`record-panel.ts`). An id or a path has no space, so it breaks at any point. */
+.panel .body {
+  padding: 0 1.1rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.panel .record-id {
+  margin: 0 0 0.75rem;
+  color: var(--quiet);
+}
+
+.panel .facts {
+  display: grid;
+  grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr);
+  gap: 0.3rem 0.75rem;
+  margin: 0.75rem 0 0;
+}
+
+.panel .facts dt {
+  color: var(--quiet);
+}
+
+.panel .facts dd {
+  margin: 0;
+}
+
+.panel .show {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 1rem 0 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--press);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.panel .show:hover {
+  border-color: var(--press);
+}
+
+.panel .body h3 {
+  margin: 1.1rem 0 0.3rem;
+  color: var(--quiet);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.panel .relations {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel .relations li {
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.panel .chip {
+  margin-left: 0.25rem;
+  color: var(--quiet);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .panel :focus-visible {

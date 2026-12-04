@@ -7,8 +7,9 @@
  * The still of the 3D map is under the word (roadmap C102). When the page is idle, this script imports the live scene of
  * `home-scene.ts`, and the live map comes in over the still (roadmap C104). So the first screen loads no 3D code. With
  * the data saver of the browser, or with no WebGL 2, the still stays. A press on the still opens the list of all open targets.
+ * A link with the id of a record, `/#<id>`, shows the record in the panel.
  */
-import { byId, copyText } from "@mark1russell7/site-pages/chrome";
+import { byId, copyText, hashText } from "@mark1russell7/site-pages/chrome";
 
 /** The time in milliseconds that the button shows the result of a copy. */
 const COPY_MS = 2000;
@@ -60,6 +61,23 @@ function startLive(): void {
 function showBoard(): void {
   void import("./scene-panel.ts").then((panel) => panel.showBoard());
 }
+
+/** This value is true after the first import of the records. */
+let records = false;
+
+/**
+ * This function shows the record of the hash of the address in the panel (roadmap C104). The tools of canon and the proof
+ * boards send such links. The records are a large file, so the kernel imports them only for an address with a hash. An
+ * empty hash after a record, from the back press of the browser, closes the view of the record.
+ */
+function showRecord(): void {
+  const linked = hashText(location.hash);
+  if (linked === "" && !records) return;
+  records = true;
+  void import("./record-panel.ts").then((panel) => panel.showLinked(linked));
+}
+showRecord();
+addEventListener("hashchange", showRecord);
 
 /**
  * The address `?targets` opens the list of all open targets at once, also in the still mode (roadmap C104). The targets
