@@ -46,7 +46,6 @@ type EngineLoad: build/index.d.mts#EngineLoad
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
 type FacetDef: build/targets.chunk.d.mts#FacetDef
-GAPS: build/targets.chunk.d.mts#GAPS
 GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
@@ -64,12 +63,23 @@ IssueApiError: build/index.d.mts#IssueApiError
 type IssueChange: build/index.d.mts#IssueChange
 type IssueText: build/index.d.mts#IssueText
 type JsonSchema: build/targets.chunk.d.mts#JsonSchema
+KIND_DOMAINS: build/index.d.mts#KIND_DOMAINS
+KIND_ID_PATTERN: build/index.d.mts#KIND_ID_PATTERN
+KIND_PROGRAM_LIMIT: build/index.d.mts#KIND_PROGRAM_LIMIT
+KIND_STEP: build/index.d.mts#KIND_STEP
 type KindDef: build/targets.chunk.d.mts#KindDef
+type KindFailure: build/targets.chunk.d.mts#KindFailure
 type KindMode: build/targets.chunk.d.mts#KindMode
+type KindOptions: build/targets.chunk.d.mts#KindOptions
+type KindProgram: build/index.d.mts#KindProgram
+type KindRow: build/index.d.mts#KindRow
+type KindTargets: build/targets.chunk.d.mts#KindTargets
+type KindValue: build/index.d.mts#KindValue
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
 MUTATION_LANE: build/index.d.mts#MUTATION_LANE
 NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
+NO_SUBJECT_KINDS: build/index.d.mts#NO_SUBJECT_KINDS
 type NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
 type NoRead: build/index.d.mts#NoRead
 type NpmFact: build/index.d.mts#NpmFact
@@ -130,6 +140,7 @@ decideClaim: build/index.d.mts#decideClaim
 edgesOf: build/index.d.mts#edgesOf
 engineAddOn: build/index.d.mts#engineAddOn
 engineRegistry: build/index.d.mts#engineRegistry
+evaluateKind: build/index.d.mts#evaluateKind
 fileUrl: build/index.d.mts#fileUrl
 filesToRead: build/index.d.mts#filesToRead
 findProblem: build/targets.chunk.d.mts#findProblem
@@ -152,6 +163,10 @@ issueOfItem: build/index.d.mts#issueOfItem
 issueText: build/index.d.mts#issueText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
+kindProgram: build/index.d.mts#kindProgram
+kindSpace: build/index.d.mts#kindSpace
+kindTargetId: build/index.d.mts#kindTargetId
+kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
 latestCount: build/index.d.mts#latestCount
 leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
@@ -192,18 +207,22 @@ scopeText: build/index.d.mts#scopeText
 targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetsOf: build/targets.chunk.d.mts#targetsOf
+textsOf: build/index.d.mts#textsOf
 timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
 withTestGates: build/index.d.mts#withTestGates
+workKey: build/index.d.mts#workKey
 
 ## ./targets (build/targets.d.mts): names
 
 Acceptance: build/targets.chunk.d.mts#Acceptance
 type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
-GAPS: build/targets.chunk.d.mts#GAPS
 Gap: build/targets.chunk.d.mts#Gap
+KindFailure: build/targets.chunk.d.mts#KindFailure
+KindOptions: build/targets.chunk.d.mts#KindOptions
+KindTargets: build/targets.chunk.d.mts#KindTargets
 MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
 NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
 NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
@@ -214,6 +233,7 @@ Size: build/targets.chunk.d.mts#Size
 TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
 TargetRecord: build/targets.chunk.d.mts#TargetRecord
 compareTargets: build/targets.chunk.d.mts#compareTargets
+kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
 leanKey: build/targets.chunk.d.mts#leanKey
 problemIdOf: build/targets.chunk.d.mts#problemIdOf
 targetId: build/targets.chunk.d.mts#targetId
@@ -516,11 +536,54 @@ interface IssueText {
   readonly labels: readonly string[];
 }
 
+### build/index.d.mts#KIND_DOMAINS
+export declare const KIND_DOMAINS: readonly AnyDomain[];
+
+### build/index.d.mts#KIND_ID_PATTERN
+export declare const KIND_ID_PATTERN: RegExp;
+
+### build/index.d.mts#KIND_PROGRAM_LIMIT
+export declare const KIND_PROGRAM_LIMIT = 2e4;
+
+### build/index.d.mts#KIND_STEP
+export declare const KIND_STEP: VexStep;
+
+### build/index.d.mts#KindProgram
+type KindProgram = {
+  readonly ok: true;
+  readonly expr: Expr;
+} | {
+  readonly ok: false;
+  readonly reason: string;
+};
+
+### build/index.d.mts#KindRow
+interface KindRow {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Readonly<Record<string, unknown>>;
+  readonly out: Readonly<Record<string, readonly string[]>>;
+  readonly in: Readonly<Record<string, readonly string[]>>;
+  readonly repository: string;
+}
+
+### build/index.d.mts#KindValue
+type KindValue = {
+  readonly ok: true;
+  readonly value: unknown;
+} | {
+  readonly ok: false;
+  readonly reason: string;
+};
+
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
 ### build/index.d.mts#MUTATION_LANE
 export declare const MUTATION_LANE = "mutation.json";
+
+### build/index.d.mts#NO_SUBJECT_KINDS
+export declare const NO_SUBJECT_KINDS: readonly string[];
 
 ### build/index.d.mts#NoRead
 interface NoRead {
@@ -710,6 +773,9 @@ export declare function engineAddOn(grammar: Grammar): RegistryInput;
 ### build/index.d.mts#engineRegistry
 export declare function engineRegistry(grammar: Grammar): Registry;
 
+### build/index.d.mts#evaluateKind
+export declare function evaluateKind(expr: Expr, rows: Space, subject: string): KindValue;
+
 ### build/index.d.mts#fileUrl
 export declare function fileUrl(repository: GateRepository, path: string): string;
 
@@ -773,6 +839,15 @@ export declare function kindOf(grammar: Grammar, name: string): KindDef | undefi
 
 ### build/index.d.mts#kindOfId
 export declare function kindOfId(id: string): string;
+
+### build/index.d.mts#kindProgram
+export declare function kindProgram(text: string): KindProgram;
+
+### build/index.d.mts#kindSpace
+export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space;
+
+### build/index.d.mts#kindTargetId
+export declare function kindTargetId(kind: string, subject: string): string;
 
 ### build/index.d.mts#latestCount
 export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
@@ -884,6 +959,9 @@ export declare function scopeText(scope: Scope): string;
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
 
+### build/index.d.mts#textsOf
+export declare function textsOf(value: unknown): readonly string[] | undefined;
+
 ### build/index.d.mts#timesInOrder
 export declare function timesInOrder(envelope: Envelope): boolean;
 
@@ -895,6 +973,9 @@ export declare function treeUrl(repository: GateRepository): string;
 
 ### build/index.d.mts#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
+
+### build/index.d.mts#workKey
+export declare function workKey(home: string, acceptance: Acceptance): string;
 
 ### build/live.d.mts#BoardNumbers
 export interface BoardNumbers {
@@ -1031,11 +1112,8 @@ interface FacetDef {
   readonly attributes: JsonSchema;
 }
 
-### build/targets.chunk.d.mts#GAPS
-declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed"];
-
 ### build/targets.chunk.d.mts#Gap
-type Gap = (typeof GAPS)[number];
+type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem" | "test-gate" | "proposed" | "kind";
 
 ### build/targets.chunk.d.mts#GateFact
 interface GateFact {
@@ -1074,8 +1152,28 @@ interface KindDef {
   readonly attributes: JsonSchema;
 }
 
+### build/targets.chunk.d.mts#KindFailure
+interface KindFailure {
+  readonly kind: string;
+  readonly subject?: string;
+  readonly reason: string;
+}
+
 ### build/targets.chunk.d.mts#KindMode
 type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
+
+### build/targets.chunk.d.mts#KindOptions
+interface KindOptions {
+  readonly kinds?: readonly EntityRecord[];
+  readonly budgetMs?: number;
+  readonly clock?: () => number;
+}
+
+### build/targets.chunk.d.mts#KindTargets
+interface KindTargets {
+  readonly targets: readonly TargetRecord[];
+  readonly failures: readonly KindFailure[];
+}
 
 ### build/targets.chunk.d.mts#LoadedRecord
 interface LoadedRecord {
@@ -1160,6 +1258,7 @@ type TargetAttrs = {
   readonly after?: readonly string[];
   readonly partial?: readonly string[];
   readonly proposer?: string;
+  readonly target_kind?: string;
 };
 
 ### build/targets.chunk.d.mts#TargetRecord
@@ -1184,6 +1283,9 @@ declare function findProblem(ontology: Ontology, name: string): ProblemRead | un
 
 ### build/targets.chunk.d.mts#formalKeyOf
 declare function formalKeyOf(record: EntityRecord): string | undefined;
+
+### build/targets.chunk.d.mts#kindTargetsOf
+declare function kindTargetsOf(ontology: Ontology, options?: KindOptions): KindTargets;
 
 ### build/targets.chunk.d.mts#leanKey
 declare function leanKey(name: string): string;

@@ -1,10 +1,11 @@
 // The target query: each gap of the ontology that one pull request can close, made from the records by rules.
-import { arrayOf, booleanOf, numberOf, readArray, readText, recordOf, textOf } from "@mark1russell7/optional/read";
+import { arrayOf, booleanOf, isPlainObject, numberOf, readArray, readText, recordOf, textOf } from "@mark1russell7/optional/read";
 import { countOf, listOf } from "@mark1russell7/text/english";
-import { edgesOf, isLive } from "./grammar.ts";
+import { edgesOf, isKindIn, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
+import { evaluateKind, KIND_ID_PATTERN, kindProgram, kindSpace, kindTargetId, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
 import { hasFullScope } from "./results.ts";
-import type { Edge, EntityRecord, GateName, Ontology } from "./types.ts";
+import type { Edge, EntityRecord, GateName, Grammar, Ontology } from "./types.ts";
 
 export { leanKey, problemIdOf } from "./problems.ts";
 export type { EdgeRecord, EntityRecord } from "./types.ts";
@@ -38,6 +39,7 @@ export const GAPS = [
   "compute-problem",
   "test-gate",
   "proposed",
+  "kind",
 ] as const;
 
 /** One kind of gap. */
@@ -66,8 +68,10 @@ export type TargetAttrs = {
   readonly after?: readonly string[];
   /** The ids of the live results about the problem of the target that do not have the scope of the problem. */
   readonly partial?: readonly string[];
-  /** The GitHub login of the contributor who proposed the work. Only a target of the gap `proposed` has it. */
+  /** The GitHub login of the contributor who proposed the work. Only a target of the gap `proposed` or `kind` has it. */
   readonly proposer?: string;
+  /** The id of the target kind that makes the target. Only a target of the gap `kind` has it. */
+  readonly target_kind?: string;
 };
 
 /** A record of kind target. */
@@ -78,12 +82,15 @@ export interface TargetRecord extends EntityRecord {
 
 /** The indexes of the ontology that the rules read. */
 class Graph {
+  readonly grammar: Grammar;
   readonly byId: ReadonlyMap<string, EntityRecord>;
-  private readonly edges: readonly Edge[];
+  /** The live relations that do not start at a target. */
+  readonly edges: readonly Edge[];
   /** The id of each repository by its slug in lower case. The first use of `repositoryOfSlug` makes it. */
   private slugs: ReadonlyMap<string, string> | undefined;
 
   constructor(ontology: Ontology) {
+    this.grammar = ontology.grammar;
     this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
     this.edges = edgesOf(ontology).filter((edge) => isLive(edge) && kindOfId(edge.from) !== "target");
   }
@@ -128,6 +135,12 @@ class Graph {
   repositoryOfSlug(slug: string): string | undefined {
     this.slugs ??= new Map([...this.byId.values()].filter((record) => record.kind === "repository").map((record) => [this.slug(record.id).toLowerCase(), record.id]));
     return this.slugs.get(slug.toLowerCase());
+  }
+
+  /** This function tells if a home (owner/name) can get a pull request: it is canon, or a repository that exists. */
+  homeExists(home: string): boolean {
+    const repository = this.repositoryOfSlug(home);
+    return home.toLowerCase() === ONTOLOGY_REPOSITORY || (repository !== undefined && this.byId.get(repository)?.attrs["exists"] === true);
   }
 
   /** This function gives the home of an area, with the state of the relation home-of. */
@@ -176,6 +189,8 @@ export function targetId(gap: Gap, subject: string): string {
 interface Draft extends Omit<TargetAttrs, "after"> {
   /** The record that the id of the target comes from. */
   readonly subject: string;
+  /** The id of the target, when it is not the id that `targetId` gives for the gap and the subject. */
+  readonly id?: string;
   /** The records that the target is about. The default is the subject. */
   readonly about?: readonly string[];
   readonly after?: readonly string[];
@@ -657,7 +672,6 @@ function proposed(graph: Graph): Draft[] {
     if (home === "" || acceptance === undefined) continue;
     const ends = graph.out(id, "about").map((edge) => edge.to);
     const area = ends.find((end) => kindOfId(end) === "area");
-    const repository = graph.repositoryOfSlug(home);
     const after = arrayOf(record.attrs, "after", readText) ?? [];
     const proposer = graph.text(id, "proposer");
     drafts.push({
@@ -668,7 +682,7 @@ function proposed(graph: Graph): Draft[] {
       home,
       ...(area !== undefined ? { area } : {}),
       size,
-      claimable: home.toLowerCase() === ONTOLOGY_REPOSITORY || (repository !== undefined && graph.byId.get(repository)?.attrs["exists"] === true),
+      claimable: graph.homeExists(home),
       acceptance,
       why: graph.text(id, "why"),
       ...(proposer !== "" ? { proposer } : {}),
@@ -677,6 +691,164 @@ function proposed(graph: Graph): Draft[] {
     });
   }
   return drafts;
+}
+
+/** A failure of a target kind: its program is not valid, or the program fails or gives no valid target at a record. */
+export interface KindFailure {
+  /** The id of the target kind. */
+  readonly kind: string;
+  /** The record where the program fails. A failure of the whole kind has no subject. */
+  readonly subject?: string;
+  readonly reason: string;
+}
+
+/** The options of the evaluation of the target kinds. */
+export interface KindOptions {
+  /** The target kinds to evaluate. The default is each live record of kind `target-kind` of the ontology. */
+  readonly kinds?: readonly EntityRecord[];
+  /** The time in milliseconds that each kind can use. The default is no limit. */
+  readonly budgetMs?: number;
+  /** The clock, in milliseconds. The default is `performance.now`. */
+  readonly clock?: () => number;
+}
+
+/** The targets of the target kinds, and the failures of the kinds. */
+export interface KindTargets {
+  readonly targets: readonly TargetRecord[];
+  readonly failures: readonly KindFailure[];
+}
+
+/** The fields of the value of a program: the work of one target. */
+const OUTPUT_FIELDS: readonly string[] = ["title", "home", "size", "acceptance", "why", "area"];
+
+/** The work of one target that the program of a target kind gives. */
+type KindOutput = Pick<TargetAttrs, "title" | "home" | "size" | "acceptance" | "why" | "area">;
+
+/** This function gives the names of the fields of `value` that are not in `fields`. */
+function extraFields(value: Readonly<Record<string, unknown>>, fields: readonly string[]): readonly string[] {
+  return Object.keys(value).filter((key) => !fields.includes(key));
+}
+
+/**
+ * This function reads the value of a program at one record: `false` for no target, or a record with the work of one
+ * target. It gives the reason as a text when the value is not one of these.
+ */
+function outputOf(graph: Graph, value: unknown): KindOutput | false | string {
+  if (value === false) return false;
+  if (!isPlainObject(value)) return "The program gives a value that is not false and not a record.";
+  const extra = extraFields(value, OUTPUT_FIELDS);
+  if (extra.length > 0) return `The value of the program has the fields ${listOf(extra)}, which a target does not have.`;
+  const title = textOf(value, "title") ?? "";
+  const home = textOf(value, "home") ?? "";
+  const size = textOf(value, "size") ?? "";
+  const why = textOf(value, "why") ?? "";
+  const area = value["area"];
+  const acceptance = value["acceptance"];
+  if (title === "") return "The value of the program has no title.";
+  if (!/^[^/\s]+\/[^/\s]+$/u.test(home)) return `The home ${JSON.stringify(home)} is not a repository as owner/name.`;
+  if (!(SIZES as readonly string[]).includes(size)) return `The size ${JSON.stringify(size)} is not one of ${SIZES.join(", ")}.`;
+  if (why === "") return "The value of the program has no reason in the field why.";
+  if (area !== undefined && (typeof area !== "string" || graph.byId.get(area)?.kind !== "area")) return `The area ${JSON.stringify(area)} is not the id of an area record.`;
+  if (!isPlainObject(acceptance) || extraFields(acceptance, ["text", "checks"]).length > 0) return "The acceptance is not a record with the fields text and checks only.";
+  const text = textOf(acceptance, "text") ?? "";
+  const checks = textsOf(acceptance["checks"]);
+  if (text === "") return "The acceptance has no text.";
+  if (checks === undefined || checks.length === 0 || checks.includes("")) return "The checks of the acceptance are not a list of one or more texts.";
+  return { title, home, size: size as Size, acceptance: { text, checks }, why, ...(typeof area === "string" ? { area } : {}) };
+}
+
+/** This function gives each live target kind of the graph. */
+function kindsOf(graph: Graph): readonly EntityRecord[] {
+  return [...graph.byId.values()].filter((record) => record.kind === "target-kind" && isLive(record));
+}
+
+/**
+ * Rule kind: each target kind gives a target at each live record of its subject kind where its program gives a record.
+ * The target names the kind and its proposer. It is claimable when the kind is live and its home exists, so a kind in
+ * the state `trial` gives no claimable target. A failure at a record gives no target at that record.
+ */
+function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOptions): { drafts: Draft[]; failures: KindFailure[] } {
+  const drafts: Draft[] = [];
+  const failures: KindFailure[] = [];
+  if (kinds.length === 0) return { drafts, failures };
+  const records = [...graph.byId.values()].filter((record) => !NO_SUBJECT_KINDS.includes(record.kind) && isLive(record));
+  const slugOf = (id: string): string => {
+    const repository = graph.repositoryOf(id);
+    return repository === undefined ? "" : graph.slug(repository);
+  };
+  const rows = kindSpace(records, graph.edges, graph.grammar.relations.map((relation) => relation.name), slugOf);
+  const clock = options.clock ?? ((): number => performance.now());
+  for (const kind of kinds) {
+    const subject = textOf(kind.attrs, "subject") ?? "";
+    const program = kindProgram(textOf(kind.attrs, "program") ?? "");
+    if (!KIND_ID_PATTERN.test(kind.id)) {
+      failures.push({ kind: kind.id, reason: "The id of the kind is not target-kind.<proposer in lower case>.<name>." });
+      continue;
+    }
+    if (!program.ok) {
+      failures.push({ kind: kind.id, reason: program.reason });
+      continue;
+    }
+    const proposer = textOf(kind.attrs, "proposer") ?? "";
+    const live = kind.attrs["state"] === "live";
+    const start = clock();
+    for (const record of records) {
+      if (!isKindIn(graph.grammar, record.kind, [subject])) continue;
+      if (options.budgetMs !== undefined && clock() - start > options.budgetMs) {
+        failures.push({ kind: kind.id, reason: `The kind needs more than ${String(options.budgetMs)} ms.` });
+        break;
+      }
+      const value = evaluateKind(program.expr, rows, record.id);
+      const output = value.ok ? outputOf(graph, value.value) : value.reason;
+      if (output === false) continue;
+      if (typeof output === "string") {
+        failures.push({ kind: kind.id, subject: record.id, reason: output });
+        continue;
+      }
+      drafts.push({
+        ...output,
+        id: kindTargetId(kind.id, record.id),
+        subject: record.id,
+        about: [record.id, kind.id],
+        gap: "kind",
+        claimable: live && graph.homeExists(output.home),
+        ...(proposer !== "" ? { proposer } : {}),
+        target_kind: kind.id,
+      });
+    }
+  }
+  return { drafts, failures };
+}
+
+/**
+ * This function gives the target records of the drafts, in the order of `compareTargets`. A list `after` that a
+ * person wrote keeps only the open targets, and a target with an open target in that list is not claimable.
+ */
+function recordsOf(drafts: readonly Draft[]): readonly TargetRecord[] {
+  const open = new Set(drafts.map((draft) => draft.id ?? targetId(draft.gap, draft.subject)));
+  return drafts
+    .map(({ subject, id, about = [subject], after, settle = false, ...rest }): TargetRecord => {
+      const kept = settle ? after?.filter((ref) => open.has(ref)) : after;
+      const attrs = settle && kept !== undefined && kept.length > 0 ? { ...rest, claimable: false } : rest;
+      return {
+        id: id ?? targetId(attrs.gap, subject),
+        kind: "target",
+        attrs: kept === undefined || (settle && kept.length === 0) ? attrs : { ...attrs, after: kept },
+        envelope: { derived: true },
+        edges: about.map((to) => ({ type: "about", to })),
+      };
+    })
+    .sort(compareTargets);
+}
+
+/**
+ * This function gives the targets of the target kinds, and each failure of a kind. With the option `kinds`, it
+ * evaluates only those kinds. The gate of a pull request evaluates its kinds over the records of the base branch.
+ */
+export function kindTargetsOf(ontology: Ontology, options: KindOptions = {}): KindTargets {
+  const graph = new Graph(ontology);
+  const { drafts, failures } = kindRule(graph, options.kinds ?? kindsOf(graph), options);
+  return { targets: recordsOf(drafts), failures };
 }
 
 /** This function gives the order of two targets: the claimable targets first, then the smaller, then by id. */
@@ -689,7 +861,8 @@ export function compareTargets(a: TargetRecord, b: TargetRecord): number {
 
 /**
  * This function is the target query. It applies each rule to the records, and gives each target in the order of
- * `compareTargets`. It reads no record of kind target, so its result depends on the other records only.
+ * `compareTargets`. It reads no record of kind target, so its result depends on the other records only. The targets
+ * of the gap `kind` come from the target kinds of the ontology. A failure of a kind gives no target.
  */
 export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
   const graph = new Graph(ontology);
@@ -703,19 +876,7 @@ export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
     ...computeProblem(graph),
     ...testGate(graph),
     ...proposed(graph),
+    ...kindRule(graph, kindsOf(graph), {}).drafts,
   ];
-  const open = new Set(drafts.map((draft) => targetId(draft.gap, draft.subject)));
-  return drafts
-    .map(({ subject, about = [subject], after, settle = false, ...rest }): TargetRecord => {
-      const kept = settle ? after?.filter((id) => open.has(id)) : after;
-      const attrs = settle && kept !== undefined && kept.length > 0 ? { ...rest, claimable: false } : rest;
-      return {
-        id: targetId(attrs.gap, subject),
-        kind: "target",
-        attrs: kept === undefined || (settle && kept.length === 0) ? attrs : { ...attrs, after: kept },
-        envelope: { derived: true },
-        edges: about.map((to) => ({ type: "about", to })),
-      };
-    })
-    .sort(compareTargets);
+  return recordsOf(drafts);
 }

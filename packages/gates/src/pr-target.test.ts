@@ -2,12 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { checkPullRequest, namesOf, readKnownIds, reportOf, roadmapIds, type KnownIds, type PullRequestFacts } from "./pr-target.ts";
+import { changedRecordsOf, checkPullRequest, KIND_FOLDER, namesOf, readKnownIds, reportOf, roadmapIds, type KnownIds, type PullRequestFacts } from "./pr-target.ts";
 
 const KNOWN: KnownIds = {
   targets: new Set(["target.find-copy.mark1russell7.algebra.random"]),
   items: new Set(["C8", "C10"]),
   proposals: new Set(["proposal.someone.weights"]),
+  kinds: new Set(["target-kind.someone.entries"]),
 };
 
 /** This function tells if this computer lets the tests make a link. Windows refuses a link to a user with no right to make one. */
@@ -85,7 +86,7 @@ describe("checkPullRequest", () => {
     const result = checkPullRequest(pr("Target: target.made-up\nRoadmap: C99"), KNOWN);
     expect(result.verdict).toBe("refused");
     expect(result.problems).toEqual([
-      "The target `target.made-up` is not a record of `ontology/target/` on the base branch.",
+      "The target `target.made-up` is not a record of `ontology/target/` on the base branch, and no target kind of the base branch gives it.",
       "The roadmap item `C99` is not a row of `docs/ROADMAP.md` on the base branch.",
     ]);
   });
@@ -110,6 +111,18 @@ describe("checkPullRequest", () => {
     expect(other.problems).toEqual(["The proposal `proposal.someone.weights` is not a record that the pull request adds to `ontology/proposal/` with an id that starts with `proposal.another.`."]);
     expect(checkPullRequest(pr("Proposal: proposal.someone.ranks"), KNOWN).verdict).toBe("refused");
     expect(checkPullRequest(pr("Proposal: proposal.someone.weights"), { targets: KNOWN.targets, items: KNOWN.items }).verdict).toBe("refused");
+  });
+
+  it("passes a target kind that the pull request adds or changes, when its id names the author", () => {
+    expect(namesOf("Kind: `target-kind.someone.entries`")).toEqual([{ kind: "kind", id: "target-kind.someone.entries" }]);
+    expect(checkPullRequest(pr("Kind: target-kind.someone.entries"), KNOWN).verdict).toBe("named");
+  });
+
+  it("refuses a target kind of another author, and a kind that the pull request does not add", () => {
+    const other = checkPullRequest(pr("Kind: target-kind.someone.entries", { author: "another" }), KNOWN);
+    expect(other.problems).toEqual(["The target kind `target-kind.someone.entries` is not a record that the pull request adds to or changes in `ontology/target-kind/` with an id that starts with `target-kind.another.`."]);
+    expect(checkPullRequest(pr("Kind: target-kind.someone.sizes"), KNOWN).verdict).toBe("refused");
+    expect(checkPullRequest(pr("Kind: target-kind.someone.entries"), { targets: KNOWN.targets, items: KNOWN.items }).verdict).toBe("refused");
   });
 
   it("exempts a bot", () => {
@@ -161,6 +174,21 @@ describe("readKnownIds", () => {
     const empty = mkdtempSync(join(tmpdir(), "canon-gates-"));
     roots.push(empty);
     expect(readKnownIds(base, empty).proposals).toEqual(new Set());
+  });
+
+  it("reads as kinds the target kinds of the head that the base does not have with the same JSON", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    roots.push(base, head);
+    for (const root of [base, head]) mkdirSync(join(root, KIND_FOLDER), { recursive: true });
+    const record = (name: string, program: string): string => JSON.stringify({ id: `target-kind.someone.${name}`, kind: "target-kind", attrs: { program } });
+    writeFileSync(join(base, KIND_FOLDER, "someone.same.json"), record("same", "1"));
+    writeFileSync(join(base, KIND_FOLDER, "someone.changed.json"), record("changed", "1"));
+    writeFileSync(join(head, KIND_FOLDER, "someone.same.json"), record("same", "1"));
+    writeFileSync(join(head, KIND_FOLDER, "someone.changed.json"), record("changed", "2"));
+    writeFileSync(join(head, KIND_FOLDER, "someone.new.json"), record("new", "3"));
+    expect(readKnownIds(base, head).kinds).toEqual(new Set(["target-kind.someone.changed", "target-kind.someone.new"]));
+    expect(changedRecordsOf(base, head, KIND_FOLDER, "target-kind").map((kind) => kind.attrs)).toEqual([{ program: "2" }, { program: "3" }]);
   });
 
   it("reads no file of the head that is not a regular JSON object: a bad file gives no id and no error", () => {

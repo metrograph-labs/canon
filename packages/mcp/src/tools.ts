@@ -181,7 +181,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
     {
       title: "Get a target",
       description:
-        "This tool gives one target of canon: the gap, the home repository, the size, the acceptance with its checks, the reason, the targets that come first and the path of its record.",
+        "This tool gives one target of canon: the gap, the home repository, the size, the acceptance with its checks, the reason, the targets that come first and the path of its record. A target of a target kind has no file, so its record is the file of its kind.",
       input: { id: z.string().min(1).describe("the id of the target, as list_targets gives it") },
       output: {
         target: targetLine.extend({
@@ -190,7 +190,8 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
           after: z.array(z.string()),
           partial: z.array(z.string()).describe("the live results about the problem that do not have the scope of the problem: the target stays open"),
           proposer: z.string().optional().describe("the GitHub login of the contributor who proposed the work"),
-          record: z.string(),
+          target_kind: z.string().optional().describe("the id of the target kind that makes the target"),
+          record: z.string().describe("the path of the record of the target, or of the target kind that makes it"),
           pull_request_line: z.string(),
         }),
       },
@@ -208,7 +209,8 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
           after: [...(attrs.after ?? [])],
           partial: [...(attrs.partial ?? [])],
           ...(attrs.proposer === undefined ? {} : { proposer: attrs.proposer }),
-          record: pathOfId(target.id),
+          ...(attrs.target_kind === undefined ? {} : { target_kind: attrs.target_kind }),
+          record: pathOfId(attrs.target_kind ?? target.id),
           pull_request_line: `Target: ${target.id}`,
         },
       };

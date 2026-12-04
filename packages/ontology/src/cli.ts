@@ -17,7 +17,7 @@ import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
-import { ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
+import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
@@ -38,6 +38,8 @@ Commands:
   count --json       Give the count as JSON: in total, by gap and by size.
   count --write [--commit <sha>]
                      Write the count of the UTC date to ontology/count/, when the counts differ from the latest count.
+  kinds              Show each target kind with the count of its targets, and each record where its program fails.
+                     Exit code 1 when a program fails.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
@@ -136,15 +138,17 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
     return 0;
   }
   if (flags.has("--write") || flags.has("--check")) {
-    const plan = planWrite(root, list, ontology.records, (record) => record.kind === "target");
+    // The targets of the target kinds have no files: each reader of the targets derives them from the kinds.
+    const files = list.filter((target) => target.attrs.gap !== "kind");
+    const plan = planWrite(root, files, ontology.records, (record) => record.kind === "target");
     if (flags.has("--write")) {
       applyPlan(root, plan);
       showPlan(printer, plan);
-      printer.status("ok", `${String(list.length)} targets.`);
+      printer.status("ok", `${String(files.length)} target files. The target kinds give ${String(list.length - files.length)} more targets with no file.`);
       return 0;
     }
     if (isEmptyPlan(plan)) {
-      printer.status("ok", `The ${String(list.length)} files of ontology/target/ agree with the target query.`);
+      printer.status("ok", `The ${String(files.length)} files of ontology/target/ agree with the target query.`);
       return 0;
     }
     showPlan(printer, plan);
@@ -208,6 +212,32 @@ function count(printer: Printer, root: string, ontology: Ontology, args: readonl
   const next = goal === undefined ? "Each goal is reached." : `The next goal is ${number(goal)} claimable targets: ${number(goal - counts.claimable)} more.`;
   printer.line(`${number(counts.claimable)} of ${number(counts.total)} targets are claimable. ${next}`);
   return 0;
+}
+
+/** The most failures that the command `kinds` shows for one kind. */
+const KIND_FAILURES_SHOWN = 5;
+
+/** This function does the command `kinds`. It gives the exit code: 1 when a program fails. */
+function kinds(printer: Printer, ontology: Ontology): number {
+  const { targets, failures } = kindTargetsOf(ontology);
+  const ids = ontology.records.filter(({ record }) => record.kind === "target-kind").map(({ record }) => record.id);
+  if (ids.length === 0) {
+    printer.status("info", "No target kind. AGENTS.md tells how to propose one.");
+    return 0;
+  }
+  printer.table(
+    ids.map((id) => {
+      const own = targets.filter((target) => target.attrs.target_kind === id);
+      return [id, own.filter((target) => target.attrs.claimable).length, own.length, failures.filter((failure) => failure.kind === id).length];
+    }),
+    { head: ["kind", "claimable", "targets", "failures"] },
+  );
+  for (const id of ids) {
+    const own = failures.filter((failure) => failure.kind === id);
+    for (const failure of own.slice(0, KIND_FAILURES_SHOWN)) printer.status("fail", `${id}${failure.subject === undefined ? "" : ` at ${failure.subject}`}: ${failure.reason}`);
+    if (own.length > KIND_FAILURES_SHOWN) printer.line(`${String(own.length - KIND_FAILURES_SHOWN)} more failures of ${id}.`);
+  }
+  return failures.length === 0 ? 0 : 1;
 }
 
 /**
@@ -409,6 +439,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
+    if (command === "kinds") return kinds(printer, ontology);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);

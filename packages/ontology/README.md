@@ -29,11 +29,14 @@ const targets = targetsOf(ontology);
 | `readOntology(root)` | It reads the grammar and each record of the clone. A file that it cannot read gives an `OntologyReadError`. |
 | `checkOntology(ontology)` | It gives each problem of the records: a wrong schema, an unknown kind, an edge to no record. No problem gives an empty list. |
 | `targetsOf(ontology)` | It gives each target of the target query: each gap of the ontology as a unit of work, the claimable targets first. |
+| `kindTargetsOf(ontology, options)` | It evaluates the target kinds, and gives their targets and each record where a program fails. A time budget stops a slow kind. |
 | `findRoot(folder)` | It gives the root of the clone that contains the folder, or `undefined`. |
 
 ## The command line
 
 In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets` shows the targets, and `pnpm canon results` shows the state of each claim.
+
+`pnpm canon kinds` shows each target kind with the count of its targets, and each record where its program fails.
 
 `pnpm canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. The daily import starts `canon count --write`. It writes the count of the UTC date to `ontology/count/` when the counts change.
 
