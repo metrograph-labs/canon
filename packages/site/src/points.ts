@@ -14,24 +14,38 @@ export const POINTS_STORE_KEY = "canon-points-1";
 export const POINTS_SHOWN = 10;
 
 
+/** A target kind that the site derives: the start of the ids of its targets, and the login of its proposer (roadmap C110). */
+export interface PointKind {
+  readonly prefix: string;
+  readonly proposer: string;
+}
+
 /** The facts of the map that the rules of a point read. The build of the page gives them. */
 export interface PointRules {
   /** The repositories of the map as owner/name. A pull request in another repository gives no point. */
   readonly repositories: readonly string[];
   /** The ids of the targets of the map. The gap of such a target is still open, so a pull request that names it gives no point yet. */
   readonly live: readonly string[];
+  /**
+   * The target kinds that the site derives. A target of the gap `kind` gives a point only when its id starts with the
+   * prefix of one of them. The proposer of the kind also gets one point when another person closes the target.
+   */
+  readonly kinds?: readonly PointKind[];
   /** The logins of the team. A target that the team closes gives no point. */
   readonly team?: readonly string[];
 }
 
-/** This function gives the rules of a point from the map: its repositories as owner/name and the ids of its targets. */
-export function pointRulesOf(canon: Canon): PointRules {
+/**
+ * This function gives the rules of a point from the map. The rules are the repositories of the map as owner/name, the
+ * ids of its targets and the target kinds that the build derives.
+ */
+export function pointRulesOf(canon: Canon, kinds: readonly PointKind[] = []): PointRules {
   const repositories = (canon.ofKind.get("repository") ?? []).flatMap((record) => {
     const owner = textOf(record.attrs, "owner");
     const name = textOf(record.attrs, "name");
     return owner !== undefined && name !== undefined ? [`${owner}/${name}`] : [];
   });
-  return { repositories, live: canon.targets.map((target) => target.id) };
+  return { repositories, live: canon.targets.map((target) => target.id), kinds };
 }
 
 /** This function gives the owners of the repositories of the map, in order, for the search of GitHub. */
@@ -94,6 +108,8 @@ export interface Points {
   readonly team: number;
   /** This count is the merged pull requests that name a target that the map still has. */
   readonly waiting: number;
+  /** This count is the points that went to the proposers of target kinds. They are also in the counts of `people`. */
+  readonly proposed: number;
   /** This value is false when the search did not give each item, so a count can be low. */
   readonly complete: boolean;
 }
@@ -101,17 +117,23 @@ export interface Points {
 /** The first line `Target: <id>` of a body, with a known gap. A line with an unknown gap is not a target. */
 const TARGET_LINE = /^Target: (target\.([a-z0-9-]+)\.[a-z0-9.-]+)[ \t]*\r?$/m;
 
-/**
- * The gaps that give no point (roadmap C110). A target of the gap `kind` has no file in the ontology, so the map does not
- * have its id at any time. Thus a made-up id of this gap is also a target that the map no longer has.
- */
-const NO_POINT_GAPS: ReadonlySet<string> = new Set(["kind"]);
-
-/** This function gives the id of the target that a body names, or undefined. A gap of `NO_POINT_GAPS` gives undefined. */
+/** This function gives the id of the target that a body names, or undefined. */
 export function targetOfBody(body: string | undefined): string | undefined {
   const match = TARGET_LINE.exec(body ?? "");
   const gap = match?.[2];
-  return gap !== undefined && Object.hasOwn(GAP_WORDS, gap) && !NO_POINT_GAPS.has(gap) ? match?.[1] : undefined;
+  return gap !== undefined && Object.hasOwn(GAP_WORDS, gap) ? match?.[1] : undefined;
+}
+
+/** The start of the id of each target of a target kind. */
+const KIND_TARGET = "target.kind.";
+
+/**
+ * This function gives the kind of a target of the gap `kind`, or undefined for a target of another gap. A target of a
+ * kind that the site does not derive gives `null`: it gives no point.
+ */
+function kindOfTarget(target: string, kinds: readonly PointKind[]): PointKind | null | undefined {
+  if (!target.startsWith(KIND_TARGET)) return undefined;
+  return kinds.find((kind) => target.startsWith(kind.prefix)) ?? null;
 }
 
 /** This function gives the repository of an item of the search as owner/name, from its `repository_url`. */
@@ -126,25 +148,38 @@ function repositoryOf(item: unknown): string | undefined {
  * target of its first line `Target:`. The repository of the pull request is in the map, and the map no longer has the
  * target. One target gives one point, to the pull request that merged first. A bot gets no point. A target that the team
  * closed counts for the team: an account of the team, or an author with the association `OWNER`, `MEMBER` or `COLLABORATOR`.
+ *
+ * A target of a target kind gives a point only when the site derives the kind (roadmap C110). When another person closes
+ * it, the proposer of the kind also gets one point. A proposer of the team gets no point.
  */
 export function pointsOf(read: PointItems, rules: PointRules): Points {
   const repositories = new Set(rules.repositories.map((repository) => repository.toLowerCase()));
   const live = new Set(rules.live);
   const team = rules.team ?? teamLogins();
-  const merged: { readonly target: string; readonly at: string; readonly item: unknown }[] = [];
+  const kinds = rules.kinds ?? [];
+  const merged: { readonly target: string; readonly kind: PointKind | undefined; readonly at: string; readonly item: unknown }[] = [];
   for (const item of read.items) {
     const at = textOf(recordOf(item, "pull_request"), "merged_at");
     const repository = repositoryOf(item);
     const target = targetOfBody(textOf(item, "body"));
     if (at === undefined || repository === undefined || !repositories.has(repository) || target === undefined) continue;
-    merged.push({ target, at, item });
+    const kind = kindOfTarget(target, kinds);
+    if (kind === null) continue;
+    merged.push({ target, kind, at, item });
   }
   merged.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
   const paid = new Set<string>();
-  const counts = new Map<string, number>();
+  // GitHub logins ignore case, so the counts go by the login in lower case. A person keeps the first form of the login.
+  const counts = new Map<string, PersonPoints>();
+  const add = (login: string): void => {
+    const old = counts.get(login.toLowerCase());
+    counts.set(login.toLowerCase(), { login: old?.login ?? login, points: (old?.points ?? 0) + 1 });
+  };
   let teamCount = 0;
   let waiting = 0;
-  for (const { target, item } of merged) {
+  let proposed = 0;
+  const isTeam = (login: string): boolean => team.some((member) => member.toLowerCase() === login.toLowerCase());
+  for (const { target, kind, item } of merged) {
     if (live.has(target)) {
       waiting += 1;
       continue;
@@ -154,11 +189,14 @@ export function pointsOf(read: PointItems, rules: PointRules): Points {
     const login = textOf(user, "login");
     if (login === undefined || textOf(user, "type") === "Bot") continue;
     paid.add(target);
-    if (team.includes(login) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "")) teamCount += 1;
-    else counts.set(login, (counts.get(login) ?? 0) + 1);
+    if (isTeam(login) || INSIDE_ASSOCIATIONS.includes(textOf(item, "author_association") ?? "")) teamCount += 1;
+    else add(login);
+    if (kind === undefined || kind.proposer.toLowerCase() === login.toLowerCase() || isTeam(kind.proposer)) continue;
+    proposed += 1;
+    add(kind.proposer);
   }
-  const people = [...counts].map(([login, points]) => ({ login, points })).sort((a, b) => b.points - a.points || (a.login < b.login ? -1 : a.login > b.login ? 1 : 0));
-  return { people, team: teamCount, waiting, complete: read.complete };
+  const people = [...counts.values()].sort((a, b) => b.points - a.points || (a.login < b.login ? -1 : a.login > b.login ? 1 : 0));
+  return { people, team: teamCount, waiting, proposed, complete: read.complete };
 }
 
 /** This function gives a count with its noun, for example "1 target" or "3 targets". */
@@ -173,6 +211,7 @@ export function pointsWords(points: Points): string[] {
   const more = points.people.length - POINTS_SHOWN;
   if (more > 0) words.push(`${countOf(more, "more person has", "more people have")} points.`);
   if (points.team > 0) words.push(`The team closed ${countOf(points.team, "target", "targets")}. The team gets no points.`);
+  if (points.proposed > 0) words.push(`${countOf(points.proposed, "point went", "points went")} to the proposers of target kinds.`);
   if (points.waiting > 0) words.push(`${countOf(points.waiting, "merged pull request names", "merged pull requests name")} a target that the map still has. The point comes when the map no longer has the target.`);
   if (!points.complete) words.push("GitHub gave only a part of the search, so a count can be low.");
   return words;
@@ -205,8 +244,10 @@ export function storedPointsOf(text: string | null | undefined): StoredPoints | 
   const people = arrayOf(points, "people", (item) => item)?.map(personPointsOf);
   const team = numberOf(points, "team");
   const waiting = numberOf(points, "waiting");
+  // A copy from before roadmap C110 has no count of the proposers.
+  const proposed = numberOf(points, "proposed") ?? 0;
   const complete = booleanOf(points, "complete");
-  const counts = [team, waiting].every((count) => count !== undefined && Number.isInteger(count) && count >= 0);
+  const counts = [team, waiting, proposed].every((count) => count !== undefined && Number.isInteger(count) && count >= 0);
   if (at === undefined || !Number.isFinite(at) || people === undefined || !people.every((person) => person !== undefined) || !counts || complete === undefined) return undefined;
-  return { at, points: { people: people as PersonPoints[], team: team ?? 0, waiting: waiting ?? 0, complete } };
+  return { at, points: { people: people as PersonPoints[], team: team ?? 0, waiting: waiting ?? 0, proposed, complete } };
 }

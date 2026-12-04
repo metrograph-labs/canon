@@ -3,10 +3,12 @@ import { readOntology } from "@mark1russell7/canon-ontology";
 import { GAPS } from "@mark1russell7/canon-ontology/targets";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
+import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, shortName, targetCounts, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const records = readOntology(root).records.map((loaded) => loaded.record);
+// The records of the build: each file of the ontology, and the targets of the target kinds (roadmap C110).
+const records = siteRecordsOf(readOntology(root));
 const canon = canonOf(records);
 
 describe("the records of the page", () => {

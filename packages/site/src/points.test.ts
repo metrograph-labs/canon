@@ -5,7 +5,8 @@ import { ownersOf, type PointRules, pointRulesOf, pointsOf, pointsQuery, pointsS
 
 const RULES: PointRules = {
   repositories: ["example-org/home", "example-org/other"],
-  live: ["target.build-function.still-open"],
+  live: ["target.build-function.still-open", "target.kind.octocat.function-entry.acme.rigor.open"],
+  kinds: [{ prefix: "target.kind.octocat.function-entry.", proposer: "Octocat" }, { prefix: "target.kind.team-person.own.", proposer: "Team-Person" }],
   team: ["team-person"],
 };
 
@@ -43,8 +44,8 @@ describe("targetOfBody", () => {
     expect(targetOfBody("Target: target.no-such-gap.one")).toBeUndefined();
     // A target of a proposal (canon#133) gives a point.
     expect(targetOfBody("Target: target.proposed.proposal.one")).toBe("target.proposed.proposal.one");
-    // A target of a kind (canon#148) has no file, so the map never has its id. Until roadmap C110, it gives no point.
-    expect(targetOfBody("Target: target.kind.person.name.one")).toBeUndefined();
+    // A target of a kind (canon#148) has no file, but the site derives it (roadmap C110).
+    expect(targetOfBody("Target: target.kind.person.name.one")).toBe("target.kind.person.name.one");
     expect(targetOfBody("Target: target.build-function.one and more")).toBeUndefined();
     expect(targetOfBody("See Target: target.build-function.one")).toBeUndefined();
     expect(targetOfBody("Target: target.constructor.one")).toBeUndefined();
@@ -107,18 +108,72 @@ describe("pointsOf", () => {
   it("keeps the flag of an incomplete search", () => {
     expect(pointsOf({ items: [], complete: false }, RULES).complete).toBe(false);
   });
+
+  it("gives a point for a target of a derived kind, and one point to the proposer of the kind", () => {
+    const points = pointsOf(read(item({ login: "amy", body: "Target: target.kind.octocat.function-entry.acme.rigor.median" })), RULES);
+    expect(points.people).toEqual([
+      { login: "Octocat", points: 1 },
+      { login: "amy", points: 1 },
+    ]);
+    expect(points.proposed).toBe(1);
+  });
+
+  it("counts a login in each case as one person", () => {
+    const points = pointsOf(
+      read(
+        item({ login: "octocat", body: "Target: target.find-copy.one" }),
+        item({ login: "amy", body: "Target: target.kind.octocat.function-entry.acme.rigor.two" }),
+      ),
+      RULES,
+    );
+    expect(points.people).toEqual([{ login: "octocat", points: 2 }, { login: "amy", points: 1 }]);
+  });
+
+  it("gives nothing for a target of a kind that the site does not derive, and waits for a target that the map still has", () => {
+    const points = pointsOf(
+      read(
+        item({ body: "Target: target.kind.octocat.made-up.acme.rigor.median" }),
+        item({ body: "Target: target.kind.octocat.function-entry.acme.rigor.open" }),
+      ),
+      RULES,
+    );
+    expect(points.people).toEqual([]);
+    expect(points).toMatchObject({ waiting: 1, proposed: 0 });
+  });
+
+  it("gives the proposer no second point for an own target, and no point when the proposer is of the team", () => {
+    const points = pointsOf(
+      read(
+        item({ login: "octocat", body: "Target: target.kind.octocat.function-entry.acme.rigor.a" }),
+        item({ login: "amy", body: "Target: target.kind.team-person.own.acme.rigor.b" }),
+      ),
+      RULES,
+    );
+    expect(points.people).toEqual([
+      { login: "amy", points: 1 },
+      { login: "octocat", points: 1 },
+    ]);
+    expect(points.proposed).toBe(0);
+  });
+
+  it("gives the proposer a point when the team closes a target of the kind", () => {
+    const points = pointsOf(read(item({ login: "Team-Person", body: "Target: target.kind.octocat.function-entry.acme.rigor.c" })), RULES);
+    expect(points.people).toEqual([{ login: "Octocat", points: 1 }]);
+    expect(points).toMatchObject({ team: 1, proposed: 1 });
+  });
 });
 
 describe("pointsWords", () => {
   it("tells that nobody has points yet", () => {
-    expect(pointsWords({ people: [], team: 0, waiting: 0, complete: true })).toEqual(["No points yet. Close a target, and be the first."]);
+    expect(pointsWords({ people: [], team: 0, waiting: 0, proposed: 0, complete: true })).toEqual(["No points yet. Close a target, and be the first."]);
   });
 
   it("tells the people that the list does not show, the team, the waiting pull requests and a partial search", () => {
     const people = Array.from({ length: 12 }, (_, index) => ({ login: `person-${index}`, points: 1 }));
-    expect(pointsWords({ people, team: 1, waiting: 2, complete: false })).toEqual([
+    expect(pointsWords({ people, team: 1, waiting: 2, proposed: 3, complete: false })).toEqual([
       "2 more people have points.",
       "The team closed 1 target. The team gets no points.",
+      "3 points went to the proposers of target kinds.",
       "2 merged pull requests name a target that the map still has. The point comes when the map no longer has the target.",
       "GitHub gave only a part of the search, so a count can be low.",
     ]);
@@ -162,14 +217,17 @@ describe("the search", () => {
     );
     expect(rules.repositories).toEqual(["example-org/home"]);
     expect(rules.live).toEqual(["target.find-home.x"]);
+    expect(rules.kinds).toEqual([]);
   });
 });
 
 describe("storedPointsOf", () => {
-  const STORED = { at: 1_000, points: { people: [{ login: "amy", points: 2 }], team: 1, waiting: 0, complete: true } };
+  const STORED = { at: 1_000, points: { people: [{ login: "amy", points: 2 }], team: 1, waiting: 0, proposed: 1, complete: true } };
 
-  it("reads a stored copy", () => {
+  it("reads a stored copy, also a copy from before the count of the proposers", () => {
     expect(storedPointsOf(JSON.stringify(STORED))).toEqual(STORED);
+    const { proposed: _proposed, ...old } = STORED.points;
+    expect(storedPointsOf(JSON.stringify({ ...STORED, points: old }))?.points.proposed).toBe(0);
   });
 
   it("refuses a text that is not a stored copy", () => {
@@ -178,5 +236,6 @@ describe("storedPointsOf", () => {
     expect(storedPointsOf(JSON.stringify({ ...STORED, at: "now" }))).toBeUndefined();
     expect(storedPointsOf(JSON.stringify({ ...STORED, points: { ...STORED.points, people: [{ login: "amy", points: 0 }] } }))).toBeUndefined();
     expect(storedPointsOf(JSON.stringify({ ...STORED, points: { ...STORED.points, team: -1 } }))).toBeUndefined();
+    expect(storedPointsOf(JSON.stringify({ ...STORED, points: { ...STORED.points, proposed: 0.5 } }))).toBeUndefined();
   });
 });

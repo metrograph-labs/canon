@@ -7,7 +7,7 @@
  * imports it only for these views. It has no 3D code.
  */
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
-import { canon } from "./data.ts";
+import { canon, pointKinds } from "./data.ts";
 import { mountLive } from "./live-view.ts";
 import { AGENT_PROMPT, AGENTS_PAGE, targetCounts } from "./model.ts";
 import { mountPoints } from "./points-view.ts";
@@ -88,7 +88,7 @@ function pointsView(): HTMLElement {
   const again = againButton();
   const words = h("div", { "class": "note points-words", "aria-live": "polite" });
   const search = h("a", { href: "https://github.com/search?type=pullrequests", rel: "noopener" }, "The search of GitHub");
-  const rules = pointRulesOf(canon);
+  const rules = pointRulesOf(canon, pointKinds);
   mountPoints({ list, status, again, words, search }, rules, ownersOf(rules.repositories));
   return h(
     "div",
@@ -100,7 +100,7 @@ function pointsView(): HTMLElement {
     h(
       "p",
       { class: "note" },
-      "A pull request in a repository of the map gives a point when the map no longer has its target. The first merge gets the point. The team and bots get no points. ",
+      "A pull request in a repository of the map gives a point when the map no longer has its target. The first merge gets the point. The proposer of a target kind also gets one point when another person closes a target of the kind. The team and bots get no points. ",
       search,
       " gives each point.",
     ),
