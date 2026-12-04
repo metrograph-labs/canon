@@ -175,4 +175,30 @@ describe("checkOntology and the scopes of the results", () => {
     ]);
     expect(problemsOf([named("a", "conjecture", { superseded_by: "problem.acme.b" }), named("b", "conjecture")])).toEqual([]);
   });
+
+  it("accepts a count whose groups add up to its totals, and refuses a wrong id, a wrong sum and a group with too many claimable targets", () => {
+    type Row = { gap: string; total: number; claimable: number };
+    const count = (id: string, byGap: readonly Row[]): EntityRecord => ({
+      id,
+      kind: "count",
+      attrs: { date: "2026-12-04", total: 5, claimable: 3, by_gap: byGap, by_size: [{ size: "XS", total: 2, claimable: 1 }, { size: "S", total: 3, claimable: 2 }] },
+    });
+    const row = (gap: string, total: number, claimable: number): Row => ({ gap, total, claimable });
+    const good = [row("find-copy", 2, 2), row("test-gate", 3, 1)];
+    const path = pathOfId("count.2026-12-04");
+    expect(problemsOf([count("count.2026-12-04", good)])).toEqual([]);
+    expect(problemsOf([count("count.2026-12-04", [row("find-copy", 2, 2), row("test-gate", 2, 1)])])).toEqual([
+      `${path}: The groups of by_gap add up to 3 of 4, not to the totals 3 of 5.`,
+    ]);
+    expect(problemsOf([count("count.2026-12-04", [row("find-copy", 2, 3), row("test-gate", 3, 0)])])).toEqual([
+      `${path}: The group find-copy of by_gap has 3 claimable targets, more than its 2 targets.`,
+    ]);
+    expect(problemsOf([count("count.2026-12-05", good)], { "count.2026-12-05": pathOfId("count.2026-12-05") })).toEqual([
+      `${pathOfId("count.2026-12-05")}: The id of the count of 2026-12-04 is count.2026-12-04, not count.2026-12-05.`,
+    ]);
+    expect(problemsOf([count("count.2026-12-04", [row("find-copy", 2, 2), row("find-copy", 3, 1)])])).toEqual([
+      `${path}: The group find-copy has more than one row in by_gap.`,
+    ]);
+    expect(problemsOf([count("count.2026-12-04", [row("Find copy", 5, 3)])]).join(" ")).toMatch(/pattern/);
+  });
 });
