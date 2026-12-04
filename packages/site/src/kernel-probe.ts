@@ -7,7 +7,8 @@
  * - A second press in the result time copies again and keeps the word copied. Then the button shows the word canon again.
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
  * - The link to the 3D map is the still of the map (roadmap C102), with the name map. It is on the first screen.
- * - The still has the theme of the page and the shape of the screen, also when the visitor chose a theme. The page loads one still.
+ * - The still has the theme of the page and the shape of the screen, also when the visitor chose a theme. The page loads
+ *   that still first, and no still of the other theme.
  * - The kernel loads no 3D code: its code files other than the page have less than 24 kB in all. The 3D code has more than 140 kB with gzip.
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
@@ -79,11 +80,19 @@ const tall = matchMedia("(max-width: 40rem)").matches;
 const expected = `${tall ? "still-tall" : "still"}-${dark ? "dark" : "light"}.svg`;
 check("the still has the theme and the shape of the page", stillName() === expected, `${stillName()}, expected ${expected}`);
 
-// The kernel loads one still: the still of its theme and its width. The rule of the theme loads no second still.
+// The kernel loads the still of its theme and its width first. The rule of the theme loads no still of the other theme.
+// The site check takes a screenshot of the full page before the probe, and the screenshot can change the width of the
+// view for a short time. Then the browser also loads the still of the other width, so the probe does not count them.
 const resources = (): PerformanceResourceTiming[] => performance.getEntriesByType("resource").filter((entry): entry is PerformanceResourceTiming => entry instanceof PerformanceResourceTiming);
 await until(() => resources().some((file) => file.name.endsWith(".svg")), 5_000);
-const stills = resources().filter((file) => /\/still[\w-]*\.svg$/.test(file.name));
-check("the kernel loads one still", stills.length === 1 && stills[0]?.name.endsWith(`/${expected}`) === true,stills.map((file) => file.name.split("/").pop()).join(", ") || "no still");
+const stills = resources()
+  .filter((file) => /\/still[\w-]*\.svg$/.test(file.name))
+  .sort((a, b) => a.startTime - b.startTime);
+const names = stills.map((file) => file.name.split("/").pop() ?? "");
+const loads = stills.map((file) => `${file.name.split("/").pop() ?? ""} at ${file.startTime.toFixed(0)} ms`).join(", ") || "no still";
+check("the kernel loads the still of its theme and its width first", names[0] === expected, loads);
+const theme = dark ? "dark" : "light";
+check("the kernel loads no still of the other theme, and no still two times", names.every((name) => name.endsWith(`-${theme}.svg`)) && new Set(names).size === names.length, loads);
 
 // The press loads the 3D code, not the kernel. The still is a picture, so it does not count as code. The size of a file is
 // its size on the wire, so the limit holds with or with no gzip.

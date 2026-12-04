@@ -71,10 +71,15 @@ describe("the probe of the site check", () => {
     expect(probe).toContain(`const MIN_LABEL_PX = ${String(MIN_LABEL_PX)};`);
   });
 
-  it("is the probe of the first page of the site config, and the home page and the 3D map have their own probes", () => {
+  it("is the probe of the page About, which has the map of homes, and the other pages have their own probes (roadmap C103)", () => {
     const config = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as Record<string, string>;
     const probes = (config["site-check-probe"] ?? "").split(",").map((item) => item.trim());
-    expect(probes).toEqual(["packages/site/src/check-probe.ts", "/=packages/site/src/kernel-probe.ts", "/map/=packages/site/src/map-probe.ts"]);
+    expect(probes).toEqual([
+      "packages/site/src/targets-probe.ts",
+      "/=packages/site/src/kernel-probe.ts",
+      "/about/=packages/site/src/check-probe.ts",
+      "/map/=packages/site/src/map-probe.ts",
+    ]);
     expect(config["site-check-pages"]?.split(",")[0]).toBe("/targets/");
   });
 });
