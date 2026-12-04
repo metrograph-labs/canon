@@ -1,5 +1,13 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.7
+
+### Patch Changes
+
+- b1271b9: The packages use the `@procedures` packages 0.70.0. These versions take `@mark1russell7/service` `^0.13.7`, so the install gives no peer warning for `@mark1russell7/otel-ts`.
+- Updated dependencies [b1271b9]
+  - @mark1russell7/canon-ontology@0.5.1
+
 ## 0.1.6
 
 ### Patch Changes
