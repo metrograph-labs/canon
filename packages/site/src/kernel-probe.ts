@@ -9,7 +9,11 @@
  * - The link to the 3D map is the still of the map (roadmap C102), with the name map. It is on the first screen.
  * - The still has the theme of the page and the shape of the screen, also when the visitor chose a theme. The page loads
  *   that still first, and no still of the other theme.
- * - The kernel loads no 3D code: its code files other than the page have less than 24 kB in all. The 3D code has more than 140 kB with gzip.
+ * - The first screen loads no 3D code: the code files before the idle import have less than 24 kB in all. The 3D code has more
+ *   than 140 kB with gzip.
+ * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
+ *   open the panel of a stack. Its press Copy copies the prompt for one target, and Esc closes the panel. With no WebGL 2,
+ *   the still stays.
  *
  * The probe sets a monospace font on the button: there the labels canon, copied and no copy have 5, 6 and 7 letters. So a
  * button that takes the width of its label fails in each font, not only in the fonts of one system.
@@ -94,11 +98,15 @@ check("the kernel loads the still of its theme and its width first", names[0] ==
 const theme = dark ? "dark" : "light";
 check("the kernel loads no still of the other theme, and no still two times", names.every((name) => name.endsWith(`-${theme}.svg`)) && new Set(names).size === names.length, loads);
 
-// The press loads the 3D code, not the kernel. The still is a picture, so it does not count as code. The size of a file is
-// its size on the wire, so the limit holds with or with no gzip.
-const code = resources().filter((file) => !file.name.endsWith(".svg"));
-const bytes = code.reduce((sum, file) => sum + file.encodedBodySize, 0);
-check("the code of the kernel is less than 24 kB, so no 3D code", bytes < 24_000, `${bytes} bytes in ${code.length} files`);
+// The idle import loads the 3D code, not the first screen. The mark canon-3d-import is the start of the import, so a file
+// that starts before it is a file of the first screen. The still is a picture, so it does not count as code. The size of a
+// file is its size on the wire, so the limit holds with or with no gzip.
+await until(() => document.body.dataset["mode"], 20_000);
+const importAt = performance.getEntriesByName("canon-3d-import")[0]?.startTime ?? Number.POSITIVE_INFINITY;
+const sizeOf = (files: readonly PerformanceResourceTiming[]): number => files.reduce((sum, file) => sum + file.encodedBodySize, 0);
+const code = resources().filter((file) => !file.name.endsWith(".svg") && file.startTime < importAt);
+const bytes = sizeOf(code);
+check("the code of the first screen is less than 24 kB, so no 3D code", bytes < 24_000, `${bytes} bytes in ${code.length} files`);
 
 // A visitor who chose the other theme on the page About gets the still of that theme, not the still of the system.
 const before = root.dataset["theme"];
@@ -107,5 +115,66 @@ const flipped = `${tall ? "still-tall" : "still"}-${dark ? "light" : "dark"}.svg
 check("the still follows the theme that the visitor chose", stillName() === flipped, `${stillName()}, expected ${flipped}`);
 if (before === undefined) delete root.dataset["theme"];
 else root.dataset["theme"] = before;
+
+// The live scene (roadmap C104). When the page is idle, the kernel imports the 3D code, and the live map comes in over the
+// still. A browser with no WebGL 2 keeps the still.
+const mode = document.body.dataset["mode"];
+check("the page starts the live scene, or keeps the still with no WebGL 2", mode === "live" || mode === "still", mode ?? "no mode in 20 s");
+const scene = resources().filter((file) => !file.name.endsWith(".svg") && file.startTime >= importAt);
+check("the idle import loads the 3D code", importAt < Number.POSITIVE_INFINITY && sizeOf(scene) > 100_000, `${sizeOf(scene)} bytes in ${scene.length} files after the import`);
+
+const canvas = $(".kernel .map .live canvas");
+if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
+  const live = canvas.getBoundingClientRect();
+  const still = link.getBoundingClientRect();
+  const gap = Math.max(Math.abs(live.left - still.left), Math.abs(live.top - still.top), Math.abs(live.width - still.width), Math.abs(live.height - still.height));
+  check("the live map has the box of the still, so nothing jumps", gap < 1, `${gap.toFixed(1)} px from the box of the still`);
+  check("the live map has a name for a screen reader", (canvas.getAttribute("aria-label") ?? "").includes("map"), canvas.getAttribute("aria-label"));
+  const shown = await until(() => getComputedStyle(link).visibility === "hidden", 2_000);
+  check("the still goes out when the live map comes in", Boolean(shown), getComputedStyle(link).visibility);
+  check("the page has no side scroll with the live map", document.documentElement.scrollWidth <= innerWidth, `${document.documentElement.scrollWidth} of ${innerWidth} px`);
+
+  // The keys of the live map: N opens the panel of the first stack, and P opens the panel of the last stack.
+  const key = (target: EventTarget, name: string): void => void target.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
+  canvas.focus();
+  key(canvas, "n");
+  const panel = await until(() => {
+    const element = $("aside.panel");
+    return element instanceof HTMLElement && !element.hidden ? element : undefined;
+  }, 2_000);
+  check("the key N opens the panel of a stack", panel !== undefined, panel?.outerHTML.slice(0, 80));
+  if (panel) {
+    const rows = panel.querySelectorAll(".row");
+    const copies = panel.querySelectorAll<HTMLButtonElement>(".row button.copy");
+    check("the panel lists the open targets of the stack, each with the press Copy", rows.length > 0 && copies.length === rows.length, `${rows.length} rows, ${copies.length} presses`);
+    check("the panel has the name of its place", (panel.querySelector("h2")?.textContent ?? "") !== "", panel.querySelector("h2")?.textContent);
+    const area = panel.getBoundingClientRect();
+    check("the panel is on the screen", area.left >= 0 && area.top >= 0 && area.right <= innerWidth && area.bottom <= innerHeight, `${area.left.toFixed(0)} ${area.top.toFixed(0)} ${area.right.toFixed(0)} ${area.bottom.toFixed(0)} in ${innerWidth} by ${innerHeight}`);
+
+    const first = copies[0];
+    if (first) {
+      const copied: string[] = [];
+      Object.defineProperty(navigator.clipboard, "writeText", { configurable: true, value: (text: string) => Promise.resolve(void copied.push(text)) });
+      await click(first);
+      await until(() => copied.length > 0, 2_000);
+      const id = first.dataset["id"] ?? "";
+      const expected = `Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close the target ${id}.`;
+      check("the press Copy copies the prompt for its target", id !== "" && copied[0] === expected, copied[0]);
+      Reflect.deleteProperty(navigator.clipboard, "writeText");
+    }
+
+    const name = panel.querySelector("h2")?.textContent;
+    canvas.focus();
+    key(canvas, "p");
+    const other = await until(() => (panel.querySelector("h2")?.textContent !== name ? panel.querySelector("h2")?.textContent : undefined), 2_000);
+    check("the key P opens the panel of another stack", other !== undefined, `${name ?? ""}, then ${other ?? "the same"}`);
+
+    key(document, "Escape");
+    const closed = await until(() => panel.hidden, 2_000);
+    check("the key Esc closes the panel", Boolean(closed), panel.hidden);
+  }
+} else if (mode === "still") {
+  check("with no WebGL 2, the still stays", link !== null && getComputedStyle(link).visibility === "visible", link && getComputedStyle(link).visibility);
+}
 
 export {};

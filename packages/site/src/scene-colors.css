@@ -1,0 +1,45 @@
+/*
+ * The colors of the live 3D map (roadmap C69, C104): the light from above and below, the four levels of slabs, the box
+ * under the pointer, the selected box and the panel. The map page and the live scene of the home page use them. The
+ * stacks take the color of the press, from `kernel.css`.
+ */
+:root {
+  --sky: #ffffff;
+  --ground: #b9b9b2;
+  --l0: #ecece8;
+  --l1: #dcdcd6;
+  --l2: #c9c9c2;
+  --l3: #b6b6ae;
+  --hover: #7d97ec;
+  --pick: #d9480f;
+  --line: #e2e2dd;
+  --panel: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sky: #ffffff;
+    --ground: #6f6f68;
+    --l0: #2a2a28;
+    --l1: #363633;
+    --l2: #43433f;
+    --l3: #52524c;
+    --hover: #c7dbff;
+    --pick: #ffa94d;
+    --line: #2f2f2c;
+    --panel: #1e1e1c;
+  }
+}
+
+:root[data-theme="dark"] {
+  --sky: #ffffff;
+  --ground: #6f6f68;
+  --l0: #2a2a28;
+  --l1: #363633;
+  --l2: #43433f;
+  --l3: #52524c;
+  --hover: #c7dbff;
+  --pick: #ffa94d;
+  --line: #2f2f2c;
+  --panel: #1e1e1c;
+}

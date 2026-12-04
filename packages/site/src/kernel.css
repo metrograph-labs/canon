@@ -137,6 +137,11 @@ body {
   }
 }
 
+/* The box of the map holds the still, and later the live map over it (roadmap C104). Its size is the size of the still. */
+.kernel .map {
+  position: relative;
+}
+
 /* The status region tells a screen reader the result of a copy. It has no box on the screen. */
 .kernel .status {
   position: absolute;

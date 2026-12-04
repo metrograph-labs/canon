@@ -4,13 +4,17 @@
  * again and starts the 2 seconds again. When the browser refuses the copy, the
  * page shows the instruction under the word and selects it, so a person can copy it by hand.
  *
- * The still of the 3D map opens the live 3D map (roadmap C102), and the 3D map links to the targets page. This script
- * imports no 3D code.
+ * The still of the 3D map opens the live 3D map (roadmap C102). When the page is idle, this script imports the live scene
+ * of `home-scene.ts`, and the live map comes in over the still (roadmap C104). So the first screen loads no 3D code. With
+ * the data saver of the browser, the still stays.
  */
 import { byId, copyText } from "@mark1russell7/site-pages/chrome";
 
 /** The time in milliseconds that the button shows the result of a copy. */
 const COPY_MS = 2000;
+
+/** The longest time in milliseconds from the load of the page to the import of the live scene. */
+const IDLE_MS = 1500;
 
 const button = byId<HTMLButtonElement>("copy-prompt");
 const prompt = button.dataset["prompt"] ?? "";
@@ -45,3 +49,21 @@ button.addEventListener("click", () => {
     }, COPY_MS);
   });
 });
+
+/** This function imports the live scene and starts it. The mark `canon-3d-import` tells the probes where the 3D code starts. */
+function startLive(): void {
+  performance.mark("canon-3d-import");
+  void import("./home-scene.ts").then((scene) => scene.startScene());
+}
+
+/** The data saver of the browser, where the browser tells it. */
+const saveData = (navigator as Navigator & { readonly connection?: { readonly saveData?: boolean } }).connection?.saveData === true;
+
+if (!saveData) {
+  const idle = (): void => {
+    if ("requestIdleCallback" in window) requestIdleCallback(startLive, { timeout: IDLE_MS });
+    else setTimeout(startLive, 200);
+  };
+  if (document.readyState === "complete") idle();
+  else addEventListener("load", idle, { once: true });
+}

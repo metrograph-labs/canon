@@ -1,22 +1,28 @@
 /**
- * The timing run of the kernel and the 3D map (roadmap C69). The workflow `timing.yml` starts it on the built site.
+ * The timing run of the home page and its live scene (roadmap C69, C104). The workflow `timing.yml` starts it on the built site.
  *
  * It serves `dist` with gzip and opens the site in Chromium with the throttle of a mid phone. The throttle is 150 ms of
- * latency for each request, 1.6 Mbit/s down and a CPU slowdown of 4. In each round, a new browser context opens the kernel and presses
- * the still of the 3D map (roadmap C102). The run gives two times for each round:
+ * latency for each request, 1.6 Mbit/s down and a CPU slowdown of 4. In each round, a new browser context opens the home
+ * page. When the page is idle, the kernel imports the 3D code, and the live map comes in over the still (roadmap C104).
+ * The run gives two times for each round, from the start of the page:
  *
  * - The first paint: the first contentful paint of the kernel.
- * - The time to the map: the time from the press to the first frame of the 3D map, or to its still.
+ * - The time to the live scene: the first frame of the live map, or the still when the browser has no WebGL 2.
  *
- * The run writes one JSON line for each round and a table of the medians. It is a measure, not a gate. A gate needs the
- * limits of 5 runs or more (roadmap C80).
+ * It also gives the bytes before the idle import and the bytes after it. The run writes one JSON line for each round and
+ * a table of the medians. It is a measure, not a gate. A gate needs the limits of 5 runs or more (roadmap C80).
+ *
+ * With a folder of shots, the run also takes shots of the live home page with no throttle. It takes them at 400 and
+ * 1280 px, in light and dark, with no panel and with the panel of the first stack. The site check takes its shots 1.5 s after the load, so
+ * they can show the still before the live map.
  *
  * This script is a shortcut. The check of site-pages has no throttled timing pass, so canon has its own. This script ends
  * when that check has the pass (roadmap C92).
  *
- * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl>`, with `PLAYWRIGHT_CORE` the folder of the package `playwright-core`.
+ * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl> [<shots folder>]`, with `PLAYWRIGHT_CORE` the folder of
+ * the package `playwright-core`.
  */
-import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
@@ -28,8 +34,12 @@ import { createPrinter } from "@mark1russell7/text/print";
 /** The throttle of a mid phone: the mobile throttle of Lighthouse. */
 const PHONE = { latencyMs: 150, downloadBytesPerSecond: 200_000, uploadBytesPerSecond: 93_750, cpuSlowdown: 4 } as const;
 
-/** The predictions of the C69 increment B, from before the first measure, in ms. */
-const PREDICTED = { firstPaintMs: 670, pressToMapMs: 1_300 } as const;
+/**
+ * The predictions, from before the first measure, in ms. The first paint is the prediction of C69. The time to the live
+ * scene has the load of the kernel and approximately 140 kB of 3D code at 1.6 Mbit/s. It also has the parse of the code
+ * with the CPU slowdown, and the start of WebGL (C104).
+ */
+const PREDICTED = { firstPaintMs: 670, openToSceneMs: 3_200 } as const;
 
 /** The types of each file that the server sends. A text type goes with gzip. */
 const TYPES: Readonly<Record<string, { readonly type: string; readonly text: boolean }>> = {
@@ -49,16 +59,17 @@ interface Session {
 }
 interface Page {
   goto(url: string, options?: { waitUntil?: "load" }): Promise<unknown>;
-  click(selector: string): Promise<void>;
-  waitForURL(url: RegExp): Promise<void>;
+  focus(selector: string): Promise<void>;
+  keyboard: { press(key: string): Promise<void> };
   waitForFunction(fn: string, arg?: unknown, options?: { timeout?: number }): Promise<unknown>;
+  waitForTimeout(ms: number): Promise<void>;
   evaluate<T>(fn: string): Promise<T>;
+  screenshot(options: { path: string }): Promise<unknown>;
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void;
 }
 interface Context {
   newPage(): Promise<Page>;
   newCDPSession(page: Page): Promise<Session>;
-  addInitScript(script: { content: string }): Promise<void>;
   close(): Promise<void>;
 }
 interface Browser {
@@ -70,19 +81,23 @@ interface Playwright {
   chromium: { launch(options: { args: string[] }): Promise<Browser> };
 }
 
-/** One round of the run. */
-interface Round {
-  readonly round: number;
+/** The measure of one round, from the page. */
+interface Measure {
   readonly firstPaintMs: number;
-  readonly pressToMapMs: number;
+  readonly openToSceneMs: number;
   readonly mode: string;
   readonly kernelBytes: number;
-  readonly mapBytes: number;
+  readonly sceneBytes: number;
+}
+
+/** One round of the run. */
+interface Round extends Measure {
+  readonly round: number;
   readonly errors: readonly string[];
 }
 
-/** This function serves the folder `root` with gzip for text files, and counts the bytes that it sends for each path. */
-function serve(root: string, sent: Map<string, number>): Promise<Server> {
+/** This function serves the folder `root` with gzip for text files. */
+function serve(root: string): Promise<Server> {
   const base = resolve(root);
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
@@ -101,39 +116,52 @@ function serve(root: string, sent: Map<string, number>): Promise<Server> {
     const cache = path.includes("/assets/") ? "public, max-age=31536000, immutable" : "no-cache";
     if (kind.text) {
       const body = gzipSync(readFileSync(file));
-      sent.set(path, (sent.get(path) ?? 0) + body.length);
       response.writeHead(200, { "content-type": kind.type, "content-encoding": "gzip", "content-length": body.length, "cache-control": cache });
       response.end(body);
       return;
     }
-    sent.set(path, (sent.get(path) ?? 0) + statSync(file).size);
     response.writeHead(200, { "content-type": kind.type, "content-length": statSync(file).size, "cache-control": cache });
     createReadStream(file).pipe(response);
   });
   return new Promise((done) => server.listen(0, "127.0.0.1", () => done(server)));
 }
 
-/** This script goes into each page before its own scripts. It keeps the time of a press of the still. */
-const PRESS_CLOCK = `addEventListener("click", (event) => {
-  if (event.target instanceof Element && event.target.closest("a.still")) sessionStorage.setItem("press", String(performance.timeOrigin + event.timeStamp));
-}, true);`;
+/** This page expression is true when the live map has its first frame, or when the page keeps the still. */
+const SCENE_STARTED = `performance.getEntriesByName("canon-3d-live").length + performance.getEntriesByName("canon-3d-still").length > 0`;
 
-/** This function sums the bytes of `sent` and then clears it. */
-function take(sent: Map<string, number>): number {
-  const sum = [...sent.values()].reduce((a, b) => a + b, 0);
-  sent.clear();
-  return sum;
-}
+/**
+ * This page expression gives the measure of a round. The mark `canon-3d-import` divides the bytes: a file that starts
+ * before it is a file of the first screen. The size of a file is its size on the wire, with gzip.
+ */
+const MEASURE = `(() => {
+  const at = (name) => performance.getEntriesByName(name)[0]?.startTime;
+  const start = at("canon-3d-import") ?? Number.POSITIVE_INFINITY;
+  const files = performance.getEntriesByType("resource");
+  const size = (list) => list.reduce((sum, file) => sum + file.encodedBodySize, 0);
+  const page = performance.getEntriesByType("navigation")[0];
+  return {
+    firstPaintMs: Math.round(at("first-contentful-paint") ?? -1),
+    openToSceneMs: Math.round(at("canon-3d-live") ?? at("canon-3d-still") ?? -1),
+    mode: document.body.dataset.mode ?? "none",
+    kernelBytes: (page?.encodedBodySize ?? 0) + size(files.filter((file) => file.startTime < start)),
+    sceneBytes: size(files.filter((file) => file.startTime >= start)),
+  };
+})()`;
 
-/** This function makes one round: a new context, the kernel, a press of the still, and the first frame of the map. */
-async function round(browser: Browser, origin: string, sent: Map<string, number>, index: number): Promise<Round> {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
-  await context.addInitScript({ content: PRESS_CLOCK });
-  const page = await context.newPage();
+/** This function keeps the console errors of a page. */
+function errorsOf(page: Page): string[] {
   const errors: string[] = [];
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  return errors;
+}
+
+/** This function makes one round: a new context with the throttle of a mid phone, the home page and its live scene. */
+async function round(browser: Browser, origin: string, index: number): Promise<Round> {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const errors = errorsOf(page);
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.emulateNetworkConditions", {
@@ -143,38 +171,58 @@ async function round(browser: Browser, origin: string, sent: Map<string, number>
     uploadThroughput: PHONE.uploadBytesPerSecond,
   });
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: PHONE.cpuSlowdown });
-  sent.clear();
   await page.goto(`${origin}/`, { waitUntil: "load" });
-  await page.waitForFunction(`performance.getEntriesByName("first-contentful-paint").length > 0`, undefined, { timeout: 30_000 });
-  const firstPaintMs = await page.evaluate<number>(`performance.getEntriesByName("first-contentful-paint")[0].startTime`);
-  const kernelBytes = take(sent);
-  await page.click("a.still");
-  await page.waitForURL(/\/map\/$/);
-  await page.waitForFunction(`performance.getEntriesByName("canon-3d-live").length + performance.getEntriesByName("canon-3d-still").length > 0`, undefined, { timeout: 60_000 });
-  const result = await page.evaluate<{ ms: number; mode: string }>(`(() => {
-    const mark = performance.getEntriesByName("canon-3d-live")[0] ?? performance.getEntriesByName("canon-3d-still")[0];
-    return { ms: performance.timeOrigin + mark.startTime - Number(sessionStorage.getItem("press")), mode: document.body.dataset.mode };
-  })()`);
-  const mapBytes = take(sent);
+  await page.waitForFunction(SCENE_STARTED, undefined, { timeout: 60_000 });
+  const measure = await page.evaluate<Measure>(MEASURE);
   await context.close();
-  return { round: index, firstPaintMs: Math.round(firstPaintMs), pressToMapMs: Math.round(result.ms), mode: result.mode, kernelBytes, mapBytes, errors };
+  return { round: index, ...measure, errors };
+}
+
+/**
+ * This function takes the shots of the live home page with no throttle, at each width and in each theme. It takes one
+ * shot with no panel and one with the panel of the first stack. It gives the console errors of the pages.
+ */
+async function shots(browser: Browser, origin: string, folder: string): Promise<string[]> {
+  mkdirSync(folder, { recursive: true });
+  const errors: string[] = [];
+  for (const width of [400, 1280]) {
+    for (const scheme of ["light", "dark"] as const) {
+      const context = await browser.newContext({ viewport: { width, height: width < 640 ? 844 : 800 }, colorScheme: scheme });
+      const page = await context.newPage();
+      const pageErrors = errorsOf(page);
+      await page.goto(`${origin}/`, { waitUntil: "load" });
+      await page.waitForFunction(SCENE_STARTED, undefined, { timeout: 60_000 });
+      // The fade from the still to the live map takes 600 ms.
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: join(folder, `home-${width}-${scheme}.png`) });
+      if ((await page.evaluate<string | undefined>("document.body.dataset.mode")) === "live") {
+        await page.focus(".kernel .live canvas");
+        await page.keyboard.press("n");
+        await page.waitForTimeout(400);
+        await page.screenshot({ path: join(folder, `home-${width}-${scheme}-panel.png`) });
+      }
+      errors.push(...pageErrors.map((error) => `${width} ${scheme}: ${error}`));
+      await context.close();
+    }
+  }
+  return errors;
 }
 
 /** This function gives the table of the medians against the predictions, as Markdown. */
 function summary(rounds: readonly Round[], browser: string): string {
   const paint = median(rounds.map((r) => r.firstPaintMs));
-  const press = median(rounds.map((r) => r.pressToMapMs));
+  const scene = median(rounds.map((r) => r.openToSceneMs));
   const modes = [...new Set(rounds.map((r) => r.mode))].join(", ");
   const errors = rounds.reduce((sum, r) => sum + r.errors.length, 0);
   return [
-    `The timing of the kernel and the 3D map: ${rounds.length} rounds in ${browser}, with the throttle of a mid phone (${PHONE.latencyMs} ms for each request, 1.6 Mbit/s, CPU slowdown ${PHONE.cpuSlowdown}).`,
+    `The timing of the home page and its live scene: ${rounds.length} rounds in ${browser}, with the throttle of a mid phone (${PHONE.latencyMs} ms for each request, 1.6 Mbit/s, CPU slowdown ${PHONE.cpuSlowdown}).`,
     "",
-    "| Time | Predicted | Median | Each round |",
+    "| Time from the start of the page | Predicted | Median | Each round |",
     "| --- | --- | --- | --- |",
     `| First paint of the kernel | ${PREDICTED.firstPaintMs} ms | ${Math.round(paint)} ms | ${rounds.map((r) => r.firstPaintMs).join(", ")} |`,
-    `| Press to the 3D map | ${PREDICTED.pressToMapMs} ms | ${Math.round(press)} ms | ${rounds.map((r) => r.pressToMapMs).join(", ")} |`,
+    `| The live scene | ${PREDICTED.openToSceneMs} ms | ${Math.round(scene)} ms | ${rounds.map((r) => r.openToSceneMs).join(", ")} |`,
     "",
-    `The mode of the map: ${modes}. The kernel sent ${median(rounds.map((r) => r.kernelBytes))} bytes, and the map sent ${median(rounds.map((r) => r.mapBytes))} bytes (medians, with gzip). Console errors: ${errors}.`,
+    `The mode of the scene: ${modes}. The first screen sent ${median(rounds.map((r) => r.kernelBytes))} bytes, and the idle import sent ${median(rounds.map((r) => r.sceneBytes))} bytes (medians, with gzip). Console errors: ${errors}.`,
     "",
     "The predictions are for a real phone, with DNS, TCP and TLS. This run is on one computer, so it has no DNS, TCP or TLS. The CPU slowdown also slows the software WebGL of the runner.",
   ].join("\n");
@@ -182,24 +230,23 @@ function summary(rounds: readonly Round[], browser: string): string {
 
 /** This function starts the run from the arguments of the command line. */
 async function main(): Promise<void> {
-  const [dist = "dist", count = "7", out = "map-timing.jsonl"] = process.argv.slice(2);
+  const [dist = "dist", count = "7", out = "map-timing.jsonl", folder] = process.argv.slice(2);
   const rounds = Number(count);
   const core = process.env["PLAYWRIGHT_CORE"];
   if (core === undefined || core === "") throw new Error("Set PLAYWRIGHT_CORE to the folder of the package playwright-core.");
   if (!Number.isInteger(rounds) || rounds < 1) throw new Error(`The count of rounds is a whole number from 1, not ${count}.`);
   const { chromium } = (await import(pathToFileURL(join(core, "index.mjs")).href)) as Playwright;
   const printer = createPrinter({ out: process.stdout, err: process.stderr });
-  const sent = new Map<string, number>();
-  const server = await serve(dist, sent);
+  const server = await serve(dist);
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   // SwiftShader gives WebGL 2 to a runner with no GPU, so the run measures the live map and not only the still.
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   try {
     const results: Round[] = [];
-    for (let i = 1; i <= rounds; i += 1) results.push(await round(browser, origin, sent, i));
+    for (let i = 1; i <= rounds; i += 1) results.push(await round(browser, origin, i));
     writeFileSync(out, results.map((r) => JSON.stringify(r)).join("\n") + "\n");
     printer.line(summary(results, `Chromium ${browser.version()}`));
-    const errors = results.flatMap((r) => r.errors);
+    const errors = [...results.flatMap((r) => r.errors), ...(folder === undefined ? [] : await shots(browser, origin, folder))];
     if (errors.length > 0) {
       printer.error(errors.join("\n"));
       process.exitCode = 1;
