@@ -1,14 +1,16 @@
 import { fileURLToPath } from "node:url";
-import { readOntology } from "@mark1russell7/canon-ontology";
+import { kindStatesOf, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
+import { countTargets } from "@mark1russell7/canon-ontology/count";
 import { GAPS } from "@mark1russell7/canon-ontology/targets";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
-import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, shortName, targetCounts, targetPrompt } from "./model.ts";
+import { AGENTS_PAGE, canonOf, detailOf, factsOf, factsText, GAP_WORDS, gapWords, graphInput, hasWords, NO_HOME, partialResultsOf, shortName, targetPrompt } from "./model.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // The records of the build: each file of the ontology, and the targets of the target kinds (roadmap C110).
-const records = siteRecordsOf(readOntology(root));
+const ontology = readOntology(root);
+const records = siteRecordsOf(ontology);
 const canon = canonOf(records);
 
 describe("the records of the page", () => {
@@ -94,11 +96,12 @@ describe("the details of a record", () => {
 });
 
 describe("the list of the targets", () => {
-  it("counts the targets by gap and by size, and each target is in one count of each", () => {
-    const counts = targetCounts(canon.targets);
-    expect(counts.byGap.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
-    expect(counts.bySize.reduce((sum, [, n]) => sum + n, 0)).toBe(counts.total);
-    expect(counts.claimable).toBe(canon.targets.filter((target) => target.attrs.claimable).length);
+  it("counts the targets of the page as the command `canon count` counts the target query (roadmap C108)", () => {
+    const kinds = kindStatesOf(records);
+    const counts = countTargets(canon.targets, kinds);
+    expect(counts).toEqual(countTargets(targetsOf(ontology), kinds));
+    // A count of 0 targets on the two sides proves nothing.
+    expect(counts.claimable).toBeGreaterThan(0);
   });
 
   it("finds each word of a search in a text, with no attention to case, and an empty search finds each text", () => {

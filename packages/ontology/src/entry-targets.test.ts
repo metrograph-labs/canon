@@ -18,38 +18,29 @@ function importsOf(file: string, seen = new Set<string>()): Set<string> {
   return seen;
 }
 
-describe("the entry ./targets", () => {
-  it("imports no module of Node.js, so a page in a browser can import the target query", () => {
-    const modules = [...importsOf("./targets.ts")];
-    expect(modules).toContain("./targets.ts");
-    expect(modules).toContain("./problems.ts");
-    expect(modules.filter((name) => name.startsWith("node:") || name === "./load.ts" || name === "./cli.ts")).toEqual([]);
-  });
+/** The entries that a page in a browser imports: the modules that each entry loads, and the modules that it must not load. */
+const BROWSER_ENTRIES = [
+  { entry: "targets", use: "import the target query", loads: ["./targets.ts", "./problems.ts"], never: ["./load.ts", "./cli.ts"] },
+  { entry: "live", use: "read the live numbers", loads: ["./board.ts"], never: ["./load.ts", "./cli.ts", "./github.ts"] },
+  { entry: "count", use: "count the targets as the command `canon count` does", loads: ["./count.ts", "./targets.ts"], never: ["./load.ts", "./cli.ts"] },
+] as const;
 
-  it("is in the exports of the workspace and of the package on npm", () => {
-    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
-      exports: Record<string, unknown>;
-      publishConfig: { exports: Record<string, { default: string }> };
-    };
-    expect(pkg.exports["./targets"]).toBe("./src/targets.ts");
-    expect(pkg.publishConfig.exports["./targets"]?.default).toBe("./build/targets.mjs");
-  });
-});
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+  exports: Record<string, unknown>;
+  publishConfig: { exports: Record<string, { default: string }> };
+};
+const build = readFileSync(new URL("../tsdown.config.ts", import.meta.url), "utf8");
 
-describe("the entry ./live", () => {
-  it("imports no module of Node.js, so a page in a browser can read the live numbers", () => {
-    const modules = [...importsOf("./live.ts")];
-    expect(modules).toContain("./board.ts");
-    expect(modules.filter((name) => name.startsWith("node:") || name === "./load.ts" || name === "./cli.ts" || name === "./github.ts")).toEqual([]);
+describe.each(BROWSER_ENTRIES)("the entry ./$entry", ({ entry, use, loads, never }) => {
+  it(`imports no module of Node.js, so a page in a browser can ${use}`, () => {
+    const modules = [...importsOf(`./${entry}.ts`)];
+    for (const name of loads) expect(modules).toContain(name);
+    expect(modules.filter((name) => name.startsWith("node:") || (never as readonly string[]).includes(name))).toEqual([]);
   });
 
   it("is in the exports of the workspace, of the package on npm and of the build", () => {
-    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
-      exports: Record<string, unknown>;
-      publishConfig: { exports: Record<string, { default: string }> };
-    };
-    expect(pkg.exports["./live"]).toBe("./src/live.ts");
-    expect(pkg.publishConfig.exports["./live"]?.default).toBe("./build/live.mjs");
-    expect(readFileSync(new URL("../tsdown.config.ts", import.meta.url), "utf8")).toContain('"src/live.ts"');
+    expect(pkg.exports[`./${entry}`]).toBe(`./src/${entry}.ts`);
+    expect(pkg.publishConfig.exports[`./${entry}`]?.default).toBe(`./build/${entry}.mjs`);
+    expect(build).toContain(`"src/${entry}.ts"`);
   });
 });

@@ -8,9 +8,9 @@
  * - The list gives the targets in the order of the target query, with filters, counts and the instruction for an agent.
  */
 import { textOf } from "@mark1russell7/optional/read";
-import type { EntityRecord, Gap, Size, TargetRecord } from "@mark1russell7/canon-ontology/targets";
+import type { EntityRecord, Gap, TargetRecord } from "@mark1russell7/canon-ontology/targets";
 // The root of the package reads files with node:fs. The module of the target query uses no API of Node.js.
-import { compareTargets, ONTOLOGY_REPOSITORY, SIZES } from "@mark1russell7/canon-ontology/targets";
+import { compareTargets, ONTOLOGY_REPOSITORY } from "@mark1russell7/canon-ontology/targets";
 import type { LayoutInput, NodeSpec } from "ireko";
 
 /** The kinds of the records that the page shows. */
@@ -165,30 +165,6 @@ export function detailOf(canon: Canon, id: string): Detail | undefined {
 export function hasWords(text: string, query: string): boolean {
   const lower = text.toLowerCase();
   return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => lower.includes(word));
-}
-
-/** The counts of the board: all the targets, the claimable targets, and the targets of each gap and each size. */
-export interface TargetCounts {
-  readonly total: number;
-  readonly claimable: number;
-  readonly byGap: readonly (readonly [Gap, number])[];
-  readonly bySize: readonly (readonly [Size, number])[];
-}
-
-/** This function counts the targets. A gap or a size with no target is not in the counts. */
-export function targetCounts(targets: readonly TargetRecord[]): TargetCounts {
-  const byGap = new Map<Gap, number>();
-  const bySize = new Map<Size, number>();
-  for (const target of targets) {
-    byGap.set(target.attrs.gap, (byGap.get(target.attrs.gap) ?? 0) + 1);
-    bySize.set(target.attrs.size, (bySize.get(target.attrs.size) ?? 0) + 1);
-  }
-  return {
-    total: targets.length,
-    claimable: targets.filter((target) => target.attrs.claimable).length,
-    byGap: [...byGap].sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)),
-    bySize: SIZES.filter((size) => bySize.has(size)).map((size) => [size, bySize.get(size) ?? 0] as const),
-  };
 }
 
 /**

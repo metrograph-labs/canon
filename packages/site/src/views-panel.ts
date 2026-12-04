@@ -6,10 +6,11 @@
  * and the site only when a visitor opens their view, and only one time. The module has the records, so `scene-panel.ts`
  * imports it only for these views. It has no 3D code.
  */
+import { countTargets } from "@mark1russell7/canon-ontology/count";
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
 import { canon, pointKinds } from "./data.ts";
 import { mountLive } from "./live-view.ts";
-import { AGENT_PROMPT, AGENTS_PAGE, targetCounts } from "./model.ts";
+import { AGENT_PROMPT, AGENTS_PAGE } from "./model.ts";
 import { mountPoints } from "./points-view.ts";
 import { ownersOf, pointRulesOf } from "./points.ts";
 import { mountRuns } from "./runs-view.ts";
@@ -44,7 +45,8 @@ function againButton(): HTMLButtonElement {
 /** This function makes the view of the numbers: the size of the map, the age of the map and the live numbers of GitHub. */
 function numbersView(): HTMLElement {
   const count = (kind: string): number => canon.ofKind.get(kind)?.length ?? 0;
-  const all = targetCounts(canon.targets);
+  // The count of the command `canon count`, so the site and the command give one number (roadmap C108).
+  const all = countTargets(canon.targets);
   const counts = h(
     "ul",
     { "class": "counts", "aria-label": "The size of the map" },
