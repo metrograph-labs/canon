@@ -16,7 +16,7 @@
     "@canon/gates": "workspace:*",
     "@mark1russell7/cue": "^2.0.0",
     "@mark1russell7/rigor-testkit": "^0.2.11",
-    "@mark1russell7/site-pages": "^0.8.14",
+    "@mark1russell7/site-pages": "^0.8.16",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
     "typescript": "^7.0.2",

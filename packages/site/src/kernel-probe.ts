@@ -4,7 +4,7 @@
  *
  * - The word canon is a button with a name, and it takes the keyboard focus.
  * - A press copies the prompt, shows the word copied, keeps the width of the button and tells a screen reader.
- * - A second press in the result time copies nothing, and then the button shows the word canon again.
+ * - A second press in the result time copies again and keeps the word copied. Then the button shows the word canon again.
  * - When the clipboard refuses, the page shows the prompt under the word and selects it.
  * - The link to the targets page is a map mark with the name targets, and a target of at least 24 by 24 px (WCAG 2.2).
  *
@@ -42,7 +42,9 @@ if (button instanceof HTMLButtonElement) {
   check("the status region tells the result", (status?.textContent ?? "") !== "", status?.textContent);
 
   await click(button);
-  check("a second press in the result time copies nothing", copied.length === 1, `${copied.length} copies`);
+  await until(() => copied.length === 2, 2_000);
+  check("a second press in the result time copies again", copied.length === 2 && copied[1] === PROMPT, `${copied.length} copies`);
+  check("the button keeps the word copied after the second press", button.textContent === "copied", button.textContent);
   const back = await until(() => button.textContent === "canon" && (status?.textContent ?? "") === "", 3_500);
   check("the button shows the word canon again after the result", Boolean(back), button.textContent);
 
