@@ -636,6 +636,15 @@
           "network": {
             "type": "boolean",
             "description": "The value is true when the command needs the network. The gate starts a command with false with no network."
+          },
+          "input": {
+            "type": "string",
+            "description": "The text on the standard input of the command, for example the first request to a server. The input then ends. With no input, the command reads the end at once."
+          },
+          "outputContains": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A text that the standard output of the command contains, for example the answer of a server. The gate fails a command whose output does not contain it."
           }
         }
       }

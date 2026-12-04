@@ -28,6 +28,9 @@ function recordText(attrs: Record<string, unknown> = {}, more: Record<string, un
 const PASS: ChildExit = { stdout: "", stderr: "", code: 0 };
 const MIB = 1024 * 1024;
 
+/** This function gives the answer of the MCP server to the request initialize. Each other argv gets a pass with no output. */
+const serverAnswer = (argv: readonly string[]): ChildExit => (argv.includes("@mark1russell7/canon-mcp") ? { ...PASS, stdout: '{"result":{"serverInfo":{"name":"canon","version":"0.1.5"}},"jsonrpc":"2.0","id":1}\n' } : PASS);
+
 /** The end of a fake `docker run`. `oom` is the field `OOMKilled` of Docker, and `cgroup` is the line of the shell in the container. */
 type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonly bytes: number; readonly kills: number } };
 
@@ -35,19 +38,21 @@ type FakeEnd = ChildExit & { readonly oom?: boolean; readonly cgroup?: { readonl
  * A fake Docker: `answer` gives the end of each `docker run`. Each `docker inspect` gives the value `oomKilled`. For a
  * container with its own cgroup namespace, the fake writes the line of the peak script of rigor-bench at the end of stderr.
  */
-function fakeDocker(answer: (argv: readonly string[]) => FakeEnd): StartChild & { readonly runs: (readonly string[])[] } {
+function fakeDocker(answer: (argv: readonly string[]) => FakeEnd): StartChild & { readonly runs: (readonly string[])[]; readonly inputs: (string | Uint8Array | undefined)[] } {
   const runs: (readonly string[])[] = [];
+  const inputs: (string | Uint8Array | undefined)[] = [];
   let oom = false;
-  const start = (argv: readonly string[]): Promise<ChildExit> => {
+  const start: StartChild = (argv, options) => {
     if (argv[1] === "inspect") return Promise.resolve({ stdout: oom ? "true\n" : "false\n", stderr: "", code: 0 });
     if (argv[1] !== "run") return Promise.resolve(PASS);
     runs.push(argv);
+    inputs.push(options.input);
     const { oom: stopped, cgroup, ...exit } = answer(argv);
     oom = stopped === true;
     const line = cgroup === undefined || flag(argv, "--cgroupns") !== "private" ? "" : `\n${flag(argv, "--name")} ${cgroup.bytes} ${cgroup.kills}\n`;
     return Promise.resolve({ ...exit, stderr: exit.stderr + line });
   };
-  return Object.assign(start, { runs });
+  return Object.assign(start, { runs, inputs });
 }
 
 /** This function gives the value of the flag `flag` in a `docker run` argv. */
@@ -64,6 +69,18 @@ describe("parseCommandRecord", () => {
     expect(all.find((record) => record.id === "command.install")).toMatchObject({ argv: ["pnpm", "install"], network: true, after: ["command.corepack-enable"] });
     expect(all.find((record) => record.id === "command.corepack-install")).toMatchObject({ argv: ["npm", "install", "--global", "corepack"], network: true, after: [] });
     expect(all.find((record) => record.id === "command.test")?.after).toEqual(["command.install"]);
+    const server = all.find((record) => record.id === "command.canon-mcp");
+    expect(server).toMatchObject({ argv: ["npx", "-y", "@mark1russell7/canon-mcp", "--root", "."], network: true, outputContains: '"serverInfo":{"name":"canon"' });
+    expect(JSON.parse(server?.input ?? "")).toMatchObject({ jsonrpc: "2.0", id: 1, method: "initialize" });
+    expect(server?.input?.endsWith("\n")).toBe(true);
+    expect(all.find((record) => record.id === "command.install")).not.toHaveProperty("input");
+  });
+
+  it("reads the input and the expected output of a record", () => {
+    expect(parseCommandRecord(recordText({ input: "", outputContains: "ok" }), "a.json")).toMatchObject({ input: "", outputContains: "ok" });
+    const plain = parseCommandRecord(recordText(), "a.json");
+    expect(plain).not.toHaveProperty("input");
+    expect(plain).not.toHaveProperty("outputContains");
   });
 
   it("refuses a record with a wrong field", () => {
@@ -74,6 +91,8 @@ describe("parseCommandRecord", () => {
     expect(() => parseCommandRecord(recordText({ cpus: 1.5 }), "a.json")).toThrow("cpus");
     expect(() => parseCommandRecord(recordText({ limitSeconds: 0 }), "a.json")).toThrow("limitSeconds");
     expect(() => parseCommandRecord(recordText({ network: "no" }), "a.json")).toThrow("network");
+    expect(() => parseCommandRecord(recordText({ input: 3 }), "a.json")).toThrow("input");
+    expect(() => parseCommandRecord(recordText({ outputContains: "" }), "a.json")).toThrow("outputContains");
     expect(() => parseCommandRecord(recordText({}, { edges: {} }), "a.json")).toThrow("edges");
   });
 });
@@ -82,7 +101,8 @@ describe("commandOrder", () => {
   it("starts each command after the commands that it depends on, and else keeps the input order", () => {
     const order = commandOrder([command("command.b", { after: ["command.a"] }), command("command.c"), command("command.a")]).map((record) => record.id);
     expect(order.indexOf("command.a")).toBeLessThan(order.indexOf("command.b"));
-    expect(commandOrder(records()).slice(0, 3).map((record) => record.id)).toEqual(["command.corepack-install", "command.corepack-enable", "command.install"]);
+    // The server of canon from npm needs no command before it, and its file comes first
+    expect(commandOrder(records()).slice(0, 4).map((record) => record.id)).toEqual(["command.canon-mcp", "command.corepack-install", "command.corepack-enable", "command.install"]);
   });
 
   it("refuses two records with one id, a missing dependency and a cycle", () => {
@@ -120,6 +140,17 @@ describe("verdictOf", () => {
     expect(verdictOf(record, { ...PASS, code: 1 }, 3).tail).toBeUndefined();
   });
 
+  it("fails a command whose standard output does not contain the text of its record", () => {
+    const server = command("command.server", { outputContains: '"name":"canon"' });
+    expect(verdictOf(server, { ...PASS, stdout: '{"result":{"serverInfo":{"name":"canon"}}}\n' }, 1).state).toBe("passed");
+    // A server that stops at the end of its input before it answers gives the code 0 and no output
+    const silent = verdictOf(server, { ...PASS, stderr: "canon-mcp 0.1.5\n" }, 1);
+    expect(silent).toMatchObject({ state: "failed", reason: 'The standard output does not contain the text "\\"name\\":\\"canon\\"".' });
+    expect(silent.tail).toBe("Standard error:\ncanon-mcp 0.1.5");
+    // The text is in standard error only
+    expect(verdictOf(server, { ...PASS, stderr: '"name":"canon"' }, 1).state).toBe("failed");
+  });
+
   it("keeps the tail of the two streams, because pnpm writes the findings of a tool to standard output", () => {
     const failed = verdictOf(record, { stdout: "a rule has 1 break\n", stderr: "[ELIFECYCLE] Command failed with exit code 1.\n", code: 1 }, 3);
     expect(failed.tail).toBe("Standard output:\na rule has 1 break\n\nStandard error:\n[ELIFECYCLE] Command failed with exit code 1.");
@@ -132,7 +163,7 @@ describe("verdictOf", () => {
 
 describe("runCommands", () => {
   it("starts each command in its own container with the limits of its record", async () => {
-    const docker = fakeDocker(() => PASS);
+    const docker = fakeDocker(serverAnswer);
     const result = await runCommands(records(), HOST, { start: docker, now: () => 0 });
     expect(result.every((verdict) => verdict.state === "passed")).toBe(true);
     expect(docker.runs.length).toBe(result.length);
@@ -148,6 +179,15 @@ describe("runCommands", () => {
       expect(flag(argv, "--cgroupns")).toBe("private");
       expect(argv.slice(argv.indexOf("/bin/sh"), argv.indexOf("/bin/sh") + 2)).toEqual(["/bin/sh", "-c"]);
     }
+  });
+
+  it("gives the input of a record to its container, and no input to each other command", async () => {
+    const docker = fakeDocker(() => PASS);
+    const result = await runCommands([command("command.a"), command("command.b", { input: "request\n" }), command("command.c", { input: "" })], HOST, { start: docker });
+    expect(result.map((verdict) => verdict.state)).toEqual(["passed", "passed", "passed"]);
+    expect(docker.inputs).toEqual([undefined, "request\n", ""]);
+    // rigor-bench gives a child with an input the flag --interactive, so docker run gives the input to the container
+    expect(docker.runs.map((argv) => argv.includes("--interactive"))).toEqual([false, true, true]);
   });
 
   it("gives the memory peak of the cgroup of each command, and keeps its line out of the tail", async () => {
@@ -181,11 +221,14 @@ describe("runCommands", () => {
     expect(result[1]?.reason).toBe("The command did not start, because command.install did not pass.");
   });
 
-  it("starts no command of the repository when the install of Corepack fails", async () => {
-    const docker = fakeDocker((argv) => (argv.includes("--global") ? { ...PASS, code: 1, stderr: "npm error 404" } : PASS));
+  it("starts only the server from npm when the install of Corepack fails, because each other command needs Corepack", async () => {
+    const docker = fakeDocker((argv) => (argv.includes("--global") ? { ...PASS, code: 1, stderr: "npm error 404" } : serverAnswer(argv)));
     const result = await runCommands(records(), HOST, { start: docker });
-    expect(result.map((verdict) => verdict.state)).toEqual(["failed", ...Array.from({ length: result.length - 1 }, () => "skipped")]);
-    expect(docker.runs.length).toBe(1);
+    const states = new Map(result.map((verdict) => [verdict.id, verdict.state]));
+    expect(states.get("command.corepack-install")).toBe("failed");
+    expect(states.get("command.canon-mcp")).toBe("passed");
+    expect([...states].filter(([id]) => id !== "command.corepack-install" && id !== "command.canon-mcp").every(([, state]) => state === "skipped")).toBe(true);
+    expect(docker.runs.length).toBe(2);
   });
 });
 
@@ -209,20 +252,25 @@ describe("reportOfCommands", () => {
   });
 });
 
-/** This function gives each `npm`, `corepack` and `pnpm` command in the code blocks and the code spans of a page. */
+/**
+ * This function gives each `npm`, `corepack`, `pnpm` and `npx` command in the code blocks and the code spans of a page.
+ * The command of an agent comes after its `--`, and the clone `/path/to/canon` is the root folder `.` of a record.
+ */
 function commandsOf(name: string): ReadonlySet<string> {
   const page = readFileSync(new URL(name, ROOT), "utf8");
   const blocks = [...page.matchAll(/^```[a-z]*\n([\s\S]*?)^```/gm)].flatMap((match) => (match[1] ?? "").split("\n"));
   const spans = [...page.matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? "");
-  return new Set([...blocks, ...spans].map((text) => text.trim()).filter((text) => /^(npm|corepack|pnpm) [a-z-]/.test(text)));
+  const texts = [...blocks, ...spans].map((text) => text.trim().replace(/^claude mcp add \S+ -- /, "").replaceAll("/path/to/canon", "."));
+  return new Set(texts.filter((text) => /^(npm|corepack|pnpm|npx) [a-z-]/.test(text)));
 }
 
 describe("the agent page", () => {
   const commands = commandsOf("AGENTS.md");
   const recorded = new Set(records().map((record) => record.argv.join(" ")));
 
-  it("has a command record for each npm, corepack and pnpm command of the page and of the README", () => {
+  it("has a command record for each npm, corepack, pnpm and npx command of the page and of the README", () => {
     expect(commands.size).toBeGreaterThan(0);
+    expect(commands.has("npx -y @mark1russell7/canon-mcp --root .")).toBe(true);
     expect([...commands].filter((text) => !recorded.has(text))).toEqual([]);
     expect([...commandsOf("README.md")].filter((text) => !recorded.has(text))).toEqual([]);
   });
