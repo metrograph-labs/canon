@@ -8,10 +8,15 @@ const about = readFileSync(new URL("../about/index.html", import.meta.url), "utf
 const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
+const root = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as {
+  sitePages: { screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
+};
 
 /**
- * The limits of the first screen of the home page (roadmap C69). The test asks for these counts exactly. A change that
- * removes a word, a control or a link also lowers its limit here. Thus each version is on record, and no version grows.
+ * The limits of the first screen of the home page before the 3D map loads (roadmap C69). The test asks for these counts
+ * exactly. A change that removes a word, a control or a link also lowers its limit here. Thus each version is on record,
+ * and no version grows. After the map loads, the site check counts the screen in a browser (roadmap C70). Its budget is
+ * in the field `sitePages.screenBudget` of the root `package.json`.
  *
  * The words are the visible words only. The words of the labels (`aria-label`, `title` and `alt`) have their own limit,
  * `labels`. A screen reader and a tooltip need a label, so a label is not a visible word. But the label limit is exact
@@ -78,6 +83,13 @@ function importsOf(file: URL, dynamic = true, seen: Set<string> = new Set()): st
 describe("the home page", () => {
   it("is the kernel: its first screen has the words, controls and links of the last version, and no more", () => {
     expect(screenCounts(home)).toEqual(KERNEL);
+  });
+
+  it("keeps the same word after the 3D map loads, and the map takes the place of the link", () => {
+    const budget = root.sitePages.screenBudget["/"];
+    expect(budget?.exact).toBe(true);
+    expect(budget?.words).toBe(KERNEL.words);
+    expect((budget?.controls ?? 0) + (budget?.links ?? 0)).toBe(KERNEL.controls + KERNEL.links);
   });
 
   it("copies the instruction for an agent with its one button: the word canon", () => {
