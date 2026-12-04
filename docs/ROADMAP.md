@@ -58,7 +58,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C56 | The engine keeps each rule of canon | done | core | C18 | The engine orders the times of an envelope as instants, with 9 digits of a second at most. It takes only record ids as sources. It keeps the public audience of canon and each pair of ends. A view has no column that is always empty. The test of the two readers pins no difference. |
 | C19 | A trace for each agent run | done | harness | C10 | Each pull request is a run with a trace id from its number. The CLI `runs export` sends the ended runs to an OpenTelemetry store with no copies. The site shows each run with a waterfall of its checks. |
 | C58 | A daily export of the runs | open | harness | C19 | A daily job starts `runs export` to the local OpenTelemetry store. A second start sends no copies, so the job can start again after a failure. |
-| C60 | No peer warning for `otel-ts` | in progress | harness | C19 | `@procedures/client` 0.69.10 asks `@mark1russell7/service` ^0.11.0. Its 0.11.9 wants `otel-ts` 0.8, and the gates have 0.16. A release of `client` on `service` ^0.13 ends the warning. |
+| C60 | No peer warning for `otel-ts` | done | harness | C19 | `@procedures/client` 0.69.10 asks `@mark1russell7/service` ^0.11.0. Its 0.11.9 wants `otel-ts` 0.8, and the gates have 0.16. A release of `client` on `service` ^0.13 ends the warning. |
 | C20 | The test gates of each contribution | done | harness | C8 | The import reads the mutation, property, speed and rigs gates of each home repository and the necessary checks of its branch. The gap `test-gate` gives a target for each gate that is absent or not necessary. The first import gave 87 `test-gate` targets in 42 homes. |
 | C40 | The test gates are necessary checks in each home | open | harness | C20 | The maintainer adds the check of each gate to the ruleset of each home. The targets that make a gate necessary then close. |
 | C41 | A marker of a speed gate in the template | done | harness | C20 | The template gives one marker of a speed gate of `rigor-bench`, so the read finds a speed gate with no word rule. |
@@ -69,7 +69,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C62 | The memory peak without the page cache | later | harness | C53 | The peak of a cgroup counts the page cache, so a measured memory limit can only go down. A peak without the page cache lets a limit go up too. |
 | C64 | A memory limit that does not stop a command | later | harness | C53, C62 | Limits from 5 runs of one commit stopped commands in later runs. A limit needs the peak without the page cache, runs of many commits and runs under itself. |
 | C63 | The time limit of the smallest computer | later | harness | C53 | A runner of CI is faster than the smallest computer, so its times do not give a time limit. A model of the speed of each computer turns the measured times into a limit. |
-| C54 | The MCP server as a command | in progress | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
+| C54 | The MCP server as a command | done | harness | C21 | The agent page starts the MCP server of canon with `npx`. The gate starts the server in a container and sends a request to its standard input. |
 | C55 | The commands gate is a necessary check | open | harness | C21, C35 | The check `Commands fit` becomes necessary in the ruleset of canon. Then a change that breaks a command on a small computer does not merge. |
 
 ## Launch
