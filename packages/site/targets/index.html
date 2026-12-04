@@ -48,6 +48,20 @@
     <p class="note">Each number is a link to the search of GitHub that gives it. A pull request and an agent count only when they come from outside the team of canon. The team file of the ontology names the accounts of the team, and bots do not count.</p>
   </section>
 
+  <section class="points" aria-labelledby="points-title">
+    <div class="section-head">
+      <h2 id="points-title">Points</h2>
+      <div class="live-tools">
+        <p id="points-status" class="note" aria-live="polite"></p>
+        <button id="points-again" type="button">Read again</button>
+      </div>
+    </div>
+    <p>You get one point for each target that your merged pull request closes. Put the line <code>Target: &lt;the id of the target&gt;</code> in the body of the pull request.</p>
+    <ol id="points" class="points-list" aria-label="The people with the most points"></ol>
+    <div id="points-words" class="note points-words" aria-live="polite"></div>
+    <p class="note">A pull request in a repository of the map gives a point when the map no longer has its target. The first merge gets the point. The team and bots get no points. <a id="points-search" href="https://github.com/search?type=pullrequests" rel="noopener">The search of GitHub</a> gives each point.</p>
+  </section>
+
   <section aria-labelledby="map-title">
     <div class="section-head">
       <h2 id="map-title">The map of homes</h2>

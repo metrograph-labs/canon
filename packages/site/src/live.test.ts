@@ -102,6 +102,8 @@ describe("stateWords", () => {
     expect(stateWords({ kind: "reading", stored: STORED }, NOW)).toBe("Read from GitHub 5 min ago. Reading again.");
     expect(stateWords({ kind: "refused" }, NOW)).toBe("GitHub did not answer the read. The board is on GitHub.");
     expect(stateWords({ kind: "refused", stored: STORED }, NOW)).toBe("GitHub did not answer the read. These numbers are from 5 min ago.");
+    expect(stateWords({ kind: "refused" }, NOW, "The search of GitHub gives the points.")).toBe("GitHub did not answer the read. The search of GitHub gives the points.");
+    expect(stateWords({ kind: "read", stored: { at: NOW - 5 * MINUTE } }, NOW)).toBe("Read from GitHub 5 min ago.");
   });
 
   it("tells the end of the limit of GitHub, and only when the end is later than now", () => {

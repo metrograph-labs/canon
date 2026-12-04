@@ -126,13 +126,18 @@ export function storedOf(text: string | null | undefined): StoredRead | undefine
   return { at, numbers: { board: { ...boardCounts, claimers }, outside: { ...outsideCounts, authors, inside, bots }, agents, complete } };
 }
 
-/** The state of the live numbers. */
-export type LiveState =
-  | { readonly kind: "reading"; readonly stored?: StoredRead | undefined }
-  | { readonly kind: "read"; readonly stored: StoredRead }
+/** A stored read of any kind: it has the time of the end of the read, in milliseconds since 1970. */
+export interface Dated {
+  readonly at: number;
+}
+
+/** The state of a read of GitHub, with its stored copy. The live numbers and the points use it. */
+export type LiveState<S extends Dated = StoredRead> =
+  | { readonly kind: "reading"; readonly stored?: S | undefined }
+  | { readonly kind: "read"; readonly stored: S }
   | {
       readonly kind: "refused";
-      readonly stored?: StoredRead | undefined;
+      readonly stored?: S | undefined;
       /** This time is the end of the limit of GitHub for this browser, in milliseconds since 1970, when GitHub gives it. */
       readonly until?: number | undefined;
     };
@@ -142,18 +147,21 @@ function clockOf(at: number): string {
   return new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
-/** This function gives the words of the state, with the age of the numbers. */
-export function stateWords(state: LiveState, now: number): string {
+/**
+ * This function gives the words of the state, with the age of the numbers. The text `missing` tells where the reader
+ * finds the numbers when the page has no stored read and GitHub refuses the read.
+ */
+export function stateWords(state: LiveState<Dated>, now: number, missing = "The board is on GitHub."): string {
   const age = state.stored ? `Read from GitHub ${agoOf(state.stored.at, now)}.` : "";
   if (state.kind === "read") return age;
   if (state.kind === "reading") return state.stored ? `${age} Reading again.` : "Reading GitHub.";
   const refused = state.until !== undefined && state.until > now ? `GitHub limits the reads of this browser until ${clockOf(state.until)}.` : "GitHub did not answer the read.";
-  return state.stored ? `${refused} These numbers are from ${agoOf(state.stored.at, now)}.` : `${refused} The board is on GitHub.`;
+  return state.stored ? `${refused} These numbers are from ${agoOf(state.stored.at, now)}.` : `${refused} ${missing}`;
 }
 
 /** The facts that tell if the page reads GitHub again. */
 export interface ReadClock {
-  readonly stored?: StoredRead | undefined;
+  readonly stored?: Dated | undefined;
   /** This time is the start of the last read, also a refused read, in milliseconds since 1970. */
   readonly lastTry?: number | undefined;
   /** This time is the end of the limit of GitHub for this browser, in milliseconds since 1970. */

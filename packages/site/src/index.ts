@@ -7,6 +7,8 @@ import { byId, copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome"
 import { canon } from "./data.ts";
 import { mountGraph } from "./graph.ts";
 import { mountLive } from "./live-view.ts";
+import { mountPoints } from "./points-view.ts";
+import { ownersOf, pointRulesOf } from "./points.ts";
 import { mountRuns } from "./runs-view.ts";
 import { detailOf, filterTargets, GAP_WORDS, issuesUrl, partialResultsOf, shortName, targetCounts, titleOf, type TargetFilter } from "./model.ts";
 
@@ -36,6 +38,14 @@ byId("counts").replaceChildren(
 
 // The live numbers of GitHub, and the age of the map (roadmap C23).
 mountLive({ tiles: byId("live-tiles"), status: byId("live-status"), again: byId<HTMLButtonElement>("live-again"), mapAge: byId("map-age"), board: byId("live-board") }, __MAP_COMMIT__, all.claimable);
+
+// The points: one for each target that a merged pull request closes (roadmap C69).
+const rules = pointRulesOf(canon);
+mountPoints(
+  { list: byId("points"), status: byId("points-status"), again: byId<HTMLButtonElement>("points-again"), words: byId("points-words"), search: byId<HTMLAnchorElement>("points-search") },
+  rules,
+  ownersOf(rules.repositories),
+);
 
 // The runs of the contributions, from the file that the build writes (roadmap C19).
 void mountRuns({

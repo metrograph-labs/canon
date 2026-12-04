@@ -5,7 +5,7 @@
  */
 import { liveNumbersOf, type LiveNumbers, readLive } from "@mark1russell7/canon-ontology/live";
 import { h } from "@mark1russell7/site-pages/chrome";
-import { boardWords, commitUrl, type LiveState, type MapCommit, mapAgeWords, readsAgain, STORE_KEY, stateWords, type StoredRead, storedOf, type Tile, tilesOf } from "./live.ts";
+import { boardWords, commitUrl, type Dated, type LiveState, type MapCommit, mapAgeWords, readsAgain, STORE_KEY, stateWords, type StoredRead, storedOf, type Tile, tilesOf } from "./live.ts";
 
 /** The longest time of one read of GitHub, in milliseconds. */
 const READ_LIMIT_MS = 20_000;
@@ -42,22 +42,88 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
   return answer.json();
 }
 
-/** This function gives the stored read, or undefined. A browser that refuses the storage gives undefined. */
-function load(): StoredRead | undefined {
+/** This function gives the stored read of a key, or undefined. A browser that refuses the storage gives undefined. */
+function load<S>(key: string, parse: (text: string | null) => S | undefined): S | undefined {
   try {
-    return storedOf(localStorage.getItem(STORE_KEY));
+    return parse(localStorage.getItem(key));
   } catch {
     return undefined;
   }
 }
 
 /** This function stores a read. A browser that refuses the storage keeps the read only on the page. */
-function save(read: StoredRead): void {
+function save(key: string, read: Dated): void {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(read));
+    localStorage.setItem(key, JSON.stringify(read));
   } catch {
     // The page shows the read. The next visit reads GitHub again.
   }
+}
+
+/** One read of GitHub that a page keeps current: its stored copy, its read and its view. */
+export interface KeptRead<S extends Dated> {
+  /** The key of the stored copy in the storage of the browser. */
+  readonly key: string;
+  readonly parse: (text: string | null) => S | undefined;
+  /** This function reads GitHub with `get` and gives the new stored copy. */
+  readonly read: (get: (url: string) => Promise<unknown>) => Promise<S>;
+  /** This function shows the state. The value `reading` is true while a read runs. */
+  readonly show: (state: LiveState<S>, reading: boolean, now: number) => void;
+  /** The button that reads GitHub again. */
+  readonly again: HTMLButtonElement;
+}
+
+/**
+ * This function shows the stored copy of a read at once, and keeps it current. It reads GitHub when the stored copy is
+ * old and the page shows, and when the reader clicks the button. A refused read keeps the stored copy, with its age.
+ */
+export function keepRead<S extends Dated>(kept: KeptRead<S>): void {
+  let state: LiveState<S> = { kind: "reading", stored: load(kept.key, kept.parse) };
+  let lastTry: number | undefined;
+  let until: number | undefined;
+  let reading = false;
+
+  const show = (): void => {
+    kept.again.disabled = reading;
+    kept.show(state, reading, Date.now());
+  };
+
+  const read = async (): Promise<void> => {
+    if (reading) return;
+    reading = true;
+    lastTry = Date.now();
+    state = { kind: "reading", stored: state.stored };
+    show();
+    const controller = new AbortController();
+    const stop = setTimeout(() => controller.abort(), READ_LIMIT_MS);
+    try {
+      const stored = await kept.read((url) => getJson(url, controller.signal));
+      save(kept.key, stored);
+      until = undefined;
+      state = { kind: "read", stored };
+    } catch (error) {
+      until = error instanceof RefusedRead ? error.until : undefined;
+      state = { kind: "refused", stored: state.stored, until };
+    } finally {
+      clearTimeout(stop);
+      reading = false;
+      show();
+    }
+  };
+
+  const readWhenOld = (): void => {
+    if (document.visibilityState === "visible" && readsAgain({ stored: state.stored, lastTry, until }, Date.now())) void read();
+  };
+
+  kept.again.addEventListener("click", () => void read());
+  document.addEventListener("visibilitychange", readWhenOld);
+  setInterval(() => {
+    show();
+    readWhenOld();
+  }, TICK_MS);
+  if (state.stored) state = { kind: "read", stored: state.stored };
+  show();
+  readWhenOld();
 }
 
 /** This function gives the element of a tile. The tile is a link to the search of GitHub that gives its number. */
@@ -84,59 +150,22 @@ export interface LiveElements {
  * page shows after it was hidden and the read is old, and when the reader clicks the button.
  */
 export function mountLive(elements: LiveElements, commit: MapCommit | null, claimable: number): void {
-  let state: LiveState = { kind: "reading", stored: load() };
-  let lastTry: number | undefined;
-  let until: number | undefined;
-  let reading = false;
-
-  const show = (): void => {
-    const now = Date.now();
-    const tiles = state.stored ? tilesOf(state.stored.numbers) : tilesOf(NO_NUMBERS).map((tile) => ({ ...tile, value: "–" }));
-    elements.tiles.replaceChildren(...tiles.map(tileElement));
-    elements.tiles.setAttribute("aria-busy", String(reading));
-    elements.status.textContent = stateWords(state, now);
-    elements.again.disabled = reading;
-    elements.board.textContent = boardWords(state.stored?.numbers, claimable);
-    const words = mapAgeWords(commit, now);
-    elements.mapAge.replaceChildren(commit ? h("a", { href: commitUrl(commit), rel: "noopener" }, words) : words);
-  };
-
-  const read = async (): Promise<void> => {
-    if (reading) return;
-    reading = true;
-    lastTry = Date.now();
-    state = { kind: "reading", stored: state.stored };
-    show();
-    const controller = new AbortController();
-    const stop = setTimeout(() => controller.abort(), READ_LIMIT_MS);
-    try {
-      const get = (url: string): Promise<unknown> => getJson(url, controller.signal);
+  keepRead<StoredRead>({
+    key: STORE_KEY,
+    parse: storedOf,
+    again: elements.again,
+    read: async (get) => {
       const [issues, pulls] = await Promise.all([readLive("issues", get), readLive("pulls", get)]);
-      const stored: StoredRead = { at: Date.now(), numbers: liveNumbersOf(issues, pulls) };
-      save(stored);
-      until = undefined;
-      state = { kind: "read", stored };
-    } catch (error) {
-      until = error instanceof RefusedRead ? error.until : undefined;
-      state = { kind: "refused", stored: state.stored, until };
-    } finally {
-      clearTimeout(stop);
-      reading = false;
-      show();
-    }
-  };
-
-  const readWhenOld = (): void => {
-    if (document.visibilityState === "visible" && readsAgain({ stored: state.stored, lastTry, until }, Date.now())) void read();
-  };
-
-  elements.again.addEventListener("click", () => void read());
-  document.addEventListener("visibilitychange", readWhenOld);
-  setInterval(() => {
-    show();
-    readWhenOld();
-  }, TICK_MS);
-  if (state.stored) state = { kind: "read", stored: state.stored };
-  show();
-  readWhenOld();
+      return { at: Date.now(), numbers: liveNumbersOf(issues, pulls) };
+    },
+    show: (state, reading, now) => {
+      const tiles = state.stored ? tilesOf(state.stored.numbers) : tilesOf(NO_NUMBERS).map((tile) => ({ ...tile, value: "–" }));
+      elements.tiles.replaceChildren(...tiles.map(tileElement));
+      elements.tiles.setAttribute("aria-busy", String(reading));
+      elements.status.textContent = stateWords(state, now);
+      elements.board.textContent = boardWords(state.stored?.numbers, claimable);
+      const words = mapAgeWords(commit, now);
+      elements.mapAge.replaceChildren(commit ? h("a", { href: commitUrl(commit), rel: "noopener" }, words) : words);
+    },
+  });
 }
