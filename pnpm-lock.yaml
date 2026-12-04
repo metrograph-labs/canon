@@ -433,8 +433,8 @@ importers:
         specifier: ^0.2.11
         version: 0.2.11(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0))(@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0))(vitest@5.1.2)
       '@mark1russell7/site-pages':
-        specifier: ^0.8.16
-        version: 0.8.16
+        specifier: ^0.8.18
+        version: 0.8.18
       '@types/node':
         specifier: ^26.6.5
         version: 26.6.11
@@ -1093,8 +1093,8 @@ packages:
       zod:
         optional: true
 
-  '@mark1russell7/site-pages@0.8.16':
-    resolution: {integrity: sha512-n0gTChV2U1fAxbJFVF3y27MSMVBoqDO56T5VxtuwXPLAnOGdRBXYlDy9x/HADYHMHzKbZZR4TJl4phmXHEDvdA==}
+  '@mark1russell7/site-pages@0.8.18':
+    resolution: {integrity: sha512-ly8u949lKNIQ+NPnX2sIUsD64bcACxd6TKd2k28SULAqu/lQ5DGKFCSDQOZizTUDdAMPCeDM2MdWgY0siyM6mg==}
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
@@ -3290,7 +3290,7 @@ snapshots:
       ws: 8.23.1
       zod: 4.6.7
 
-  '@mark1russell7/site-pages@0.8.16':
+  '@mark1russell7/site-pages@0.8.18':
     dependencies:
       '@mark1russell7/optional': 1.6.0
       '@mark1russell7/rigor-statistics': 0.2.42
