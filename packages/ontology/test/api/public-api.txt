@@ -46,6 +46,7 @@ type EngineLoad: build/index.d.mts#EngineLoad
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
 type FacetDef: build/targets.chunk.d.mts#FacetDef
+GAPS: build/targets.chunk.d.mts#GAPS
 GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
@@ -219,6 +220,7 @@ workKey: build/index.d.mts#workKey
 Acceptance: build/targets.chunk.d.mts#Acceptance
 type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
+GAPS: build/targets.chunk.d.mts#GAPS
 Gap: build/targets.chunk.d.mts#Gap
 KindFailure: build/targets.chunk.d.mts#KindFailure
 KindOptions: build/targets.chunk.d.mts#KindOptions
@@ -1112,8 +1114,11 @@ interface FacetDef {
   readonly attributes: JsonSchema;
 }
 
+### build/targets.chunk.d.mts#GAPS
+declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "kind"];
+
 ### build/targets.chunk.d.mts#Gap
-type Gap = "build-function" | "move-copy" | "find-copy" | "correct-map" | "first-package" | "first-release" | "make-repository" | "find-home" | "compute-problem" | "test-gate" | "proposed" | "kind";
+type Gap = (typeof GAPS)[number];
 
 ### build/targets.chunk.d.mts#GateFact
 interface GateFact {
