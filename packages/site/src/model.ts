@@ -234,7 +234,7 @@ export function targetCounts(targets: readonly TargetRecord[]): TargetCounts {
 
 /**
  * The words of each gap on the board. A new gap of the ontology has no words here before the site adds them, so the map
- * is partial and `gapWords` gives a fallback. A test keeps words here for each gap of the live targets.
+ * is partial and `gapWords` gives a fallback. A test keeps words here for each gap of the type `Gap` of the ontology.
  */
 export const GAP_WORDS: Readonly<Partial<Record<Gap, string>>> = {
   "build-function": "Build a function",
@@ -247,6 +247,7 @@ export const GAP_WORDS: Readonly<Partial<Record<Gap, string>>> = {
   "find-home": "Find a home",
   "compute-problem": "Compute a problem",
   "test-gate": "Add a test gate",
+  "proposed": "Do the proposed work",
 };
 
 /** This function gives the words of a gap. A gap with no words in `GAP_WORDS` gives `Close the gap <gap>`. */

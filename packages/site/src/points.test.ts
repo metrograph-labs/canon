@@ -41,6 +41,8 @@ describe("targetOfBody", () => {
 
   it("gives no target for an unknown gap, a line with more words or no line", () => {
     expect(targetOfBody("Target: target.no-such-gap.one")).toBeUndefined();
+    // A target of a proposal (canon#133) gives a point.
+    expect(targetOfBody("Target: target.proposed.proposal.one")).toBe("target.proposed.proposal.one");
     expect(targetOfBody("Target: target.build-function.one and more")).toBeUndefined();
     expect(targetOfBody("See Target: target.build-function.one")).toBeUndefined();
     expect(targetOfBody("Target: target.constructor.one")).toBeUndefined();
