@@ -49,7 +49,7 @@ jobs:
   plan:
     name: The rungs
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     outputs:
       rungs: ${{ steps.rungs.outputs.rungs }}
       rounds: ${{ steps.rungs.outputs.rounds }}
