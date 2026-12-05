@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/canon-mcp",
-  "version": "0.1.12",
+  "version": "0.1.13",
   "description": "The MCP server of canon: the targets, the claims, the rules and the check of the records as tools for an agent.",
   "keywords": [
     "mcp",
