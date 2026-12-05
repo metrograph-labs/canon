@@ -1,5 +1,15 @@
 # @mark1russell7/canon-ontology
 
+## 0.8.0
+
+### Minor Changes
+
+- adf511a: The release train: the ranges of @mark1russell7/conventions, @mark1russell7/files, @mark1russell7/text change to a version outside the old range. This release has breaking changes.
+
+### Patch Changes
+
+- 440b54e: The new entry `./count` gives `countTargets` and the other functions of the count of the targets. It imports no module of Node.js, so a page in a browser can count the targets as the command `canon count` does.
+
 ## 0.7.0
 
 ### Minor Changes
