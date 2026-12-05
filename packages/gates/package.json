@@ -28,7 +28,7 @@
     "@mark1russell7/rigor-bench": "^0.3.30",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/rigor-statistics": "^0.2.42",
-    "@mark1russell7/text": "^0.0.32",
+    "@mark1russell7/text": "^0.0.33",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@procedures/gh": "^0.70.1",
     "@procedures/shell": "^0.70.1"

@@ -54,7 +54,7 @@ jobs:
   changes:
     name: The files of the commands gate
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
@@ -170,7 +170,7 @@ jobs:
     needs: [changes, commands]
     if: ${{ always() }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Read the result of each run
         env:
