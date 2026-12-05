@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.lag.state-machines",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "aa117e359c7e7afb70a4eab4c3381fd8a76e7224",
+    "places": [
+      {
+        "file": "packages/site/src/lib/format.ts",
+        "line": 82,
+        "name": "formatDate"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.state-machines"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.lag"
+    }
+  ]
+}

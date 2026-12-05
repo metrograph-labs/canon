@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.crawler.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "ab79296e8379f324497c770d5b7e82f403eda92f",
+    "commit": "fd30fe2f0dbe4a06e5404dd85f5a3cbdc232460b",
     "places": [
       {
         "file": "packages/polite-crawler/eval/decisions/laya.mts",

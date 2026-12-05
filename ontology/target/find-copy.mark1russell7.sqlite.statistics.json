@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of statistics in mark1russell7/sqlite at the commit 7e711fb7beff. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of statistics in mark1russell7/sqlite at the commit f0331316fd15. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

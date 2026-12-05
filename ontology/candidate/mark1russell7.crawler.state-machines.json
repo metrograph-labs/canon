@@ -1,0 +1,49 @@
+{
+  "id": "candidate.mark1russell7.crawler.state-machines",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "fd30fe2f0dbe4a06e5404dd85f5a3cbdc232460b",
+    "places": [
+      {
+        "file": "packages/polite-crawler/src/cli-line.ts",
+        "line": 1212,
+        "name": "dayText"
+      },
+      {
+        "file": "packages/polite-crawler/src/cli-line.ts",
+        "line": 1218,
+        "name": "dayText"
+      },
+      {
+        "file": "packages/site/src/lib/recipe-read.ts",
+        "line": 142,
+        "name": "dayText"
+      },
+      {
+        "file": "packages/site/src/lib/recipe-read.ts",
+        "line": 146,
+        "name": "dayText"
+      },
+      {
+        "file": "packages/site/src/lib/study.ts",
+        "line": 306,
+        "name": "formatDay"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.state-machines"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.crawler"
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "kind": "area",
   "attrs": {
     "title": "Paths and files on Node.js",
-    "covers": "paths, home folder expansion, a path inside a folder, finding a file up the folders, glob matching, file walks with excludes, archives (entry /archive: ZIP reading with inflateRaw, CRC and size limits; tar and gzip planned): plain functions on node: modules only, for each general package. @procedures/fs builds on them",
+    "covers": "paths, home folder expansion, a path inside a folder, finding a file up the folders, glob matching, file walks with excludes, archives (entry /archive: ZIP reading with inflateRaw, CRC and size limits; tar and gzip planned), URL paths (entry /url-path, no node: import: no end slash, a join, a path under a base path): plain functions on node: modules only, for each general package. @procedures/fs builds on them",
     "words": [
       "path",
       "home folder",
@@ -18,7 +18,11 @@
       "unzip",
       "inflate",
       "tar",
-      "gzip"
+      "gzip",
+      "url path",
+      "end slash",
+      "trailing slash",
+      "base path"
     ],
     "signatures": [
       "expandHome",
@@ -26,7 +30,10 @@
       "isInside",
       "globToRegExp",
       "matchesGlob",
-      "readZipEntries"
+      "readZipEntries",
+      "withoutEndSlash",
+      "joinUrlPath",
+      "isUnderBase"
     ]
   },
   "envelope": {

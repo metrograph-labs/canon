@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.client.state-machines",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b9978e24c333546b719084f30f743dcca1007719",
+    "places": [
+      {
+        "file": "packages/ics/src/write.ts",
+        "line": 138,
+        "name": "formatDate"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.state-machines"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.client"
+    }
+  ]
+}

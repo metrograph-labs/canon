@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/pairrank at the commit 13eae1a41af2. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/pairrank at the commit 28b4a4f492a6. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true
