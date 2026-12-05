@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.headroom.state-machines",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "ce604d92d1c726ff7269df0faa91ecdbff8abbb8",
+    "places": [
+      {
+        "file": "packages/core/src/reboot.ts",
+        "line": 502,
+        "name": "dayText"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.state-machines"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.headroom"
+    }
+  ]
+}

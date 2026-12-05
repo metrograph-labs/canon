@@ -1,0 +1,34 @@
+{
+  "id": "candidate.mark1russell7.render.plain-text",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "e712e3b79d4a679f57240801ebc1af7d200fd76a",
+    "places": [
+      {
+        "file": "packages/viewer/src/session.ts",
+        "line": 362,
+        "name": "classNames"
+      },
+      {
+        "file": "packages/viewer/src/session.ts",
+        "line": 363,
+        "name": "classNames"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.plain-text"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.render"
+    }
+  ]
+}

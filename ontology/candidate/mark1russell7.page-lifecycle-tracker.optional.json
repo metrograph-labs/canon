@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.page-lifecycle-tracker.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "1eab1cb5ec12116ef6ebe11543483afe8b51d3d1",
+    "commit": "ccac588785d9498436ba38657eb119498883c47d",
     "places": [
       {
         "file": "packages/site/src/live/visit.ts",

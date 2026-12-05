@@ -3,7 +3,7 @@
   "kind": "area",
   "attrs": {
     "title": "Plain text helpers",
-    "covers": "escaping for HTML, attributes, regular expressions and Markdown, case conversion, padding and truncation, templates, English word forms (plurals, lists), the text of a thrown value (it never throws), the redaction of known secrets in a text (the raw form, the URL form and the Basic form), a printer of lines and tables to injected streams (entry /print: the output of a CLI for a person; a diagnostic goes to a log record of otel-ts), a BM25 search of a set of texts with no index server (entry /bm25), a strict base64 and base64url codec (entry /base64, planned). Escaping comes first",
+    "covers": "escaping for HTML, attributes, regular expressions and Markdown, case conversion, padding and truncation, templates, English word forms (plurals, lists), the text of a thrown value (it never throws), the redaction of known secrets in a text (the raw form, the URL form and the Basic form), a printer of lines and tables to injected streams (entry /print: the output of a CLI for a person; a diagnostic goes to a log record of otel-ts), a BM25 search of a set of texts with no index server (entry /bm25), a strict base64 and base64url codec (entry /base64, planned), a class-name join (entry /class-names). Escaping comes first",
     "words": [
       "escape",
       "word search",
@@ -33,7 +33,11 @@
       "retrieval",
       "base64",
       "base64url",
-      "codec"
+      "codec",
+      "class names",
+      "classnames",
+      "cx",
+      "clsx"
     ],
     "signatures": [
       "escapeHtml",
@@ -53,7 +57,8 @@
       "encodeBase64",
       "decodeBase64",
       "base64Encode",
-      "base64Decode"
+      "base64Decode",
+      "classNames"
     ]
   },
   "envelope": {

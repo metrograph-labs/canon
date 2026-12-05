@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 17 functions with the names of statistics in metrograph-labs/highways at the commit 2d82b29f82a4. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 17 functions with the names of statistics in metrograph-labs/highways at the commit 78ed5c0faf98. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

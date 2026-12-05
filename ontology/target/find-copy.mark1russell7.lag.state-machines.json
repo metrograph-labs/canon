@@ -1,0 +1,36 @@
+{
+  "id": "target.find-copy.mark1russell7.lag.state-machines",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of state machines and timers in mark1russell7/lag",
+    "home": "metrograph-labs/canon",
+    "area": "area.state-machines",
+    "size": "XS",
+    "claimable": true,
+    "acceptance": {
+      "text": "Each copy of the code of state machines and timers in mark1russell7/lag is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.state-machines and part-of to repository.mark1russell7.lag, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "The read examines each place of candidate.mark1russell7.lag.state-machines: `packages/site/src/lib/format.ts:82` formatDate.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.lag and area.state-machines.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The duplication atlas finds 1 function with the names of state machines and timers in mark1russell7/lag at the commit aa117e359c7e. A match of names is not a proof of a copy, so an agent reads the code."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.lag"
+    },
+    {
+      "type": "about",
+      "to": "area.state-machines"
+    }
+  ]
+}
