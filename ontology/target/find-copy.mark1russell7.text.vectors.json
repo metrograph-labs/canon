@@ -1,0 +1,35 @@
+{
+  "id": "target.find-copy.mark1russell7.text.vectors",
+  "kind": "target",
+  "attrs": {
+    "gap": "find-copy",
+    "title": "Find the code of dense vectors and nearest-neighbour search in mark1russell7/text",
+    "home": "metrograph-labs/canon",
+    "area": "area.vectors",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "Each copy of the code of dense vectors and nearest-neighbour search in mark1russell7/text is a record of canon, or a finding with its evidence shows that there is no copy.",
+      "checks": [
+        "Each new record of kind function has the relations holds-copy to area.vectors and part-of to repository.mark1russell7.text, a size and an acceptance.",
+        "Each new record names the files of the copy on the main branch of the repository.",
+        "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.text and area.vectors.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "The map of homes names mark1russell7/text for dense vectors and nearest-neighbour search, but no record names the code of the copy."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.text"
+    },
+    {
+      "type": "about",
+      "to": "area.vectors"
+    }
+  ]
+}

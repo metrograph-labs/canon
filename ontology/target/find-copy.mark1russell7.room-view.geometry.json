@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of geometry and layout records in mark1russell7/room-view at the commit a5713220ed68. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of geometry and layout records in mark1russell7/room-view at the commit d04fcd1d269f. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

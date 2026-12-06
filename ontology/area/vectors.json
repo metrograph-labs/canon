@@ -1,0 +1,44 @@
+{
+  "id": "area.vectors",
+  "kind": "area",
+  "attrs": {
+    "title": "Dense vectors and nearest-neighbour search",
+    "covers": "embedding vectors of any source (texts, images, the nodes of a graph) as data: unit vectors, distances (cosine, dot product, Euclidean), 8-bit codes with one scale for each vector, the exact rank by a flat scan with a top-k heap, an approximate index (HNSW) for the larger rungs with a recall gate against the exact rank, the fusion of ranks (reciprocal rank fusion, also of a BM25 rank), and index formats that hold the id of the model and the count of numbers, so that a query from another model is refused. Plain functions with no I/O: a model outside gives the vectors",
+    "note": "The entry /vector of plain-text moves here first, in a format with the model id, and plain-text keeps a deprecated re-export for one MINOR. The top-k heap comes from @mark1russell7/collections, the recall and speed runs from rigor-bench, the embeddings from @procedures/llm. BM25 stays in plain-text.",
+    "words": [
+      "vector",
+      "vectors",
+      "embedding",
+      "embeddings",
+      "vector index",
+      "vector search",
+      "semantic search",
+      "search by meaning",
+      "nearest neighbour",
+      "nearest neighbor",
+      "knn",
+      "ann",
+      "hnsw",
+      "cosine",
+      "cosine similarity",
+      "vector quantization",
+      "rank fusion",
+      "reciprocal rank fusion",
+      "rrf",
+      "rag",
+      "hybrid search"
+    ],
+    "signatures": [
+      "vectorIndex",
+      "vectorRank",
+      "fuseRanks",
+      "unitVector",
+      "cosineSimilarity"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}
