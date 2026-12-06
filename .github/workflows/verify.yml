@@ -57,7 +57,7 @@ jobs:
         name: Choose the checkout of the gate
         run: |
           if [ -f base/packages/gates/src/verify-main.ts ]; then echo "dir=base" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@6377ef32cac725389d29637ed872a61dbff38152 # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
         with:
           package-json-file: ${{ steps.gate.outputs.dir }}/package.json
       # The runtime node-26 of a result record
