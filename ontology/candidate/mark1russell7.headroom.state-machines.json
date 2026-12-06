@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "ce604d92d1c726ff7269df0faa91ecdbff8abbb8",
+    "commit": "c125a6f0025f67248a095f689074ec6e3a730c05",
     "places": [
       {
         "file": "packages/core/src/reboot.ts",

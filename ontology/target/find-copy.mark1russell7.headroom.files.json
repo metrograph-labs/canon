@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.files and part-of to repository.mark1russell7.headroom, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.headroom.files: `packages/core/src/worktrees.ts:262` isInside and `packages/daemon/src/disk-clean.ts:129` isInside.",
+        "The read examines each place of candidate.mark1russell7.headroom.files: `packages/core/src/worktrees.ts:277` isInside and `packages/daemon/src/disk-clean.ts:131` isInside.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.headroom and area.files.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of paths and files on Node.js in mark1russell7/headroom at the commit ce604d92d1c7. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of paths and files on Node.js in mark1russell7/headroom at the commit c125a6f0025f. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

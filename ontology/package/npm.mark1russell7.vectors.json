@@ -1,0 +1,25 @@
+{
+  "id": "package.npm.mark1russell7.vectors",
+  "kind": "package",
+  "attrs": {
+    "name": "@mark1russell7/vectors",
+    "registry": "npm",
+    "purl": "pkg:npm/%40mark1russell7/vectors",
+    "state": "planned"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  },
+  "edges": [
+    {
+      "type": "covers",
+      "to": "area.vectors"
+    },
+    {
+      "type": "part-of",
+      "to": "repository.mark1russell7.vectors"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "id": "count.2026-12-06",
+  "kind": "count",
+  "attrs": {
+    "date": "2026-12-06",
+    "base_commit": "427c57f37c4f8d4ea4b9577196e02848d69ca5ed",
+    "total": 243,
+    "claimable": 170,
+    "by_gap": [
+      {
+        "gap": "build-function",
+        "total": 8,
+        "claimable": 8
+      },
+      {
+        "gap": "compute-problem",
+        "total": 40,
+        "claimable": 14
+      },
+      {
+        "gap": "correct-map",
+        "total": 1,
+        "claimable": 0
+      },
+      {
+        "gap": "find-copy",
+        "total": 72,
+        "claimable": 69
+      },
+      {
+        "gap": "first-package",
+        "total": 5,
+        "claimable": 0
+      },
+      {
+        "gap": "first-release",
+        "total": 1,
+        "claimable": 0
+      },
+      {
+        "gap": "make-repository",
+        "total": 2,
+        "claimable": 0
+      },
+      {
+        "gap": "move-copy",
+        "total": 28,
+        "claimable": 23
+      },
+      {
+        "gap": "test-gate",
+        "total": 86,
+        "claimable": 56
+      }
+    ],
+    "by_size": [
+      {
+        "size": "XS",
+        "total": 42,
+        "claimable": 36
+      },
+      {
+        "size": "S",
+        "total": 77,
+        "claimable": 60
+      },
+      {
+        "size": "M",
+        "total": 111,
+        "claimable": 68
+      },
+      {
+        "size": "L",
+        "total": 13,
+        "claimable": 6
+      }
+    ]
+  }
+}

@@ -52,6 +52,10 @@
   },
   "edges": [
     {
+      "type": "holds-copy",
+      "to": "area.vectors"
+    },
+    {
       "type": "home-of",
       "to": "area.plain-text",
       "qualifiers": {

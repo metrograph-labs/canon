@@ -2,16 +2,16 @@
   "id": "candidate.metrograph-labs.typeset.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "b8c060f4b8a8ff2829ef15dfb9e15c91782fb528",
+    "commit": "2632541cdbc0bb8cdf70ae94326253f8ae69f7c2",
     "places": [
       {
         "file": "packages/conformance/src/main.ts",
-        "line": 34,
+        "line": 38,
         "name": "textOf"
       },
       {
         "file": "packages/widths/src/bidi-order-merge.ts",
-        "line": 17,
+        "line": 21,
         "name": "readRecord"
       }
     ]

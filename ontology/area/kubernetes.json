@@ -1,0 +1,30 @@
+{
+  "id": "area.kubernetes",
+  "kind": "area",
+  "attrs": {
+    "title": "Kubernetes operations and cluster watch",
+    "covers": "Kubernetes commands as procedures: kubectl and helm as adapters (argv through @procedures/shell, no shell), the pure parsers of their JSON output with no process; the request builders of the Kubernetes API with the fetch as a parameter (get, list, apply, delete, and a watch as a stream of events); the records of a cluster as data (nodes, namespaces, workloads, pods, services, their state and events); the pure writers of manifests from records (NetworkPolicy, Role and RoleBinding). The steps of a workflow and a live map of a cluster use these records",
+    "note": "The package @procedures/kube is planned in mark1russell7/client. Test clusters with faults stay in @mark1russell7/kind (the network labs). The watch is a stream on @procedures/peer. The live map maps the records to the marks of visuals. A source of stack-feeds uses this package for the live parts of a cluster in a system stack. The kubeconfig and its credentials are input data, and the records hold no secret. It acts only on the clusters that its user owns or names.",
+    "words": [
+      "kubernetes",
+      "k8s",
+      "kubectl",
+      "helm",
+      "kubeconfig",
+      "pod",
+      "pods",
+      "deployment",
+      "namespace",
+      "networkpolicy",
+      "rbac",
+      "cluster watch",
+      "live cluster map",
+      "k3s"
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.conventions-map"
+    ]
+  }
+}

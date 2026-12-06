@@ -1,0 +1,28 @@
+{
+  "id": "target.make-repository.mark1russell7.vectors",
+  "kind": "target",
+  "attrs": {
+    "gap": "make-repository",
+    "title": "Make the repository mark1russell7/vectors for dense vectors and nearest-neighbour search",
+    "home": "mark1russell7/vectors",
+    "area": "area.vectors",
+    "size": "S",
+    "claimable": false,
+    "acceptance": {
+      "text": "The public repository mark1russell7/vectors exists.",
+      "checks": [
+        "The next import of the map gives `exists: true` for the repository."
+      ]
+    },
+    "why": "mark1russell7/vectors is the home of dense vectors and nearest-neighbour search, but it does not exist. Only the maintainer makes a repository."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.vectors"
+    }
+  ]
+}
