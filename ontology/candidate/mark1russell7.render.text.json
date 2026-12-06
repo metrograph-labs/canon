@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.render.text",
   "kind": "candidate",
   "attrs": {
-    "commit": "1481924484b0c7d38893fcfe717f3560f95fcbc8",
+    "commit": "cf5d45394ca6661139a98025e022a85186f833a7",
     "places": [
       {
         "file": "packages/splay/src/ops.ts",
