@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.browser-monitoring and part-of to repository.mark1russell7.headroom, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.headroom.browser-monitoring: `packages/daemon/src/telemetry.ts:109` inRequestSpan.",
+        "The read examines each place of candidate.mark1russell7.headroom.browser-monitoring: `packages/daemon/src/telemetry.ts:111` inRequestSpan.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.headroom and area.browser-monitoring.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of observability and context in mark1russell7/headroom at the commit b8051ba4cf3a. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of observability and context in mark1russell7/headroom at the commit 40156bb77d49. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true
