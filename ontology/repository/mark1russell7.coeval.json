@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-07T21:15:24Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -26,9 +26,24 @@
           ]
         },
         "property": {
-          "exists": false,
-          "missing": [
-            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/core/package.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Lean OK",
+            "Measure OK",
+            "Publish to npm",
+            "Version pull request / *",
+            "agree",
+            "ci / *",
+            "lean",
+            "measure (run ${{ matrix.run }})"
           ]
         },
         "speed": {

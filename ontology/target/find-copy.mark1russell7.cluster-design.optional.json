@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/cluster-design at the commit 098fe53d3ae2. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/cluster-design at the commit 403ca93be00b. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

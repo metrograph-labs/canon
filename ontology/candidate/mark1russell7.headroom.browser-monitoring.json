@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.headroom.browser-monitoring",
   "kind": "candidate",
   "attrs": {
-    "commit": "b8051ba4cf3aa1bd6e1f702b5d063e02f437f7e7",
+    "commit": "40156bb77d495edcef0839648d49309185867375",
     "places": [
       {
         "file": "packages/daemon/src/telemetry.ts",
-        "line": 109,
+        "line": 111,
         "name": "inRequestSpan"
       }
     ]

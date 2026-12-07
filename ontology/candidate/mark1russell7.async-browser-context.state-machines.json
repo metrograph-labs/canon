@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.async-browser-context.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "1f105aa15b63e8479c441d17dc962edef07f4519",
+    "commit": "8be61f62fba2788e8fd0efd0a31a9410cebf0bf1",
     "places": [
       {
         "file": "site/src/lib/format.ts",

@@ -3,9 +3,9 @@
   "kind": "count",
   "attrs": {
     "date": "2026-12-07",
-    "base_commit": "c0282757e07d685a0a27453058728012be128ebb",
-    "total": 242,
-    "claimable": 169,
+    "base_commit": "ab17cd29e7fe29842c7646522fa2741f493a7c53",
+    "total": 241,
+    "claimable": 168,
     "by_gap": [
       {
         "gap": "build-function",
@@ -49,8 +49,8 @@
       },
       {
         "gap": "test-gate",
-        "total": 85,
-        "claimable": 55
+        "total": 84,
+        "claimable": 54
       }
     ],
     "by_size": [
@@ -61,8 +61,8 @@
       },
       {
         "size": "S",
-        "total": 76,
-        "claimable": 59
+        "total": 75,
+        "claimable": 58
       },
       {
         "size": "M",
