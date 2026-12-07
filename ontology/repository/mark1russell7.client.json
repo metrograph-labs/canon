@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
     "test_gates": {
-      "read_at": "2026-12-06T15:18:58Z",
+      "read_at": "2026-12-07T10:33:54Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -31,10 +31,13 @@
             "packages/browser/package.json",
             "packages/client-collections/package.json",
             "packages/client-mongo/package.json",
+            "packages/client-server/package.json",
+            "packages/client-shell/package.json",
             "packages/client-sqlite/package.json",
             "packages/client-store/package.json",
             "packages/client/package.json",
             "packages/compiler/package.json",
+            "packages/eventlog/package.json",
             "packages/http/package.json",
             "packages/json/package.json",
             "packages/mark/package.json",

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.market.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "433c5b57958825addb765ed1f42ac618df96ce25",
+    "commit": "9d662252dd333e5c06817db56d531e54e8c5cdfb",
     "places": [
       {
         "file": "packages/crawler/src/cli.ts",

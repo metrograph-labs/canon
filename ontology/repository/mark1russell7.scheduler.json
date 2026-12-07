@@ -1,0 +1,16 @@
+{
+  "id": "repository.mark1russell7.scheduler",
+  "kind": "repository",
+  "attrs": {
+    "owner": "mark1russell7",
+    "name": "scheduler",
+    "url": "https://github.com/mark1russell7/scheduler",
+    "exists": true,
+    "description": "One scheduler engine: resources, a tree of queues with shares, jobs with needs, policies as data, one pure tick and a replay."
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}
