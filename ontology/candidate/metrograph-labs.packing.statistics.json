@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "8cad381e96f90064d892f31da74e511e1cdb7b05",
+    "commit": "42d1de5bb0d158249796b3b75c9ed18851af86d6",
     "places": [
       {
         "file": "packages/packing/bench/cells.ts",

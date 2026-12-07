@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.rigor, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.rigor.optional: `packages/bench/src/gate-line-cli.ts:77` isRecord, `packages/bench/src/stamp-gate.ts:209` readRecord, `packages/mutation/src/cut.ts:247` isRecord, `packages/mutation/src/lane.ts:134` isRecord, `packages/testkit/src/http.ts:341` numberOf and 1 more place.",
+        "The read examines each place of candidate.mark1russell7.rigor.optional: `packages/bench/src/gate-line-cli.ts:77` isRecord, `packages/bench/src/stamp-gate.ts:209` readRecord, `packages/mutation/src/cut.ts:247` isRecord, `packages/mutation/src/lane.ts:134` isRecord, `packages/testkit/src/http.ts:373` numberOf and 1 more place.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.rigor and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 6 functions with the names of optional values and results in mark1russell7/rigor at the commit d01fa0942d2d. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 6 functions with the names of optional values and results in mark1russell7/rigor at the commit d2bfd21e0cf2. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

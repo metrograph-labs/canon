@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.headroom, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.headroom.optional: `packages/core/src/docker.ts:192` isRecord, `packages/core/src/engine.ts:2061` recordOf and `packages/core/src/peer.ts:79` isRecord.",
+        "The read examines each place of candidate.mark1russell7.headroom.optional: `packages/core/src/docker.ts:192` isRecord, `packages/core/src/engine.ts:2063` recordOf and `packages/core/src/peer.ts:89` isRecord.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.headroom and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 3 functions with the names of optional values and results in mark1russell7/headroom at the commit 5c2e6159f4f7. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 3 functions with the names of optional values and results in mark1russell7/headroom at the commit b8051ba4cf3a. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

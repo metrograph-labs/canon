@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Plain text helpers: escapes for HTML, attributes, regular expressions and Markdown.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-07T10:33:54Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -23,9 +23,19 @@
           ]
         },
         "property": {
-          "exists": false,
-          "missing": [
-            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/text/package.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
+            "ci / *"
           ]
         },
         "speed": {
