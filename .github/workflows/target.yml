@@ -55,7 +55,7 @@ jobs:
         name: Choose the checkout of the gate
         run: |
           if [ -f base/packages/gates/package.json ]; then echo "dir=base" >> "$GITHUB_OUTPUT"; else echo "dir=head" >> "$GITHUB_OUTPUT"; fi
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@1c012ca75898046cf806b464c99514d0b2fade3d # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
         with:
           package-json-file: ${{ steps.gate.outputs.dir }}/package.json
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
