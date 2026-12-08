@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.headroom.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "fb915b12705d47c1956f35508d4b25eed1451e2f",
+    "commit": "d1fc15c6ba693d44ad4331ee75820e9b9729bfe3",
     "places": [
       {
         "file": "packages/core/src/reboot.ts",
-        "line": 502,
+        "line": 618,
         "name": "dayText"
       }
     ]
