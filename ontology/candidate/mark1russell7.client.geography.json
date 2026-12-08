@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.geography",
   "kind": "candidate",
   "attrs": {
-    "commit": "c944232dbb386bcf86f10adb884e845b2dbc4b74",
+    "commit": "be476ff9f0c9ce45e4b3e1eec573244b887ee53f",
     "places": [
       {
         "file": "packages/geo/src/distance.ts",
