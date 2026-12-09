@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Keeps the memory and processors of one computer free enough for the jobs on it: observe, lease, enforce.",
     "test_gates": {
-      "read_at": "2026-12-06T15:18:58Z",
+      "read_at": "2026-12-09T09:22:38Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -36,6 +36,7 @@
             "Publish to npm",
             "Version pull request / *",
             "ci / *",
+            "linux-leases",
             "windows / *",
             "windows-git-252"
           ]
