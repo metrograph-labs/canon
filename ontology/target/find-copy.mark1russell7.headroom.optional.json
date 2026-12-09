@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 3 functions with the names of optional values and results in mark1russell7/headroom at the commit d1fc15c6ba69. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 3 functions with the names of optional values and results in mark1russell7/headroom at the commit b493fffc9d4e. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true
