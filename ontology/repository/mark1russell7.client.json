@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
     "test_gates": {
-      "read_at": "2026-12-07T10:33:54Z",
+      "read_at": "2026-12-12T23:36:38Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -17,10 +17,22 @@
       ],
       "gates": {
         "mutation": {
-          "exists": false,
-          "missing": [
-            "the lane file `mutation.json`",
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/nightly.yml",
+            "mutation.json"
+          ],
+          "checks": [
+            "Benchmarks",
+            "CI OK",
+            "Coverage run ${{ matrix.run }}",
+            "Mutation lane / *",
+            "Real MongoDB and Docker",
+            "The spread of the coverage runs",
+            "WebSocket and HTTP soak (10 minutes each)",
+            "Windows (Node 24) run ${{ matrix.run }}"
           ]
         },
         "property": {
@@ -29,23 +41,36 @@
           "files": [
             "packages/access/package.json",
             "packages/browser/package.json",
+            "packages/cli-kit/package.json",
             "packages/client-collections/package.json",
+            "packages/client-cue/package.json",
             "packages/client-mongo/package.json",
+            "packages/client-pnpm/package.json",
             "packages/client-server/package.json",
             "packages/client-shell/package.json",
             "packages/client-sqlite/package.json",
             "packages/client-store/package.json",
             "packages/client/package.json",
+            "packages/collections-graph/package.json",
+            "packages/collections-summary-tree/package.json",
+            "packages/collections-testing/package.json",
             "packages/compiler/package.json",
             "packages/eventlog/package.json",
+            "packages/generators/package.json",
             "packages/http/package.json",
+            "packages/ios-backup/package.json",
             "packages/json/package.json",
+            "packages/llm/package.json",
             "packages/mark/package.json",
             "packages/media/package.json",
             "packages/notify/package.json",
+            "packages/optional-read/package.json",
+            "packages/powershell/package.json",
+            "packages/schtasks/package.json",
             "packages/server/package.json",
             "packages/signaldb/package.json",
-            "packages/site/package.json"
+            "packages/site/package.json",
+            "packages/text/package.json"
           ],
           "checks": [
             "Benchmarks",
