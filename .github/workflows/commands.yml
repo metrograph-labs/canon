@@ -73,7 +73,7 @@ jobs:
           fi
           echo "list=[$(seq -s , 1 "$RUNS")]" >> "$GITHUB_OUTPUT"
       - id: changes
-        uses: mark1russell7/template/.github/actions/changes@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+        uses: mark1russell7/template/.github/actions/changes@97e6072556859691d529b1d8ad7b52d7227e1eda # main
         with:
           paths: |
             ontology/command/**
@@ -122,7 +122,7 @@ jobs:
             cp -a data gate
             echo "::notice::The base branch has no commands gate, so the gate of the head starts."
           fi
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@97e6072556859691d529b1d8ad7b52d7227e1eda # main
         with:
           package-json-file: gate/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -211,7 +211,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@97e6072556859691d529b1d8ad7b52d7227e1eda # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -333,7 +333,7 @@ jobs:
         with:
           path: gate
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@97e6072556859691d529b1d8ad7b52d7227e1eda # main
         with:
           package-json-file: gate/package.json
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -378,7 +378,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@07b6c23e2b9df1b144b41e230bf37f70a1f86c2c # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@97e6072556859691d529b1d8ad7b52d7227e1eda # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
