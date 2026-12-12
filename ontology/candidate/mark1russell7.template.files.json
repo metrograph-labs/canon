@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.template.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "c194a37d547016f9481277bea34dda6b8e160553",
+    "commit": "5adf7878ea334ffac2c84969be1dfe5641bb2ba4",
     "places": [
       {
         "file": ".github/actions/changeset-check/check.ts",

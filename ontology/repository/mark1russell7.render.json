@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-12T09:26:15Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -26,7 +26,8 @@
           "exists": true,
           "necessary": true,
           "files": [
-            "packages/context-pool/package.json"
+            "packages/context-pool/package.json",
+            "packages/page/package.json"
           ],
           "checks": [
             "Build and pack / *",

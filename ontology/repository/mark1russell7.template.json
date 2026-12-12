@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/template",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-12T09:26:15Z",
       "branch": "main",
       "necessary_checks": [
         "Actions OK",
@@ -38,6 +38,7 @@
             "Publish to npm",
             "Version pull request / *",
             "ci / *",
+            "conventions",
             "coverage-deadline",
             "cue-ci / *"
           ]

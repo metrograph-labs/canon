@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "91da6cef06101386dc2093f090f5c41c1f4d2d17",
+    "commit": "1697603a83c471aedb93a229397287c4b7b736dd",
     "places": [
       {
         "file": "packages/core/src/families/model.ts",
