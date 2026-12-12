@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/otel-ts",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-07T10:33:54Z",
+      "read_at": "2026-12-12T09:26:15Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -26,7 +26,8 @@
           "exists": true,
           "necessary": true,
           "files": [
-            "package.json"
+            "package.json",
+            "packages/otel-sink/package.json"
           ],
           "checks": [
             "Build and pack / *",
@@ -44,10 +45,15 @@
           "files": [
             ".github/workflows/measure-cpu.yml",
             ".github/workflows/measure-memory.yml",
-            "package.json"
+            ".github/workflows/measure-prune.yml",
+            ".github/workflows/measure-queries.yml",
+            "package.json",
+            "packages/otel-sink/package.json"
           ],
           "checks": [
             "Measure CPU OK",
+            "Measure Prune OK",
+            "Measure Queries OK",
             "Measure memory OK"
           ]
         },
