@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.plain-text",
   "kind": "candidate",
   "attrs": {
-    "commit": "be476ff9f0c9ce45e4b3e1eec573244b887ee53f",
+    "commit": "36a8edf9d7894a0f0b991013b918617d63d66cbe",
     "places": [
       {
         "file": "packages/client-server/src/manifest/typescript.ts",
