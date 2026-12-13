@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.room-view.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "f180420898083bbcd5f2375bc09c1dcae5f6f4bb",
+    "commit": "544209e46439ab7179e8f322c21540c3ddb696f1",
     "places": [
       {
         "file": "packages/electrical/src/states.ts",
