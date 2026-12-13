@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "2392d6e0859ef6002463e6075dcba7925f05fb51",
+    "commit": "93e6562f0404b0694c8dcc5a8928bfe79e4c9ad6",
     "places": [
       {
         "file": "packages/core/scripts/case-order-verdict.ts",
