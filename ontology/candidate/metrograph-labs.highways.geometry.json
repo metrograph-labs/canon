@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.geometry",
   "kind": "candidate",
   "attrs": {
-    "commit": "ce1646ed0b9444bacb7955b366e4defe54b66a4e",
+    "commit": "2392d6e0859ef6002463e6075dcba7925f05fb51",
     "places": [
       {
         "file": "packages/core/src/bench/links.ts",

@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 3 functions with the names of geometry and layout records in metrograph-labs/packing at the commit f8e8c881705c. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 3 functions with the names of geometry and layout records in metrograph-labs/packing at the commit c5b980514b3d. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true
