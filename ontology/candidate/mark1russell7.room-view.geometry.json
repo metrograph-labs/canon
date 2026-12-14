@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.room-view.geometry",
   "kind": "candidate",
   "attrs": {
-    "commit": "c7f59966adc32d9aa5837b732798e3b205260c58",
+    "commit": "ffb017e0629a75dc5aeccdaa079a29781219726e",
     "places": [
       {
         "file": "packages/room-view/src/exposure.ts",
