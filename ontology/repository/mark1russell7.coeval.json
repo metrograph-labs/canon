@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
     "test_gates": {
-      "read_at": "2026-12-12T23:36:38Z",
+      "read_at": "2026-12-14T09:38:23Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -30,7 +30,8 @@
           "necessary": true,
           "files": [
             "packages/core/package.json",
-            "packages/workflow-github/package.json"
+            "packages/workflow-github/package.json",
+            "packages/workflow/package.json"
           ],
           "checks": [
             "Build and pack / *",
