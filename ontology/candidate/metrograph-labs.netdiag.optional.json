@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.netdiag.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "7d7bf36de369e3cd3b55d065fc9e39126a938a52",
+    "commit": "0f80064f7d4dc2d3349ad739378ef42d429d135b",
     "places": [
       {
         "file": "packages/netdiag/src/fact.ts",

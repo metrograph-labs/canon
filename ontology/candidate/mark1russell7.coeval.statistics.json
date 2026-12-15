@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.coeval.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "3ac57ac88972f82d33696c5a92f09bbb11f1d026",
+    "commit": "eb66c50f59cb065c82043e8d90f04960be5bc129",
     "places": [
       {
         "file": "packages/site/src/lib/languages.ts",

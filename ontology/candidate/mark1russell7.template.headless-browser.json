@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.template.headless-browser",
   "kind": "candidate",
   "attrs": {
-    "commit": "699975831ae9317bb20c3cb77511a015b6eaee88",
+    "commit": "95d72b571a16422562a000b36e4136635c31b967",
     "places": [
       {
         "file": "packages/site-pages/src/check/browser.ts",
