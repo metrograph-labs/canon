@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.layout-contract.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "3ef98d78d953275417a89aadc71d56ab1a9f58d5",
+    "commit": "800f85173928e76b8e4e28f45482235bbd143a2a",
     "places": [
       {
         "file": "packages/layout-contract/src/hash.ts",
