@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "84f16533e1c513bdd937766bd89b3aaa447c33b6",
+    "commit": "bcadf57b8b45777f8323986893f13c2bbf6e53a9",
     "places": [
       {
         "file": "packages/core/src/docker.ts",
