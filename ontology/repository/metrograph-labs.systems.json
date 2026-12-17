@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-17T09:05:46Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -25,7 +25,8 @@
         "Security OK",
         "Site shots OK",
         "VM OK",
-        "VM run OK"
+        "VM run OK",
+        "rigs / Rig records"
       ],
       "gates": {
         "mutation": {
@@ -91,7 +92,7 @@
         },
         "rigs": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
             ".github/workflows/rigs.yml",
             "docs/rigs.json"
