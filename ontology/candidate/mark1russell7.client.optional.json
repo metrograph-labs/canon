@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "10e5d577b4fb2636dae3d09cde755b48ddf77927",
+    "commit": "30940693d8efca64f83fefa4997dad82eef1223a",
     "places": [
       {
         "file": "packages/cli-kit/src/args.ts",

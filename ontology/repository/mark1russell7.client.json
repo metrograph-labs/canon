@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
     "test_gates": {
-      "read_at": "2026-12-16T03:24:11Z",
+      "read_at": "2026-12-17T14:51:33Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -109,15 +109,19 @@
           "files": [
             ".github/workflows/ci.yml",
             ".github/workflows/event-fan-out.yml",
+            ".github/workflows/page-speed.yml",
             "package.json",
             "packages/client-mongo/package.json",
             "packages/client/package.json",
-            "packages/llm/package.json"
+            "packages/datastore/package.json",
+            "packages/llm/package.json",
+            "packages/pages/package.json"
           ],
           "checks": [
             "CI OK",
             "Fan-out OK",
-            "MongoDB speed OK"
+            "MongoDB speed OK",
+            "Page speed OK"
           ]
         },
         "rigs": {

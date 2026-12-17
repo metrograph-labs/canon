@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.sqlite.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "833b9421fbfcda79b27fff01737070cecce2fd37",
+    "commit": "4cdf30a4f03326a0c6a9f386883f066394e8e36d",
     "places": [
       {
         "file": "packages/sqlite/scale/run.ts",

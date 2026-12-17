@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.docker-mongo.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "6769ac8ae688ce377a667ae2a5049f814b3c2716",
+    "commit": "699e6bd877b7130004fd9722a6817d534decbfc5",
     "places": [
       {
         "file": "site/src/demo.ts",
