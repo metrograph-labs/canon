@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-17T09:05:46Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -17,7 +17,8 @@
         "Measure merge OK",
         "NWR decoder OK",
         "Security OK",
-        "Start gate OK"
+        "Start gate OK",
+        "rigs / Rig records"
       ],
       "gates": {
         "mutation": {
@@ -86,7 +87,7 @@
         },
         "rigs": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
             ".github/workflows/rigs.yml",
             "docs/rigs.json"

@@ -8,13 +8,14 @@
     "exists": true,
     "description": "Find the cause of a network problem at any layer, and get the next step.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-17T09:05:46Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Kernel lab OK",
         "Lab OK",
-        "Security OK"
+        "Security OK",
+        "rigs / Rig records"
       ],
       "gates": {
         "mutation": {
@@ -50,7 +51,7 @@
         },
         "rigs": {
           "exists": true,
-          "necessary": false,
+          "necessary": true,
           "files": [
             ".github/workflows/rigs.yml",
             "docs/rigs.json"
