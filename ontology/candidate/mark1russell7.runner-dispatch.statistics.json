@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.runner-dispatch.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "66cdd2f3acb6ef8ad0c2c4230d6a82e7ff41c3bb",
+    "commit": "9d498dae2405d6e289b2938e5f1e20eef2baedf9",
     "places": [
       {
         "file": "packages/runner-dispatch/src/summary.ts",
