@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.guidebook.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "a229d9068d026d38842f49803bc69a5e76e759ef",
+    "commit": "de7d55c5f27a364c576e94cf85e01fcb06def154",
     "places": [
       {
         "file": "packages/library/src/kiwix.ts",
