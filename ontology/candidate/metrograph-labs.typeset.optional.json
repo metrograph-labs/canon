@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.typeset.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "105116454910202d06f4929cc7e690f980df16da",
+    "commit": "32a19549796c68fc0216128d84cfd1e8e99e64b4",
     "places": [
       {
         "file": "packages/conformance/src/main.ts",
