@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.template.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "dbc331ff487c090b942ff6c65e9b5b8d09986d42",
+    "commit": "ebb6aa6e7960d4c3c5431c429c17f63bb1ab2179",
     "places": [
       {
         "file": "packages/api-report/src/run.ts",

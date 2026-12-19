@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.release-train.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "25e1a80470f3ab055fb4b37447cd8dd3b7e905c3",
+    "commit": "8de8165d0f3b7fae7c4350d7c157599b4b89e152",
     "places": [
       {
         "file": "packages/release-train/src/merge-gates.ts",

@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.layout-contract.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "7de44c1d6cb0816798d745c71bad69577ae5fde1",
+    "commit": "54df337c3b32f9df8e4fec9c1aa25699a57daef9",
     "places": [
       {
         "file": "packages/joint/scripts/fit-cost.mjs",
