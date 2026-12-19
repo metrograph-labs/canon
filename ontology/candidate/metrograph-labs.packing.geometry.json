@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.geometry",
   "kind": "candidate",
   "attrs": {
-    "commit": "a1a2a2397de316611f019f960692a7f1a044ac18",
+    "commit": "38ddd614e0d6305f6b3df0601878d4f845b86560",
     "places": [
       {
         "file": "packages/packing/src/overflow.ts",

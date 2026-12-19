@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.capacity.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "1fc75bcb7799116f3dac222f557d8a409a4f5f97",
+    "commit": "b3d01be4624d979f6da88918c892a70fabe68f92",
     "places": [
       {
         "file": "packages/capacity/src/program.ts",
