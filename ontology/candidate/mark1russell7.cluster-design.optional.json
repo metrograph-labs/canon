@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.cluster-design.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "240a7f40cc77355f06f0b55fea7a6385dc0a5d52",
+    "commit": "36117a6e19f077917ae93ac79b001a11b4b38a74",
     "places": [
       {
         "file": "packages/cluster-design/src/site.ts",
