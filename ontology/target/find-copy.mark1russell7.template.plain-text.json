@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.plain-text and part-of to repository.mark1russell7.template, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.template.plain-text: `packages/cli/src/commands/package/add.ts:231` escapeHtml and `packages/site-pages/src/render/html.ts:8` escapeHtml.",
+        "The read examines each place of candidate.mark1russell7.template.plain-text: `packages/cli/src/commands/package/add.ts:323` escapeHtml and `packages/site-pages/src/render/html.ts:8` escapeHtml.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.template and area.plain-text.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of plain text helpers in mark1russell7/template at the commit ebb6aa6e7960. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of plain text helpers in mark1russell7/template at the commit 7f9cc26fd0c6. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

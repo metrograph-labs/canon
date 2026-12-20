@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.visuals.text",
   "kind": "candidate",
   "attrs": {
-    "commit": "e66c715504e65506c77e1ad3b90d55852c5d5152",
+    "commit": "304e50729fe6af70ab76b505f7b9e7720574cc70",
     "places": [
       {
         "file": "packages/visuals/src/graph/sample.ts",

@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "38ddd614e0d6305f6b3df0601878d4f845b86560",
+    "commit": "78248e36dd650c5b3ec33128ac4378fa451aadd0",
     "places": [
       {
         "file": "packages/packing/bench/coverage.ts",

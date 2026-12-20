@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.vex.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "e4c0e4f161542ad45312365a0149a3f6280d931d",
+    "commit": "16249017c1d54a4928c1e59d2d0a83bfcfcbb4cc",
     "places": [
       {
         "file": "packages/compiler/bench/gate-reads.ts",

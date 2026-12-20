@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor.",
     "test_gates": {
-      "read_at": "2026-12-12T23:36:38Z",
+      "read_at": "2026-12-20T09:28:31Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -17,8 +17,10 @@
       "gates": {
         "mutation": {
           "exists": false,
+          "files": [
+            "mutation.json"
+          ],
           "missing": [
-            "the lane file `mutation.json`",
             "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
           ]
         },
@@ -41,12 +43,14 @@
           ]
         },
         "speed": {
-          "exists": false,
+          "exists": true,
+          "necessary": false,
           "files": [
-            ".github/workflows/nightly.yml"
+            ".github/workflows/nightly.yml",
+            "packages/page/package.json"
           ],
-          "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies"
+          "checks": [
+            "speed (report only)"
           ]
         },
         "rigs": {

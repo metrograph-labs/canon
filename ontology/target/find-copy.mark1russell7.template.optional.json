@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 6 functions with the names of optional values and results in mark1russell7/template at the commit ebb6aa6e7960. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 6 functions with the names of optional values and results in mark1russell7/template at the commit 7f9cc26fd0c6. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true
