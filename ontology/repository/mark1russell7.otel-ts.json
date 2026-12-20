@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/otel-ts",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-12T23:36:38Z",
+      "read_at": "2026-12-20T09:28:31Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -27,6 +27,7 @@
           "necessary": true,
           "files": [
             "package.json",
+            "packages/otel-sink-ui/package.json",
             "packages/otel-sink/package.json"
           ],
           "checks": [

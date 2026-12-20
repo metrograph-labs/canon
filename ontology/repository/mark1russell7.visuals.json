@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Viewers of records in the browser: 3D scenes, plans, maps and globes, with picking, themes and fallbacks.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-20T09:28:31Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -16,16 +16,30 @@
       ],
       "gates": {
         "mutation": {
-          "exists": false,
-          "missing": [
-            "the lane file `mutation.json`",
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/mutation.yml",
+            ".github/workflows/release.yml",
+            "mutation.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Mutation lane / *",
+            "Publish to npm",
+            "Version pull request / *",
+            "mutation / *"
           ]
         },
         "property": {
           "exists": true,
           "necessary": true,
           "files": [
+            "packages/procedures/package.json",
             "packages/site/package.json",
             "packages/visuals/package.json"
           ],
@@ -40,10 +54,21 @@
           ]
         },
         "speed": {
-          "exists": false,
-          "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
-            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/release.yml",
+            "packages/visuals/package.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Speed gate of the bars",
+            "Version pull request / *"
           ]
         },
         "rigs": {

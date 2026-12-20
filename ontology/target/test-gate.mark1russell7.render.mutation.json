@@ -15,7 +15,7 @@
         "The next import of canon gives the mutation gate of mark1russell7/render with `exists: true`."
       ]
     },
-    "why": "The read of mark1russell7/render on the branch main does not find the lane file `mutation.json` and a job that calls `reusable-mutation.yml` of `mark1russell7/template`."
+    "why": "The read of mark1russell7/render on the branch main does not find a job that calls `reusable-mutation.yml` of `mark1russell7/template`."
   },
   "envelope": {
     "derived": true

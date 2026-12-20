@@ -2,13 +2,8 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "fce84fb6bd0d33f2ae003f06d3efd38f787d4a84",
+    "commit": "dd0420158643d12262e3adeefd2638b395ab2d82",
     "places": [
-      {
-        "file": "packages/cli-kit/src/args.ts",
-        "line": 316,
-        "name": "textOf"
-      },
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
         "line": 146,
@@ -136,7 +131,7 @@
       },
       {
         "file": "packages/llm/src/anthropic.ts",
-        "line": 139,
+        "line": 144,
         "name": "textOf"
       },
       {
