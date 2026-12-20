@@ -211,7 +211,7 @@ importers:
         version: 0.12.0
       '@mark1russell7/template-cli':
         specifier: ^0.1.15
-        version: 0.1.16
+        version: 0.1.17
       '@mark1russell7/text':
         specifier: ^0.0.33
         version: 0.0.33
@@ -1171,8 +1171,8 @@ packages:
     resolution: {integrity: sha512-wCwXgvwm2bj4axw/VSiLapEc6pK9lFSdpf8e5hQlsVp68Lj5zRB4DTZJ7LRooAXOtG3JMHyQ3mH3JdbJdswlJQ==}
     engines: {node: '>=22'}
 
-  '@mark1russell7/template-cli@0.1.16':
-    resolution: {integrity: sha512-kb2xlT7NsnXQFHxumrcjdOQ9h2DF1B3EsgaTRj+Jhu065mUj2i6HbzvSY8wTjes6LdEY225PtOX47dZz970d2w==}
+  '@mark1russell7/template-cli@0.1.17':
+    resolution: {integrity: sha512-x+JnPAEbf9Bo1mvSuduVQuICTq9DcdRd5MmOY/vDjqqhzz8fEEBhHa15Jza9SjfmC5mTDlMcPb7WaV/kKQ4UiA==}
     engines: {node: '>=22.12'}
     hasBin: true
 
@@ -3519,7 +3519,7 @@ snapshots:
       '@mark1russell7/rigor-generators': 0.2.10
       '@mark1russell7/rigor-statistics': 0.2.42
 
-  '@mark1russell7/template-cli@0.1.16':
+  '@mark1russell7/template-cli@0.1.17':
     dependencies:
       '@clack/prompts': 1.9.0
 
