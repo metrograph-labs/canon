@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "dd0420158643d12262e3adeefd2638b395ab2d82",
+    "commit": "dc9420c49d5392492f4829bbd8602118f0d5e2a5",
     "places": [
       {
         "file": "packages/ics/src/write.ts",

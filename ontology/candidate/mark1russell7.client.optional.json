@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "dd0420158643d12262e3adeefd2638b395ab2d82",
+    "commit": "dc9420c49d5392492f4829bbd8602118f0d5e2a5",
     "places": [
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
@@ -41,7 +41,7 @@
       },
       {
         "file": "packages/client-mongo/src/storage/document-storage.ts",
-        "line": 737,
+        "line": 751,
         "name": "isPlainObject"
       },
       {
