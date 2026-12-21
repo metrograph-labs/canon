@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.visuals.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "afa96cb825ef403ad4c876ff1f1feaadf102caa7",
+    "places": [
+      {
+        "file": "packages/visuals/src/charts/dag-view.ts",
+        "line": 55,
+        "name": "quantiles"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.visuals"
+    }
+  ]
+}

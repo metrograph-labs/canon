@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.ontology.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "5365481eb95722b4c2bfe96c9d56953aa51620f5",
+    "commit": "d26c696bdb49ec1501e5b191038de63472a65dc9",
     "places": [
       {
         "file": "packages/ontology/src/grammar.ts",

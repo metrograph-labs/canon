@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.browser-monitoring",
   "kind": "candidate",
   "attrs": {
-    "commit": "40838684ca075e71355eefdad588ceac3c75772d",
+    "commit": "32b08bb5cc77c7309cc28f181aa06e49dc05e1b7",
     "places": [
       {
         "file": "packages/daemon/src/telemetry.ts",
