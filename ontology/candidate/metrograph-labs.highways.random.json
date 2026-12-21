@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "fe20d936e6fcb64119b7b10333dbe643aa22a8db",
+    "commit": "6a087e3daf26f67a60542cfb257cd78a0de554e9",
     "places": [
       {
         "file": "packages/core/src/bench/screen/hash.ts",
