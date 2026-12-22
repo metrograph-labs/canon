@@ -39,7 +39,7 @@ function readFile<T>(path: string): Promise<T> {
 }
 
 /** This function gives the record of a link, or `undefined` when the map has no such record. */
-export function readRecord(linked: string): Promise<RecordEntry | undefined> {
+export function recordEntryOf(linked: string): Promise<RecordEntry | undefined> {
   return findRecord(linked, summary.recordFiles, (path) => readFile<RecordFile>(path));
 }
 

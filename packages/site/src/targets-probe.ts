@@ -3,6 +3,7 @@
  * `?targets`, at each width: 360, 400 and 1280 px. It replaces the clipboard of the page, so it can see the copied text.
  *
  * - The address opens the panel with the list of all open targets, one row for each, and each row has the press Copy.
+ * - Each box has a header with the count of its rows.
  * - The press Copy copies the instruction for an agent with the id of the target of its row.
  * - A press on the summary of a row opens the details of the target.
  * - The search field keeps the rows with its words, and tells when no target has them.
@@ -35,6 +36,9 @@ check("each row has the press Copy", rows().every((row) => row.querySelector("bu
 const area = panel()?.getBoundingClientRect();
 check("the list is on the screen", area !== undefined && area.left >= 0 && area.top >= 0 && area.right <= innerWidth && area.bottom <= innerHeight, area && `${area.left.toFixed(0)} ${area.top.toFixed(0)} ${area.right.toFixed(0)} ${area.bottom.toFixed(0)} in ${innerWidth} by ${innerHeight}`);
 const items = $$("aside.panel .rows > li");
+const groups = items.filter((item) => item.classList.contains("group"));
+const counted = groups.reduce((sum, item) => sum + Number(/\((\d+)\)$/.exec(item.textContent ?? "")?.[1]), 0);
+check("each box has a header, and the counts of the headers add up to the rows", items[0]?.classList.contains("group") === true && counted === total, `${groups.length} headers with ${counted} targets`);
 const note = $("aside.panel .note");
 check("the count of the targets that wait comes after the last row", note === null || items.at(-1) === note, note?.textContent ?? "no target waits");
 

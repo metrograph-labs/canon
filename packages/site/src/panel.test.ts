@@ -58,7 +58,8 @@ async function open(site: Site): Promise<{ readonly panel: typeof import("./scen
 }
 
 const rows = (): Element[] => [...page.querySelectorAll("aside.panel .row")];
-const textOf = (selector: string): string => page.querySelector(`aside.panel ${selector}`)?.textContent ?? "";
+const headers = (): string[] => [...page.querySelectorAll("aside.panel .rows .group h3")].map((header) => header.textContent ?? "");
+const shownText = (selector: string): string => page.querySelector(`aside.panel ${selector}`)?.textContent ?? "";
 
 /** This function types words into the search field. */
 function search(words: string): void {
@@ -105,10 +106,42 @@ describe("the list of the open targets", () => {
     expect(rows().map((row) => row.querySelector("button.copy")?.getAttribute("data-id"))).toContain(id);
     expect(rows().length).toBeLessThan(site.built.rows.length);
     search("no-such-word-in-any-target");
-    expect(textOf(".empty")).toBe("No target has these words.");
+    expect(shownText(".empty")).toBe("No target has these words.");
     search("");
     expect(rows()).toHaveLength(site.built.rows.length);
     expect(read).toHaveLength(before);
+  });
+
+  it("puts the rows of each box under a header with the count of the box", async () => {
+    const { panel } = await open(site);
+    panel.showBoard();
+    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    const { boxes, stacks, loose } = site.built;
+    const expected = Object.entries(stacks).map(([id, stack]) => `${boxes.find((box) => box.id === id)?.label ?? "?"} (${String(stack.length)})`);
+    expect(headers()).toEqual([...expected, ...(loose.length === 0 ? [] : [`No box on the map (${String(loose.length)})`])]);
+    // The count of each header is the count of the rows between it and the next header.
+    const counted: number[] = [];
+    for (const line of page.querySelectorAll("aside.panel .rows > li")) {
+      if (line.getAttribute("class") === "group") counted.push(0);
+      else if (line.getAttribute("class") === "row") counted[counted.length - 1] = (counted.at(-1) ?? 0) + 1;
+    }
+    expect(headers().map((text) => Number(/\((\d+)\)$/.exec(text)?.[1]))).toEqual(counted);
+  });
+
+  it("counts the targets that a search finds, and gives no header to a list of one box", async () => {
+    const { panel } = await open(site);
+    panel.showBoard();
+    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    search("function");
+    const total = headers().reduce((sum, text) => sum + Number(/\((\d+)\)$/.exec(text)?.[1]), 0);
+    expect(headers().length).toBeGreaterThan(1);
+    expect(total).toBe(rows().length);
+    search(site.built.rows[0]?.id ?? "");
+    expect(rows().length).toBeGreaterThan(0);
+    const [stack = []] = Object.values(site.built.stacks);
+    panel.showTargets("One box", "", stack);
+    await vi.waitFor(() => expect(rows()).toHaveLength(stack.length));
+    expect(headers()).toEqual([]);
   });
 
   it("reads the text of a target at the first opening of its row, and tries again after a refused read", async () => {
@@ -122,14 +155,14 @@ describe("the list of the open targets", () => {
     };
     refuse = true;
     toggle(true);
-    await vi.waitFor(() => expect(textOf(".work")).toContain("did not get the text"));
+    await vi.waitFor(() => expect(shownText(".work")).toContain("did not get the text"));
     refuse = false;
     toggle(false);
     toggle(true);
     const target = site.built.rows[0]?.attrs;
-    await vi.waitFor(() => expect(textOf(".work")).toContain(target?.acceptance.text ?? "?"));
+    await vi.waitFor(() => expect(shownText(".work")).toContain(target?.acceptance.text ?? "?"));
     expect(page.querySelectorAll("aside.panel .work li")).toHaveLength(target?.acceptance.checks.length ?? 0);
-    expect(textOf("details code")).toBe(site.built.rows[0]?.id);
+    expect(shownText("details code")).toBe(site.built.rows[0]?.id);
   });
 
   it("shows the first rows of a long list from its first file, and more rows after a press", async () => {
@@ -148,7 +181,7 @@ describe("the list of the open targets", () => {
     const { panel } = await open(site);
     refuse = true;
     panel.showBoard();
-    await vi.waitFor(() => expect(textOf(".empty")).toContain("did not get the targets"));
+    await vi.waitFor(() => expect(shownText(".empty")).toContain("did not get the targets"));
     refuse = false;
     (page.querySelector("aside.panel .rows button.show") as unknown as HTMLElement).click();
     await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
@@ -161,7 +194,7 @@ describe("the view of a record", () => {
     const id = site.canon.ofKind.get("area")?.[0]?.id ?? "";
     location.hash = `#${id}`;
     await records.showLinked(id);
-    expect(textOf(".record-id code")).toBe(id);
+    expect(shownText(".record-id code")).toBe(id);
     expect(read).toHaveLength(1);
     expect(location.hash).toBe(`#${id}`);
   });
@@ -170,7 +203,7 @@ describe("the view of a record", () => {
     const { records } = await open(site);
     const [first = "", second = ""] = (site.canon.ofKind.get("repository") ?? []).map((record) => record.id);
     await Promise.all([records.showLinked(first), records.showLinked(second)]);
-    expect(textOf(".record-id code")).toBe(second);
+    expect(shownText(".record-id code")).toBe(second);
   });
 
   it("shows nothing when the visitor opens the list before the read ends", async () => {
@@ -180,17 +213,17 @@ describe("the view of a record", () => {
     const shown = records.showLinked(id);
     panel.showBoard();
     await shown;
-    expect(textOf("h2")).toBe("All open targets");
+    expect(shownText("h2")).toBe("All open targets");
   });
 
   it("tells an unknown id apart from a refused read", async () => {
     const { records } = await open(site);
     await records.showLinked("target.no-such-id");
-    expect(textOf("h2")).toBe("No record");
+    expect(shownText("h2")).toBe("No record");
     refuse = true;
     const again = await open(site);
     page.body.replaceChildren();
     await again.records.showLinked("target.no-such-id");
-    expect(textOf("h2")).toBe("No answer");
+    expect(shownText("h2")).toBe("No answer");
   });
 });

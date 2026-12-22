@@ -224,6 +224,14 @@
   filter: brightness(1.08);
 }
 
+.panel .rows .group h3 {
+  margin: 0;
+  padding: 0.9rem 0.5rem 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .panel .rows .empty {
   padding: 0.6rem 0.5rem;
   color: var(--quiet);

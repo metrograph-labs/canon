@@ -74,6 +74,26 @@ export function waitWords(waits: number): string {
   return waits <= 0 ? "" : waits === 1 ? "1 more target waits for the maintainer or for other targets." : `${waits} more targets wait for the maintainer or for other targets.`;
 }
 
+/** The open targets of one box in the order of the rows: the first place, and the place after the last. */
+export interface TargetGroup {
+  readonly label: string;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** The words for the open targets that have no box on the map. */
+export const LOOSE_LABEL = "No box on the map";
+
+/** This function gives the groups of the rows: one for each box with open targets, then one for the loose targets. */
+export function targetGroups(scene: Scene): TargetGroup[] {
+  const labels = new Map(scene.boxes.map((box) => [box.id, labelOf(box)]));
+  const stacks = Object.entries(scene.stacks).map(([box, stack]) => [labels.get(box) ?? box, stack.length] as const);
+  let from = 0;
+  return [...stacks, [LOOSE_LABEL, scene.loose.length] as const]
+    .map(([label, count]) => ({ label, from, to: (from += count) }))
+    .filter((group) => group.to > group.from);
+}
+
 /** This function gives each open target of the scene, in the order of the rows: the targets of the stacks, then the loose targets. */
 export function openTargets(scene: Scene): SceneTarget[] {
   return [...Object.values(scene.stacks).flat(), ...scene.loose];

@@ -1,6 +1,8 @@
 /**
  * The panel of the one page (roadmap C104): a list of open targets, or a view, over the map. This module has no 3D code. So
  * the address `?targets` shows the list of all open targets at once, also with no WebGL 2 and with the data saver.
+ * - The board list has a header for each box, with the count of its targets: "home (n)" (roadmap C79). So the text gives
+ *   the fact that the stacks of the map show. In a search, the count is the count of the targets that the search finds.
  * - A press on the summary of a row opens the details of its target. Each row has the press Copy.
  * - The board list gives each open target, box by box, and the count of the targets that wait.
  * - The rows come from files, and the list reads only the files of the rows that it shows (roadmap C122). A search reads
@@ -15,8 +17,8 @@
 import { copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { hasWords, rowText, targetPrompt } from "./model.ts";
 import { scene } from "./page-scene.ts";
-import { readRecord, readRows, rowsAt } from "./site-data.ts";
-import { countWords, openTargets, waitWords, type SceneTarget } from "./stack.ts";
+import { recordEntryOf, readRows, rowsAt } from "./site-data.ts";
+import { countWords, openTargets, targetGroups, waitWords, type SceneTarget, type TargetGroup } from "./stack.ts";
 import { targetRow } from "./target-row.ts";
 import "./scene-colors.css";
 import "./scene-panel.css";
@@ -144,6 +146,37 @@ function listLine(words: string, press?: { readonly words: string; readonly star
   return h("li", { class: "empty" }, words, " ", button);
 }
 
+/** This function gives the group of each target. The targets of a list are in the order of the rows, so one walk is sufficient. */
+function groupsOf(targets: readonly SceneTarget[]): Map<SceneTarget, TargetGroup | undefined> {
+  const groups = targetGroups(scene);
+  let index = 0;
+  return new Map(
+    targets.map((target) => {
+      while (index > 0 && target.at < (groups[index]?.from ?? 0)) index -= 1;
+      while (index < groups.length - 1 && target.at >= (groups[index]?.to ?? 0)) index += 1;
+      return [target, groups[index]];
+    }),
+  );
+}
+
+/**
+ * This function gives the lines of the rows, with a header before the first row of each box. The count of a header counts
+ * the targets `all`, so it includes the rows that the list does not show yet. Targets of only one box get no header.
+ */
+function groupedLines(shown: readonly { readonly target: SceneTarget; readonly line: HTMLElement }[], all: readonly SceneTarget[]): HTMLElement[] {
+  const groups = groupsOf(all);
+  const counts = new Map<TargetGroup | undefined, number>();
+  for (const group of groups.values()) counts.set(group, (counts.get(group) ?? 0) + 1);
+  if (counts.size < 2) return shown.map(({ line }) => line);
+  let last: TargetGroup | undefined;
+  return shown.flatMap(({ target, line }) => {
+    const group = groups.get(target);
+    if (group === undefined || group === last) return [line];
+    last = group;
+    return [h("li", { class: "group" }, h("h3", {}, `${group.label} (${String(counts.get(group) ?? 0)})`)), line];
+  });
+}
+
 /** This function reads the files of the rows, and then shows the list again. A failed read gives a press that tries again. */
 function readThenRender(made: Parts, targets: readonly SceneTarget[]): void {
   const turn = made.renders;
@@ -175,13 +208,15 @@ function render(made: Parts): void {
     return;
   }
   made.list.removeAttribute("aria-busy");
-  const found = words === "" ? read : read.filter((row) => hasWords(rowText(row), words));
+  const pairs = read.map((row, index) => ({ row, target: targets[index] as SceneTarget }));
+  const found = words === "" ? pairs : pairs.filter(({ row }) => hasWords(rowText(row), words));
   if (found.length === 0) {
     made.list.replaceChildren(listLine(words === "" ? "No open target." : "No target has these words."));
     return;
   }
-  const rows = found.slice(0, made.limit).map((row) => targetRow(row, async (id) => (await readRecord(id))?.work));
-  const hidden = (words === "" ? made.shown.length : found.length) - rows.length;
+  const all = words === "" ? made.shown : found.map(({ target }) => target);
+  const rows = found.slice(0, made.limit).map(({ row, target }) => ({ target, line: targetRow(row, async (id) => (await recordEntryOf(id))?.work) }));
+  const hidden = all.length - rows.length;
   const more = (): void => {
     made.limit += ROWS_STEP;
     render(made);
@@ -190,7 +225,7 @@ function render(made: Parts): void {
     ...(hidden > 0 ? [listLine(`The list has ${countWords(hidden)} more.`, { words: "Show more", start: more })] : []),
     ...(made.note === "" || words !== "" ? [] : [h("li", { class: "note" }, made.note)]),
   ];
-  made.list.replaceChildren(...rows, ...end);
+  made.list.replaceChildren(...groupedLines(rows, all), ...end);
 }
 
 /** This function tells if a text is the name of a view of the strip. */

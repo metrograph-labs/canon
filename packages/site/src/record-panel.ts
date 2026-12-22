@@ -13,7 +13,7 @@ import { type Detail, type Relation, targetPrompt } from "./model.ts";
 import { scene } from "./page-scene.ts";
 import { addressWatch, closeRecordView, showTargets, showView } from "./scene-panel.ts";
 import type { RecordEntry } from "./site-files.ts";
-import { readRecord } from "./site-data.ts";
+import { recordEntryOf } from "./site-data.ts";
 import { countWords, KIND_WORDS, labelOf } from "./stack.ts";
 
 /** The boxes of the map by their ids. A box of a home, an area or a package has the id of its record. */
@@ -72,7 +72,7 @@ export async function showLinked(linked: string): Promise<void> {
   let entry: RecordEntry | undefined;
   let failed = false;
   try {
-    entry = await readRecord(linked);
+    entry = await recordEntryOf(linked);
   } catch {
     failed = true;
   }
