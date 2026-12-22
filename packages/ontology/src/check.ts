@@ -4,6 +4,7 @@ import { arrayOf, readText, textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
+import { FACT_SET_KIND, factSetProblems, factSubjectsOf, isFactSubject } from "./fact-sets.ts";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
@@ -275,20 +276,31 @@ function keyOf(edge: Edge, key: readonly string[]): string {
  * new record must not make the check of a kind fail. The target gate evaluates a new kind over the records.
  *
  * - The id of a kind is `target-kind.<proposer in lower case>.<name>`.
- * - The subject is a kind of the grammar, and not a target or a target kind.
+ * - The subject is a kind of the grammar, and not a target or a target kind, or it is the id of a fact set.
  * - The program is a valid Vex expression of step A.
  */
 function checkKinds(ontology: Ontology, problems: Problem[]): void {
+  const sets = new Map(ontology.records.filter(({ record }) => record.kind === FACT_SET_KIND).map(({ record }) => [record.id, record]));
   for (const { path, record } of ontology.records) {
     if (record.kind !== "target-kind") continue;
     const login = (textOf(record.attrs, "proposer") ?? "").toLowerCase();
     const match = KIND_ID_PATTERN.exec(record.id);
     if (match?.[1] !== login) problems.push({ path, message: `The id of the target kind is target-kind.${login}.<name>: the proposer in lower case, then one name with no dot.` });
     const subject = textOf(record.attrs, "subject") ?? "";
-    if (kindOf(ontology.grammar, subject) === undefined) problems.push({ path, message: `The subject ${subject} is not a kind of the grammar.` });
+    if (isFactSubject(subject)) {
+      const set = factSubjectsOf(sets.get(subject), subject);
+      if (typeof set === "string") problems.push({ path, message: set });
+    } else if (kindOf(ontology.grammar, subject) === undefined) problems.push({ path, message: `The subject ${subject} is not a kind of the grammar.` });
     else if (NO_SUBJECT_KINDS.includes(subject)) problems.push({ path, message: `The subject of a target kind is not ${listOf(NO_SUBJECT_KINDS, { conjunction: "or" })}: the target query makes the targets from the other records.` });
     const program = kindProgram(textOf(record.attrs, "program") ?? "");
     if (!program.ok) problems.push({ path, message: program.reason });
+  }
+}
+
+/** This function examines the fact sets: each has a source, rows in order and the hash of its rows. */
+function checkFactSets(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind === FACT_SET_KIND) for (const message of factSetProblems(record)) problems.push({ path, message });
   }
 }
 
@@ -319,7 +331,8 @@ function checkCertificates(ontology: Ontology, problems: Problem[]): void {
  * - Each id of an envelope names a record, and each source is a record of kind source.
  * - The work of each proposal goes to a home of the map, and no other target has the same work.
  * - The parts of each split together have each check of the large target.
- * - Each target kind has an id with its proposer, a subject kind and a valid program.
+ * - Each target kind has an id with its proposer, a subject and a valid program.
+ * - Each fact set has a source, rows in the order of their keys, and the hash of its rows.
  * - Each repository of a space agrees with the rules of the space, and a vet covers each dependency on a less strict space.
  * - A result with a certificate has a check command, and its certificate is a release file of the repository of its code.
  */
@@ -390,6 +403,7 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkCounts(ontology, problems);
   checkProposals(ontology, problems);
   checkKinds(ontology, problems);
+  checkFactSets(ontology, problems);
   for (const { id, message } of spaceProblems(ontology)) problems.push({ path: paths.get(id) ?? pathOfId(id), message });
   checkCertificates(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));

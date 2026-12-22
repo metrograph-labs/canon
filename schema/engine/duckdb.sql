@@ -35,7 +35,7 @@ SELECT
   envelope->>'valid_to' AS envelope_valid_to,
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
-WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'in-space', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'space', 'subclass-of', 'subkind-of', 'target', 'target-kind', 'trial', 'vet');
+WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'fact-set', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'in-space', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'space', 'subclass-of', 'subkind-of', 'target', 'target-kind', 'trial', 'vet');
 
 CREATE OR REPLACE VIEW v_concept AS
 SELECT
@@ -356,6 +356,20 @@ SELECT
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('proposal');
+
+CREATE OR REPLACE VIEW v_fact_set AS
+SELECT
+  id,
+  kind,
+  attrs->>'title' AS "title",
+  attrs->>'sha256' AS "sha256",
+  attrs->'rows' AS "rows",
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
+FROM entities
+WHERE kind IN ('fact-set');
 
 CREATE OR REPLACE VIEW v_target_kind AS
 SELECT

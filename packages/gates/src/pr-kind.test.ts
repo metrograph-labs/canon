@@ -1,4 +1,4 @@
-import { type EntityRecord, findRoot, type Ontology, pathOfId, programHashOf, readOntology, trialRecord } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, factSetRecord, findRoot, type Ontology, pathOfId, programHashOf, readOntology, trialRecord } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { checkKinds, kindReportOf, noKindTargetReason, withKindTargets } from "./pr-kind.ts";
 import { checkPullRequest, type FolderRecord, type PullRequestFacts } from "./pr-target.ts";
@@ -88,6 +88,24 @@ describe("checkKinds", () => {
     let now = 0;
     const verdict = checkKinds(base, [kind("entries", program())], { budgetMs: 5, clock: () => (now += 10) });
     expect(verdict.problems).toEqual([expect.stringContaining("needs more than 5 ms")]);
+  });
+});
+
+describe("a kind that reads a fact set", () => {
+  const facts = factSetRecord({ name: "entries", title: "A function", sources: ["source.scan"], rows: [{ key: "median", facts: { name: "median" } }, { key: "mode", facts: { name: "mode", entry: "@acme/stats" } }] });
+  const reader: FolderRecord = { id: "target-kind.someone.rows", kind: "target-kind", attrs: { ...(kind("rows", program()) as EntityRecord).attrs, subject: facts.id } };
+
+  it("passes with the set on the base branch, and is not valid when the base branch has no such set", () => {
+    const verdict = checkKinds(ontologyOf([...records, facts]), [reader]);
+    expect(verdict.problems).toEqual([]);
+    expect(verdict.counts).toEqual([{ kind: reader.id, targets: 1, homed: 1 }]);
+    expect(checkKinds(base, [reader]).problems).toEqual([expect.stringContaining("is not valid")]);
+  });
+
+  it("tells why a row has no target", () => {
+    const known = ontologyOf([...records, facts, reader as EntityRecord]);
+    expect(noKindTargetReason(known, "target.kind.someone.rows.entries.gone")).toContain("no row agrees with the id");
+    expect(noKindTargetReason(known, "target.kind.someone.rows.entries.median")).toContain("did not pass its trial");
   });
 });
 

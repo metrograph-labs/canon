@@ -1,8 +1,8 @@
 // The command line of the ontology: check the data, give the targets, and import the map of homes.
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { HOMES } from "@mark1russell7/conventions";
-import { findUp, toPosix } from "@mark1russell7/files";
+import { findFiles, findUp, toPosix } from "@mark1russell7/files";
 import { staleGenerated, writeGenerated } from "@mark1russell7/ontology/node";
 import type { Printer } from "@mark1russell7/text/print";
 import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas.ts";
@@ -11,6 +11,8 @@ import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, type TargetCounts } from "./count.ts";
 import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
+import { cloneFactSet, computationFactSet, EXPORT_FACTS, EXPORT_FILES, EXPORT_SOURCE, exportFacts, exportFactSet, homeSlugsOf } from "./fact-sources.ts";
+import { FACT_SET_KIND, type FactRow, factSetProblems, type FactSetInput, nextFactSet, readFactRows } from "./fact-sets.ts";
 import { readHomeFacts } from "./facts.ts";
 import { isLive } from "./grammar.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
@@ -21,6 +23,7 @@ import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
 import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
+import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { kindTargetPrefix } from "./kinds.ts";
 import { buildTargetIndex, TARGET_INDEX_FILE, type TargetIndex, targetIndexDrift, type TargetIndexFiles } from "./target-index.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
@@ -50,6 +53,13 @@ Commands:
                      Write the index to an empty folder, or replace the index that the folder has.
   index --check <folder>
                      Build the index again, and compare each file. Exit code 1 when a file does not agree.
+  kinds --draft <name> --proposer <login>
+                     Give the record of a target kind that reads a fact set, as JSON. The names: ${Object.keys(KIND_DRAFTS).join(", ")}.
+  facts              Show each fact set: its rows, its hash and its source.
+  facts --homes      Show each home repository that exists, one owner/name on each line.
+  facts --write [--exports <folder>]
+                     Write the ranges with no result again. With a folder of clones at <folder>/<owner>/<name>, also write the
+                     exported functions with no property test.
   kinds              Show each target kind with its state, the count of its targets, and each record where its program fails.
                      Exit code 1 when a program fails.
   trials             Show the trial of each target kind: its state, its samples and the reason of the state.
@@ -308,6 +318,86 @@ function targetIndex(printer: Printer, ontology: Ontology, args: readonly string
   return 0;
 }
 
+/** This function gives the time of the clock as the text of an envelope: UTC with no milliseconds. */
+function observedAt(options: CliOptions): string {
+  return `${new Date((options.now ?? Date.now)()).toISOString().slice(0, 19)}Z`;
+}
+
+/** This function gives the record of a fact set. The old record of the ontology stays when its rows do not change. */
+function factRecord(ontology: Ontology, input: FactSetInput): EntityRecord {
+  return nextFactSet(ontology.records.find(({ record }) => record.id === `${FACT_SET_KIND}.${input.name}`)?.record, input);
+}
+
+/** This function gives the rows of each home repository that has a clone at `<folder>/<owner>/<name>`. */
+function readExports(folder: string, homes: readonly string[]): ReadonlyMap<string, readonly FactRow[]> {
+  const reads = new Map<string, readonly FactRow[]>();
+  for (const slug of homes) {
+    const root = join(folder, ...slug.split("/"));
+    if (!(statSync(root, { throwIfNoEntry: false })?.isDirectory() ?? false)) continue;
+    const files = findFiles({ root, include: [...EXPORT_FILES] });
+    reads.set(slug, exportFacts(slug, new Map(files.map((file) => [toPosix(relative(root, file)), readFileSync(file, "utf8")]))));
+  }
+  return reads;
+}
+
+/** This function does the command `facts`. It gives the exit code: 1 when a fact set has a problem. */
+function facts(printer: Printer, root: string, ontology: Ontology, args: readonly string[], options: CliOptions): number {
+  const records = ontology.records.map(({ record }) => record);
+  const homes = homeSlugsOf(records);
+  if (args.includes("--homes")) {
+    for (const slug of homes) printer.line(slug);
+    return 0;
+  }
+  if (!args.includes("--write")) {
+    const sets = records.filter((record) => record.kind === FACT_SET_KIND);
+    if (sets.length === 0) printer.status("info", "No fact set. Start `pnpm canon facts --write`.");
+    else printer.table(sets.map((set) => [set.id, (set.attrs["rows"] as readonly unknown[]).length, String(set.attrs["sha256"]).slice(0, 12), (set.envelope?.source_ids ?? []).join(", "), set.envelope?.observed_at ?? ""]), { head: ["fact set", "rows", "hash", "source", "read at"] });
+    const problems = sets.flatMap((set) => factSetProblems(set).map((problem) => `${set.id}: ${problem}`));
+    for (const problem of problems) printer.status("fail", problem);
+    return problems.length === 0 ? 0 : 1;
+  }
+  const next: EntityRecord[] = [factRecord(ontology, computationFactSet(records, observedAt(options)))];
+  if (args.includes("--exports")) {
+    const folder = valueOf(args, "--exports");
+    if (folder === undefined || folder === "" || folder.startsWith("--")) {
+      printer.status("fail", "Give --exports <folder>: the folder of the clones.");
+      return 2;
+    }
+    const reads = readExports(folder, homes);
+    for (const slug of homes) if (!reads.has(slug)) printer.warn(`The folder has no clone of ${slug}, so its rows stay.`);
+    if (reads.size === 0) {
+      printer.status("fail", `The folder ${folder} has no clone of a home. The clone of a home is at <owner>/<name>.`);
+      return 1;
+    }
+    const old = records.find((record) => record.id === `${FACT_SET_KIND}.${EXPORT_FACTS}`);
+    const earlier = old === undefined ? [] : readFactRows(old);
+    next.push(EXPORT_SOURCE, factRecord(ontology, exportFactSet(reads, typeof earlier === "string" ? [] : earlier, observedAt(options))));
+  }
+  const ids = new Set(next.map((record) => record.id));
+  const plan = planWrite(root, next, ontology.records, (record) => ids.has(record.id));
+  applyPlan(root, plan);
+  showPlan(printer, plan);
+  for (const set of next.filter((record) => record.kind === FACT_SET_KIND)) printer.status("ok", `${set.id} has ${String((set.attrs["rows"] as readonly unknown[]).length)} rows.`);
+  return 0;
+}
+
+/** This function gives the record of a target kind from a draft, as JSON. It gives the exit code. */
+function kindDraft(printer: Printer, args: readonly string[]): number {
+  const name = valueOf(args, "--draft") ?? "";
+  const proposer = valueOf(args, "--proposer") ?? "";
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{0,38}$/u.test(proposer)) {
+    printer.status("fail", "Give --proposer <login>: the GitHub login of the contributor who proposes the kind.");
+    return 2;
+  }
+  const record = kindRecordOf(name, proposer);
+  if (record === undefined) {
+    printer.status("fail", `${name === "" ? "The option --draft has no name" : `${name} is not a draft`}. The drafts are ${Object.keys(KIND_DRAFTS).join(", ")}.`);
+    return 2;
+  }
+  printer.json(record);
+  return 0;
+}
+
 /** The most failures that the command `kinds` shows for one kind. */
 const KIND_FAILURES_SHOWN = 5;
 
@@ -408,7 +498,10 @@ async function importHomes(printer: Printer, root: string, ontology: Ontology, o
   const homes = withTestGates(result.records, gates, ontology.records);
   const atlas = facts.atlas !== undefined && "atlas" in facts.atlas ? recordsFromAtlas(facts.atlas.atlas, facts.repositories, result.records) : undefined;
   const sources = atlas === undefined ? IMPORT_SOURCE_IDS : [...IMPORT_SOURCE_IDS, ATLAS_SOURCE_ID];
-  const records = [...homes, ...(atlas?.records ?? [])];
+  // The set of the clone classes comes from the same read of the atlas as the candidates.
+  const all = [...homes, ...(atlas?.records ?? [])];
+  const clones = facts.atlas !== undefined && "atlas" in facts.atlas ? [factRecord(ontology, cloneFactSet(facts.atlas.atlas, all, observedAt(options)))] : [];
+  const records = [...all, ...clones];
   const plan = planWrite(root, records, ontology.records, (record) => fromSources(record, sources));
   applyPlan(root, plan);
   showPlan(printer, plan);
@@ -598,7 +691,9 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
     if (command === "index") return targetIndex(printer, ontology, flagList);
+    if (command === "kinds" && flags.has("--draft")) return kindDraft(printer, flagList);
     if (command === "kinds") return kinds(printer, ontology);
+    if (command === "facts") return facts(printer, root, ontology, flagList, options);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
     if (command === "spaces") return spaces(printer, ontology, flags);

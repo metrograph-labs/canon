@@ -39,7 +39,7 @@ export interface CloneGroup {
 }
 
 /** This function gives the public repositories of the records: each record of kind repository that exists. */
-function repositoriesOf(records: readonly EntityRecord[]): readonly PublicRepository[] {
+export function publicRepositoriesOf(records: readonly EntityRecord[]): readonly PublicRepository[] {
   const repositories: PublicRepository[] = [];
   for (const record of records) {
     if (record.kind !== "repository" || record.attrs["exists"] !== true) continue;
@@ -60,7 +60,7 @@ function repositoriesOf(records: readonly EntityRecord[]): readonly PublicReposi
  * - The largest group comes first. Two groups of the same size are in the order of their repositories.
  */
 export function cloneGroups(atlas: Atlas, records: readonly EntityRecord[], floor: number = CLONE_FLOOR): readonly CloneGroup[] {
-  const find = repositoryFinder(atlas, repositoriesOf(records));
+  const find = repositoryFinder(atlas, publicRepositoriesOf(records));
   const groups = new Map<string, { repositories: readonly string[]; classes: CloneClass[] }>();
   for (const found of atlas.classes) {
     if (found.areas.length > 0) continue;

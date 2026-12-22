@@ -2251,6 +2251,59 @@
       ],
       "additionalProperties": false
     },
+    "fact-set": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "notes": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What each row is, in one line."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The SHA-256 of the canonical JSON (RFC 8785) of the rows, as 64 lowercase hex characters."
+        },
+        "rows": {
+          "maxItems": 10000,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)*$",
+                "description": "The key of the row: the parts of an id. The id of its target has it."
+              },
+              "facts": {
+                "description": "An object with the facts of the row by name. Each fact is a text, a number, a boolean or a list of texts. The check of the ontology examines it."
+              }
+            },
+            "required": [
+              "key",
+              "facts"
+            ],
+            "additionalProperties": false
+          },
+          "description": "The rows, in the order of their keys."
+        }
+      },
+      "required": [
+        "title",
+        "sha256",
+        "rows"
+      ],
+      "additionalProperties": false
+    },
     "target-kind": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2270,8 +2323,8 @@
         },
         "subject": {
           "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "The kind of the records where the program is evaluated. It is not target, target-kind, trial or count."
+          "pattern": "^(fact-set\\.[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*)$",
+          "description": "The kind of the records where the program is evaluated, or the id of a fact set. It is not target, target-kind, trial, count or fact-set."
         },
         "why": {
           "type": "string",

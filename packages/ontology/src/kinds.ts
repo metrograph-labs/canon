@@ -17,9 +17,10 @@ export const KIND_PROGRAM_LIMIT = 20_000;
 /**
  * The kinds of record that cannot be the subject of a target kind, and that a program cannot read. The target query
  * makes the targets, and the kinds are its input. The import writes the trials and the counts from the targets, so a
- * program that reads them changes its own targets.
+ * program that reads them changes its own targets. A fact set is the subject of a kind by its id, and a program reads
+ * its rows, not its record.
  */
-export const NO_SUBJECT_KINDS: readonly string[] = ["target", "target-kind", "trial", "count"];
+export const NO_SUBJECT_KINDS: readonly string[] = ["target", "target-kind", "trial", "count", "fact-set"];
 
 /** The pattern of the id of a target kind: `target-kind.<proposer in lower case>.<name>`. */
 export const KIND_ID_PATTERN: RegExp = /^target-kind\.([a-z0-9][a-z0-9-]*)\.([a-z0-9][a-z0-9-]*)$/u;

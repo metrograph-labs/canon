@@ -838,10 +838,61 @@
       }
     },
     {
+      "name": "fact-set",
+      "parent": null,
+      "mode": "information",
+      "description": "A set of facts from outside the ontology, with its source and the hash of its rows. A target kind names it as its subject and reads each row as a record. A program writes the rows, and nobody writes them by hand.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "sha256",
+          "rows"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What each row is, in one line."
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The SHA-256 of the canonical JSON (RFC 8785) of the rows, as 64 lowercase hex characters."
+          },
+          "rows": {
+            "type": "array",
+            "maxItems": 10000,
+            "description": "The rows, in the order of their keys.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "facts"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)*$",
+                  "description": "The key of the row: the parts of an id. The id of its target has it."
+                },
+                "facts": {
+                  "description": "An object with the facts of the row by name. Each fact is a text, a number, a boolean or a list of texts. The check of the ontology examines it."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "name": "target-kind",
       "parent": null,
       "mode": "information",
-      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind. The trial record of the kind decides which of its targets are claimable.",
+      "description": "A query that a contributor proposes in a pull request, and that makes many targets. The target query evaluates its program at each live record of its subject kind, or at each row of its fact set. The trial record of the kind decides which of its targets are claimable.",
       "facets": [],
       "attributes": {
         "type": "object",
@@ -861,8 +912,8 @@
           },
           "subject": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "The kind of the records where the program is evaluated. It is not target, target-kind, trial or count."
+            "pattern": "^(fact-set\\.[a-z0-9][a-z0-9-]*|[a-z][a-z0-9-]*)$",
+            "description": "The kind of the records where the program is evaluated, or the id of a fact set. It is not target, target-kind, trial, count or fact-set."
           },
           "why": {
             "type": "string",
@@ -1357,7 +1408,7 @@
     },
     {
       "name": "about",
-      "description": "The target closes a gap of this record, or the target kind makes the target. The finding is a read of the record, and the vet is a set of guards that ran on the package. The result is a computation for it, the candidate is a place in it, or the proposal is work on it.",
+      "description": "The target closes a gap of this record, or the target kind makes the target. The target of a fact set is about the set. The finding is a read of the record, and the vet is a set of guards that ran on the package. The result is a computation for it, the candidate is a place in it, or the proposal is work on it.",
       "from": [
         "target",
         "finding",
@@ -1373,7 +1424,8 @@
         "function",
         "problem",
         "proposal",
-        "target-kind"
+        "target-kind",
+        "fact-set"
       ]
     },
     {

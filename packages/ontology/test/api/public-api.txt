@@ -51,7 +51,13 @@ EngineGrammarError: build/index.d.mts#EngineGrammarError
 type EngineLoad: build/index.d.mts#EngineLoad
 type EntityRecord: build/targets.chunk.d.mts#EntityRecord
 type Envelope: build/targets.chunk.d.mts#Envelope
+FACT_KIND: build/index.d.mts#FACT_KIND
+FACT_ROW_LIMIT: build/index.d.mts#FACT_ROW_LIMIT
+FACT_SET_KIND: build/index.d.mts#FACT_SET_KIND
 type FacetDef: build/targets.chunk.d.mts#FacetDef
+type FactRow: build/index.d.mts#FactRow
+type FactSetInput: build/index.d.mts#FactSetInput
+type FactValue: build/index.d.mts#FactValue
 GAPS: build/targets.chunk.d.mts#GAPS
 GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
@@ -138,6 +144,10 @@ type Size: build/targets.chunk.d.mts#Size
 type Space: build/index.d.mts#Space
 type SpaceProblem: build/index.d.mts#SpaceProblem
 TARGET_CHECK: build/kind-notice.chunk.d.mts#TARGET_CHECK
+TARGET_FACETS: build/index.d.mts#TARGET_FACETS
+TARGET_INDEX_CHUNK: build/index.d.mts#TARGET_INDEX_CHUNK
+TARGET_INDEX_FILE: build/index.d.mts#TARGET_INDEX_FILE
+TARGET_INDEX_FORMAT: build/index.d.mts#TARGET_INDEX_FORMAT
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 TRIAL_DAYS: build/count.chunk.d.mts#TRIAL_DAYS
 TRIAL_FLOOR: build/count.chunk.d.mts#TRIAL_FLOOR
@@ -148,6 +158,11 @@ type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
 type TargetClose: build/count.chunk.d.mts#TargetClose
 type TargetCount: build/count.chunk.d.mts#TargetCount
 type TargetCounts: build/count.chunk.d.mts#TargetCounts
+type TargetFacet: build/index.d.mts#TargetFacet
+type TargetIndex: build/index.d.mts#TargetIndex
+TargetIndexError: build/index.d.mts#TargetIndexError
+type TargetIndexFiles: build/index.d.mts#TargetIndexFiles
+type TargetIndexRead: build/index.d.mts#TargetIndexRead
 type TargetPick: build/index.d.mts#TargetPick
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
 type TargetSnapshot: build/index.d.mts#TargetSnapshot
@@ -171,6 +186,7 @@ type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
 applyBoard: build/index.d.mts#applyBoard
 applyPlan: build/index.d.mts#applyPlan
+buildTargetIndex: build/index.d.mts#buildTargetIndex
 canonicalScope: build/index.d.mts#canonicalScope
 checkMatches: build/index.d.mts#checkMatches
 checkOntology: build/index.d.mts#checkOntology
@@ -195,6 +211,9 @@ edgesOf: build/index.d.mts#edgesOf
 engineAddOn: build/index.d.mts#engineAddOn
 engineRegistry: build/index.d.mts#engineRegistry
 evaluateKind: build/index.d.mts#evaluateKind
+factSetProblems: build/index.d.mts#factSetProblems
+factSetRecord: build/index.d.mts#factSetRecord
+factSubjectsOf: build/index.d.mts#factSubjectsOf
 fileUrl: build/index.d.mts#fileUrl
 filesToRead: build/index.d.mts#filesToRead
 findProblem: build/targets.chunk.d.mts#findProblem
@@ -212,6 +231,7 @@ inScope: build/index.d.mts#inScope
 isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
 isEmptyPlan: build/index.d.mts#isEmptyPlan
 isExpired: build/index.d.mts#isExpired
+isFactSubject: build/index.d.mts#isFactSubject
 isKindIn: build/index.d.mts#isKindIn
 isLive: build/index.d.mts#isLive
 isPackagePath: build/index.d.mts#isPackagePath
@@ -237,6 +257,7 @@ mergeCounts: build/count.chunk.d.mts#mergeCounts
 missingGuards: build/index.d.mts#missingGuards
 namesOf: build/index.d.mts#namesOf
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
+nextFactSet: build/index.d.mts#nextFactSet
 nextGoal: build/count.chunk.d.mts#nextGoal
 npmFactOf: build/index.d.mts#npmFactOf
 npmLatestUrl: build/index.d.mts#npmLatestUrl
@@ -253,11 +274,13 @@ problemIdOf: build/targets.chunk.d.mts#problemIdOf
 problemResultsOf: build/index.d.mts#problemResultsOf
 programHashOf: build/count.chunk.d.mts#programHashOf
 readAtlas: build/index.d.mts#readAtlas
+readFactRows: build/index.d.mts#readFactRows
 readHomeFacts: build/index.d.mts#readHomeFacts
 readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
 readKindNotices: build/kind-notice.chunk.d.mts#readKindNotices
 readOntology: build/index.d.mts#readOntology
 readScope: build/index.d.mts#readScope
+readTargetIndex: build/index.d.mts#readTargetIndex
 readTestGates: build/index.d.mts#readTestGates
 readTrial: build/count.chunk.d.mts#readTrial
 recordText: build/index.d.mts#recordText
@@ -275,12 +298,14 @@ sameCounts: build/count.chunk.d.mts#sameCounts
 sameScope: build/index.d.mts#sameScope
 scopeOf: build/index.d.mts#scopeOf
 scopeText: build/index.d.mts#scopeText
+sourceHashOf: build/index.d.mts#sourceHashOf
 spaceOf: build/index.d.mts#spaceOf
 spaceOfRepositories: build/index.d.mts#spaceOfRepositories
 spaceProblems: build/index.d.mts#spaceProblems
 spacesOf: build/index.d.mts#spacesOf
 splitsOf: build/index.d.mts#splitsOf
 targetId: build/targets.chunk.d.mts#targetId
+targetIndexDrift: build/index.d.mts#targetIndexDrift
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetSpansOf: build/index.d.mts#targetSpansOf
 targetsOf: build/targets.chunk.d.mts#targetsOf
@@ -766,6 +791,33 @@ interface EngineLoad {
   readonly problems: readonly string[];
 }
 
+### build/index.d.mts#FACT_KIND
+export declare const FACT_KIND = "fact";
+
+### build/index.d.mts#FACT_ROW_LIMIT
+export declare const FACT_ROW_LIMIT = 1e4;
+
+### build/index.d.mts#FACT_SET_KIND
+export declare const FACT_SET_KIND = "fact-set";
+
+### build/index.d.mts#FactRow
+interface FactRow {
+  readonly key: string;
+  readonly facts: Readonly<Record<string, FactValue>>;
+}
+
+### build/index.d.mts#FactSetInput
+interface FactSetInput {
+  readonly name: string;
+  readonly title: string;
+  readonly sources: readonly string[];
+  readonly rows: readonly FactRow[];
+  readonly observedAt?: string | undefined;
+}
+
+### build/index.d.mts#FactValue
+type FactValue = string | number | boolean | readonly string[];
+
 ### build/index.d.mts#GATE_NAMES
 export declare const GATE_NAMES: readonly GateName[];
 
@@ -1049,8 +1101,46 @@ interface SpaceProblem {
   readonly message: string;
 }
 
+### build/index.d.mts#TARGET_FACETS
+export declare const TARGET_FACETS: readonly TargetFacet[];
+
+### build/index.d.mts#TARGET_INDEX_CHUNK
+export declare const TARGET_INDEX_CHUNK = 500;
+
+### build/index.d.mts#TARGET_INDEX_FILE
+export declare const TARGET_INDEX_FILE = "index.json";
+
+### build/index.d.mts#TARGET_INDEX_FORMAT
+export declare const TARGET_INDEX_FORMAT = "canon-target-index/1";
+
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
+
+### build/index.d.mts#TargetFacet
+type TargetFacet = "gap" | "home" | "area" | "size" | "state" | "kind" | "after";
+
+### build/index.d.mts#TargetIndex
+interface TargetIndex {
+  readonly format: typeof TARGET_INDEX_FORMAT;
+  readonly source: string;
+  readonly targets: number;
+  readonly chunk: number;
+  readonly files: Readonly<Record<string, string>>;
+}
+
+### build/index.d.mts#TargetIndexError
+export declare class TargetIndexError extends Error {
+  override readonly name = "TargetIndexError";
+}
+
+### build/index.d.mts#TargetIndexFiles
+type TargetIndexFiles = ReadonlyMap<string, string>;
+
+### build/index.d.mts#TargetIndexRead
+interface TargetIndexRead {
+  readonly total: number;
+  readonly targets: readonly TargetRecord[];
+}
 
 ### build/index.d.mts#TargetPick
 interface TargetPick {
@@ -1115,6 +1205,9 @@ export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[
 ### build/index.d.mts#applyPlan
 export declare function applyPlan(root: string, plan: WritePlan): void;
 
+### build/index.d.mts#buildTargetIndex
+export declare function buildTargetIndex(ontology: Ontology, chunk?: number): TargetIndexFiles;
+
 ### build/index.d.mts#canonicalScope
 export declare function canonicalScope(scope: Scope): Scope | undefined;
 
@@ -1178,6 +1271,15 @@ export declare function engineRegistry(grammar: Grammar): Registry;
 ### build/index.d.mts#evaluateKind
 export declare function evaluateKind(expr: Expr, rows: Space$1, subject: string): KindValue;
 
+### build/index.d.mts#factSetProblems
+export declare function factSetProblems(record: EntityRecord): readonly string[];
+
+### build/index.d.mts#factSetRecord
+export declare function factSetRecord(input: FactSetInput): EntityRecord;
+
+### build/index.d.mts#factSubjectsOf
+export declare function factSubjectsOf(set: EntityRecord | undefined, subject: string): readonly EntityRecord[] | string;
+
 ### build/index.d.mts#fileUrl
 export declare function fileUrl(repository: GateRepository, path: string): string;
 
@@ -1224,6 +1326,9 @@ export declare function isEmptyPlan(plan: WritePlan): boolean;
 
 ### build/index.d.mts#isExpired
 export declare function isExpired(issue: BoardIssue, now: number): boolean;
+
+### build/index.d.mts#isFactSubject
+export declare function isFactSubject(subject: string): boolean;
 
 ### build/index.d.mts#isKindIn
 export declare function isKindIn(grammar: Grammar, name: string, allowed: readonly string[]): boolean;
@@ -1283,6 +1388,9 @@ export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
   readonly checks: readonly string[];
 } | NoRead;
 
+### build/index.d.mts#nextFactSet
+export declare function nextFactSet(old: EntityRecord | undefined, input: FactSetInput): EntityRecord;
+
 ### build/index.d.mts#npmFactOf
 export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;
 
@@ -1319,6 +1427,9 @@ export declare function problemResultsOf(ontology: Ontology): readonly ProblemRe
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
 
+### build/index.d.mts#readFactRows
+export declare function readFactRows(record: EntityRecord): readonly FactRow[] | string;
+
 ### build/index.d.mts#readHomeFacts
 export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
 
@@ -1327,6 +1438,9 @@ export declare function readOntology(root: string): Ontology;
 
 ### build/index.d.mts#readScope
 export declare function readScope(value: unknown): Scope | string;
+
+### build/index.d.mts#readTargetIndex
+export declare function readTargetIndex(read: (path: string) => Promise<string | undefined>, filters?: Readonly<Partial<Record<TargetFacet, string>>>, limit?: number): Promise<TargetIndexRead>;
 
 ### build/index.d.mts#readTestGates
 export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
@@ -1373,6 +1487,9 @@ export declare function scopeOf(record: EntityRecord | undefined): Scope | undef
 ### build/index.d.mts#scopeText
 export declare function scopeText(scope: Scope): string;
 
+### build/index.d.mts#sourceHashOf
+export declare function sourceHashOf(ontology: Ontology): string;
+
 ### build/index.d.mts#spaceOf
 export declare function spaceOf(record: EntityRecord): Space | undefined;
 
@@ -1387,6 +1504,9 @@ export declare function spacesOf(ontology: Ontology): ReadonlyMap<string, Space>
 
 ### build/index.d.mts#splitsOf
 export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
+
+### build/index.d.mts#targetIndexDrift
+export declare function targetIndexDrift(found: TargetIndexFiles, built: TargetIndexFiles): readonly string[];
 
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
