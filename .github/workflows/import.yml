@@ -52,7 +52,9 @@ jobs:
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+      - uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+        with:
+          args: --frozen-lockfile --filter "@canon/gates..."
       # A target of a target kind has no file, so the history does not have it. The ledger gets these targets from the
       # map of the last import. A target that this map also does not have gives no record.
       - name: Write the targets of the last import as an index
