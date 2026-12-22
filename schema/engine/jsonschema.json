@@ -1280,6 +1280,11 @@
           "pattern": "^[0-9a-f]{64}$",
           "description": "The SHA-256 of the archive of the version, as 64 lowercase hex characters."
         },
+        "integrity": {
+          "type": "string",
+          "pattern": "^sha512-[A-Za-z0-9+/]{86}==$",
+          "description": "The hash of the archive in a lockfile of npm. The check of the imports of a repository compares it with the lockfile. With no such hash, a vet permits no import."
+        },
         "guards": {
           "minItems": 1,
           "type": "array",

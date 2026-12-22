@@ -13,6 +13,7 @@ import {
   type Guard,
   guardGapsOf,
   GUARDS,
+  importPolicyOf,
   isAtLeastAsStrict,
   MERGE_RULES,
   missingGuards,
@@ -211,6 +212,36 @@ describe("the certificate of a result", () => {
   });
 });
 
+describe("importPolicyOf", () => {
+  const INTEGRITY = `sha512-${"A".repeat(86)}==`;
+  const strict = space("strict", "checks", ["ci", "security"]);
+  const free = space("free", "open", ["ci"]);
+  const records = [strict, free, repository("acme", "code", "strict"), repository("acme", "lab", "free"), repository("person", "own"), npmPackage("code", "repository.acme.code"), npmPackage("lab", "repository.acme.lab"), npmPackage("own", "repository.person.own")];
+  const withIntegrity = (record: EntityRecord): EntityRecord => ({ ...record, attrs: { ...record.attrs, integrity: INTEGRITY } });
+
+  it("gives the guards of each space, the space of each package and the space of the repository", () => {
+    const planned = npmPackage("later", "repository.acme.lab");
+    const policy = importPolicyOf(ontologyOf(...records, { ...planned, attrs: { ...planned.attrs, state: "planned" } }), "Acme/Code");
+    expect(policy).toEqual({
+      space: "space.strict",
+      guards: { "space.free": ["ci"], "space.strict": ["ci", "security", "pull-request"] },
+      packages: { code: "space.strict", lab: "space.free", own: null },
+      vets: [],
+    });
+    expect(importPolicyOf(ontologyOf(...records), "person/own")).toBeUndefined();
+    expect(importPolicyOf(ontologyOf(...records), "")).toBeUndefined();
+  });
+
+  it("gives a vet with the hash of a lockfile, and leaves out a vet with no such hash", () => {
+    const vetted = withIntegrity(vet("lab", "1.2.0", ["security"]));
+    expect(messagesOf(...records, vetted)).toEqual([]);
+    expect(importPolicyOf(ontologyOf(...records, vetted), "Acme/Code")?.vets).toEqual([{ package: "lab", version: "1.2.0", integrity: INTEGRITY, guards: ["security", "pull-request"] }]);
+    expect(importPolicyOf(ontologyOf(...records, vet("lab", "1.2.0", ["security"])), "Acme/Code")?.vets).toEqual([]);
+    const bad = { ...vetted, attrs: { ...vetted.attrs, integrity: "sha1-abc" } };
+    expect(messagesOf(...records, bad).join("\n")).toMatch(/integrity/);
+  });
+});
+
 describe("resultTrustOf", () => {
   const strict = space("strict", "checks", ["ci", "speed"]);
   const loose = space("loose", "open", ["ci"]);
@@ -272,5 +303,19 @@ describe("the spaces of the repository", () => {
     const json = JSON.parse(out) as { readonly spaces: readonly { readonly id: string; readonly repositories: readonly string[] }[]; readonly trust: readonly unknown[] };
     expect(json.spaces[0]?.repositories.length).toBe(spaceOfRepositories(base).size);
     expect(json.trust).toEqual(resultTrustOf(base));
+  });
+
+  it("gives the import policy of a home in the command line, and fails for a repository in no space", async () => {
+    let out = "";
+    const sink = { write: (text: string) => (out += text) };
+    const printer = createPrinter({ out: sink, err: sink });
+    expect(await runCli(["spaces", "--policy", "mark1russell7/collections"], printer, root)).toBe(0);
+    const policy = JSON.parse(out) as { readonly space: string; readonly packages: Readonly<Record<string, string | null>> };
+    expect(policy.space).toBe(CORE_SPACE_ID);
+    expect(policy.packages["@mark1russell7/collections"]).toBe(CORE_SPACE_ID);
+    out = "";
+    expect(await runCli(["spaces", "--policy", "nobody/none"], printer, root)).toBe(2);
+    expect(out).toContain("nobody/none is in no space of canon");
+    expect(await runCli(["spaces", "--policy"], printer, root)).toBe(2);
   });
 });
