@@ -18,7 +18,7 @@ import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
-import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
+import { guardGapsOf, importPolicyOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
@@ -54,6 +54,8 @@ Commands:
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
   spaces             Show each space, the guards that no read of a repository shows, and the trust of each result.
   spaces --json      Give the spaces, the gaps and the trust as JSON.
+  spaces --policy <owner/name>
+                     Give the spaces as JSON for the option spaces of @mark1russell7/boundaries, for one repository.
   engine             Load each record into the ontology engine, and check the files of schema/engine/.
   engine --write     Write the files that the engine makes from the grammar to schema/engine/.
   import             Read the map of homes and the live facts, and write the records of the map.
@@ -153,7 +155,17 @@ function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string
 }
 
 /** This function runs the command `spaces`. It gives the exit code. */
-function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>, args: readonly string[]): number {
+  if (flags.has("--policy")) {
+    const slug = valueOf(args, "--policy") ?? "";
+    const policy = importPolicyOf(ontology, slug);
+    if (policy === undefined) {
+      printer.status("fail", `The repository ${slug === "" ? "(no name)" : slug} is in no space of canon. Give the name as owner/name.`);
+      return 2;
+    }
+    printer.json(policy);
+    return 0;
+  }
   const members = [...spaceOfRepositories(ontology)];
   const rows = [...spacesOf(ontology).values()].map((space) => ({ ...space, repositories: members.filter(([, own]) => own.id === space.id).map(([id]) => id).sort() }));
   const gaps = guardGapsOf(ontology);
@@ -544,7 +556,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "kinds") return kinds(printer, ontology);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
-    if (command === "spaces") return spaces(printer, ontology, flags);
+    if (command === "spaces") return spaces(printer, ontology, flags, args);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);
     if (command === "board") return await board(printer, ontology, flagList, options);

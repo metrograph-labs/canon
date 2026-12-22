@@ -45,6 +45,7 @@ A space is a set of repositories with the same guards and the same merge rule. A
 - A space is at least as strict as a second space when its guards include each guard of the second.
 - A package can depend on a package of an equal or stricter space with no more checks.
 - A dependency on a less strict space needs a record of kind `vet`. The vet names one exact version, its SHA-256 and each guard that ran on it.
+- A vet can also have the field `integrity`, the hash of the same archive in `pnpm-lock.yaml`. The check of the imports needs it.
 - The verify gate is the same in each space. A result has the guards that each repository on its path has.
 - The field `accounts` of a space gives the accounts that can own its repositories. A space with no list accepts each account.
 
@@ -55,6 +56,8 @@ In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets`
 `pnpm canon kinds` shows each target kind with the count of its targets, and each record where its program fails.
 
 `pnpm canon spaces` shows each space with its merge rule and its guards. It also shows the guards that the last read of a home does not show, and the trust of each result.
+
+`pnpm canon spaces --policy <owner/name>` gives the spaces as JSON for one repository. The JSON is the value of the option `spaces` of [`@mark1russell7/boundaries`](https://github.com/mark1russell7/template/tree/main/packages/boundaries). With it, the import check of that repository refuses a dependency on a less strict space that no vet covers.
 
 `pnpm canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. The daily import starts `canon count --write`. It writes the count of the UTC date to `ontology/count/` when the counts change.
 

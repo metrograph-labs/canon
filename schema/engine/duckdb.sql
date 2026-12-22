@@ -198,6 +198,7 @@ SELECT
   kind,
   attrs->>'purl' AS "purl",
   attrs->>'sha256' AS "sha256",
+  attrs->>'integrity' AS "integrity",
   attrs->'guards' AS "guards",
   envelope->>'scope' AS envelope_scope,
   envelope->>'valid_from' AS envelope_valid_from,

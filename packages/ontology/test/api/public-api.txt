@@ -68,6 +68,8 @@ HOSTS_AT_ONCE: build/index.d.mts#HOSTS_AT_ONCE
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
 IMPORT_SOURCE_IDS: build/index.d.mts#IMPORT_SOURCE_IDS
+type ImportPolicy: build/index.d.mts#ImportPolicy
+type ImportVet: build/index.d.mts#ImportVet
 type IssueApi: build/index.d.mts#IssueApi
 IssueApiError: build/index.d.mts#IssueApiError
 type IssueChange: build/index.d.mts#IssueChange
@@ -208,6 +210,7 @@ githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 guardGapsOf: build/index.d.mts#guardGapsOf
 hasFullScope: build/index.d.mts#hasFullScope
 idPart: build/index.d.mts#idPart
+importPolicyOf: build/index.d.mts#importPolicyOf
 inScope: build/index.d.mts#inScope
 isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
 isEmptyPlan: build/index.d.mts#isEmptyPlan
@@ -816,6 +819,22 @@ interface HomeImport {
 ### build/index.d.mts#IMPORT_SOURCE_IDS
 export declare const IMPORT_SOURCE_IDS: readonly string[];
 
+### build/index.d.mts#ImportPolicy
+interface ImportPolicy {
+  readonly space: string;
+  readonly guards: Readonly<Record<string, readonly Guard[]>>;
+  readonly packages: Readonly<Record<string, string | null>>;
+  readonly vets: readonly ImportVet[];
+}
+
+### build/index.d.mts#ImportVet
+interface ImportVet {
+  readonly package: string;
+  readonly version: string;
+  readonly integrity: string;
+  readonly guards: readonly Guard[];
+}
+
 ### build/index.d.mts#IssueApi
 interface IssueApi {
   issues(): Promise<readonly BoardIssue[]>;
@@ -1096,6 +1115,7 @@ interface Vet {
   readonly packages: readonly string[];
   readonly version: string;
   readonly sha256: string;
+  readonly integrity?: string | undefined;
   readonly guards: readonly Guard[];
 }
 
@@ -1212,6 +1232,9 @@ export declare function hasFullScope(result: EntityRecord | undefined, problem: 
 
 ### build/index.d.mts#idPart
 export declare function idPart(name: string): string;
+
+### build/index.d.mts#importPolicyOf
+export declare function importPolicyOf(ontology: Ontology, repository: string): ImportPolicy | undefined;
 
 ### build/index.d.mts#inScope
 export declare function inScope(scope: Scope, value: bigint): boolean;

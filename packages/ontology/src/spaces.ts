@@ -49,6 +49,8 @@ export interface Vet {
   readonly version: string;
   /** The SHA-256 of the archive of the version. */
   readonly sha256: string;
+  /** The hash of the archive in a lockfile of npm, when the record has it. */
+  readonly integrity?: string | undefined;
   readonly guards: readonly Guard[];
 }
 
@@ -151,7 +153,7 @@ export function vetsOf(ontology: Ontology): readonly Vet[] {
   const vets: Vet[] = [];
   for (const { record } of ontology.records) {
     if (record.kind !== "vet" || !isLive(record)) continue;
-    const { purl, sha256, guards } = record.attrs;
+    const { purl, sha256, integrity, guards } = record.attrs;
     const version = typeof purl === "string" ? parsePurl(purl)?.version : undefined;
     if (version === undefined || typeof sha256 !== "string" || !Array.isArray(guards)) continue;
     vets.push({
@@ -159,6 +161,7 @@ export function vetsOf(ontology: Ontology): readonly Vet[] {
       packages: (record.edges ?? []).filter((edge) => edge.type === "about" && isLive(edge)).map((edge) => edge.to),
       version,
       sha256,
+      ...(typeof integrity === "string" ? { integrity } : {}),
       guards: inOrder(guards.filter(isRecord).flatMap((row) => (typeof row["guard"] === "string" ? [row["guard"]] : []))),
     });
   }
@@ -205,6 +208,63 @@ export function spaceOfRepositories(ontology: Ontology): ReadonlyMap<string, Spa
     if (space !== undefined) found.set(edge.from, space);
   }
   return found;
+}
+
+/** The vet of one version of an npm package, in the form of the option `spaces` of `@mark1russell7/boundaries`. */
+export interface ImportVet {
+  readonly package: string;
+  readonly version: string;
+  /** The hash of the archive, as the field `integrity` of `pnpm-lock.yaml`. */
+  readonly integrity: string;
+  readonly guards: readonly Guard[];
+}
+
+/**
+ * The spaces as data for the check of the imports of one repository. It is the option `spaces` of
+ * `@mark1russell7/boundaries`, so the check of the repository needs no read of canon.
+ */
+export interface ImportPolicy {
+  /** The id of the space of the repository. */
+  readonly space: string;
+  /** The guards of each space, by its id. */
+  readonly guards: Readonly<Record<string, readonly Guard[]>>;
+  /** The space of each npm package of the ontology, by the name of the package. `null` is no space. */
+  readonly packages: Readonly<Record<string, string | null>>;
+  readonly vets: readonly ImportVet[];
+}
+
+/**
+ * This function gives the import policy of the repository `owner/name`, or `undefined` when it is in no space. It names
+ * the npm packages of the ontology that are not planned. A vet with no `integrity` is not in the policy, because a
+ * lockfile cannot show that its version is the installed one. The guard `pull-request` is in each vet: the record of the
+ * vet goes through a pull request of canon.
+ */
+export function importPolicyOf(ontology: Ontology, repository: string): ImportPolicy | undefined {
+  const members = spaceOfRepositories(ontology);
+  const self = ontology.records.find(({ record }) => record.kind === "repository" && slugOf(record) === repository.toLowerCase());
+  const own = self === undefined ? undefined : members.get(self.record.id);
+  if (own === undefined) return undefined;
+  const homes = new Map(edgesOf(ontology).filter((edge) => edge.type === "part-of" && isLive(edge)).map((edge) => [edge.from, edge.to]));
+  const packages: [name: string, space: string | null][] = [];
+  const nameOf = new Map<string, string>();
+  for (const { record } of ontology.records) {
+    const { name, registry, state } = record.attrs;
+    if (record.kind !== "package" || !isLive(record) || registry !== "npm" || state === "planned" || typeof name !== "string") continue;
+    nameOf.set(record.id, name);
+    packages.push([name, members.get(homes.get(record.id) ?? "")?.id ?? null]);
+  }
+  const byName = <T>([a]: readonly [string, T], [b]: readonly [string, T]): number => (a < b ? -1 : a > b ? 1 : 0);
+  return {
+    space: own.id,
+    guards: Object.fromEntries([...spacesOf(ontology).values()].map((space): [string, readonly Guard[]] => [space.id, space.guards]).sort(byName)),
+    packages: Object.fromEntries(packages.sort(byName)),
+    vets: vetsOf(ontology).flatMap(({ packages: about, version, integrity, guards }) =>
+      integrity === undefined ? [] : about.flatMap((id) => {
+        const name = nameOf.get(id);
+        return name === undefined ? [] : [{ package: name, version, integrity, guards: inOrder([...guards, "pull-request"]) }];
+      }),
+    ),
+  };
 }
 
 /** This function gives the name `owner/name` of a repository record in lower case, because GitHub ignores the case. */
