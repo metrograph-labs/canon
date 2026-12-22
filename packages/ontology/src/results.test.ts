@@ -1,8 +1,9 @@
+import { createPrinter } from "@mark1russell7/text/print";
 import { describe, expect, it } from "vitest";
-import { findRoot } from "./cli.ts";
+import { findRoot, runCli } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { claimFails, resultClaimsOf } from "./results.ts";
+import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -36,6 +37,30 @@ function result(name: string, about: readonly string[], envelope?: Envelope): En
     edges: about.map((to) => ({ type: "about", to })),
   };
 }
+
+describe("problemResultsOf", () => {
+  const old: Envelope = { superseded_by: "problem.acme.b" };
+
+  it("gives each problem in id order, with the results of an open problem too", () => {
+    const records = [problem("b", "open"), problem("a", "open"), result("two", ["problem.acme.b"]), result("one", ["problem.acme.b", "function.acme.tools.f"])];
+    expect(problemResultsOf(ontologyOf(records))).toEqual([
+      { problem: "problem.acme.a", results: [] },
+      { problem: "problem.acme.b", results: ["result.acme.one", "result.acme.two"] },
+    ]);
+  });
+
+  it("gives no problem and no result that a newer record replaced", () => {
+    expect(problemResultsOf(ontologyOf([problem("a", "open", old), problem("b", "open"), result("one", ["problem.acme.b"], old)]))).toEqual([{ problem: "problem.acme.b", results: [] }]);
+  });
+
+  it("gives the count of the records in the command", async () => {
+    const lines: string[] = [];
+    const stream = { write: (text: string) => lines.push(text) > 0 };
+    expect(await runCli(["results", "--problems"], createPrinter({ out: stream, err: stream }), import.meta.dirname)).toBe(0);
+    const held = problemResultsOf(base).filter((entry) => entry.results.length > 0);
+    expect(lines.join("")).toContain(`${held.length} of ${problemResultsOf(base).length} problems have a result record.`);
+  });
+});
 
 describe("resultClaimsOf", () => {
   it("gives no claim for an open problem", () => {

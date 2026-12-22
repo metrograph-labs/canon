@@ -145,12 +145,20 @@ function sameText(issue: BoardIssue, text: IssueText): boolean {
 }
 
 /**
+ * This function gives the name of the share of the board that a target takes: the id of its target kind, or its gap.
+ * The targets of all the kinds have the same gap, so the gap does not tell one kind from another.
+ */
+function shareOf(target: TargetRecord): string {
+  return target.attrs.target_kind ?? target.attrs.gap;
+}
+
+/**
  * This function gives the steps that make the board agree with the target query.
  *
  * - The board keeps the open issue of each claimable target. It adds other claimable targets, up to the limit. An issue
  *   does not close because new targets come before it.
- * - Each added target is the first claimable target of the gap with the fewest targets on the board. So one gap with
- *   many targets does not fill the board.
+ * - Each gap has a share, and each target kind has its own share. Each added target is the first claimable target of
+ *   the share with the fewest targets on the board. So one gap or one kind with many targets does not fill the board.
  * - An issue whose target is not claimable closes: `completed` when the target is gone, else `not_planned`.
  * - A claim older than `CLAIM_HOURS` stops when no open pull request names its target.
  * - An issue with no hidden line is not an issue of the board. Of two issues of one target, the board uses the first.
@@ -165,18 +173,21 @@ export function planBoard(input: BoardInput): readonly BoardAction[] {
     if (id !== undefined && !byTarget.has(id)) byTarget.set(id, issue);
   }
   const board = new Set(claimable.filter((target) => byTarget.get(target.id)?.state === "open").map((target) => target.id));
-  const gaps = new Map<string, number>();
-  for (const target of claimable) if (board.has(target.id)) gaps.set(target.attrs.gap, (gaps.get(target.attrs.gap) ?? 0) + 1);
-  const waiting = claimable.filter((target) => !board.has(target.id));
+  const shares = new Map<string, number>();
+  const take = (target: TargetRecord): void => {
+    shares.set(shareOf(target), (shares.get(shareOf(target)) ?? 0) + 1);
+  };
+  for (const target of claimable) if (board.has(target.id)) take(target);
+  const waiting = claimable.filter((target) => !board.has(target.id)).map((target) => ({ target, share: shareOf(target) }));
   while (board.size < limit && waiting.length > 0) {
     let best = 0;
     for (let index = 1; index < waiting.length; index += 1) {
-      if ((gaps.get(waiting[index]?.attrs.gap ?? "") ?? 0) < (gaps.get(waiting[best]?.attrs.gap ?? "") ?? 0)) best = index;
+      if ((shares.get(waiting[index]?.share ?? "") ?? 0) < (shares.get(waiting[best]?.share ?? "") ?? 0)) best = index;
     }
     const [next] = waiting.splice(best, 1);
     if (next === undefined) break;
-    board.add(next.id);
-    gaps.set(next.attrs.gap, (gaps.get(next.attrs.gap) ?? 0) + 1);
+    board.add(next.target.id);
+    take(next.target);
   }
   const actions: BoardAction[] = [];
   for (const target of claimable.filter((candidate) => board.has(candidate.id))) {

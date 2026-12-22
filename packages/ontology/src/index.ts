@@ -2,6 +2,7 @@
 // scopes of the claims, the target query and the add-on of the ontology engine.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
+export { closeRateOf, type CloseRate, type CloseRateOptions, type CloseShare, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialLimitsOf } from "./close-rate.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { type CountFacts, countRecord, countTargets, type KindCount, latestCount, nextGoal, sameCounts, SUPPLY_GOALS, type TargetCount, type TargetCounts } from "./count.ts";
@@ -10,16 +11,19 @@ export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
 export { PICK_SIZES, PICK_TRIES, pickCandidates, pickTarget, type TargetPick } from "./pick.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
-export { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
+export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, readOntology } from "./load.ts";
 export { type Name, type NameKind, namesOf } from "./names.ts";
 export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type ProblemResult } from "./problems.ts";
-export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
+export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, problemResultsOf, type ProblemResults, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
 export { canonicalScope, inScope, readScope, sameScope, type Scope, SCOPE_MODULUS_LIMIT, scopeText } from "./scope.ts";
+export { commonGuards, CORE_SPACE_ID, dependencyVerdict, type DependencyVerdict, type Guard, type GuardGap, guardGapsOf, GUARDS, isAtLeastAsStrict, MERGE_RULES, type MergeRule, missingGuards, type PinnedVersion, type ResultTrust, resultTrustOf, type Space, spaceOf, spaceOfRepositories, type SpaceProblem, spaceProblems, spacesOf, type Vet, vetsOf } from "./spaces.ts";
 export { evaluateKind, KIND_DOMAINS, KIND_ID_PATTERN, KIND_PROGRAM_LIMIT, KIND_STEP, type KindProgram, kindProgram, type KindRow, kindSpace, kindTargetId, kindTargetPrefix, type KindValue, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
+export { KIND_NOTICE_TITLE, type KindNotice, kindNoticeCommand, kindNoticeText, readKindNotice, readKindNotices, TARGET_CHECK } from "./kind-notice.ts";
+export { checkSplits, LEAST_PARTS, PART_SIZES, splitsOf, uncoveredChecks, waitLoops } from "./split.ts";
 export { type Acceptance, compareTargets, GAPS, type Gap, type KindFailure, type KindOptions, type KindTargets, kindTargetsOf, NECESSARY_GATES, type NecessaryGate, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
 export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";
@@ -27,6 +31,7 @@ export {
   decideTrial,
   kindStatesOf,
   LIVE_COUNT_LIMIT,
+  mergeCounts,
   planTrial,
   programHashOf,
   readTrial,
@@ -38,6 +43,8 @@ export {
   TRIAL_FLOOR,
   trialIdOf,
   type TrialInput,
+  TRIAL_LIMITS,
+  type TrialLimits,
   TRIAL_MOST,
   trialRecord,
   type TrialSample,

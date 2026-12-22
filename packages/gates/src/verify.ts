@@ -25,6 +25,16 @@ export interface ResultRecord {
   readonly output: { readonly sha256: string; readonly bytes: number };
   /** The command that examines the output again, with the output on its standard input, or `undefined`. */
   readonly check?: readonly string[] | undefined;
+  /** The published output of a long run, or `undefined`. The gate reads it and does not start the run. */
+  readonly certificate?: Certificate | undefined;
+}
+
+/** The published output of a long run (roadmap C50). The runner of the contributor did the run. */
+export interface Certificate {
+  /** A file of a release of the repository of the code. */
+  readonly url: string;
+  /** The time of the run on the runner of the contributor. */
+  readonly searchSeconds: number;
 }
 
 /** The hash and the size of the standard output of one command. */
@@ -99,6 +109,8 @@ export interface ResultVerdict {
   readonly detail: string;
   /** The hash and the size of the output of this run, when the run ended with code 0. */
   readonly got?: { readonly sha256: string; readonly bytes: number } | undefined;
+  /** The time of the gate for a result with a certificate, against the time of its run. */
+  readonly cost?: { readonly gateSeconds: number; readonly searchSeconds: number } | undefined;
 }
 
 /** This error tells that a file is not a result record that the gate can run. */
@@ -151,7 +163,28 @@ export function parseResultRecord(text: string, path: string): ResultRecord {
   const input = "input" in attrs ? canonicalJson(attrs["input"]) : undefined;
   const checkValue = attrs["check"];
   const check = checkValue === undefined ? undefined : isArgv(checkValue) ? checkValue : fail("check", "an argv");
-  return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes }, ...(check === undefined ? {} : { check }) };
+  const certificate = "certificate" in attrs ? (certificateOf(attrs["certificate"], repository) ?? fail("certificate", `a release file of ${repository} with its searchSeconds`)) : undefined;
+  // The gate does not start the run of a certificate, so only the check command examines the claim.
+  if (certificate !== undefined && check === undefined) throw new ResultRecordError(path, "the record has a certificate and no check command.");
+  return { id: value["id"], repository, commit, runtime, setup, run, input, seed, limitSeconds, output: { sha256, bytes }, ...(check === undefined ? {} : { check }), ...(certificate === undefined ? {} : { certificate }) };
+}
+
+/** This function reads a certificate. It gives `undefined` when the file is not in a release of `repository`. */
+function certificateOf(value: unknown, repository: string): Certificate | undefined {
+  if (!isRecord(value)) return undefined;
+  const { url, searchSeconds } = value;
+  if (typeof url !== "string" || typeof searchSeconds !== "number" || !(searchSeconds >= 0)) return undefined;
+  const start = `https://github.com/${repository}/releases/download/`;
+  const inRelease = url.toLowerCase().startsWith(start.toLowerCase()) && /^[\w.~+-]+\/[\w.~+-]+$/.test(url.slice(start.length)) && !url.includes("..");
+  return inRelease ? { url, searchSeconds } : undefined;
+}
+
+/**
+ * This function gives the command that reads a certificate. It writes the bytes of the file to standard output. Then the
+ * runner hashes them and keeps them as it does with the output of a run. Each step of the transfer uses HTTPS.
+ */
+export function certificateArgv(url: string): readonly string[] {
+  return ["curl", "--disable", "--fail", "--silent", "--show-error", "--location", "--proto", "=https", "--proto-redir", "=https", "--retry", "3", url];
 }
 
 /**
@@ -214,9 +247,20 @@ function lowerFirst(text: string): string {
  * the record has a check command, the check gets the kept output on its standard input. It gets the time that is left.
  * The result is verified only when the check gives the exit code 0.
  *
+ * For a record with a certificate, the gate does not start the run. It reads the published output, compares its hash and
+ * starts only the check. Thus the search uses the runner of the contributor, and the gate uses the time of the check.
+ *
  * No step holds a whole output in memory. The runner hashes each output as a stream.
  */
 export async function verifyResult(record: ResultRecord, runner: Runner): Promise<ResultVerdict> {
+  const start = runner.now();
+  const verdict = await verdictOf(record, runner);
+  if (record.certificate === undefined) return verdict;
+  return { ...verdict, cost: { gateSeconds: (runner.now() - start) / 1000, searchSeconds: record.certificate.searchSeconds } };
+}
+
+/** This function does the steps of `verifyResult`, and gives the verdict with no cost. */
+async function verdictOf(record: ResultRecord, runner: Runner): Promise<ResultVerdict> {
   const id = record.id;
   const end = runner.now() + record.limitSeconds * 1000;
   const left = (): number => Math.max(0, end - runner.now());
@@ -236,7 +280,9 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   const keepOutput = record.check !== undefined;
   const steps: { readonly argv: readonly string[]; readonly input: string | undefined; readonly keepOutput: boolean; readonly what: string }[] = [
     ...record.setup.map((argv, index) => ({ argv, input: undefined, keepOutput: false, what: `The setup command ${String(index + 1)} (${words(argv)})` })),
-    { argv: record.run, input: record.input, keepOutput, what: `The run (${words(record.run)})` },
+    record.certificate === undefined
+      ? { argv: record.run, input: record.input, keepOutput, what: `The run (${words(record.run)})` }
+      : { argv: certificateArgv(record.certificate.url), input: undefined, keepOutput, what: `The read of the certificate ${record.certificate.url}` },
   ];
   let outcome: CommandOutcome | undefined;
   for (const step of steps) {
@@ -250,7 +296,7 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   const run = outcome as CommandOutcome;
   const got = { sha256: run.output.sha256, bytes: run.output.bytes };
   if (got.sha256 === record.output.sha256 && got.bytes === record.output.bytes) {
-    const same = `The output has the hash of the record (${String(got.bytes)} bytes)`;
+    const same = `The ${record.certificate === undefined ? "output" : "certificate"} has the hash of the record (${String(got.bytes)} bytes)`;
     if (record.check === undefined) return { id, verdict: "verified", detail: `${same}.`, got };
     const what = `The check (${words(record.check)})`;
     const timeoutMs = left();
@@ -269,10 +315,17 @@ export async function verifyResult(record: ResultRecord, runner: Runner): Promis
   };
 }
 
+/** This function gives the sentence of the cost of a result with a certificate, or an empty text. */
+function costText(verdict: ResultVerdict): string {
+  if (verdict.cost === undefined) return "";
+  const { gateSeconds, searchSeconds } = verdict.cost;
+  return ` The gate took ${gateSeconds.toFixed(1)} s, and the run took ${searchSeconds.toFixed(1)} s on the runner of the contributor.`;
+}
+
 /** This function gives the report of the gate as Markdown: one line for each result, and a total. */
 export function reportOfResults(verdicts: readonly ResultVerdict[]): string {
   if (verdicts.length === 0) return "Verify gate: this change has no result record to run.";
   const verified = verdicts.filter((v) => v.verdict === "verified").length;
-  const lines = verdicts.map((v) => `- ${v.verdict === "verified" ? "verified" : `**${v.verdict}**`}: \`${v.id}\`. ${v.detail}`);
+  const lines = verdicts.map((v) => `- ${v.verdict === "verified" ? "verified" : `**${v.verdict}**`}: \`${v.id}\`. ${v.detail}${costText(v)}`);
   return [`Verify gate: ${String(verified)} of ${String(verdicts.length)} results give the hash of their record.`, "", ...lines].join("\n");
 }

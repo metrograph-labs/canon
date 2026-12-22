@@ -26,6 +26,7 @@ type BoardIssue: build/index.d.mts#BoardIssue
 CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
 CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
 CLONE_FLOOR: build/index.d.mts#CLONE_FLOOR
+CORE_SPACE_ID: build/index.d.mts#CORE_SPACE_ID
 type ClaimCommand: build/index.d.mts#ClaimCommand
 type ClaimDecision: build/index.d.mts#ClaimDecision
 type ClaimInput: build/index.d.mts#ClaimInput
@@ -34,7 +35,12 @@ type CliOptions: build/index.d.mts#CliOptions
 type CloneClass: build/index.d.mts#CloneClass
 type CloneGroup: build/index.d.mts#CloneGroup
 type CloneMember: build/index.d.mts#CloneMember
+type CloseRate: build/index.d.mts#CloseRate
+type CloseRateOptions: build/index.d.mts#CloseRateOptions
+type CloseSearch: build/index.d.mts#CloseSearch
+type CloseShare: build/index.d.mts#CloseShare
 type CountFacts: build/count.chunk.d.mts#CountFacts
+type DependencyVerdict: build/index.d.mts#DependencyVerdict
 ENGINE_FOLDER: build/index.d.mts#ENGINE_FOLDER
 ENGINE_FORMATS: build/index.d.mts#ENGINE_FORMATS
 ENGINE_GENERATE_OPTIONS: build/index.d.mts#ENGINE_GENERATE_OPTIONS
@@ -50,11 +56,14 @@ GAPS: build/targets.chunk.d.mts#GAPS
 GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
 GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
+GUARDS: build/index.d.mts#GUARDS
 type Gap: build/targets.chunk.d.mts#Gap
 type GateFact: build/targets.chunk.d.mts#GateFact
 type GateName: build/targets.chunk.d.mts#GateName
 type GateRepository: build/index.d.mts#GateRepository
 type Grammar: build/targets.chunk.d.mts#Grammar
+type Guard: build/index.d.mts#Guard
+type GuardGap: build/index.d.mts#GuardGap
 HOSTS_AT_ONCE: build/index.d.mts#HOSTS_AT_ONCE
 type HomeFacts: build/index.d.mts#HomeFacts
 type HomeImport: build/index.d.mts#HomeImport
@@ -66,21 +75,26 @@ type IssueText: build/index.d.mts#IssueText
 type JsonSchema: build/targets.chunk.d.mts#JsonSchema
 KIND_DOMAINS: build/index.d.mts#KIND_DOMAINS
 KIND_ID_PATTERN: build/index.d.mts#KIND_ID_PATTERN
+KIND_NOTICE_TITLE: build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
 KIND_PROGRAM_LIMIT: build/index.d.mts#KIND_PROGRAM_LIMIT
 KIND_STEP: build/index.d.mts#KIND_STEP
 type KindCount: build/count.chunk.d.mts#KindCount
 type KindDef: build/targets.chunk.d.mts#KindDef
 type KindFailure: build/targets.chunk.d.mts#KindFailure
 type KindMode: build/targets.chunk.d.mts#KindMode
+type KindNotice: build/kind-notice.chunk.d.mts#KindNotice
 type KindOptions: build/targets.chunk.d.mts#KindOptions
 type KindProgram: build/index.d.mts#KindProgram
 type KindRow: build/index.d.mts#KindRow
 type KindTargets: build/targets.chunk.d.mts#KindTargets
 type KindValue: build/index.d.mts#KindValue
+LEAST_PARTS: build/index.d.mts#LEAST_PARTS
 LIVE_COUNT_LIMIT: build/count.chunk.d.mts#LIVE_COUNT_LIMIT
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
+MERGE_RULES: build/index.d.mts#MERGE_RULES
 MUTATION_LANE: build/index.d.mts#MUTATION_LANE
+type MergeRule: build/index.d.mts#MergeRule
 NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
 NO_SUBJECT_KINDS: build/index.d.mts#NO_SUBJECT_KINDS
 type Name: build/index.d.mts#Name
@@ -92,30 +106,42 @@ ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
+PART_SIZES: build/index.d.mts#PART_SIZES
 PICK_SIZES: build/index.d.mts#PICK_SIZES
 PICK_TRIES: build/index.d.mts#PICK_TRIES
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
+type PinnedVersion: build/index.d.mts#PinnedVersion
 type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
 type ProblemRead: build/targets.chunk.d.mts#ProblemRead
 type ProblemResult: build/targets.chunk.d.mts#ProblemResult
+type ProblemResults: build/index.d.mts#ProblemResults
 type PublicRepository: build/index.d.mts#PublicRepository
+RATE_MOST: build/index.d.mts#RATE_MOST
+RATE_POOR: build/index.d.mts#RATE_POOR
+RATE_POWER: build/index.d.mts#RATE_POWER
+RATE_WRONG: build/index.d.mts#RATE_WRONG
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
 RIGS_FILE: build/index.d.mts#RIGS_FILE
 RULES_PAGE: build/index.d.mts#RULES_PAGE
 type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
 type ResultClaim: build/index.d.mts#ResultClaim
+type ResultTrust: build/index.d.mts#ResultTrust
 SCOPE_MODULUS_LIMIT: build/index.d.mts#SCOPE_MODULUS_LIMIT
 SIZES: build/targets.chunk.d.mts#SIZES
 SUPPLY_GOALS: build/count.chunk.d.mts#SUPPLY_GOALS
 type SampleOutcome: build/count.chunk.d.mts#SampleOutcome
 type Scope: build/index.d.mts#Scope
 type Size: build/targets.chunk.d.mts#Size
+type Space: build/index.d.mts#Space
+type SpaceProblem: build/index.d.mts#SpaceProblem
+TARGET_CHECK: build/kind-notice.chunk.d.mts#TARGET_CHECK
 TARGET_LABEL: build/index.d.mts#TARGET_LABEL
 TRIAL_DAYS: build/count.chunk.d.mts#TRIAL_DAYS
 TRIAL_FLOOR: build/count.chunk.d.mts#TRIAL_FLOOR
+TRIAL_LIMITS: build/count.chunk.d.mts#TRIAL_LIMITS
 TRIAL_MOST: build/count.chunk.d.mts#TRIAL_MOST
 TRIAL_WAVE: build/count.chunk.d.mts#TRIAL_WAVE
 type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
@@ -124,11 +150,14 @@ type TargetCount: build/count.chunk.d.mts#TargetCount
 type TargetCounts: build/count.chunk.d.mts#TargetCounts
 type TargetPick: build/index.d.mts#TargetPick
 type TargetRecord: build/targets.chunk.d.mts#TargetRecord
+type TargetSnapshot: build/index.d.mts#TargetSnapshot
+type TargetSpan: build/index.d.mts#TargetSpan
 type TestGates: build/targets.chunk.d.mts#TestGates
 type Tree: build/index.d.mts#Tree
 type Trial: build/count.chunk.d.mts#Trial
 type TrialDecision: build/count.chunk.d.mts#TrialDecision
 type TrialInput: build/count.chunk.d.mts#TrialInput
+type TrialLimits: build/count.chunk.d.mts#TrialLimits
 type TrialSample: build/count.chunk.d.mts#TrialSample
 type TrialState: build/count.chunk.d.mts#TrialState
 type TrialStatus: build/count.chunk.d.mts#TrialStatus
@@ -137,6 +166,7 @@ USAGE: build/index.d.mts#USAGE
 USER_AGENT: build/index.d.mts#USER_AGENT
 type UrlAnswers: build/index.d.mts#UrlAnswers
 type UrlFetch: build/index.d.mts#UrlFetch
+type Vet: build/index.d.mts#Vet
 type WritePlan: build/index.d.mts#WritePlan
 actionComment: build/index.d.mts#actionComment
 applyBoard: build/index.d.mts#applyBoard
@@ -144,19 +174,23 @@ applyPlan: build/index.d.mts#applyPlan
 canonicalScope: build/index.d.mts#canonicalScope
 checkMatches: build/index.d.mts#checkMatches
 checkOntology: build/index.d.mts#checkOntology
+checkSplits: build/index.d.mts#checkSplits
 claimCommandOf: build/index.d.mts#claimCommandOf
 claimEnd: build/index.d.mts#claimEnd
 claimFails: build/index.d.mts#claimFails
 claimTimeOf: build/index.d.mts#claimTimeOf
 cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
+closeRateOf: build/index.d.mts#closeRateOf
 closesOfItem: build/index.d.mts#closesOfItem
+commonGuards: build/index.d.mts#commonGuards
 compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 countRecord: build/count.chunk.d.mts#countRecord
 countTargets: build/count.chunk.d.mts#countTargets
 decideClaim: build/index.d.mts#decideClaim
 decideTrial: build/count.chunk.d.mts#decideTrial
+dependencyVerdict: build/index.d.mts#dependencyVerdict
 edgesOf: build/index.d.mts#edgesOf
 engineAddOn: build/index.d.mts#engineAddOn
 engineRegistry: build/index.d.mts#engineRegistry
@@ -171,9 +205,11 @@ gatesOf: build/index.d.mts#gatesOf
 githubCloseSearch: build/index.d.mts#githubCloseSearch
 githubIssueApi: build/index.d.mts#githubIssueApi
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
+guardGapsOf: build/index.d.mts#guardGapsOf
 hasFullScope: build/index.d.mts#hasFullScope
 idPart: build/index.d.mts#idPart
 inScope: build/index.d.mts#inScope
+isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
 isEmptyPlan: build/index.d.mts#isEmptyPlan
 isExpired: build/index.d.mts#isExpired
 isKindIn: build/index.d.mts#isKindIn
@@ -182,6 +218,8 @@ isPackagePath: build/index.d.mts#isPackagePath
 isWorkflowPath: build/index.d.mts#isWorkflowPath
 issueOfItem: build/index.d.mts#issueOfItem
 issueText: build/index.d.mts#issueText
+kindNoticeCommand: build/kind-notice.chunk.d.mts#kindNoticeCommand
+kindNoticeText: build/kind-notice.chunk.d.mts#kindNoticeText
 kindOf: build/index.d.mts#kindOf
 kindOfId: build/index.d.mts#kindOfId
 kindProgram: build/index.d.mts#kindProgram
@@ -195,6 +233,8 @@ leanKey: build/targets.chunk.d.mts#leanKey
 lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
+mergeCounts: build/count.chunk.d.mts#mergeCounts
+missingGuards: build/index.d.mts#missingGuards
 namesOf: build/index.d.mts#namesOf
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
 nextGoal: build/count.chunk.d.mts#nextGoal
@@ -210,9 +250,12 @@ planTrial: build/count.chunk.d.mts#planTrial
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
 problemIdOf: build/targets.chunk.d.mts#problemIdOf
+problemResultsOf: build/index.d.mts#problemResultsOf
 programHashOf: build/count.chunk.d.mts#programHashOf
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
+readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
+readKindNotices: build/kind-notice.chunk.d.mts#readKindNotices
 readOntology: build/index.d.mts#readOntology
 readScope: build/index.d.mts#readScope
 readTestGates: build/index.d.mts#readTestGates
@@ -225,22 +268,33 @@ repositoriesOfPages: build/index.d.mts#repositoriesOfPages
 repositoryId: build/index.d.mts#repositoryId
 repositoryPageUrls: build/index.d.mts#repositoryPageUrls
 resultClaimsOf: build/index.d.mts#resultClaimsOf
+resultTrustOf: build/index.d.mts#resultTrustOf
 rulesUrl: build/index.d.mts#rulesUrl
 runCli: build/index.d.mts#runCli
 sameCounts: build/count.chunk.d.mts#sameCounts
 sameScope: build/index.d.mts#sameScope
 scopeOf: build/index.d.mts#scopeOf
 scopeText: build/index.d.mts#scopeText
+spaceOf: build/index.d.mts#spaceOf
+spaceOfRepositories: build/index.d.mts#spaceOfRepositories
+spaceProblems: build/index.d.mts#spaceProblems
+spacesOf: build/index.d.mts#spacesOf
+splitsOf: build/index.d.mts#splitsOf
 targetId: build/targets.chunk.d.mts#targetId
 targetOfIssue: build/index.d.mts#targetOfIssue
+targetSpansOf: build/index.d.mts#targetSpansOf
 targetsOf: build/targets.chunk.d.mts#targetsOf
 textsOf: build/index.d.mts#textsOf
 timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
 trialIdOf: build/count.chunk.d.mts#trialIdOf
+trialLimitsOf: build/index.d.mts#trialLimitsOf
 trialRecord: build/count.chunk.d.mts#trialRecord
 trialStatusOf: build/count.chunk.d.mts#trialStatusOf
+uncoveredChecks: build/index.d.mts#uncoveredChecks
+vetsOf: build/index.d.mts#vetsOf
+waitLoops: build/index.d.mts#waitLoops
 withTestGates: build/index.d.mts#withTestGates
 workKey: build/index.d.mts#workKey
 
@@ -275,6 +329,8 @@ targetsOf: build/targets.chunk.d.mts#targetsOf
 BoardNumbers: build/live.d.mts#BoardNumbers
 GITHUB_API: build/live.d.mts#GITHUB_API
 INSIDE_ASSOCIATIONS: build/live.d.mts#INSIDE_ASSOCIATIONS
+KIND_NOTICE_TITLE: build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
+type KindNotice: build/kind-notice.chunk.d.mts#KindNotice
 LIVE_PAGE: build/live.d.mts#LIVE_PAGE
 LIVE_PAGES: build/live.d.mts#LIVE_PAGES
 LiveItems: build/live.d.mts#LiveItems
@@ -282,13 +338,18 @@ LiveList: build/live.d.mts#LiveList
 LiveNumbers: build/live.d.mts#LiveNumbers
 MAINTAINERS: build/live.d.mts#MAINTAINERS
 OutsideNumbers: build/live.d.mts#OutsideNumbers
+TARGET_CHECK: build/kind-notice.chunk.d.mts#TARGET_CHECK
 TEAM: build/live.d.mts#TEAM
 type TeamAccount: build/live.d.mts#TeamAccount
 type TeamKind: build/live.d.mts#TeamKind
 boardNumbersOf: build/live.d.mts#boardNumbersOf
+kindNoticeCommand: build/kind-notice.chunk.d.mts#kindNoticeCommand
+kindNoticeText: build/kind-notice.chunk.d.mts#kindNoticeText
 liveNumbersOf: build/live.d.mts#liveNumbersOf
 liveUrl: build/live.d.mts#liveUrl
 outsideNumbersOf: build/live.d.mts#outsideNumbersOf
+readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
+readKindNotices: build/kind-notice.chunk.d.mts#readKindNotices
 readLive: build/live.d.mts#readLive
 teamLogins: build/live.d.mts#teamLogins
 
@@ -334,6 +395,9 @@ declare const TRIAL_DAYS = 30;
 ### build/count.chunk.d.mts#TRIAL_FLOOR
 declare const TRIAL_FLOOR = .5;
 
+### build/count.chunk.d.mts#TRIAL_LIMITS
+declare const TRIAL_LIMITS: TrialLimits;
+
 ### build/count.chunk.d.mts#TRIAL_MOST
 declare const TRIAL_MOST = 20;
 
@@ -345,6 +409,7 @@ interface TargetClose {
   readonly target: string;
   readonly repository: string;
   readonly author: string;
+  readonly mergedBy?: string;
   readonly mergedAt: string;
   readonly url: string;
 }
@@ -389,6 +454,14 @@ interface TrialInput {
   readonly commit: string;
 }
 
+### build/count.chunk.d.mts#TrialLimits
+interface TrialLimits {
+  readonly wave: number;
+  readonly most: number;
+  readonly days: number;
+  readonly floor: number;
+}
+
 ### build/count.chunk.d.mts#TrialSample
 interface TrialSample {
   readonly target: string;
@@ -431,6 +504,9 @@ declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, Tri
 
 ### build/count.chunk.d.mts#latestCount
 declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
+
+### build/count.chunk.d.mts#mergeCounts
+declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
 
 ### build/count.chunk.d.mts#nextGoal
 declare function nextGoal(claimable: number): number | undefined;
@@ -574,6 +650,9 @@ export declare const CLAIM_STATUSES: readonly string[];
 ### build/index.d.mts#CLONE_FLOOR
 export declare const CLONE_FLOOR = 200;
 
+### build/index.d.mts#CORE_SPACE_ID
+export declare const CORE_SPACE_ID = "space.core";
+
 ### build/index.d.mts#ClaimCommand
 type ClaimCommand = "claim" | "unclaim";
 
@@ -605,7 +684,7 @@ interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   readonly now?: (() => number) | undefined;
   readonly fetch?: UrlFetch | undefined;
-  readonly closes?: ((prefix: string) => Promise<readonly TargetClose[]>) | undefined;
+  readonly closes?: CloseSearch | undefined;
 }
 
 ### build/index.d.mts#CloneClass
@@ -627,6 +706,39 @@ interface CloneMember {
   readonly file: string;
   readonly line: number;
   readonly name: string;
+}
+
+### build/index.d.mts#CloseRate
+interface CloseRate {
+  readonly targets: number;
+  readonly closed: number;
+  readonly window: CloseShare | undefined;
+  readonly latest: CloseShare;
+}
+
+### build/index.d.mts#CloseRateOptions
+interface CloseRateOptions {
+  readonly now: number;
+  readonly days?: number;
+  readonly isClose?: (target: string) => boolean;
+}
+
+### build/index.d.mts#CloseSearch
+type CloseSearch = (prefix: string, targets?: ReadonlySet<string>) => Promise<readonly TargetClose[]>;
+
+### build/index.d.mts#CloseShare
+interface CloseShare {
+  readonly days: number;
+  readonly share: number;
+  readonly low: number;
+  readonly high: number;
+}
+
+### build/index.d.mts#DependencyVerdict
+interface DependencyVerdict {
+  readonly verdict: "as-strict" | "vetted" | "missing";
+  readonly missing: readonly Guard[];
+  readonly vet?: string | undefined;
 }
 
 ### build/index.d.mts#ENGINE_FOLDER
@@ -663,11 +775,25 @@ export declare const GITHUB_SOURCE_ID = "source.github-repositories";
 ### build/index.d.mts#GRAMMAR_FILE
 export declare const GRAMMAR_FILE = "schema/grammar.json";
 
+### build/index.d.mts#GUARDS
+export declare const GUARDS: readonly ["ci", "security", "property", "mutation", "speed", "rigs", "pull-request", "review"];
+
 ### build/index.d.mts#GateRepository
 interface GateRepository {
   readonly owner: string;
   readonly name: string;
   readonly branch: string;
+}
+
+### build/index.d.mts#Guard
+type Guard = (typeof GUARDS)[number];
+
+### build/index.d.mts#GuardGap
+interface GuardGap {
+  readonly repository: string;
+  readonly space: string;
+  readonly guards: readonly Guard[];
+  readonly noRead: boolean;
 }
 
 ### build/index.d.mts#HOSTS_AT_ONCE
@@ -764,11 +890,20 @@ type KindValue = {
   readonly reason: string;
 };
 
+### build/index.d.mts#LEAST_PARTS
+export declare const LEAST_PARTS = 2;
+
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
+### build/index.d.mts#MERGE_RULES
+export declare const MERGE_RULES: Readonly<Record<MergeRule, readonly Guard[]>>;
+
 ### build/index.d.mts#MUTATION_LANE
 export declare const MUTATION_LANE = "mutation.json";
+
+### build/index.d.mts#MergeRule
+type MergeRule = "open" | "checks" | "review";
 
 ### build/index.d.mts#NO_SUBJECT_KINDS
 export declare const NO_SUBJECT_KINDS: readonly string[];
@@ -802,6 +937,9 @@ export declare class OntologyReadError extends Error {
   constructor(path: string, message: string);
 }
 
+### build/index.d.mts#PART_SIZES
+export declare const PART_SIZES: readonly string[];
+
 ### build/index.d.mts#PICK_SIZES
 export declare const PICK_SIZES: readonly Size[];
 
@@ -811,10 +949,22 @@ export declare const PICK_TRIES = 5;
 ### build/index.d.mts#PROPERTY_PACKAGES
 export declare const PROPERTY_PACKAGES: readonly string[];
 
+### build/index.d.mts#PinnedVersion
+interface PinnedVersion {
+  readonly version: string;
+  readonly sha256: string;
+}
+
 ### build/index.d.mts#PoliteFetchOptions
 interface PoliteFetchOptions {
   readonly githubToken?: string | undefined;
   readonly transport?: Transport | undefined;
+}
+
+### build/index.d.mts#ProblemResults
+interface ProblemResults {
+  readonly problem: string;
+  readonly results: readonly string[];
 }
 
 ### build/index.d.mts#PublicRepository
@@ -827,6 +977,18 @@ interface PublicRepository {
   readonly archived?: boolean | undefined;
   readonly defaultBranch?: string | undefined;
 }
+
+### build/index.d.mts#RATE_MOST
+export declare const RATE_MOST = 100;
+
+### build/index.d.mts#RATE_POOR
+export declare const RATE_POOR = .25;
+
+### build/index.d.mts#RATE_POWER
+export declare const RATE_POWER = .8;
+
+### build/index.d.mts#RATE_WRONG
+export declare const RATE_WRONG = .1;
 
 ### build/index.d.mts#RECORD_SCHEMA_FILE
 export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
@@ -851,6 +1013,15 @@ interface ResultClaim {
   readonly full: readonly string[];
 }
 
+### build/index.d.mts#ResultTrust
+interface ResultTrust {
+  readonly result: string;
+  readonly repositories: readonly string[];
+  readonly spaces: readonly string[];
+  readonly guards: readonly Guard[];
+  readonly outside: readonly string[];
+}
+
 ### build/index.d.mts#SCOPE_MODULUS_LIMIT
 export declare const SCOPE_MODULUS_LIMIT = 1e6;
 
@@ -863,6 +1034,21 @@ interface Scope {
   readonly residues: readonly number[];
 }
 
+### build/index.d.mts#Space
+interface Space {
+  readonly id: string;
+  readonly title: string;
+  readonly merge: MergeRule;
+  readonly guards: readonly Guard[];
+  readonly accounts: readonly string[] | undefined;
+}
+
+### build/index.d.mts#SpaceProblem
+interface SpaceProblem {
+  readonly id: string;
+  readonly message: string;
+}
+
 ### build/index.d.mts#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
 
@@ -872,6 +1058,19 @@ interface TargetPick {
   readonly issue: number | undefined;
   readonly skipped: readonly string[];
   readonly candidates: number;
+}
+
+### build/index.d.mts#TargetSnapshot
+interface TargetSnapshot {
+  readonly at: number;
+  readonly claimable: Iterable<string>;
+}
+
+### build/index.d.mts#TargetSpan
+interface TargetSpan {
+  readonly target: string;
+  readonly start: number;
+  readonly end?: number;
 }
 
 ### build/index.d.mts#Tree
@@ -890,6 +1089,15 @@ type UrlAnswers = ReadonlyMap<string, HomeAnswer>;
 
 ### build/index.d.mts#UrlFetch
 type UrlFetch = (urls: readonly string[]) => UrlAnswers | Promise<UrlAnswers>;
+
+### build/index.d.mts#Vet
+interface Vet {
+  readonly id: string;
+  readonly packages: readonly string[];
+  readonly version: string;
+  readonly sha256: string;
+  readonly guards: readonly Guard[];
+}
 
 ### build/index.d.mts#WritePlan
 interface WritePlan {
@@ -916,6 +1124,9 @@ export declare function checkMatches(pattern: string, name: string): boolean;
 ### build/index.d.mts#checkOntology
 export declare function checkOntology(ontology: Ontology): readonly Problem[];
 
+### build/index.d.mts#checkSplits
+export declare function checkSplits(records: readonly EntityRecord[], targets: readonly TargetRecord[]): readonly Problem[];
+
 ### build/index.d.mts#claimCommandOf
 export declare function claimCommandOf(comment: string): ClaimCommand | undefined;
 
@@ -934,14 +1145,26 @@ export declare function cloneGroups(atlas: Atlas, records: readonly EntityRecord
 ### build/index.d.mts#cloneReport
 export declare function cloneReport(groups: readonly CloneGroup[], records: readonly EntityRecord[], floor?: number): string;
 
+### build/index.d.mts#closeRateOf
+export declare function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined;
+
 ### build/index.d.mts#closesOfItem
 export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
+
+### build/index.d.mts#commonGuards
+export declare function commonGuards(lists: readonly (readonly Guard[])[]): readonly Guard[];
 
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
 
 ### build/index.d.mts#decideClaim
 export declare function decideClaim(input: ClaimInput): ClaimDecision;
+
+### build/index.d.mts#dependencyVerdict
+export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<Space, "guards"> | undefined, dependency: {
+  readonly package: string;
+  readonly pin?: PinnedVersion | undefined;
+}, vets: readonly Vet[]): DependencyVerdict;
 
 ### build/index.d.mts#edgesOf
 export declare function edgesOf(ontology: Ontology): readonly Edge[];
@@ -953,7 +1176,7 @@ export declare function engineAddOn(grammar: Grammar): RegistryInput;
 export declare function engineRegistry(grammar: Grammar): Registry;
 
 ### build/index.d.mts#evaluateKind
-export declare function evaluateKind(expr: Expr, rows: Space, subject: string): KindValue;
+export declare function evaluateKind(expr: Expr, rows: Space$1, subject: string): KindValue;
 
 ### build/index.d.mts#fileUrl
 export declare function fileUrl(repository: GateRepository, path: string): string;
@@ -973,13 +1196,16 @@ export declare function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAns
 } | NoRead): Readonly<Record<GateName, GateFact>>;
 
 ### build/index.d.mts#githubCloseSearch
-export declare function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): (prefix: string) => Promise<readonly TargetClose[]>;
+export declare function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): CloseSearch;
 
 ### build/index.d.mts#githubIssueApi
 export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
 
 ### build/index.d.mts#githubRepositoryOf
 export declare function githubRepositoryOf(url: string): string | undefined;
+
+### build/index.d.mts#guardGapsOf
+export declare function guardGapsOf(ontology: Ontology): readonly GuardGap[];
 
 ### build/index.d.mts#hasFullScope
 export declare function hasFullScope(result: EntityRecord | undefined, problem: EntityRecord | undefined): boolean;
@@ -989,6 +1215,9 @@ export declare function idPart(name: string): string;
 
 ### build/index.d.mts#inScope
 export declare function inScope(scope: Scope, value: bigint): boolean;
+
+### build/index.d.mts#isAtLeastAsStrict
+export declare function isAtLeastAsStrict(a: Pick<Space, "guards">, b: Pick<Space, "guards">): boolean;
 
 ### build/index.d.mts#isEmptyPlan
 export declare function isEmptyPlan(plan: WritePlan): boolean;
@@ -1026,7 +1255,7 @@ export declare function kindOfId(id: string): string;
 export declare function kindProgram(text: string): KindProgram;
 
 ### build/index.d.mts#kindSpace
-export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space;
+export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space$1;
 
 ### build/index.d.mts#kindTargetId
 export declare function kindTargetId(kind: string, subject: string): string;
@@ -1042,6 +1271,9 @@ export declare function loadIntoEngine(registry: Registry, records: readonly Loa
 
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### build/index.d.mts#missingGuards
+export declare function missingGuards(needed: readonly Guard[], had: readonly Guard[]): readonly Guard[];
 
 ### build/index.d.mts#namesOf
 export declare function namesOf(body: string | null): Name[];
@@ -1080,6 +1312,9 @@ export declare function planWrite(root: string, records: readonly EntityRecord[]
 
 ### build/index.d.mts#politeFetch
 export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
+
+### build/index.d.mts#problemResultsOf
+export declare function problemResultsOf(ontology: Ontology): readonly ProblemResults[];
 
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
@@ -1120,6 +1355,9 @@ export declare function repositoryPageUrls(): readonly string[];
 ### build/index.d.mts#resultClaimsOf
 export declare function resultClaimsOf(ontology: Ontology): readonly ResultClaim[];
 
+### build/index.d.mts#resultTrustOf
+export declare function resultTrustOf(ontology: Ontology): readonly ResultTrust[];
+
 ### build/index.d.mts#rulesUrl
 export declare function rulesUrl(repository: GateRepository): string;
 
@@ -1135,8 +1373,26 @@ export declare function scopeOf(record: EntityRecord | undefined): Scope | undef
 ### build/index.d.mts#scopeText
 export declare function scopeText(scope: Scope): string;
 
+### build/index.d.mts#spaceOf
+export declare function spaceOf(record: EntityRecord): Space | undefined;
+
+### build/index.d.mts#spaceOfRepositories
+export declare function spaceOfRepositories(ontology: Ontology): ReadonlyMap<string, Space>;
+
+### build/index.d.mts#spaceProblems
+export declare function spaceProblems(ontology: Ontology): readonly SpaceProblem[];
+
+### build/index.d.mts#spacesOf
+export declare function spacesOf(ontology: Ontology): ReadonlyMap<string, Space>;
+
+### build/index.d.mts#splitsOf
+export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
+
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;
+
+### build/index.d.mts#targetSpansOf
+export declare function targetSpansOf(snapshots: readonly TargetSnapshot[]): readonly TargetSpan[];
 
 ### build/index.d.mts#textsOf
 export declare function textsOf(value: unknown): readonly string[] | undefined;
@@ -1150,11 +1406,48 @@ export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
 ### build/index.d.mts#treeUrl
 export declare function treeUrl(repository: GateRepository): string;
 
+### build/index.d.mts#trialLimitsOf
+export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;
+
+### build/index.d.mts#uncoveredChecks
+export declare function uncoveredChecks(target: TargetRecord, parts: readonly EntityRecord[]): readonly string[];
+
+### build/index.d.mts#vetsOf
+export declare function vetsOf(ontology: Ontology): readonly Vet[];
+
+### build/index.d.mts#waitLoops
+export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];
+
 ### build/index.d.mts#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
 
 ### build/index.d.mts#workKey
 export declare function workKey(home: string, acceptance: Acceptance): string;
+
+### build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
+declare const KIND_NOTICE_TITLE = "Targets of a target kind";
+
+### build/kind-notice.chunk.d.mts#KindNotice
+interface KindNotice {
+  readonly kind: string;
+  readonly targets: number;
+  readonly homed: number;
+}
+
+### build/kind-notice.chunk.d.mts#TARGET_CHECK
+declare const TARGET_CHECK = "Target named";
+
+### build/kind-notice.chunk.d.mts#kindNoticeCommand
+declare function kindNoticeCommand(notice: KindNotice): string | undefined;
+
+### build/kind-notice.chunk.d.mts#kindNoticeText
+declare function kindNoticeText(notice: KindNotice): string;
+
+### build/kind-notice.chunk.d.mts#readKindNotice
+declare function readKindNotice(annotation: unknown): KindNotice | undefined;
+
+### build/kind-notice.chunk.d.mts#readKindNotices
+declare function readKindNotices(sha: string, get: (path: string) => Promise<unknown>, repository?: string): Promise<readonly KindNotice[] | undefined>;
 
 ### build/live.d.mts#BoardNumbers
 export interface BoardNumbers {
@@ -1292,7 +1585,7 @@ interface FacetDef {
 }
 
 ### build/targets.chunk.d.mts#GAPS
-declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "kind"];
+declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "split-target", "kind"];
 
 ### build/targets.chunk.d.mts#Gap
 type Gap = (typeof GAPS)[number];

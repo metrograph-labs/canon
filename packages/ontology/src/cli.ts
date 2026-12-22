@@ -17,11 +17,13 @@ import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
-import { claimFails, resultClaimsOf } from "./results.ts";
+import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
+import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
-import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type TargetClose, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
+import type { CloseSearch } from "./github.ts";
+import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
 
@@ -47,8 +49,11 @@ Commands:
   trials --write --commit <sha>
                      Plan the trial of each target kind, and write the records of ontology/trial/. The commit seeds the draws.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
+  results --problems Show each problem that has a result record, and the count of these problems.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
+  spaces             Show each space, the guards that no read of a repository shows, and the trust of each result.
+  spaces --json      Give the spaces, the gaps and the trust as JSON.
   engine             Load each record into the ontology engine, and check the files of schema/engine/.
   engine --write     Write the files that the engine makes from the grammar to schema/engine/.
   import             Read the map of homes and the live facts, and write the records of the map.
@@ -115,6 +120,17 @@ async function engine(printer: Printer, root: string, ontology: Ontology, flags:
 
 /** This function runs the command `results`. It gives the exit code. */
 function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  if (flags.has("--problems")) {
+    const problems = problemResultsOf(ontology);
+    const held = problems.filter((entry) => entry.results.length > 0);
+    if (flags.has("--json")) {
+      printer.json(problems);
+      return 0;
+    }
+    if (held.length > 0) printer.table(held.map((entry) => [entry.problem, entry.results.join(", ")]), { head: ["problem", "results"] });
+    printer.status("info", `${String(held.length)} of ${String(problems.length)} problems have a result record. A result can hold a part of the statement only.`);
+    return 0;
+  }
   const claims = resultClaimsOf(ontology);
   if (flags.has("--json")) {
     printer.json(claims);
@@ -133,6 +149,22 @@ function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string
     return 1;
   }
   printer.status(open.length === 0 ? "ok" : "info", total);
+  return 0;
+}
+
+/** This function runs the command `spaces`. It gives the exit code. */
+function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  const members = [...spaceOfRepositories(ontology)];
+  const rows = [...spacesOf(ontology).values()].map((space) => ({ ...space, repositories: members.filter(([, own]) => own.id === space.id).map(([id]) => id).sort() }));
+  const gaps = guardGapsOf(ontology);
+  const trust = resultTrustOf(ontology);
+  if (flags.has("--json")) {
+    printer.json({ spaces: rows, gaps, trust });
+    return 0;
+  }
+  printer.table(rows.map((space) => [space.id, space.merge, space.guards.join(", "), space.accounts?.join(", ") ?? "each account", String(space.repositories.length)]), { head: ["space", "merge", "guards", "accounts", "repositories"] });
+  if (trust.length > 0) printer.table(trust.map((row) => [row.result, row.guards.join(", ") || "none", row.spaces.join(", "), row.outside.join(", ")]), { head: ["result", "trust", "spaces", "in no space"] });
+  for (const gap of gaps) printer.status("info", `${gap.repository}: ${gap.noRead ? "no read of" : "the last read does not show"} the guards ${gap.guards.join(", ")} of ${gap.space}.`);
   return 0;
 }
 
@@ -290,12 +322,13 @@ async function trials(printer: Printer, root: string, ontology: Ontology, args: 
   const next: EntityRecord[] = [];
   for (const kind of kinds) {
     const trial = old.get(trialIdOf(kind.id));
-    const open = trial !== undefined && trial.state === "trial" && trial.programHash === programHashOf(kind) && trial.samples.some((sample) => sample.outcome === "pending");
-    if (open && options.closes === undefined) {
+    const current = trial !== undefined && trial.state === "trial" && trial.programHash === programHashOf(kind) ? trial : undefined;
+    const pending = new Set((current?.samples ?? []).filter((sample) => sample.outcome === "pending").map((sample) => sample.target));
+    if (pending.size > 0 && options.closes === undefined) {
       printer.status("fail", `The trial of ${kind.id} has open samples, and their closes need the API of GitHub. Set GITHUB_TOKEN.`);
       return 2;
     }
-    const closes = open && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id)) : [];
+    const closes = pending.size > 0 && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id), pending) : [];
     const targets = own.filter((target) => target.attrs.target_kind === kind.id).map((target) => ({ id: target.id, home: target.attrs.home, homeExists: target.attrs.claimable }));
     const others = all.filter((target) => target.attrs.target_kind !== kind.id).length;
     next.push(trialRecord(planTrial({ kind, trial, targets, closes, others, date, commit })));
@@ -341,8 +374,8 @@ export interface CliOptions {
   readonly now?: (() => number) | undefined;
   /** This function reads the URLs of the commands `import` and `clones`. The default is `politeFetch` with no token. */
   readonly fetch?: UrlFetch | undefined;
-  /** This function gives the merged pull requests that name a target with an id prefix, for the command `trials --write`. */
-  readonly closes?: ((prefix: string) => Promise<readonly TargetClose[]>) | undefined;
+  /** This function gives the merged pull requests that name the open samples of a kind, for the command `trials --write`. */
+  readonly closes?: CloseSearch | undefined;
 }
 
 /** This function gives the value after the option `name`, or undefined. */
@@ -511,6 +544,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "kinds") return kinds(printer, ontology);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
+    if (command === "spaces") return spaces(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);
     if (command === "board") return await board(printer, ontology, flagList, options);

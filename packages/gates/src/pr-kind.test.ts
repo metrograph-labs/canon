@@ -1,7 +1,7 @@
-import { type EntityRecord, findRoot, type Ontology, pathOfId, readOntology } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, findRoot, type Ontology, pathOfId, programHashOf, readOntology, trialRecord } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
-import { checkKinds, kindReportOf, withKindTargets } from "./pr-kind.ts";
-import type { FolderRecord } from "./pr-target.ts";
+import { checkKinds, kindReportOf, noKindTargetReason, withKindTargets } from "./pr-kind.ts";
+import { checkPullRequest, type FolderRecord, type PullRequestFacts } from "./pr-target.ts";
 
 const repository = readOntology(findRoot(import.meta.dirname) ?? ".");
 
@@ -95,5 +95,35 @@ describe("withKindTargets", () => {
   it("adds the targets of the kinds of the base branch to the known targets", () => {
     const known = withKindTargets({ targets: new Set(["target.a"]), items: new Set() }, ontologyOf([...records, kind("entries", program()) as EntityRecord]));
     expect([...known.targets].sort()).toEqual(["target.a", "target.kind.someone.entries.acme.rigor.mean", "target.kind.someone.entries.acme.rigor.median"]);
+  });
+});
+
+describe("noKindTargetReason", () => {
+  const entries = kind("entries", program()) as EntityRecord;
+  const withKind = ontologyOf([...records, entries]);
+  const named = (name: string): string => `target.kind.someone.entries.acme.rigor.${name}`;
+
+  it("tells that the record has no gap at this time", () => {
+    expect(noKindTargetReason(withKind, named("mode"))).toBe("The record `function.acme.rigor.mode` has no gap at this time: the program of the target kind `target-kind.someone.entries` gives false for it.");
+  });
+
+  it("tells that the kind or the record does not exist, or that the record has another kind than the subject", () => {
+    expect(noKindTargetReason(withKind, "target.kind.someone.sizes.acme.rigor.mean")).toContain("No target kind of the base branch");
+    expect(noKindTargetReason(withKind, named("sum"))).toContain("no live record of that kind agrees with the id");
+    expect(noKindTargetReason(withKind, "target.kind.someone.entries.acme.rigor")).toContain("reads each record of kind function");
+  });
+
+  it("tells that the program fails at the record, and that the kind did not pass its trial", () => {
+    const failing = ontologyOf([...records, kind("entries", program(false, ref("attrs", "nothing"))) as EntityRecord]);
+    expect(noKindTargetReason(failing, named("mean"))).toContain("fails at the record `function.acme.rigor.mean`: ");
+    const refused = trialRecord({ kind: entries.id, programHash: programHashOf(entries), started: "2026-12-01", state: "refused", reason: "A test.", samples: [] });
+    expect(noKindTargetReason(ontologyOf([...records, entries, refused]), named("mean"))).toContain("did not pass its trial");
+  });
+
+  it("is the problem of the gate for a target that a pull request names", () => {
+    const facts: PullRequestFacts = { body: `Target: ${named("mode")}\nTarget: ${named("mean")}`, author: "ann", authorType: "User", headRepo: "ann/canon", baseRepo: "metrograph-labs/canon", headRef: "work" };
+    const known = withKindTargets({ targets: new Set(), items: new Set() }, withKind, [named("mode"), named("mean"), "target.find-copy.a"]);
+    expect([...(known.reasons?.keys() ?? [])]).toEqual([named("mode")]);
+    expect(checkPullRequest(facts, known).problems).toEqual([`The target \`${named("mode")}\` is not open on the base branch. ${noKindTargetReason(withKind, named("mode"))}`]);
   });
 });

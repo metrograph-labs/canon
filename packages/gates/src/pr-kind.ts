@@ -1,7 +1,7 @@
 // The gate of a target kind: the target gate evaluates each kind that a pull request adds or changes over the records of
 // the base branch. A kind passes when it gives at least one target, fails at no record, and asks for no work twice.
-import { type EntityRecord, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
-import { isPlainObject } from "@mark1russell7/optional/read";
+import { type EntityRecord, isKindIn, isLive, type KindNotice, kindTargetId, kindTargetPrefix, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
+import { isPlainObject, textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 import type { FolderRecord, KnownIds } from "./pr-target.ts";
 
@@ -18,6 +18,8 @@ export const KIND_SHOWN = 3;
 export interface KindVerdict {
   /** One line for each kind: its id and the count of its targets. */
   readonly lines: readonly string[];
+  /** The counts of each kind. The gate writes them as notices of its check run, and a tool reads them there. */
+  readonly counts: readonly KindNotice[];
   /** One sentence for each problem. */
   readonly problems: readonly string[];
 }
@@ -34,12 +36,33 @@ export interface KindGateOptions {
 export const KIND_TARGET_PREFIX = "target.kind.";
 
 /**
- * This function adds the targets of the target kinds of the base ontology `base` to the known targets. These targets
- * have no file, so `readKnownIds` does not find them.
+ * This function tells why no target kind of the ontology `base` gives the target `id`, in one or two sentences. The id
+ * has the name of its kind and the name of its record. The first missing part is the reason: the kind, the record or
+ * the gap. A refused kind gives no target, and a program can fail at the record.
  */
-export function withKindTargets(known: KnownIds, base: Ontology): KnownIds {
+export function noKindTargetReason(base: Ontology, id: string): string {
+  const records = base.records.map(({ record }) => record);
+  const kind = records.find((record) => record.kind === "target-kind" && isLive(record) && id.startsWith(kindTargetPrefix(record.id)));
+  if (kind === undefined) return "No target kind of the base branch has an id that agrees with it.";
+  const subject = textOf(kind.attrs, "subject") ?? "";
+  const record = records.find((candidate) => kindTargetId(kind.id, candidate.id) === id && isLive(candidate) && isKindIn(base.grammar, candidate.kind, [subject]));
+  if (record === undefined) return `The target kind \`${kind.id}\` reads each record of kind ${subject}, and no live record of that kind agrees with the id.`;
+  const { targets, failures } = kindTargetsOf(base, { kinds: [kind], ignoreTrials: true, budgetMs: KIND_BUDGET_MS });
+  if (targets.some((target) => target.id === id)) return `The target kind \`${kind.id}\` did not pass its trial, so none of its targets is open.`;
+  const failure = failures.find((candidate) => candidate.subject === record.id || candidate.subject === undefined);
+  if (failure !== undefined) return `The program of the target kind \`${kind.id}\` fails at the record \`${record.id}\`: ${failure.reason}`;
+  return `The record \`${record.id}\` has no gap at this time: the program of the target kind \`${kind.id}\` gives false for it.`;
+}
+
+/**
+ * This function adds the targets of the target kinds of the base ontology `base` to the known targets. These targets
+ * have no file, so `readKnownIds` does not find them. For each id of `named` that no kind gives, it also adds the reason.
+ */
+export function withKindTargets(known: KnownIds, base: Ontology, named: readonly string[] = []): KnownIds {
   const derived = targetsOf(base).filter((target) => target.attrs.gap === "kind").map((target) => target.id);
-  return { ...known, targets: new Set([...known.targets, ...derived]) };
+  const targets = new Set([...known.targets, ...derived]);
+  const missing = [...new Set(named)].filter((id) => id.startsWith(KIND_TARGET_PREFIX) && !targets.has(id));
+  return { ...known, targets, reasons: new Map(missing.map((id) => [id, noKindTargetReason(base, id)])) };
 }
 
 /** This function gives the report of the kinds: one line for each kind, then each problem. */
@@ -65,6 +88,7 @@ function shown(parts: readonly string[]): string {
  */
 export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], options: KindGateOptions = {}): KindVerdict {
   const lines: string[] = [];
+  const counts: KindNotice[] = [];
   const problems: string[] = [];
   if (kinds.length > KINDS_PER_PULL_REQUEST) {
     problems.push(`The pull request adds or changes the target kinds ${listOf(kinds.map((kind) => kind.id))}. A pull request adds or changes one kind, so that the gate and the review read one query.`);
@@ -75,6 +99,7 @@ export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], optio
   for (const kind of kinds) {
     const { targets, failures } = kindTargetsOf(base, { kinds: [entityOf(kind)], ignoreTrials: true, budgetMs: options.budgetMs ?? KIND_BUDGET_MS, ...(options.clock === undefined ? {} : { clock: options.clock }) });
     const homed = targets.filter((target) => target.attrs.claimable).length;
+    counts.push({ kind: kind.id, targets: targets.length, homed });
     lines.push(`- Kind \`${kind.id}\`: ${String(targets.length)} targets over the records of the base branch, ${String(homed)} with a home. The kind starts in trial, so only the samples that the daily import draws are claimable.`);
     const whole = failures.filter((failure) => failure.subject === undefined);
     const atRecords = failures.filter((failure) => failure.subject !== undefined);
@@ -97,5 +122,5 @@ export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], optio
       problems.push(`The target kind \`${kind.id}\` asks for the work of other targets: ${shown(same)}. The acceptance of each target names its record, so two targets do not have one key of work.`);
     }
   }
-  return { lines, problems };
+  return { lines, counts, problems };
 }

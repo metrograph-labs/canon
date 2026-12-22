@@ -6,7 +6,7 @@
  * - A press on a satellite opens a panel with the open targets of its stack. A press on an area lists the targets in
  *   that area. Each row has the press Copy, which copies the prompt for that target.
  * - The keys `N` and `P` select the next and the previous stack, and the globe turns to it. `Esc` closes the panel.
- *   The keys `F` and `T` show the flat map and the globe. The keys work also when nothing has the focus (roadmap C93).
+ *   The keys `F`, `T` and `O` show the flat map, the globe and the orrery (roadmap C123). The keys work also when nothing has the focus (roadmap C93).
  * - A drag or the wheel on the word rolls the tube to the next view of the panel (`title-bar.ts`).
  * - The globe turns slowly one time, and it stops at the first input. With reduced motion, it does not turn.
  * - With no WebGL 2, the still and the plain word stay, and a press on the still opens the list of all open targets.
@@ -33,7 +33,7 @@ const sky = builtSky as Sky;
 
 /** The name of the live globe for a screen reader. The test of the page counts its words. */
 export const GLOBE_LABEL =
-  "The map of homes as a globe. Each satellite is one open target, and each cup is one closed target. A press on a satellite lists its stack. N and P select a stack. F and T show the flat map and the globe.";
+  "The map of homes as a globe. Each satellite is an open target, and each cup is a closed target. A press on a satellite lists its stack. N and P select a stack. F, T and O show the map, globe and orbits.";
 
 /** The turn of the globe at the start: the time of one turn in seconds, and the count of turns. */
 const SPIN = { seconds: 90, turns: 1 } as const;
@@ -42,10 +42,10 @@ const SPIN = { seconds: 90, turns: 1 } as const;
 const FADE_MS = 600;
 
 /** The view of each key of the map. The keys `Home` and `0` also show the globe. */
-const VIEW_KEYS: Readonly<Record<string, SceneView>> = { t: "globe", f: "flat", home: "globe", "0": "globe" };
+const VIEW_KEYS: Readonly<Record<string, SceneView>> = { t: "globe", f: "flat", o: "orrery", home: "globe", "0": "globe" };
 
 /** The keys of the map that work when nothing has the focus. */
-const MAP_KEYS = new Set(["n", "p", "t", "f"]);
+const MAP_KEYS = new Set(["n", "p", "t", "f", "o"]);
 
 /** The kinds of box that are records of the ontology. The root and the group with no home are not records. */
 const RECORD_KINDS: ReadonlySet<string> = new Set(["repository", "area", "package"]);
@@ -59,7 +59,7 @@ export function startScene(): boolean {
   const still = frame?.querySelector<HTMLElement>(".still");
   if (!frame || !still) return false;
 
-  // The attribute `data-view` tells the view of the map: `globe` or `flat`.
+  // The attribute `data-view` tells the view of the map: `globe`, `flat` or `orrery`.
   const live = h("div", { class: "live", "data-view": "globe" });
   const tip = h("div", { class: "tip", hidden: true });
   live.append(tip);

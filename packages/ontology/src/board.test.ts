@@ -1,3 +1,4 @@
+import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
 import { describe, expect, it } from "vitest";
 import {
@@ -67,6 +68,39 @@ describe("planBoard", () => {
     const other: TargetRecord = { ...target("e"), id: "target.move-copy.acme.e", attrs: { ...target("e").attrs, gap: "move-copy" } };
     const actions = planBoard({ targets: [target("a"), target("b"), target("c"), other], issues: [issueOf(target("c"), 1)], now: NOW, pulls: new Set(), limit: 3 });
     expect(actions.map((action) => `${action.kind} ${action.target}`)).toEqual(["create target.find-copy.acme.a", "create target.move-copy.acme.e"]);
+  });
+
+  /** This function gives a claimable target of the target kind `kind`. */
+  function ofKind(kind: string, name: string): TargetRecord {
+    return { ...target(name), id: `target.kind.someone.${kind}.${name}`, attrs: { ...target(name).attrs, gap: "kind", target_kind: `target-kind.someone.${kind}` } };
+  }
+
+  it("gives each target kind its own share, so one kind does not take the places of another kind", () => {
+    const many = Array.from({ length: 6 }, (_, index) => ofKind("big", `t${String(index)}`));
+    const actions = planBoard({ targets: [...many, ofKind("small", "x"), ofKind("small", "y"), target("a"), target("b")], issues: [], now: NOW, pulls: new Set(), limit: 6 });
+    expect(actions.map((action) => action.target)).toEqual([
+      "target.kind.someone.big.t0",
+      "target.kind.someone.big.t1",
+      "target.kind.someone.small.x",
+      "target.kind.someone.small.y",
+      "target.find-copy.acme.a",
+      "target.find-copy.acme.b",
+    ]);
+  });
+
+  it("keeps the shares equal for each mix of kinds and gaps: a share is smaller than another only when its targets end", () => {
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const next = mulberry32(seed);
+      const counts = Array.from({ length: 1 + Math.floor(next() * 5) }, () => 1 + Math.floor(next() * 12));
+      const limit = 1 + Math.floor(next() * 25);
+      const targets = [...counts.flatMap((count, kind) => Array.from({ length: count }, (_, index) => ofKind(`k${String(kind)}`, `t${String(index)}`))), target("a"), target("b"), target("c")];
+      const all = [...counts, 3];
+      const actions = planBoard({ targets, issues: [], now: NOW, pulls: new Set(), limit });
+      expect(actions).toHaveLength(Math.min(limit, targets.length));
+      const taken = all.map((_, share) => actions.filter((action) => (share < counts.length ? action.target.startsWith(`target.kind.someone.k${String(share)}.`) : action.target.startsWith("target.find-copy."))).length);
+      const most = Math.max(...taken);
+      for (const [share, count] of taken.entries()) expect(count === all[share] || count >= most - 1, `seed ${String(seed)}: ${taken.join(", ")} of ${all.join(", ")}`).toBe(true);
+    }
   });
 
   it("changes an issue whose text is old, and opens again a closed issue of a claimable target", () => {

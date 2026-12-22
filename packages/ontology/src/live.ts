@@ -6,6 +6,7 @@ import { TARGET_LABEL } from "./board.ts";
 import { ONTOLOGY_REPOSITORY } from "./targets.ts";
 import { TEAM, teamLogins } from "./team.ts";
 
+export { KIND_NOTICE_TITLE, type KindNotice, kindNoticeCommand, kindNoticeText, readKindNotice, readKindNotices, TARGET_CHECK } from "./kind-notice.ts";
 export { TEAM, type TeamAccount, type TeamKind, teamLogins } from "./team.ts";
 
 /** The logins of the people of `TEAM`, in order. A test account and an app of the team are not in this list. */

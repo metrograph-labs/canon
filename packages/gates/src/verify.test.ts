@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { errorLine, parseResultRecord, reportOfResults, ResultRecordError, runEnvironment, verifyResult, type CommandOutcome, type CommandRequest, type ResultRecord, type Runner } from "./verify.ts";
+import { certificateArgv, errorLine, parseResultRecord, reportOfResults, ResultRecordError, runEnvironment, verifyResult, type CommandOutcome, type CommandRequest, type ResultRecord, type Runner } from "./verify.ts";
 
 const fixture = readFileSync(new URL("../fixtures/self-check.json", import.meta.url), "utf8");
 
@@ -62,6 +62,52 @@ function record(output: string | Uint8Array, more: Partial<ResultRecord> = {}): 
     ...more,
   };
 }
+
+describe("a result with a certificate", () => {
+  const certificate = { url: "https://github.com/made-up/code/releases/download/v1/ledger.txt", searchSeconds: 551 };
+  const long = record("the ledger", { setup: [["pnpm", "install"]], check: ["node", "check.js"], certificate });
+
+  it("reads the certificate, compares its hash and starts the check, but not the run", async () => {
+    const runner = fakeRunner(() => outcome("the ledger"), { stepMs: 13_000 });
+    const verdict = await verifyResult(long, runner);
+    expect(runner.requests.map((request) => request.argv)).toEqual([["pnpm", "install"], certificateArgv(certificate.url), ["node", "check.js"]]);
+    expect(new TextDecoder().decode(runner.spools.get("/spool/1"))).toBe("the ledger");
+    expect(verdict).toMatchObject({ verdict: "verified", cost: { gateSeconds: 39, searchSeconds: 551 } });
+    expect(reportOfResults([verdict])).toContain("The gate took 39.0 s, and the run took 551.0 s on the runner of the contributor.");
+  });
+
+  it("refuses a certificate with different bytes, and a certificate that the check refuses", async () => {
+    const changed = fakeRunner(() => outcome("another ledger"));
+    expect((await verifyResult(long, changed)).verdict).toBe("differs");
+    expect(changed.requests.length).toBe(2);
+    const refused = await verifyResult(long, fakeRunner((request) => (request.argv[0] === "node" ? outcome("", { exitCode: 1, stderr: "Error: a gap" }) : outcome("the ledger"))));
+    expect(refused).toMatchObject({ verdict: "failed", detail: expect.stringMatching(/The certificate has the hash.*a gap/) as string });
+  });
+
+  it("tells that the read of the certificate failed", async () => {
+    const verdict = await verifyResult(long, fakeRunner((request) => (request.argv[0] === "curl" ? outcome("", { exitCode: 22, stderr: "curl: (22) The requested URL returned error: 404" }) : outcome(""))));
+    expect(verdict).toMatchObject({ verdict: "failed", detail: expect.stringMatching(/read of the certificate.*404/) as string });
+  });
+
+  it("starts the run and gives no cost for a record with no certificate", async () => {
+    const runner = fakeRunner(() => outcome("the ledger"));
+    expect((await verifyResult(record("the ledger"), runner)).cost).toBeUndefined();
+    expect(runner.requests.map((request) => request.argv[0])).toEqual(["node"]);
+  });
+
+  it("reads only a release file of the repository of the code, and needs a check command", () => {
+    const base = JSON.parse(fixture) as { attrs: Record<string, unknown> };
+    const parse = (value: unknown, change: Record<string, unknown> = {}): ResultRecord => parseResultRecord(JSON.stringify({ ...base, attrs: { ...base.attrs, ...change, certificate: value } }), "a.json");
+    const url = "https://github.com/metrograph-labs/canon/releases/download/v1/ledger.txt";
+    expect(parse({ url, searchSeconds: 5 }).certificate).toEqual({ url, searchSeconds: 5 });
+    for (const wrong of ["https://github.com/other/canon/releases/download/v1/a", "http://github.com/metrograph-labs/canon/releases/download/v1/a", `${url}/../../x`, "https://github.com/metrograph-labs/canon/releases/download/v1/..", "--output"]) {
+      expect(() => parse({ url: wrong, searchSeconds: 5 }), wrong).toThrow(/certificate/);
+    }
+    expect(() => parse({ url, searchSeconds: -1 })).toThrow(/certificate/);
+    expect(() => parse({ url })).toThrow(/certificate/);
+    expect(() => parse({ url, searchSeconds: 5 }, { check: undefined })).toThrow(/no check command/);
+  });
+});
 
 describe("parseResultRecord", () => {
   it("reads the self-check record, with its input as canonical JSON", () => {

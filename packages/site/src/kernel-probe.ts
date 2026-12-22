@@ -13,7 +13,7 @@
  *   than 140 kB with gzip.
  * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
  *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
- *   panel. The keys F and T show the flat map and the globe (roadmap C113). With no WebGL 2, the still stays.
+ *   panel. The keys F, T and O show the flat map, the globe and the orrery (roadmap C113, C123). With no WebGL 2, the still stays.
  * - With the live globe, the word is a tube over the button, hidden from a screen reader. The key down on the word opens
  *   the next view of the panel, and the key up closes the panel again.
  * - A press on the still opens the list of all open targets on the page, with no new page.
@@ -194,12 +194,14 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
     check("the key Esc closes the panel", Boolean(closed), panel.hidden);
   }
 
-  // The keys F and T show the flat map and the globe. The box of the live map tells its view in `data-view`.
+  // The keys F, T and O show the flat map, the globe and the orrery. The box of the live map tells its view in `data-view`.
   const view = (): string | undefined => $(".kernel .map .live")?.getAttribute("data-view") ?? undefined;
   check("the live map starts as a globe", view() === "globe", view());
   canvas.focus();
   key(canvas, "f");
   check("the key F shows the flat map", view() === "flat", view());
+  key(canvas, "o");
+  check("the key O shows the orbits of the homes", view() === "orrery", view());
   key(canvas, "t");
   check("the key T shows the globe", view() === "globe", view());
 

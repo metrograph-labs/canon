@@ -1,8 +1,9 @@
-// The entry of the memory limits of the commands (roadmaps C53 and C64). It reads the lines of the runs of the commands
-// gate, one line at a time, and gives the memory limit of each command record. With --proposals, it writes the lower
-// limits that wait for their check runs to a JSON file. With --checks, it reads the lines of the check runs. With
-// --write, it writes each raise and each checked lower limit to its command record.
-// Usage: node packages/gates/src/limits-main.ts <folder of the .jsonl files> [--root <folder>] [--checks <folder>] [--proposals <file>] [--write]
+// The entry of the limits of the commands (roadmaps C53, C64 and C63). It reads the lines of the runs of the commands
+// gate, one line at a time, and gives the memory limit and the time limit of each command record. With --proposals, it
+// writes the lower memory limits that wait for their check runs to a JSON file. With --checks, it reads the lines of the
+// check runs. With --smallest, the time limits come from the measured speed of the smallest computer, in multiply-adds
+// per second, as speed-main.ts gives it. With --write, it writes each new limit to its command record.
+// Usage: node packages/gates/src/limits-main.ts <folder of the .jsonl files> [--root <folder>] [--checks <folder>] [--proposals <file>] [--smallest <speed>] [--write]
 import { appendFileSync, createReadStream, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -12,10 +13,10 @@ import { pathOfId } from "@mark1russell7/canon-ontology";
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { COMMAND_FOLDER, parseCommandRecord } from "./commands.ts";
-import { addRunLines, limitsOf, proposalsOf, reportOfLimits, withMemoryLimit, writesOf, type RunMeasures } from "./limits.ts";
+import { addRunLines, limitsOf, modelOf, proposalsOf, reportOfLimits, withLimits, writesOf, type RunMeasures } from "./limits.ts";
 
 const printer = createPrinter({ out: process.stdout, err: process.stderr });
-const USAGE = "Usage: node packages/gates/src/limits-main.ts <folder of the .jsonl files> [--root <folder>] [--checks <folder>] [--proposals <file>] [--write]";
+const USAGE = "Usage: node packages/gates/src/limits-main.ts <folder of the .jsonl files> [--root <folder>] [--checks <folder>] [--proposals <file>] [--smallest <speed>] [--write]";
 
 /** The options of the command line. */
 interface Options {
@@ -23,6 +24,8 @@ interface Options {
   readonly root: string;
   readonly checks?: string;
   readonly proposals?: string;
+  /** The measured speed of the smallest computer, in multiply-adds per second. */
+  readonly smallest?: number;
   readonly write: boolean;
 }
 
@@ -32,7 +35,7 @@ function optionsOf(args: string[]): Options | undefined {
     const { values, positionals } = parseArgs({
       args,
       allowPositionals: true,
-      options: { root: { type: "string" }, checks: { type: "string" }, proposals: { type: "string" }, write: { type: "boolean" } },
+      options: { root: { type: "string" }, checks: { type: "string" }, proposals: { type: "string" }, smallest: { type: "string" }, write: { type: "boolean" } },
     });
     const [folder] = positionals;
     if (folder === undefined || positionals.length > 1) return undefined;
@@ -41,6 +44,7 @@ function optionsOf(args: string[]): Options | undefined {
       root: resolve(values.root ?? fileURLToPath(new URL("../../../", import.meta.url))),
       ...(values.checks === undefined ? {} : { checks: values.checks }),
       ...(values.proposals === undefined ? {} : { proposals: values.proposals }),
+      ...(values.smallest === undefined ? {} : { smallest: Number(values.smallest) }),
       write: values.write === true,
     };
   } catch {
@@ -79,8 +83,9 @@ try {
     .sort()
     .map((name) => parseCommandRecord(readFileSync(join(commandFolder, name), "utf8"), `${COMMAND_FOLDER}/${name}`));
 
-  const limits = limitsOf(records, measures, checks === undefined ? {} : { checks });
-  const report = reportOfLimits(limits, measures);
+  const model = modelOf(measures, options.smallest);
+  const limits = limitsOf(records, measures, { ...(checks === undefined ? {} : { checks }), ...(model === undefined ? {} : { model }) });
+  const report = reportOfLimits(limits, measures, model);
   printer.line(report);
   const summary = process.env["GITHUB_STEP_SUMMARY"];
   if (summary !== undefined) appendFileSync(summary, `${report}\n`);
@@ -92,11 +97,13 @@ try {
   }
   if (options.write) {
     const writes = writesOf(limits);
-    for (const { id, memoryMiB } of writes) {
+    for (const { id, ...write } of writes) {
       const path = join(root, pathOfId(id));
-      writeFileSync(path, withMemoryLimit(readFileSync(path, "utf8"), memoryMiB, pathOfId(id)));
+      writeFileSync(path, withLimits(readFileSync(path, "utf8"), write, pathOfId(id)));
     }
-    printer.line(`The tool wrote ${writes.length} memory limits: ${writes.map(({ id, memoryMiB }) => `${id} ${memoryMiB} MiB`).join(", ") || "none"}.`);
+    const text = ({ id, memoryMiB, limitSeconds }: (typeof writes)[number]): string =>
+      [id, ...(memoryMiB === undefined ? [] : [`${memoryMiB} MiB`]), ...(limitSeconds === undefined ? [] : [`${limitSeconds} s`])].join(" ");
+    printer.line(`The tool wrote the limits of ${writes.length} commands: ${writes.map(text).join(", ") || "none"}.`);
   }
 } catch (error) {
   printer.error(errorMessage(error));

@@ -170,17 +170,21 @@ function attrsVerdicts(kind: string, attrs: unknown): Verdicts {
   return parsed.success ? { canon, engine: true, parsed: parsed.data } : { canon, engine: false };
 }
 
-/**
- * This function gives each change of the attributes of the covering records of the kind `kind`. A change is a changed
- * attribute of a record, or an added name of the shape of the kind. The function gives no verdict, so a count is fast.
- */
-function attrsChanges(kind: string): Change[] {
-  const added = [...Object.keys(registry.effectiveShape(kind)), "zz_unknown"];
-  const covering = coveringSet(
+/** This function gives the covering records of the kind `kind`: each shape of an attribute comes in one of them. */
+function coveringRecords(kind: string): EntityRecord[] {
+  return coveringSet(
     records.filter((record) => record.kind === kind),
     (record) => record.attrs,
   );
-  return covering.flatMap((record) => changedValues(record.attrs, added).map((change) => ({ label: `${record.id} ${change.label}`, value: change.value })));
+}
+
+/**
+ * This function gives each change of the attributes of the record `record`. A change is a changed attribute of the
+ * record, or an added name of the shape of its kind. The function gives no verdict, so a count is fast.
+ */
+function attrsChanges(record: EntityRecord): Change[] {
+  const added = [...Object.keys(registry.effectiveShape(record.kind)), "zz_unknown"];
+  return changedValues(record.attrs, added).map((change) => ({ label: `${record.id} ${change.label}`, value: change.value }));
 }
 
 /** This function gives the canon verdict on an envelope: the record schema, then the order of its times. */
@@ -293,17 +297,23 @@ describe("the load of canon into the ontology engine", () => {
 });
 
 describe("the differential of ajv and the engine", () => {
-  // Each kind has its own test, so the CPU time of a test grows with one kind, not with all the kinds of the grammar.
-  // One test for all the kinds used 504 ms of CPU in CI: times the slow-computer factor 11, more than its timeout of 5 s.
-  for (const kind of grammar.kinds.map(({ name }) => name)) {
-    it(`gives the same verdict on each change of the attributes of the kind ${kind}`, () => {
-      const result = differential(attrsChanges(kind).map(({ label, value }) => ({ text: label, verdicts: attrsVerdicts(kind, value), expected: value })));
+  // Each covering record has its own test, so the CPU time of a test does not grow with the count of the kinds or the records.
+  // One test for the kind repository used 462 ms of CPU in CI: times the slow-computer factor 11, more than its timeout of 5 s.
+  for (const record of grammar.kinds.flatMap(({ name }) => coveringRecords(name))) {
+    it(`gives the same verdict on each change of the attributes of the ${record.kind} ${record.id}`, () => {
+      const result = differential(attrsChanges(record).map(({ label, value }) => ({ text: label, verdicts: attrsVerdicts(record.kind, value), expected: value })));
+      expect(result.cases).toBeGreaterThan(0);
       expect(result).toEqual({ cases: result.cases, disagreements: [], changed: [] });
     });
   }
 
+  it("has a covering record for each kind with a record", () => {
+    const covered = new Set(grammar.kinds.flatMap(({ name }) => coveringRecords(name)).map(({ kind }) => kind));
+    expect([...covered].sort()).toEqual([...new Set(records.map(({ kind }) => kind))].sort());
+  });
+
   it("changes the attributes of the kinds in more than 10,000 cases", () => {
-    expect(grammar.kinds.reduce((count, { name }) => count + attrsChanges(name).length, 0)).toBeGreaterThan(10_000);
+    expect(grammar.kinds.flatMap(({ name }) => coveringRecords(name)).reduce((count, record) => count + attrsChanges(record).length, 0)).toBeGreaterThan(10_000);
   });
 
   it("gives the same verdict on each change of the qualifiers and the envelope of each relation", () => {

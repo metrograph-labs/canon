@@ -252,9 +252,6 @@ function markedGate(job: { readonly steps: readonly Step[] }): GateName | undefi
 /** A command that starts the tests of a package. */
 const TEST_COMMAND = /\b(vitest|(pnpm|npm|yarn)(\s+-r|\s+--recursive)?\s+(run\s+)?test)\b/;
 
-/** A command or a step that starts a bench of `@mark1russell7/rigor-bench`. */
-const BENCH_COMMAND = /\b(rigor-gate-line|rigor-stamp|bench(mark)?)\b/i;
-
 /** This function gives the checks of the jobs `seeds` and of each job that needs them, also through other jobs. */
 function checksOf(workflow: Workflow, seeds: readonly Job[]): readonly string[] {
   const ids = new Set(seeds.map((job) => job.id));
@@ -414,10 +411,9 @@ function factOf(parts: readonly { readonly missing: string; readonly files: read
  * - mutation: a lane file (`mutation.json`, or the input `lane` of the caller) and a job that calls `reusable-mutation.yml`.
  * - property: a package file that names `fast-check` or `@mark1russell7/rigor-testkit`. Its checks are the checks of
  *   each job that calls `reusable-ci.yml` or starts the tests, and of each job that needs such a job.
- * - speed: a package file that names `@mark1russell7/rigor-bench`, and a job that starts a bench. A summary job with
- *   `gate: speed` (the marker of `gate-summary`) gives the bench jobs. With no marker in the repository, the read uses
- *   a word rule. Then a bench job uses the action `stamp-gate`, a bin of the bench or a command with the word `bench`.
- *   The bins are `rigor-gate-line` and `rigor-stamp`.
+ * - speed: a package file that names `@mark1russell7/rigor-bench`, and a summary job with `gate: speed`, the marker of
+ *   the action `gate-summary`. The marker is exact (roadmap C41). A job with only the word `bench` in a command is
+ *   not a gate. A bench can only report, and a release job can have the word in a filter (roadmap C61).
  * - rigs: the file `docs/rigs.json` and a job that calls `reusable-rigs.yml`.
  *
  * A file with no answer, or a file that the read cannot parse, gives a no read for each gate that needs it.
@@ -464,18 +460,14 @@ export function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | un
         ? { exists: true, files: propertyFiles, no_read: workflowFault }
         : factOf([propertyPart], testJobs.checks, rules);
 
-  // The marker is exact, so a repository with a marked summary job does not use the word rule (C41).
-  const marked = workflows.some((workflow) => workflow.jobs.some((job) => markedGate(job) === "speed"));
-  const benchJobs = pickJobs(workflows, (job) =>
-    marked ? markedGate(job) === "speed" : job.steps.some((step) => (step.uses ?? "").includes("/.github/actions/stamp-gate") || BENCH_COMMAND.test(step.run ?? "")),
-  );
+  const benchJobs = pickJobs(workflows, (job) => markedGate(job) === "speed");
   const speed: GateFact =
     (packageFault ?? workflowFault) !== undefined
       ? { no_read: packageFault ?? workflowFault ?? "" }
       : factOf(
           [
             { missing: `a package file that names \`${BENCH_PACKAGE}\` in its dependencies`, files: naming([BENCH_PACKAGE]) },
-            { missing: "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`", files: benchJobs.files },
+            { missing: "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`", files: benchJobs.files },
           ],
           benchJobs.checks,
           rules,

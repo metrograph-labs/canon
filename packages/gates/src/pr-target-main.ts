@@ -2,8 +2,9 @@
 // pull request adds or changes a target kind, or names a target of a kind, it also reads the ontology of the base branch.
 // It reads the changed paths from the API of GitHub with GITHUB_TOKEN, and it fails closed when the read fails.
 // Usage: node packages/gates/src/pr-target-main.ts <root of the checkout of the base branch> [<root of the checkout of the head>]
+import { randomUUID } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
-import { namesOf, readOntology } from "@mark1russell7/canon-ontology";
+import { kindNoticeCommand, namesOf, readOntology } from "@mark1russell7/canon-ontology";
 import { escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
@@ -58,16 +59,22 @@ const facts: PullRequestFacts = {
 };
 const known = readKnownIds(root, head);
 const changed = head === undefined ? [] : changedRecordsOf(root, head, KIND_FOLDER, "target-kind");
-const namesKindTarget = namesOf(pr.body).some((name) => name.kind === "target" && name.id.startsWith(KIND_TARGET_PREFIX) && !known.targets.has(name.id));
-const base = changed.length > 0 || namesKindTarget ? readOntology(root) : undefined;
-const checked = checkPullRequest(facts, base === undefined ? known : withKindTargets(known, base));
+const kindTargets = namesOf(pr.body).filter((name) => name.kind === "target" && name.id.startsWith(KIND_TARGET_PREFIX) && !known.targets.has(name.id)).map((name) => name.id);
+const base = changed.length > 0 || kindTargets.length > 0 ? readOntology(root) : undefined;
+const checked = checkPullRequest(facts, base === undefined ? known : withKindTargets(known, base, kindTargets));
 // A pull request that is not exempt and whose files the gate cannot read does not pass
 const result = files.ok || checked.verdict === "exempt" ? checked : { ...checked, verdict: "refused" as const, problems: [...checked.problems, files.reason] };
 const kinds = base === undefined || changed.length === 0 ? undefined : checkKinds(base, changed);
 const report = kinds === undefined ? reportOf(result) : `${reportOf(result)}\n\n${kindReportOf(kinds)}`;
-printer.line(report);
+// The report has ids of the pull request. The runner reads no workflow command from it, so an id cannot write a notice.
+const pause = randomUUID();
+printer.line(`::stop-commands::${pause}\n${report}\n::${pause}::`);
 const summary = process.env["GITHUB_STEP_SUMMARY"];
 if (summary !== undefined) appendFileSync(summary, `${report}\n`);
+for (const count of kinds?.counts ?? []) {
+  const notice = kindNoticeCommand(count);
+  if (notice !== undefined) printer.line(notice);
+}
 const problems = [...result.problems, ...(kinds?.problems ?? [])];
 for (const problem of problems) printer.line(`::error::${escapeWorkflowData(problem)}`);
 process.exitCode = result.verdict === "refused" || (kinds?.problems.length ?? 0) > 0 ? 1 : 0;

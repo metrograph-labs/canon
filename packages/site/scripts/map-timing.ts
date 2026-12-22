@@ -10,7 +10,8 @@
  * - The time to the live scene: the first frame of the live map, or the still when the browser has no WebGL 2.
  *
  * It also gives the bytes before the idle import and the bytes after it. The run writes one JSON line for each round and
- * a table of the medians. It is a measure, not a gate. A gate needs the limits of 5 runs or more (roadmap C80).
+ * a table of the medians. It is also a gate (roadmap C80): it ends with 1 when a measure is above its limit. The file
+ * `home-timing.json` has the runs that give the limits. The entry `packages/gates/src/timing-main.ts` changes these runs.
  *
  * With a folder of shots, the run also takes shots of the live home page with no throttle. It takes them at 400 and
  * 1280 px, in light and dark, with no panel and with the panel of the first stack. The site check takes its shots 1.5 s after the load, so
@@ -28,6 +29,7 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
+import { parseRounds, parseRuns, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingVerdicts } from "@canon/gates";
 import { median } from "@mark1russell7/rigor-statistics";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -40,6 +42,9 @@ const PHONE = { latencyMs: 150, downloadBytesPerSecond: 200_000, uploadBytesPerS
  * with the CPU slowdown, and the start of WebGL (C104).
  */
 const PREDICTED = { firstPaintMs: 670, openToSceneMs: 3_200 } as const;
+
+/** The file with the runs that give the limits of the gate. */
+const LIMITS = new URL("./home-timing.json", import.meta.url);
 
 /** The types of each file that the server sends. A text type goes with gzip. */
 const TYPES: Readonly<Record<string, { readonly type: string; readonly text: boolean }>> = {
@@ -230,7 +235,7 @@ function summary(rounds: readonly Round[], browser: string): string {
 
 /** This function starts the run from the arguments of the command line. */
 async function main(): Promise<void> {
-  const [dist = "dist", count = "7", out = "map-timing.jsonl", folder] = process.argv.slice(2);
+  const [dist = "dist", count = String(TIMING_ROUNDS), out = "map-timing.jsonl", folder] = process.argv.slice(2);
   const rounds = Number(count);
   const core = process.env["PLAYWRIGHT_CORE"];
   if (core === undefined || core === "") throw new Error("Set PLAYWRIGHT_CORE to the folder of the package playwright-core.");
@@ -244,8 +249,13 @@ async function main(): Promise<void> {
   try {
     const results: Round[] = [];
     for (let i = 1; i <= rounds; i += 1) results.push(await round(browser, origin, i));
-    writeFileSync(out, results.map((r) => JSON.stringify(r)).join("\n") + "\n");
+    const lines = results.map((r) => JSON.stringify(r)).join("\n") + "\n";
+    writeFileSync(out, lines);
     printer.line(summary(results, `Chromium ${browser.version()}`));
+    const runs = parseRuns(readFileSync(LIMITS, "utf8"), "home-timing.json");
+    const verdicts = timingVerdicts(parseRounds(lines, out), timingLimits(runs));
+    printer.line(`\n${timingReport(verdicts, runs.length)}`);
+    if (timingFails(verdicts)) process.exitCode = 1;
     const errors = [...results.flatMap((r) => r.errors), ...(folder === undefined ? [] : await shots(browser, origin, folder))];
     if (errors.length > 0) {
       printer.error(errors.join("\n"));

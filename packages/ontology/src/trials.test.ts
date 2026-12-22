@@ -3,6 +3,7 @@ import {
   decideTrial,
   kindStatesOf,
   LIVE_COUNT_LIMIT,
+  mergeCounts,
   planTrial,
   programHashOf,
   readTrial,
@@ -16,6 +17,7 @@ import {
   type TrialTarget,
   TRIAL_WAVE,
 } from "./trials.ts";
+import { TEAM } from "./team.ts";
 import type { EntityRecord } from "./types.ts";
 
 const KIND = "target-kind.someone.entries";
@@ -43,7 +45,7 @@ function trialOf(samples: readonly TrialSample[], state: Trial["state"] = "trial
 }
 
 function close(target: string, more: Partial<TargetClose> = {}): TargetClose {
-  return { target, repository: "acme/r0", author: "octocat", mergedAt: "2026-12-10T12:00:00Z", url: "https://github.com/acme/r0/pull/1", ...more };
+  return { target, repository: "acme/r0", author: "octocat", mergedBy: "keeper", mergedAt: "2026-12-10T12:00:00Z", url: "https://github.com/acme/r0/pull/1", ...more };
 }
 
 describe("programHashOf", () => {
@@ -102,6 +104,18 @@ describe("decideTrial", () => {
   });
 });
 
+describe("mergeCounts", () => {
+  it("counts the merge of each account but the proposer, and the merge of a person of the team for each kind", () => {
+    const person = TEAM.find((account) => account.kind === "person")?.login ?? "";
+    const test = TEAM.find((account) => account.kind === "test")?.login ?? "";
+    expect(mergeCounts("keeper", "someone")).toBe(true);
+    expect(mergeCounts("Someone", "someone")).toBe(false);
+    expect(mergeCounts(person.toUpperCase(), person)).toBe(true);
+    expect(mergeCounts(test, test)).toBe(false);
+    expect(mergeCounts(undefined, "someone")).toBe(false);
+  });
+});
+
 describe("planTrial", () => {
   it("draws the first wave of samples from the targets with a home, with one result for one commit", () => {
     const first = planTrial(input());
@@ -144,6 +158,12 @@ describe("planTrial", () => {
     expect(settle([close(target, { repository: "acme/r1" })])?.outcome).toBe("gone");
     expect(settle([close(target, { mergedAt: "2026-11-30T23:00:00Z" })])?.outcome).toBe("gone");
     expect(settle([close("target.kind.someone.entries.x9")])?.outcome).toBe("gone");
+    // A close that the proposer merged does not count, and a close with no known merger does not count
+    expect(settle([close(target, { mergedBy: "SomeOne" })])?.outcome).toBe("gone");
+    const { mergedBy: _, ...unknown } = close(target);
+    expect(settle([unknown])?.outcome).toBe("gone");
+    // A contributor with write access merges their own pull request
+    expect(settle([close(target, { mergedBy: "octocat" })])?.outcome).toBe("closed");
   });
 
   it("times out a sample after its days, and refills the wave up to the most samples", () => {

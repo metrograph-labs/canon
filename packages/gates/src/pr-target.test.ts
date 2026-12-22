@@ -68,6 +68,28 @@ describe("checkPullRequest", () => {
     expect(checkPullRequest(pr("Target: C8"), KNOWN).verdict).toBe("refused");
   });
 
+  it("refuses a new part of a split whose large target is not open on the base branch", () => {
+    const base = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const head = mkdtempSync(join(tmpdir(), "canon-gates-"));
+    const write = (root: string, folder: string, id: string, attrs: object): void => {
+      mkdirSync(join(root, folder), { recursive: true });
+      writeFileSync(join(root, folder, `${id}.json`), JSON.stringify({ id, kind: id.split(".")[0], attrs }));
+    };
+    try {
+      write(base, "ontology/target", "target.proposed.someone.large", {});
+      write(head, "ontology/proposal", "proposal.someone.one", { splits: "target.proposed.someone.large" });
+      write(head, "ontology/proposal", "proposal.someone.two", { splits: "target.proposed.someone.lagre" });
+      write(head, "ontology/proposal", "proposal.someone.three", {});
+      const result = checkPullRequest(pr("Proposal: proposal.someone.one"), readKnownIds(base, head));
+      expect(result.verdict).toBe("refused");
+      expect(result.problems).toEqual([
+        "The proposal `proposal.someone.two` is a part of the target `target.proposed.someone.lagre`, which is not a record of `ontology/target/` on the base branch. Correct the attribute `splits`.",
+      ]);
+    } finally {
+      for (const root of [base, head]) rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("refuses when one of two names is not known", () => {
     expect(checkPullRequest(pr("Target: target.find-copy.mark1russell7.algebra.random\nTarget: target.x"), KNOWN).verdict).toBe(
       "refused",

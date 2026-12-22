@@ -98,7 +98,9 @@ describe("recordsFromAtlas", () => {
   const records = new Map(result.records.map((record) => [record.id, record]));
 
   it("gives records that agree with the grammar", () => {
-    const all = [...mapRecords, ...result.records];
+    // A person writes the records of the spaces, so the import does not make them (roadmap C50).
+    const spaces = base.records.map(({ record }) => record).filter(({ kind }) => kind === "space");
+    const all = [...mapRecords, ...spaces, ...result.records];
     expect(checkOntology({ ...base, records: all.map((record) => ({ path: pathOfId(record.id), record })) })).toEqual([]);
   });
 

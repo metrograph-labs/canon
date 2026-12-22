@@ -12,6 +12,7 @@
       "checks": [
         "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
         "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
+        "The summary job of the bench gives `gate: speed` to the action `gate-summary`.",
         "The next import of canon gives the speed gate of mark1russell7/cartography with `exists: true`."
       ]
     },
