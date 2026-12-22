@@ -2,7 +2,7 @@
 import type { Acceptance } from "./targets.ts";
 
 /** This function gives a text in the form that the key reads: lower case, one space between words and no stop at the end. */
-function plain(text: string): string {
+export function workText(text: string): string {
   return text.toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
 }
 
@@ -11,5 +11,5 @@ function plain(text: string): string {
  * the spaces between words, a stop at the end of a text and the order of the checks.
  */
 export function workKey(home: string, acceptance: Acceptance): string {
-  return JSON.stringify([home.toLowerCase(), plain(acceptance.text), acceptance.checks.map(plain).sort()]);
+  return JSON.stringify([home.toLowerCase(), workText(acceptance.text), acceptance.checks.map(workText).sort()]);
 }

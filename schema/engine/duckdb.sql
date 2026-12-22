@@ -317,6 +317,7 @@ SELECT
   attrs->>'why' AS "why",
   attrs->>'proposer' AS "proposer",
   CAST(attrs->'after' AS VARCHAR[]) AS "after",
+  attrs->>'splits' AS "splits",
   attrs->>'closed_by' AS "closed_by",
   envelope->>'scope' AS envelope_scope,
   envelope->>'valid_from' AS envelope_valid_from,

@@ -246,4 +246,45 @@ describe("checkOntology and the proposals", () => {
     ]);
     expect(problemsOf([...map, proposal({ acceptance: work }), { ...copy, attrs: { ...copy.attrs, home: "metrograph-labs/canon" }, edges: [] }])).toEqual([]);
   });
+
+  describe("with the split of a large target", () => {
+    const large = "target.proposed.octocat.weights";
+    const whole = proposal({ size: "L", acceptance: { text: "All of it exists.", checks: ["Check one.", "Check two."] } });
+    const part = (name: string, checks: readonly string[], attrs: Readonly<Record<string, unknown>> = {}): EntityRecord =>
+      proposal({ splits: large, acceptance: { text: `The part ${name} exists.`, checks }, ...attrs }, undefined, `proposal.${typeof attrs["proposer"] === "string" ? attrs["proposer"].toLowerCase() : "octocat"}.${name}`);
+    const first = pathOfId("proposal.octocat.one");
+    const one = part("one", ["check ONE", "A test of the part."]);
+
+    it("accepts small parts that together have each check, in any order", () => {
+      expect(problemsOf([...map, whole, one, part("two", ["Check two."], { after: ["target.proposed.octocat.one"] })])).toEqual([]);
+    });
+
+    it("refuses a split that loses a check of the large target", () => {
+      expect(problemsOf([...map, whole, one, part("two", ["Another check."])])).toEqual([`${first}: No part of the split of ${large} has its check: Check two.`]);
+    });
+
+    it("refuses one part only, and a part that is not small", () => {
+      expect(problemsOf([...map, whole, part("one", ["Check one.", "Check two."])])).toEqual([`${first}: The split of ${large} has one part. A split has 2 parts or more.`]);
+      expect(problemsOf([...map, whole, one, part("two", ["Check two."], { size: "M" })])).toEqual([`${first}: The split of ${large} has parts that are not of the size XS or S: proposal.octocat.two.`]);
+    });
+
+    it("refuses the parts of two contributors", () => {
+      expect(problemsOf([...map, whole, one, part("two", ["Check two."], { proposer: "Amy" })])).toEqual([
+        `${pathOfId("proposal.amy.two")}: The parts of the split of ${large} have the proposers amy and octocat. One contributor makes the full split.`,
+      ]);
+    });
+
+    it("refuses parts that wait for each other, and a part that waits for the large target", () => {
+      const loop = [part("one", ["Check one."], { after: ["target.proposed.octocat.two"] }), part("two", ["Check two."], { after: ["target.proposed.octocat.one"] })];
+      expect(problemsOf([...map, whole, ...loop])).toEqual([`${first}: Each of the targets target.proposed.octocat.one and target.proposed.octocat.two waits for the others, so none of them becomes claimable. Correct a list after.`]);
+      expect(problemsOf([...map, whole, one, part("two", ["Check two."], { after: [large] })])).toEqual([
+        `${pathOfId("proposal.octocat.two")}: Each of the targets target.proposed.octocat.two and ${large} waits for the others, so none of them becomes claimable. Correct a list after.`,
+      ]);
+    });
+
+    it("has no problem with a split of a target that is not open", () => {
+      const done = { ...whole, attrs: { ...whole.attrs, closed_by: "https://github.com/acme/rigor/pull/9" } };
+      expect(problemsOf([...map, done, one])).toEqual([]);
+    });
+  });
 });

@@ -386,6 +386,46 @@ describe("targetsOf", () => {
       expect(free?.attrs.after).toBeUndefined();
     });
 
+    describe("the split of a large target", () => {
+      const large = "target.proposed.octocat.large";
+      const split = "target.split-target.proposed.octocat.large";
+      const whole = proposal("large", { size: "L", acceptance: { text: "All of it exists.", checks: ["Check one.", "Check two."] } });
+      const part = (name: string, checks: readonly string[], attrs: Readonly<Record<string, unknown>> = {}): EntityRecord =>
+        proposal(name, { splits: large, acceptance: { text: `The part ${name} exists.`, checks }, ...attrs });
+
+      it("is a target of canon when the large target is claimable and has no split", () => {
+        const targets = run(whole, proposal("small"));
+        expect(targets.get(large)?.attrs.claimable).toBe(true);
+        expect(targets.get(split)?.attrs).toMatchObject({ gap: "split-target", home: ONTOLOGY_REPOSITORY, area: "area.statistics", size: "S", claimable: true });
+        expect([...targets.values()].filter((target) => target.attrs.gap === "split-target")).toHaveLength(1);
+        expect(run(proposal("first"), { ...whole, attrs: { ...whole.attrs, after: ["target.proposed.octocat.first"] } }).has(split)).toBe(false);
+      });
+
+      it("makes the large target wait for its open parts, and the target of the split closes", () => {
+        const targets = run(whole, part("one", ["Check one."]), part("two", ["check  two"], { after: ["target.proposed.octocat.one"] }));
+        expect(targets.has(split)).toBe(false);
+        expect(targets.get(large)?.attrs).toMatchObject({ claimable: false, after: ["target.proposed.octocat.one", "target.proposed.octocat.two"] });
+        expect(targets.get("target.proposed.octocat.one")?.attrs.claimable).toBe(true);
+        expect(targets.get("target.proposed.octocat.two")?.attrs.claimable).toBe(false);
+      });
+
+      it("makes the large target claimable again when each part has its pull request", () => {
+        const closed = { closed_by: "https://github.com/acme/rigor/pull/7" };
+        const half = run(whole, part("one", ["Check one."], closed), part("two", ["Check two."]));
+        expect(half.get(large)?.attrs).toMatchObject({ claimable: false, after: ["target.proposed.octocat.two"] });
+        const all = run(whole, part("one", ["Check one."], closed), part("two", ["Check two."], closed));
+        expect(all.get(large)?.attrs.claimable).toBe(true);
+        expect(all.get(large)?.attrs.after).toBeUndefined();
+        expect(all.has(split)).toBe(false);
+      });
+
+      it("gives no target for an open part of a large target that is not open", () => {
+        const done = { ...whole, attrs: { ...whole.attrs, closed_by: "https://github.com/acme/rigor/pull/9" } };
+        const targets = run(done, part("one", ["Check one."]), part("two", ["Check two."]));
+        expect([...targets.keys()].filter((id) => id.startsWith("target.proposed."))).toEqual([]);
+      });
+    });
+
     it("gives proposed targets that agree with the grammar, and a second run gives the same targets", () => {
       const ontology = ontologyOf([...records, proposal("weights"), proposal("ranks")]);
       const first = targetsOf(ontology);

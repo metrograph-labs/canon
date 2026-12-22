@@ -20,7 +20,7 @@ export interface TargetSpan {
   readonly target: string;
   /** The time of the first version with the target. */
   readonly start: number;
-  /** The time of the first version that does not have the target. A target that is claimable now has no end. */
+  /** The time of the first version that does not have the target. A target that is still claimable has no end. */
   readonly end?: number;
 }
 

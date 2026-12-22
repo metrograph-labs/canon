@@ -48,8 +48,8 @@ const DAY_MS = 86_400_000;
 export type TrialState = "trial" | "live" | "refused";
 
 /**
- * The outcome of a sample. `pending`: it is open. `closed`: a merged pull request of another person names it, a person
- * who is not the proposer merged it, and the kind does not give it at this time. `gone`: the kind does not give it at this time, and no such pull request names
+ * The outcome of a sample. `pending`: it is open. `closed`: a merged pull request of another person names it, and the
+ * kind does not give it at this time. A person who is not the proposer merged that pull request. `gone`: the kind does not give it at this time, and no such pull request names
  * it. `time`: it was open for more than `TRIAL_DAYS` days.
  */
 export type SampleOutcome = "pending" | "closed" | "gone" | "time";

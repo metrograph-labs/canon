@@ -233,6 +233,18 @@ A scope is a set of values of one integer variable. It has `variable` and `from`
 
 Most result records check a known theorem again by machine. Then the summary of the record tells this in plain words. For example: "These are known results, checked again by machine. They are not new mathematics." A summary that claims new mathematics names the source of the claim.
 
+### The gap `split-target`
+
+A claimable target of the size `L` or `XL` gives a second target: to split it into small targets. The work is in canon.
+
+1. Divide the work of the large target into two or more parts of the size `XS` or `S`.
+2. Write one proposal for each part, as section 6 tells. Add the attribute `splits` with the id of the large target.
+3. Give each check of the large target to a part, with the same words. A part can have more checks.
+4. In the attribute `after`, name the parts that come first. Use the ids of their targets.
+5. Open one pull request with all the parts and the line `Target: <the id of the split-target target>`.
+
+The check of the ontology refuses a split that loses a check of the large target. It also refuses a loop of parts that wait for each other. The large target waits for its open parts. When each part is closed, the large target is claimable again.
+
 ### The gaps that the maintainer closes
 
 Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`, and the targets that make a test gate necessary. A contributor cannot claim their targets.
@@ -310,6 +322,7 @@ The check of the ontology refuses a proposal in these conditions:
 - The proposal is about an area, and the `home` is not the home of that area.
 - Another target has the same `home` and `acceptance`. The check ignores case, spaces, a stop at the end and the order of the checks.
 - The id does not start with `proposal.<proposer in lower case>`.
+- The targets of some proposals wait for each other through the attribute `after`.
 
 The gate `Target named` knows the line `Proposal: <id>` only when your pull request adds that record and the id names your login.
 

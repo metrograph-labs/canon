@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { type NameKind, namesOf } from "@mark1russell7/canon-ontology";
+import { textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 
 /** The folder of the target records, relative to the root of the repository. */
@@ -59,6 +60,11 @@ export interface KnownIds {
   readonly kinds?: ReadonlySet<string>;
   /** The sentence that tells why no target kind of the base branch gives a target, by the id of the target. */
   readonly reasons?: ReadonlyMap<string, string>;
+  /**
+   * The large target of each new part of a split, by the id of the proposal. The map has only the large targets that
+   * are not open on the base branch. The query gives no target for such a part, so the gate refuses it.
+   */
+  readonly strays?: ReadonlyMap<string, string>;
 }
 
 /** One name that a pull request gives, with its line. */
@@ -143,6 +149,7 @@ export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetV
     );
   }
   for (const name of names) if (!name.known) problems.push(unknownName(name, pr.author, known.reasons));
+  for (const [id, target] of known.strays ?? []) problems.push(`The proposal \`${id}\` is a part of the target \`${target}\`, which is not a record of \`${TARGET_FOLDER}/\` on the base branch. Correct the attribute \`splits\`.`);
   const machine = machineProblem(pr.files ?? []);
   if (machine !== undefined) problems.push(machine);
   return { verdict: problems.length === 0 ? "named" : "refused", names, problems };
@@ -210,7 +217,8 @@ export function changedRecordsOf(root: string, head: string, folder: string, kin
  * This function reads the known ids of the repository at `root`. They are the `id` of each target record in
  * `ontology/target/` and the id of each row of `docs/ROADMAP.md`. A missing folder or file gives no ids. With the
  * checkout `head` of the pull request, the proposals are the proposal records of `head` that `root` does not have.
- * The kinds are the target kinds of `head` that `root` does not have with the same JSON.
+ * The kinds are the target kinds of `head` that `root` does not have with the same JSON. The strays are the new
+ * proposals whose attribute `splits` names a target that `root` does not have.
  */
 export function readKnownIds(root: string, head?: string): KnownIds {
   const targets = idsIn(root, TARGET_FOLDER, "target");
@@ -218,9 +226,16 @@ export function readKnownIds(root: string, head?: string): KnownIds {
   const items = existsSync(roadmap) ? roadmapIds(readFileSync(roadmap, "utf8")) : new Set<string>();
   if (head === undefined) return { targets, items };
   const old = idsIn(root, PROPOSAL_FOLDER, "proposal");
-  const proposals = new Set([...idsIn(head, PROPOSAL_FOLDER, "proposal")].filter((id) => !old.has(id)));
+  const added = [...recordsIn(head, PROPOSAL_FOLDER, "proposal").values()].filter((record) => !old.has(record.id));
+  const proposals = new Set(added.map((record) => record.id));
+  const strays = new Map(
+    added.flatMap((record): [string, string][] => {
+      const target = textOf(record.attrs, "splits");
+      return target === undefined || targets.has(target) ? [] : [[record.id, target]];
+    }),
+  );
   const kinds = new Set(changedRecordsOf(root, head, KIND_FOLDER, "target-kind").map((record) => record.id));
-  return { targets, items, proposals, kinds };
+  return { targets, items, proposals, kinds, strays };
 }
 
 /** This function gives the report of a verdict as Markdown, for the summary of the CI job. */

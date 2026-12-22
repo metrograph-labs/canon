@@ -156,7 +156,7 @@ const PULL_NUMBER = /\/pull\/(\d+)$/u;
 
 /**
  * This function reads the account that merged each close. The search API does not give it, so each pull request is one
- * more read. A close whose account does not exist now stays with no merger.
+ * more read. A close of a deleted account has no merger.
  */
 async function withMergers(client: Pick<RestClient, "request">, signal: AbortSignal, closes: readonly TargetClose[]): Promise<readonly TargetClose[]> {
   const mergers = new Map<string, string | undefined>();

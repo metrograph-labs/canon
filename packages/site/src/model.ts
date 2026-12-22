@@ -183,6 +183,7 @@ export const GAP_WORDS: Readonly<Record<Gap, string>> = {
   "compute-problem": "Compute a problem",
   "test-gate": "Add a test gate",
   "proposed": "Do the proposed work",
+  "split-target": "Split a large target",
   "kind": "Do the work of a target kind",
 };
 

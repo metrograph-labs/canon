@@ -1,0 +1,30 @@
+{
+  "id": "target.split-target.compute-problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence",
+  "kind": "target",
+  "attrs": {
+    "gap": "split-target",
+    "title": "Split into small targets: Compute A perfect Euler brick",
+    "home": "metrograph-labs/canon",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Proposals of the size XS or S together do the work of target.compute-problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence.",
+      "checks": [
+        "Two or more proposals have the attribute `splits` with the id target.compute-problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence.",
+        "Each check of target.compute-problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence is a check of a proposal of the split.",
+        "The list `after` of each proposal names the parts that come first.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "target.compute-problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence has the size L. With small targets, more agents can work on it at the same time."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-euler-brick.perfect-euler-brick-existence"
+    }
+  ]
+}
