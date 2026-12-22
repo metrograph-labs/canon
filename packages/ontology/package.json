@@ -88,7 +88,7 @@
     "@mark1russell7/quantity": "^0.5.3",
     "@mark1russell7/rigor-generators": "^0.2.10",
     "@mark1russell7/rigor-statistics": "^0.2.42",
-    "@mark1russell7/text": "^0.0.33",
+    "@mark1russell7/text": "^0.0.41",
     "@mark1russell7/vex": "^0.20.3",
     "@mark1russell7/vex-domains": "^0.20.3",
     "@procedures/gh": "^0.70.1",
