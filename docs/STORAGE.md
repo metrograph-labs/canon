@@ -29,7 +29,22 @@ The first rungs started before the query had an index of its relations. Each tim
 
 Two causes gave almost all of the cost. The query read all relations to find the relations of one record. The site put each record in its scripts.
 
-After the fix, the query reads each relation from a map that it builds one time. On a shared computer, the query needs less than 1 s at 10,000 targets and 3 s to 8 s at 100,000. These numbers are not a measure of CI. The next run of `rungs.yml` gives the new table.
+After the fix, the query reads each relation from a map that it builds one time. The site keeps its records in data files. These are the measures of CI on 2026-12-22 with the two changes:
+
+| Measure | 1,002 targets | 3,015 targets | 9,969 targets |
+| --- | --- | --- | --- |
+| `canon targets --json` | 0.48 s, 216 MiB | 0.81 s, 255 MiB | 1.19 s, 376 MiB |
+| `canon check` | 0.54 s, 210 MiB | 0.83 s, 226 MiB | 1.09 s, 290 MiB |
+| `canon index` | 0.52 s, 219 MiB | 0.87 s, 254 MiB | 1.29 s, 364 MiB |
+| The tools of the MCP server | 0.63 s, 218 MiB | 1.24 s, 285 MiB | 2.15 s, 518 MiB |
+| `git clone --depth 1` | 0.14 s | 0.40 s | 0.70 s |
+| The JSON of the records | 2.9 MiB | 8.6 MiB | 28.2 MiB |
+| The build of the site | 8.7 s, 481 MiB | 9.5 s, 546 MiB | 10.6 s, 696 MiB |
+| All files of the site | 6.2 MiB | 15.6 MiB | 48.2 MiB |
+| The largest file of the site | 0.7 MiB | 0.7 MiB | 0.8 MiB |
+| The page, from its open to its scene | 3.0 s | 3.8 s | 4.8 s |
+
+The rung of 100,000 targets has no new measure yet. On a shared computer, the query needs 3 s to 8 s there. That number is not a measure of CI.
 
 The index of 100,000 targets has 208 files and 114 MiB. A read by home and state gets 4 files and 0.7 MiB.
 
@@ -68,11 +83,15 @@ The gate of `rungs.yml` holds the growth of each law at the largest rung. A grow
 
 A law gives a cost at a count that no run measured. The table marks that cost, because no measure confirms it.
 
+On 2026-12-22 the gate passed. The largest growth was 1.03, for the bytes that `canon targets --write` prints.
+
 ### The rung of 1,000,000 targets
 
 The laws also tell which step stops first at 1,000,000 targets. They compare each cost with the limits of a standard runner: 30 minutes for a step, 16 GiB of memory and 14 GiB of disk.
 
 The driver has a time budget. A step with a fault does not start again in the next round. A step with no time or no disk left gives a line with its reason. Thus a rung of 1,000,000 targets gives a line for each step.
+
+The laws of the rungs to 10,000 targets show the MCP tools as the first stop, with approximately 33 GiB of memory. The build of the site needs approximately 23 GiB there. No run of 1,000,000 targets measured these two costs.
 
 ## The index
 
@@ -101,10 +120,10 @@ A critic can say that the index has no necessary user. After the first fix, a cl
 
 The index is for a reader with no clone. That reader gets a small file and one chunk, and not each record. If no reader uses the index, delete `target-index.ts` and its step in the site build. No record changes.
 
-A second critic can say that one file for each record does not hold at 1,000,000 targets. The records then have approximately 1.7 GB, which is more than the size that GitHub recommends. That count needs a second design. The best first step is a pack of the imported records of one home in one file, because no person writes them.
+A second critic can say that one file for each record does not hold at 1,000,000 targets. The law of the records gives approximately 2.8 GiB there, which is more than the size that GitHub recommends. That count needs a second design. The best first step is a pack of the imported records of one home in one file, because no person writes them.
 
 ## The limits
 
-- The site of GitHub Pages has a limit of 1 GB. The data files have approximately 4.5 KB for each target. Thus they reach the limit at approximately 220,000 targets. The laws of the rungs give the measured size.
+- The site of GitHub Pages has a limit of 1 GB. The files of the site grow by approximately 4.8 KiB for each target. Thus they reach the limit at approximately 200,000 targets. No rung measured that count.
 - The live globe draws one satellite for each open target. No rung shows its scene at 100,000 targets yet.
-- `LIVE_COUNT_LIMIT` stays at 10,000 until the new table of the rungs is on this page.
+- `LIVE_COUNT_LIMIT` stays at 10,000 until a new run measures the rung of 100,000 targets.

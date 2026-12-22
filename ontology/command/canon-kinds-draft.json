@@ -1,0 +1,26 @@
+{
+  "id": "command.canon-kinds-draft",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command prints the record of a target kind for one fact set, with the login of its proposer.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "kinds",
+      "--draft",
+      "computation-ranges",
+      "--proposer",
+      "octocat"
+    ],
+    "memoryMiB": 384,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

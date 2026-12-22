@@ -544,7 +544,7 @@ Give the id of the set as the subject, for example `fact-set.computation-ranges`
 | `fact-set.computation-ranges` | A range of an open statement that no result record settles. | `pnpm canon facts --write`. |
 
 - `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records.
-- `pnpm canon kinds --draft <name> --proposer <login>` prints the record of a kind for one of these sets. The names are `clone-classes`, `property-tests` and `computation-ranges`.
+- `pnpm canon kinds --draft computation-ranges --proposer octocat` prints the record of a kind for one of these sets. Put your login in the place of `octocat`. The other names are `clone-classes` and `property-tests`.
 - Do not change the rows of a set by hand. The check refuses a set whose hash does not agree with its rows.
 - Merge the fact set before the kind that reads it. The gate evaluates a kind over the records of the base branch.
 - The op `concat` joins two texts and ignores each other argument. Put one `concat` in another for more parts.

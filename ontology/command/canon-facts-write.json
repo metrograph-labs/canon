@@ -1,0 +1,23 @@
+{
+  "id": "command.canon-facts-write",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command writes the rows of the computation ranges again from the result records.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "facts",
+      "--write"
+    ],
+    "memoryMiB": 384,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}
