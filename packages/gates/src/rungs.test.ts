@@ -14,6 +14,7 @@ import {
   keyedToRelations,
   otherProse,
   pageFacts,
+  pageLine,
   RUNG_FORMAT,
   RUNG_KIND_ID,
   type RungLine,
@@ -185,6 +186,16 @@ describe("the lines and the table", () => {
     expect(table).toContain("| sizes: ontologyBytes | 1.0 MiB | 10.0 MiB | 1.00 |");
     expect(table).toContain("| check: outBytes | 10 B | 100 B | 1.00 |");
     expect(table).not.toContain("workMs");
+  });
+
+  it("gives a line with a fault for a page with no round, and the table shows the fault", () => {
+    const fault = pageLine(100_000, ["", " "], "the scene did not open");
+    expect(fault).toEqual({ format: RUNG_FORMAT, rung: 100_000, step: "page", round: 1, fault: "the scene did not open" });
+    const good = pageLine(10_000, [JSON.stringify({ round: 1, openToSceneMs: 2000 })]);
+    expect(good).toEqual({ format: RUNG_FORMAT, rung: 10_000, step: "page", round: 0, facts: { rounds: 1, openToSceneMs: 2000, errorRounds: 0 } });
+    const table = rungTable([good, fault]);
+    expect(table).toContain("| page |  | fault in 1 rounds: the scene did not open |  |");
+    expect(table).toContain("| page: openToSceneMs | 2.00 s |  |  |");
   });
 
   it("gives a text for no lines", () => {

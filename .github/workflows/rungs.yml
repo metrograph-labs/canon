@@ -4,7 +4,8 @@ name: Rungs
 # goal count of targets. Each step of the read path then starts in a fresh process: the check, the target query, the
 # count, the board, the MCP tools, git, the build of the site and the timing of the page. The table of the rungs goes
 # to the summary of the run, and the lines of each rung go to an artifact. The runs are slow, so a person starts them.
-# A pull request that changes the driver runs one small rung of one round: the gate of the driver, with no measure.
+# A pull request that changes the driver runs three rungs of one round: the gate of the driver, and the least count of
+# rungs that a fit of a law needs.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
@@ -67,7 +68,7 @@ jobs:
           KIND: ${{ inputs.kind }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            RUNGS=1000 ROUNDS=1 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
+            RUNGS="1000 3000 10000" ROUNDS=1 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
           fi
           if [ -z "$SEED" ] || [ "${#SEED}" -gt 100 ]; then
             echo "::error::The input seed is a text of 1 to 100 characters."
@@ -146,6 +147,7 @@ jobs:
           command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
           browsers: chromium
       - name: Time the page
+        id: page
         if: needs.plan.outputs.page_rounds != '0' && hashFiles('packages/site/dist/index.html') != ''
         continue-on-error: true
         timeout-minutes: 45
@@ -155,15 +157,17 @@ jobs:
           PLAYWRIGHT_CORE: ${{ runner.temp }}/site-check-playwright/node_modules/playwright-core
         run: node scripts/map-timing.ts dist "$PAGE_ROUNDS" "$RUNNER_TEMP/rung/map-timing.jsonl"
       - name: The line of the page
-        if: always()
+        if: always() && needs.plan.outputs.page_rounds != '0'
         env:
           RUNG: ${{ matrix.rung }}
+          OUTCOME: ${{ steps.page.outcome }}
         run: |
-          if [ -s "$RUNNER_TEMP/rung/map-timing.jsonl" ]; then
-            node packages/gates/src/rungs-main.ts page "$RUNNER_TEMP/rung/map-timing.jsonl" --goal "$RUNG" --out "$RUNNER_TEMP/rung/lines.jsonl"
-          else
-            echo "The run has no timing of the page."
-          fi
+          case "$OUTCOME" in
+            failure) fault="the scene did not open in its time limit" ;;
+            skipped) fault="the site has no build" ;;
+            *) fault="the timing run stopped: $OUTCOME" ;;
+          esac
+          node packages/gates/src/rungs-main.ts page "$RUNNER_TEMP/rung/map-timing.jsonl" --goal "$RUNG" --out "$RUNNER_TEMP/rung/lines.jsonl" --fault "$fault"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

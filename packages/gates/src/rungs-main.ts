@@ -5,7 +5,7 @@
 // - table: it reads the lines of each rung and gives the table in Markdown.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
 //        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>
-//        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file>
+//        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
 //        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
 import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,12 +17,12 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
-import { copyRecords, keyedToRelations, pageFacts, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
+import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
   "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
   "       node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>",
-  "       node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file>",
+  "       node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]",
   "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
 ].join("\n");
 
@@ -263,13 +263,11 @@ async function* jsonLines(file: string): AsyncGenerator<string, void, undefined>
   for await (const row of createInterface({ input: createReadStream(file), crlfDelay: Infinity })) yield row;
 }
 
-/** The command `page`: the facts of the page from the lines of the timing run. */
-async function page(timing: string, goal: number, out: string): Promise<void> {
-  const rounds: unknown[] = [];
-  for await (const row of jsonLines(timing)) {
-    if (row.trim() !== "") rounds.push(JSON.parse(row));
-  }
-  writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "page", round: 0, facts: pageFacts(rounds) });
+/** The command `page`: the facts of the page from the lines of the timing run, or a line with a fault for no timing file. */
+async function page(timing: string, goal: number, out: string, fault: string | undefined): Promise<void> {
+  const rows: string[] = [];
+  if (existsSync(timing)) for await (const row of jsonLines(timing)) rows.push(row);
+  writeLine(out, pageLine(goal, rows, fault));
 }
 
 /** The command `table`: the table of the lines of each .jsonl file of a folder and its subfolders. */
@@ -302,7 +300,7 @@ try {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
-    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" } },
+    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" }, fault: { type: "string" } },
   });
   const [command, given] = positionals;
   if (given === undefined || positionals.length !== 2) throw new Error(USAGE);
@@ -310,7 +308,7 @@ try {
   const out = values.out;
   if (command === "grow" && out !== undefined && values.seed !== undefined) await grow(path, countOf(values.goal), values.seed, out, values["no-kind"] !== true);
   else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out);
-  else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out);
+  else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out, values.fault);
   else if (command === "table") await table(path, out);
   else throw new Error(USAGE);
 } catch (error) {

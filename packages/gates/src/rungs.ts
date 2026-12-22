@@ -290,6 +290,16 @@ export function pageFacts(rounds: readonly unknown[]): Readonly<Record<string, n
   return facts;
 }
 
+/**
+ * This function gives the line of the page of a rung, from the rows of the timing file. A timing run writes its rows
+ * after its last round, so a run that stops gives no row. The line then has a fault with `reason`, and the table shows it.
+ */
+export function pageLine(goal: number, rows: readonly string[], reason = "the timing run gave no round"): RungLine {
+  const rounds = rows.filter((row) => row.trim() !== "").map((row): unknown => JSON.parse(row));
+  if (rounds.length === 0) return { format: RUNG_FORMAT, rung: goal, step: "page", round: 1, fault: reason };
+  return { format: RUNG_FORMAT, rung: goal, step: "page", round: 0, facts: pageFacts(rounds) };
+}
+
 /** This function gives a count of bytes in B under 1 KiB, in KiB under 1 MiB, and else in MiB, with one decimal. */
 function bytesText(bytes: number): string {
   if (bytes < 1024) return `${String(Math.round(bytes))} B`;
