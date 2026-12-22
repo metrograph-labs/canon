@@ -4,10 +4,10 @@ import { gzipSync } from "node:zlib";
 import { readOntology } from "@mark1russell7/canon-ontology";
 import { drawnCorners, itemsUnder, stackBase, stackOrder, stackOverlaps } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
-import { canonOf, factsOf } from "./model.ts";
+import { canonOf } from "./model.ts";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { buildScene } from "./scene.ts";
-import { countWords, labelOf, openTargets, waitWords } from "./stack.ts";
+import { countWords, dataOfScene, labelOf, openTargets, sceneOfData, waitWords } from "./stack.ts";
 import { globeAreas } from "./globe-data.ts";
 import { SCENE_COLOR_NAMES, SCENE_COLORS, sceneColorsCss } from "./scene-colors.ts";
 import { STILL_ASPECT, STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
@@ -15,7 +15,7 @@ import { STILL_ASPECT, STILL_THEMES, stillCss, stillFile, stillOf } from "./stil
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // The records of the build: each file of the ontology, and the targets of the target kinds (roadmap C110).
 const records = siteRecordsOf(readOntology(root));
-const scene = buildScene(records);
+const scene = buildScene(canonOf(records));
 
 describe("the scene of the 3D map", () => {
   it("puts each claimable target on one stack, or counts it off the map", () => {
@@ -26,21 +26,31 @@ describe("the scene of the 3D map", () => {
     expect(stacked).toBeGreaterThan(0);
   });
 
-  it("gives each target of a stack and each loose target the facts of its row, so the home page needs no ontology", () => {
-    const model = canonOf(records);
-    const byId = new Map(model.targets.map((target) => [target.id, target]));
-    const all = [...Object.values(scene.stacks).flat(), ...scene.loose];
-    expect(new Set(all.map((target) => target.id)).size).toBe(all.length);
-    for (const shown of all) {
-      const target = byId.get(shown.id);
-      expect(target, shown.id).toBeDefined();
-      if (target) expect(shown).toEqual({ ...factsOf(model, target), gap: target.attrs.gap });
+  it("gives each open target one place in the rows, stack by stack, so a box reads only a few files of rows (roadmap C122)", () => {
+    const claimable = canonOf(records).targets.filter((target) => target.attrs.claimable).map((target) => target.id);
+    expect(openTargets(scene).map((target) => target.at)).toEqual(scene.rows.map((_, at) => at));
+    expect(scene.rows.map((target) => target.id).sort()).toEqual([...claimable].sort());
+    for (const stack of [...Object.values(scene.stacks), scene.loose]) {
+      const ids = stack.map((target) => scene.rows[target.at]?.id);
+      // In one stack, the targets keep the order of the ontology: the smaller targets come first.
+      expect(ids).toEqual(claimable.filter((id) => ids.includes(id)));
     }
   });
 
-  it("gives each open target once, in the order of the ontology, so the list of all open targets has the smaller targets first", () => {
-    const model = canonOf(records);
-    expect(openTargets(scene).map((target) => target.id)).toEqual(model.targets.filter((target) => target.attrs.claimable).map((target) => target.id));
+  it("puts each target on its area, or else on its home (roadmap C104)", () => {
+    for (const [spot, stack] of Object.entries(scene.stacks)) {
+      for (const { at } of stack) {
+        const attrs = scene.rows[at]?.attrs;
+        expect([attrs?.area, `repository.${attrs?.home.replace("/", ".")}`], scene.rows[at]?.id).toContain(spot);
+      }
+    }
+  });
+
+  it("comes back from its data, which has only the count of each stack", () => {
+    const { rows, ...page } = scene;
+    const data = dataOfScene(scene, "folder");
+    expect(sceneOfData(JSON.parse(JSON.stringify(data)) as typeof data)).toEqual(page);
+    expect(Object.values(data.stacks).reduce((sum, count) => sum + count, data.loose)).toBe(rows.length);
   });
 
   it("gives the words of a count of open targets and of the targets that wait", () => {
@@ -72,7 +82,7 @@ describe("the scene of the 3D map", () => {
   });
 
   it("is the same scene for the same records", () => {
-    expect(JSON.stringify(buildScene(records))).toBe(JSON.stringify(scene));
+    expect(JSON.stringify(buildScene(canonOf(records)))).toBe(JSON.stringify(scene));
   });
 
   it("gives the targets in a box: the root holds each target of the map, and a box holds the stacks of its boxes (roadmap C104)", () => {
@@ -81,11 +91,11 @@ describe("the scene of the 3D map", () => {
     if (rootNode === undefined) return;
     const all = itemsUnder(scene, rootNode, labelOf);
     const stacked = stackOrder(scene, labelOf).flatMap((spot) => scene.stacks[spot] ?? []);
-    expect(all.map((t) => t.id)).toEqual(stacked.map((t) => t.id));
+    expect(all).toEqual(stacked);
     for (const node of scene.boxes) {
-      const under = new Set(itemsUnder(scene, node, labelOf).map((t) => t.id));
-      for (const target of scene.stacks[node.id] ?? []) expect(under.has(target.id), `${node.id} ${target.id}`).toBe(true);
-      for (const id of under) expect(all.some((t) => t.id === id), id).toBe(true);
+      const under = new Set(itemsUnder(scene, node, labelOf).map((t) => t.at));
+      for (const target of scene.stacks[node.id] ?? []) expect(under.has(target.at), `${node.id} ${String(target.at)}`).toBe(true);
+      for (const at of under) expect(all.some((t) => t.at === at), String(at)).toBe(true);
     }
   });
 });

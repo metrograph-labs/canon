@@ -32,6 +32,21 @@ After the fix, the query reads each relation from a map that it builds one time.
 
 The index of 100,000 targets has 208 files and 114 MiB. A read by home and state gets 4 files and 0.7 MiB.
 
+## The site
+
+The scripts of the site have the boxes of the map and the count of each stack. They have no record and no target, so their size does not grow with the targets.
+
+The build writes the rest into small files, and a page reads only the files that it shows:
+
+| File | Content | Read by |
+| --- | --- | --- |
+| `data/records/<count>/<n>.json` | Approximately 40 records or fewer, with their relations. The hash of the id gives `n`. | A link to a record, and an open row |
+| `data/rows/<hash>/<n>.json` | 500 rows of open targets, stack by stack | A list of targets |
+| `data/point-rules.json` | The rules of the points | The view of the points |
+| `data/targets/` | The target index | A reader with no clone |
+
+A search of a list reads each file of rows of that list. The rung driver compares the target index of each build with the records.
+
 ## The laws
 
 Three rungs or more give a law of each cost over the count of targets. The forms are a constant, a logarithm, a line and a power. The form with the smallest error at a rung that its fit did not see wins. The rounds give an interval of 95%.
@@ -77,5 +92,6 @@ A second critic can say that one file for each record does not hold at 1,000,000
 
 ## The limits
 
-- The site of GitHub Pages has a limit of 1 GB. The index alone reaches it at approximately 850,000 targets.
+- The site of GitHub Pages has a limit of 1 GB. The data files have approximately 4.5 KB for each target. Thus they reach the limit at approximately 220,000 targets. The laws of the rungs give the measured size.
+- The live globe draws one satellite for each open target. No rung shows its scene at 100,000 targets yet.
 - `LIVE_COUNT_LIMIT` stays at 10,000 until the new table of the rungs is on this page.

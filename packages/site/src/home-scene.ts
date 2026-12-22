@@ -13,20 +13,17 @@
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
-import { scene as built } from "virtual:canon-map";
 import { sky as builtSky } from "virtual:canon-sky";
 import type { Sky } from "./globe-data.ts";
 import { GLOBE_HOME } from "./globe-view.ts";
 import { sceneThemeOf, type SceneView, startGlobe } from "./live-globe.ts";
 import type { MapPick } from "./live-map.ts";
+import { scene } from "./page-scene.ts";
 import { closePanel, onPanelClose, onPanelShow, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
-import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
+import { countWords, KIND_WORDS, labelOf, type SceneNode } from "./stack.ts";
 import { startTube } from "./title-bar.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
-
-/** The scene of the build. The plugin of `vite.config.ts` makes it with `buildScene`, so it has the type `Scene`. */
-const scene = built as Scene;
 
 /** The sky of the build. The plugin of `vite.config.ts` makes it with `readSky`, so it has the type `Sky`. */
 const sky = builtSky as Sky;

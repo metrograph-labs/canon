@@ -1,0 +1,109 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { leanKey, problemIdOf, readOntology, type TargetRecord } from "@mark1russell7/canon-ontology";
+import { describe, expect, it } from "vitest";
+import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
+import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
+import { type Canon, canonOf, detailOf, rowOf, workOf } from "./model.ts";
+import { type PointRules, pointRulesOf } from "./points.ts";
+import { buildScene } from "./scene.ts";
+import { findRecord, POINT_RULES_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE } from "./site-files.ts";
+
+const ontology = readOntology(fileURLToPath(new URL("../../../", import.meta.url)));
+const kinds = kindDataOf(ontology);
+const records = siteRecordsOf(ontology, kinds);
+const canon = canonOf(records);
+const built = buildScene(canon);
+const data = siteDataOf(canon, built, kinds.kinds);
+
+/** This function finds the record of a link in the files of `site`, and counts the files that it reads. */
+async function find(site: SiteData, linked: string): Promise<{ readonly entry: RecordEntry | undefined; readonly files: number }> {
+  const paths = new Set<string>();
+  const entry = await findRecord(linked, site.summary.recordFiles, (path) => {
+    paths.add(path);
+    const text = site.files.get(path);
+    return text === undefined ? Promise.reject(new Error(`no file ${path}`)) : Promise.resolve(JSON.parse(text) as RecordFile);
+  });
+  return { entry, files: paths.size };
+}
+
+/** This function gives the model with `copies` more copies of each target. */
+function grown(copies: number): Canon {
+  const more = canon.targets.flatMap((target) => Array.from({ length: copies }, (_, n): TargetRecord => ({ ...target, id: `${target.id}-c${String(n)}` })));
+  return canonOf([...records, ...more]);
+}
+
+describe("the record files of the site", () => {
+  it("give the details of each record, and the text of the row of each target, from one file", async () => {
+    const targets = new Map(canon.targets.map((target) => [target.id, target]));
+    for (const id of canon.byId.keys()) {
+      const { entry, files } = await find(data, id);
+      expect(entry?.detail, id).toEqual(JSON.parse(JSON.stringify(detailOf(canon, id))));
+      const target = targets.get(id);
+      expect(entry?.work, id).toEqual(target === undefined ? undefined : workOf(canon, target));
+      expect(files).toBe(1);
+    }
+  });
+
+  it("find a problem by the full Lean name of its statement, as the read of a problem does (roadmap C12)", async () => {
+    const names = (canon.ofKind.get("problem") ?? []).flatMap((record) => (typeof record.attrs["formal"] === "string" ? [record.attrs["formal"]] : []));
+    expect(names.length).toBeGreaterThan(0);
+    for (const name of names) {
+      for (const linked of [name, ` ${name} `, leanKey(name)]) expect((await find(data, linked)).entry?.detail.id, linked).toBe(problemIdOf(records, linked));
+    }
+  });
+
+  it("give no record for an unknown id, also for the name of a property of each object", async () => {
+    for (const linked of ["target.no-such-id", "", "constructor", "__proto__", "toString"]) expect((await find(data, linked)).entry, linked).toBeUndefined();
+  });
+
+  it("have one file for each bucket, so a link to no record is not a failed read", () => {
+    for (let n = 0; n < data.summary.recordFiles; n += 1) expect(data.files.has(`data/records/${String(data.summary.recordFiles)}/${String(n)}.json`)).toBe(true);
+    expect(recordPath("any", data.summary.recordFiles)).toMatch(new RegExp(`^data/records/${String(data.summary.recordFiles)}/\\d+\\.json$`));
+  });
+
+  it("grow in count and not in size", () => {
+    for (const [count, files] of [[0, 1], [1, 1], [RECORDS_PER_FILE, 1], [RECORDS_PER_FILE + 1, 2], [1_000_000, 32_768]] as const) expect(recordFileCount(count), String(count)).toBe(files);
+  });
+});
+
+describe("the row files of the site", () => {
+  it("give the row of each open target at its place in the scene", () => {
+    for (const [at, target] of built.rows.entries()) {
+      const file = JSON.parse(data.files.get(rowPath(data.scene.rows, at)) ?? "[]") as RowFile;
+      expect(file[at % ROWS_PER_FILE], target.id).toEqual(rowOf(target));
+    }
+  });
+
+  it("go into a new folder when a row changes, so a page of an older build does not show the wrong target", () => {
+    const [first, ...rest] = built.rows;
+    if (first === undefined) throw new Error("The map has no open target.");
+    const changed = siteDataOf(canon, { ...built, rows: [{ ...first, attrs: { ...first.attrs, title: "Another title" } }, ...rest] }, kinds.kinds);
+    expect(changed.scene.rows).not.toBe(data.scene.rows);
+    expect(siteDataOf(canon, built, kinds.kinds).scene.rows).toBe(data.scene.rows);
+  });
+});
+
+describe("the data in the scripts of the site", () => {
+  it("does not grow with the targets: a map with 20 times the targets adds only digits (roadmap C122)", () => {
+    const model = grown(19);
+    const more = siteDataOf(model, buildScene(model), kinds.kinds);
+    expect(more.summary.targets.total).toBe(20 * data.summary.targets.total);
+    const sizeOf = (site: SiteData): number => JSON.stringify(site.scene).length + JSON.stringify(site.summary).length;
+    expect(sizeOf(more) - sizeOf(data)).toBeLessThan(500);
+    // The files that a page reads for one record or one part of the rows also keep their size.
+    const largest = (site: SiteData, folder: string): number => Math.max(...[...site.files].filter(([path]) => path.startsWith(folder)).map(([, text]) => text.length));
+    expect(largest(more, "data/rows/")).toBeLessThan(ROWS_PER_FILE * 400);
+  });
+
+  it("has the counts of the records and the rules of the points", () => {
+    for (const [kind, list] of canon.ofKind) expect(data.summary.counts[kind], kind).toBe(list.length);
+    expect(JSON.parse(data.files.get(POINT_RULES_FILE) ?? "") as PointRules).toEqual(pointRulesOf(canon, kinds.kinds));
+  });
+
+  it("has no import of a record in the source of the page", () => {
+    for (const name of ["record-panel", "views-panel", "scene-panel", "home-scene", "site-data", "page-scene"]) {
+      expect(readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8"), name).not.toMatch(/import\.meta\.glob|ontology\/\*\*/);
+    }
+  });
+});

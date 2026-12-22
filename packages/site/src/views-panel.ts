@@ -3,18 +3,17 @@
  * the runs and the instructions for an agent. They were the sections of the page About, which forwards to them.
  *
  * The module makes each view at its first show, and keeps it. Thus the live numbers, the points and the runs read GitHub
- * and the site only when a visitor opens their view, and only one time. The module has the records, so `scene-panel.ts`
- * imports it only for these views. It has no 3D code.
+ * and the site only when a visitor opens their view, and only one time. The module has only the counts of the records, and
+ * the view of the points reads its rules from a file (roadmap C122). It has no 3D code.
  */
-import { countTargets } from "@mark1russell7/canon-ontology/count";
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
-import { canon, pointKinds } from "./data.ts";
 import { mountLive } from "./live-view.ts";
 import { AGENT_PROMPT, AGENTS_PAGE } from "./model.ts";
 import { mountPoints } from "./points-view.ts";
-import { ownersOf, pointRulesOf } from "./points.ts";
+import { ownersOf } from "./points.ts";
 import { mountRuns } from "./runs-view.ts";
 import { openView, showView, type ViewName } from "./scene-panel.ts";
+import { readPointRules, summary } from "./site-data.ts";
 import "./views.css";
 
 /** The command that starts the work by hand: it clones canon, installs it and lists the open targets. */
@@ -44,9 +43,9 @@ function againButton(): HTMLButtonElement {
 
 /** This function makes the view of the numbers: the size of the map, the age of the map and the live numbers of GitHub. */
 function numbersView(): HTMLElement {
-  const count = (kind: string): number => canon.ofKind.get(kind)?.length ?? 0;
+  const count = (kind: string): number => summary.counts[kind] ?? 0;
   // The count of the command `canon count`, so the site and the command give one number (roadmap C108).
-  const all = countTargets(canon.targets);
+  const all = summary.targets;
   const counts = h(
     "ul",
     { "class": "counts", "aria-label": "The size of the map" },
@@ -90,8 +89,17 @@ function pointsView(): HTMLElement {
   const again = againButton();
   const words = h("div", { "class": "note points-words", "aria-live": "polite" });
   const search = h("a", { href: "https://github.com/search?type=pullrequests", rel: "noopener" }, "The search of GitHub");
-  const rules = pointRulesOf(canon, pointKinds);
-  mountPoints({ list, status, again, words, search }, rules, ownersOf(rules.repositories));
+  const start = (): void => {
+    status.textContent = "The page reads the rules of the points.";
+    readPointRules().then(
+      (rules) => mountPoints({ list, status, again, words, search }, rules, ownersOf(rules.repositories)),
+      () => {
+        status.textContent = "The page did not get the rules of the points.";
+        again.addEventListener("click", start, { once: true });
+      },
+    );
+  };
+  start();
   return h(
     "div",
     {},

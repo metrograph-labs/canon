@@ -4,12 +4,13 @@ import { distance3 } from "@mark1russell7/layout-contract";
 import { itemsUnder } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
+import { canonOf } from "./model.ts";
 import { homeBoxes, MOON_SIZE, MOONS_PER_RING, moonAt, orreryOf, planetAt, planetReach, type Planet, ROLL, TUBE, tubeTurns } from "./orrery-data.ts";
 import { buildScene } from "./scene.ts";
 import { labelOf } from "./stack.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const scene = buildScene(siteRecordsOf(readOntology(root)));
+const scene = buildScene(canonOf(siteRecordsOf(readOntology(root))));
 const orrery = orreryOf(scene);
 const homes = scene.boxes.filter((box) => box.kind === "repository");
 
@@ -22,7 +23,7 @@ describe("the orrery", () => {
     expect(orrery.planets.map((planet) => planet.box.id).sort()).toEqual(homes.map((box) => box.id).sort());
     for (const planet of orrery.planets) expect(planet.moons).toBe(itemsUnder(scene, planet.box, labelOf).length);
     // The other open targets have no home on the map. The list of the tube has them.
-    expect(orrery.planets.reduce((sum, planet) => sum + planet.moons, 0)).toBe(scene.open.length - scene.loose.length);
+    expect(orrery.planets.reduce((sum, planet) => sum + planet.moons, 0)).toBe(scene.rows.length - scene.loose.length);
   });
 
   it("puts the homes with the most open targets nearest to the tube", () => {

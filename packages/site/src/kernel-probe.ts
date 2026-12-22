@@ -151,6 +151,8 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
   check("the key N with no focus opens the panel of a stack", panel !== undefined, panel?.outerHTML.slice(0, 80));
   check("after the key N, the map has the focus", document.activeElement === canvas, document.activeElement?.tagName);
   if (panel) {
+    // The rows of the stack come from a file of the site (roadmap C122).
+    await until(() => panel.querySelector(".row") !== null, 8_000);
     const rows = panel.querySelectorAll(".row");
     const copies = panel.querySelectorAll<HTMLButtonElement>(".row button.copy");
     check("the panel lists the open targets of the stack, each with the press Copy", rows.length > 0 && copies.length === rows.length, `${rows.length} rows, ${copies.length} presses`);
@@ -176,7 +178,9 @@ if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
       await click(summary);
       const details = summary.parentElement;
       const opened = details instanceof HTMLDetailsElement && details.open;
-      const facts = opened ? [...details.children].filter((part) => part !== summary && (part.textContent ?? "").trim() !== "").length : 0;
+      // The text of the row comes from the file of the record of its target.
+      await until(() => details?.querySelector(".work li") !== null, 8_000);
+      const facts = opened ? [...details.querySelectorAll(".work > *")].filter((part) => (part.textContent ?? "").trim() !== "").length : 0;
       check("a press on a row opens the details of its target", opened && facts >= 3, `${facts} parts`);
       const id = details?.querySelector("code")?.textContent ?? "";
       check("the details give the id of the target of the row", id !== "" && id === details?.parentElement?.querySelector<HTMLButtonElement>("button.copy")?.dataset["id"], id);

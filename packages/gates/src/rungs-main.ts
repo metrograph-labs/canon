@@ -259,19 +259,29 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   const vite = join(site, "node_modules", "vite", "bin", "vite.js");
   for (let round = 1; round <= rounds; round += 1) await step(rung, "site build", round, [vite, "build"], { cwd: site });
   const dist = join(site, "dist");
+  const index = join(dist, "data", "targets");
+  // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
+  if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
 }
 
-/** This function gives the sizes of the build of the site, raw and with gzip: all files, the largest file and the start files. */
+/**
+ * This function gives the sizes of the build of the site: all files, the largest file, all scripts and the start files.
+ * The start files also have their size with gzip.
+ */
 function payloadFacts(dist: string): Readonly<Record<string, number>> {
   const facts: Record<string, number> = {};
   let largest = 0;
+  let scripts = 0;
   for (const name of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     const stat = statSync(join(dist, name));
-    if (stat.isFile()) largest = Math.max(largest, stat.size);
+    if (!stat.isFile()) continue;
+    largest = Math.max(largest, stat.size);
+    if (name.endsWith(".js")) scripts += stat.size;
   }
   facts["distBytes"] = folderSize(dist).bytes;
   facts["largestFileBytes"] = largest;
+  facts["scriptBytes"] = scripts;
   for (const page of ["index.html", "map/index.html", "targets/index.html", "about/index.html"]) {
     const html = join(dist, page);
     if (!existsSync(html)) continue;

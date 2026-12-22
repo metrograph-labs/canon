@@ -59,6 +59,8 @@ if (summary) {
   await click(summary);
   const open = await until(() => first?.querySelector("details")?.open === true, 2_000);
   check("a press on the summary opens the details of the target", Boolean(open));
+  const work = await until(() => first?.querySelectorAll(".work li").length ?? 0, 8_000);
+  check("the open row reads the checks of its target from the file of the record", work > 0, first?.querySelector(".work")?.textContent);
   await click(summary);
 }
 

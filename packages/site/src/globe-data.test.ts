@@ -20,11 +20,12 @@ import {
   stackPlaces,
   tailOf,
 } from "./globe-data.ts";
+import { canonOf } from "./model.ts";
 import { buildScene } from "./scene.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 // The scene of the build: each record of the ontology, and the targets of the target kinds.
-const scene = buildScene(siteRecordsOf(readOntology(root)));
+const scene = buildScene(canonOf(siteRecordsOf(readOntology(root))));
 
 describe("the places of the flat map on the globe", () => {
   it("puts the middle of the map at latitude 0 and longitude 0, and the corners at the ends of the spans", () => {

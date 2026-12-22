@@ -2,7 +2,9 @@
  * The panel of the one page (roadmap C104): a list of open targets, or a view, over the map. This module has no 3D code. So
  * the address `?targets` shows the list of all open targets at once, also with no WebGL 2 and with the data saver.
  * - A press on the summary of a row opens the details of its target. Each row has the press Copy.
- * - The board list gives each open target, the smaller targets first, and the count of the targets that wait.
+ * - The board list gives each open target, box by box, and the count of the targets that wait.
+ * - The rows come from files, and the list reads only the files of the rows that it shows (roadmap C122). A search reads
+ *   the file of each target of the list. A long list shows its first rows and a press for more rows.
  * - A view shows other parts in place of the list, for example a record of `record-panel.ts`.
  * - The strip of views at the top opens the board list and the views of `views-panel.ts`. These views are the numbers,
  *   the points, the runs and the instructions for an agent.
@@ -11,18 +13,19 @@
  * - The address names the open view of the strip, for example `?targets` or `?points`, so a link can open the view.
  */
 import { copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
-import { scene as built } from "virtual:canon-map";
-import { factsText, hasWords, targetPrompt } from "./model.ts";
-import { countWords, openTargets, waitWords, type Scene, type SceneTarget } from "./stack.ts";
+import { hasWords, rowText, targetPrompt } from "./model.ts";
+import { scene } from "./page-scene.ts";
+import { readRecord, readRows, rowsAt } from "./site-data.ts";
+import { countWords, openTargets, waitWords, type SceneTarget } from "./stack.ts";
 import { targetRow } from "./target-row.ts";
 import "./scene-colors.css";
 import "./scene-panel.css";
 
-/** The scene of the build. The plugin of `vite.config.ts` makes it with `buildScene`, so it has the type `Scene`. */
-const scene = built as Scene;
-
 /** A list with more targets than this count gets a search field. */
 const SEARCH_FROM = 8;
+
+/** The count of rows that a list shows at first, and that each press for more rows adds. */
+export const ROWS_STEP = 500;
 
 /**
  * The views of the strip, with their words. The search parameter of a view has its name, for example `?points`.
@@ -53,6 +56,10 @@ interface Parts {
   readonly strip: readonly HTMLButtonElement[];
   shown: readonly SceneTarget[];
   note: string;
+  /** The largest count of rows that the list shows. */
+  limit: number;
+  /** The count of the renders. A read of rows that ends after the next render shows nothing. */
+  renders: number;
 }
 
 /** The functions that start when the panel closes. */
@@ -100,7 +107,7 @@ function makePanel(): Parts {
     list,
     body,
   );
-  const made: Parts = { element, name, kind, find, list, body, strip, shown: [], note: "" };
+  const made: Parts = { element, name, kind, find, list, body, strip, shown: [], note: "", limit: ROWS_STEP, renders: 0 };
 
   for (const button of strip) {
     button.addEventListener("click", () => {
@@ -110,7 +117,10 @@ function makePanel(): Parts {
   }
 
   setupTheme(theme, "theme");
-  find.addEventListener("input", () => render(made));
+  find.addEventListener("input", () => {
+    made.limit = ROWS_STEP;
+    render(made);
+  });
   close.addEventListener("click", closePanel);
   list.addEventListener("click", (event) => {
     const button = (event.target as Element).closest<HTMLButtonElement>("button[data-id]");
@@ -126,11 +136,61 @@ function makePanel(): Parts {
   return made;
 }
 
-/** This function shows the rows that hold the words of the search field. The note comes after the rows of an empty search. */
+/** This function gives a line of the list with words, and with a press when `press` has its words and its function. */
+function listLine(words: string, press?: { readonly words: string; readonly start: () => void }): HTMLElement {
+  if (press === undefined) return h("li", { class: "empty" }, words);
+  const button = h("button", { type: "button", class: "show" }, press.words);
+  button.addEventListener("click", press.start);
+  return h("li", { class: "empty" }, words, " ", button);
+}
+
+/** This function reads the files of the rows, and then shows the list again. A failed read gives a press that tries again. */
+function readThenRender(made: Parts, targets: readonly SceneTarget[]): void {
+  const turn = made.renders;
+  made.list.setAttribute("aria-busy", "true");
+  if (made.list.querySelector(".row") === null) made.list.replaceChildren(listLine("The page reads the targets."));
+  readRows(targets).then(
+    () => {
+      if (turn === made.renders) render(made);
+    },
+    () => {
+      if (turn !== made.renders) return;
+      made.list.removeAttribute("aria-busy");
+      made.list.replaceChildren(listLine("The page did not get the targets.", { words: "Read again", start: () => render(made) }));
+    },
+  );
+}
+
+/**
+ * This function shows the rows that hold the words of the search field. With no words, it reads only the rows that it
+ * shows. When the page has the files of the rows, the list changes at once. The note comes after the rows of an empty search.
+ */
 function render(made: Parts): void {
-  const rows = made.shown.filter((target) => hasWords(factsText(target), made.find.value));
-  const note = made.note === "" || made.find.value.trim() !== "" ? [] : [h("li", { class: "note" }, made.note)];
-  made.list.replaceChildren(...(rows.length === 0 ? [h("li", { class: "empty" }, "No target has these words.")] : [...rows.map(targetRow), ...note]));
+  made.renders += 1;
+  const words = made.find.value.trim();
+  const targets = words === "" ? made.shown.slice(0, made.limit) : made.shown;
+  const read = rowsAt(targets);
+  if (read === undefined) {
+    readThenRender(made, targets);
+    return;
+  }
+  made.list.removeAttribute("aria-busy");
+  const found = words === "" ? read : read.filter((row) => hasWords(rowText(row), words));
+  if (found.length === 0) {
+    made.list.replaceChildren(listLine(words === "" ? "No open target." : "No target has these words."));
+    return;
+  }
+  const rows = found.slice(0, made.limit).map((row) => targetRow(row, async (id) => (await readRecord(id))?.work));
+  const hidden = (words === "" ? made.shown.length : found.length) - rows.length;
+  const more = (): void => {
+    made.limit += ROWS_STEP;
+    render(made);
+  };
+  const end = [
+    ...(hidden > 0 ? [listLine(`The list has ${countWords(hidden)} more.`, { words: "Show more", start: more })] : []),
+    ...(made.note === "" || words !== "" ? [] : [h("li", { class: "note" }, made.note)]),
+  ];
+  made.list.replaceChildren(...rows, ...end);
 }
 
 /** This function tells if a text is the name of a view of the strip. */
@@ -151,6 +211,15 @@ function markAddress(name: ViewName | undefined, hash = ""): void {
   const rest = params.toString();
   const search = name === undefined ? (rest === "" ? "" : `?${rest}`) : `?${rest === "" ? "" : `${rest}&`}${name}`;
   history.replaceState(history.state, "", `${location.pathname}${search}${hash}`);
+}
+
+/**
+ * This function gives a function that tells if the address still has the hash of this moment. The view of a record uses it
+ * after a read: a visitor can open a list or close the panel before the read ends.
+ */
+export function addressWatch(): () => boolean {
+  const { hash } = location;
+  return () => location.hash === hash;
 }
 
 /** This function marks the open view in the strip, and a wide panel for a view of the strip other than the board list. */
@@ -199,6 +268,9 @@ export function showTargets(title: string, words: string, targets: readonly Scen
   made.shown = targets;
   made.note = note;
   made.find.value = "";
+  made.limit = ROWS_STEP;
+  // The rows of the list before are not the rows of this list, also while the page reads the files.
+  made.list.replaceChildren();
   made.find.hidden = targets.length <= SEARCH_FROM;
   made.list.hidden = false;
   made.body.hidden = true;
@@ -229,6 +301,7 @@ export function showView(title: string, words: string, body: readonly (Node | st
   made.name.textContent = title;
   made.kind.textContent = words;
   made.shown = [];
+  made.renders += 1;
   made.find.hidden = true;
   made.list.hidden = true;
   made.body.replaceChildren(...body);
@@ -254,17 +327,17 @@ export function closeRecordView(): void {
   if (view !== undefined && view.name === undefined) closePanel();
 }
 
-/** This function shows the board list: each open target of the map, the smaller targets first. */
+/** This function shows the board list: each open target of the map, box by box from the tallest stack. */
 export function showBoard(): void {
   const targets = openTargets(scene);
-  showTargets("All open targets", `${countWords(targets.length)}. The smaller targets come first.`, targets, waitWords(scene.targets - scene.open.length));
+  showTargets("All open targets", `${countWords(targets.length)}. In each box, the smaller targets come first.`, targets, waitWords(scene.targets - targets.length));
   if (parts !== undefined) markStrip(parts, "targets");
   markAddress("targets");
 }
 
 /**
- * This function opens a view of the strip. The board list is in this module. The other views need the records, so this
- * function imports `views-panel.ts` for them.
+ * This function opens a view of the strip. The board list is in this module. For the other views, this function imports
+ * `views-panel.ts`.
  */
 export function openView(name: ViewName): void {
   if (name === "targets") showBoard();

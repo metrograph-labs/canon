@@ -437,6 +437,9 @@ importers:
       '@mark1russell7/optional':
         specifier: ^1.6.0
         version: 1.7.0
+      '@mark1russell7/rigor-generators':
+        specifier: ^0.2.10
+        version: 0.2.10
       '@mark1russell7/rigor-statistics':
         specifier: ^0.2.42
         version: 0.2.42
@@ -474,6 +477,9 @@ importers:
       '@vitest/coverage-v8':
         specifier: ^5.0.3
         version: 5.1.2(vitest@5.1.2)
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
