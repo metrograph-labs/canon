@@ -2,6 +2,7 @@
 // scopes of the claims, the target query and the add-on of the ontology engine.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
+export { closeRateOf, type CloseRate, type CloseRateOptions, type CloseShare, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialLimitsOf } from "./close-rate.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { type CountFacts, countRecord, countTargets, type KindCount, latestCount, nextGoal, sameCounts, SUPPLY_GOALS, type TargetCount, type TargetCounts } from "./count.ts";
@@ -10,7 +11,7 @@ export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
 export { PICK_SIZES, PICK_TRIES, pickCandidates, pickTarget, type TargetPick } from "./pick.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
-export { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
+export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
@@ -28,6 +29,7 @@ export {
   decideTrial,
   kindStatesOf,
   LIVE_COUNT_LIMIT,
+  mergeCounts,
   planTrial,
   programHashOf,
   readTrial,
@@ -39,6 +41,8 @@ export {
   TRIAL_FLOOR,
   trialIdOf,
   type TrialInput,
+  TRIAL_LIMITS,
+  type TrialLimits,
   TRIAL_MOST,
   trialRecord,
   type TrialSample,

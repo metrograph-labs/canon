@@ -514,6 +514,7 @@ A new kind gives no claimable target at first. The daily import draws a few of i
 - The import draws a sample only from a target with a home. A home with many targets does not get many samples.
 - A trial has at most 5 open samples at one time, and at most 20 samples in all.
 - A sample closes when a merged pull request names it and the program gives `false` at its record. The proposer and bots do not close samples.
+- A close that the proposer merged does not count. The merge of a maintainer of canon counts for each kind.
 - A sample that is open for more than 30 days times out. A sample that the kind does not give at this time, with no such pull request, is gone.
 - The kind goes live when the low end of the Wilson interval of the closed samples is 0.5 or more. An open sample and a time-out count as failures.
 - The kind is refused when that is not possible with the samples that are left. A refused kind gives no claimable target.
