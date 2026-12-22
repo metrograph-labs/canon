@@ -1,0 +1,29 @@
+{
+  "id": "candidate.metrograph-labs.canon.statistics",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "050b15f173597a96f29895f516d4bc5ce2583000",
+    "places": [
+      {
+        "file": "packages/gates/src/timing.ts",
+        "line": 135,
+        "name": "median"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.statistics"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.canon"
+    }
+  ]
+}

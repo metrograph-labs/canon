@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery.",
     "test_gates": {
-      "read_at": "2026-12-19T09:56:50Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -46,25 +46,12 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": true,
+          "exists": false,
           "files": [
-            ".github/workflows/ci.yml",
-            ".github/workflows/release.yml",
-            ".github/workflows/trace-cost.yml",
             "packages/sqlite/package.json"
           ],
-          "checks": [
-            "Build and pack / *",
-            "CI / *",
-            "CI OK",
-            "Git tag and GitHub release / *",
-            "Publish to npm",
-            "Trace cost (job ${{ matrix.job }})",
-            "Version pull request / *",
-            "changes",
-            "trace-cost / *",
-            "verdict"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.alerts.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "db97de48524bbea5530841a614ac6296c9a03c4f",
+    "commit": "3d114e1b96af4789941d77a6ea3277be2515fe8c",
     "places": [
       {
         "file": "packages/channel-twilio/src/outage.ts",
@@ -38,11 +38,6 @@
         "file": "packages/rates/src/cap.ts",
         "line": 133,
         "name": "textOf"
-      },
-      {
-        "file": "packages/source-cloudflare-radar/src/map.ts",
-        "line": 260,
-        "name": "recordOf"
       },
       {
         "file": "packages/source-faa/src/status.ts",

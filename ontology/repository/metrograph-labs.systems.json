@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-17T09:05:46Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -40,8 +40,11 @@
           "exists": true,
           "necessary": true,
           "files": [
+            "packages/algebra/package.json",
+            "packages/cells/package.json",
             "packages/harness/package.json",
-            "packages/service/package.json"
+            "packages/service/package.json",
+            "packages/site/package.json"
           ],
           "checks": [
             "Build, pack and test / *",
@@ -87,7 +90,7 @@
             "packages/site/package.json"
           ],
           "missing": [
-            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

@@ -1,12 +1,12 @@
 {
-  "id": "candidate.mark1russell7.lag.optional",
+  "id": "candidate.mark1russell7.runner-gate-test.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "23e26cd5be3dcb007208da879afe4f02b7ab1307",
+    "commit": "f3b836f31047ce7ec269aaf42edfba0967bf1c9a",
     "places": [
       {
-        "file": "packages/site/src/results/validate.ts",
-        "line": 8,
+        "file": "scripts/host-lib.ts",
+        "line": 32,
         "name": "isRecord"
       }
     ]
@@ -23,7 +23,7 @@
     },
     {
       "type": "about",
-      "to": "repository.mark1russell7.lag"
+      "to": "repository.mark1russell7.runner-gate-test"
     }
   ]
 }

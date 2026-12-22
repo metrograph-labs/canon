@@ -2,31 +2,26 @@
   "id": "candidate.metrograph-labs.packing.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "75c6016ab144c9b4aaaa4a187cd4e19bec6fc831",
+    "commit": "e570be92467312377f52a538d986f0c3a96e48bf",
     "places": [
       {
         "file": "packages/packing/bench/coverage.ts",
-        "line": 441,
+        "line": 442,
         "name": "mulberry32"
       },
       {
         "file": "packages/packing/src/layout-input.ts",
-        "line": 83,
+        "line": 82,
         "name": "fnv1a32"
       },
       {
         "file": "packages/packing/src/layout-input.ts",
-        "line": 93,
+        "line": 101,
         "name": "canonicalJson"
       },
       {
-        "file": "packages/packing/src/sha256.ts",
-        "line": 44,
-        "name": "sha256Hex"
-      },
-      {
         "file": "packages/packing/src/strategy.ts",
-        "line": 122,
+        "line": 130,
         "name": "mulberry32"
       }
     ]

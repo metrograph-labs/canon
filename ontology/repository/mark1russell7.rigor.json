@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Shared libraries for measured work: seeded generators, statistics, gates, test generation, chaos and load.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -19,8 +19,10 @@
       "gates": {
         "mutation": {
           "exists": false,
+          "files": [
+            "mutation.json"
+          ],
           "missing": [
-            "the lane file `mutation.json`",
             "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
           ]
         },
@@ -46,32 +48,12 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": true,
+          "exists": false,
           "files": [
-            ".github/workflows/bench-canonical.yml",
-            ".github/workflows/bench-docker.yml",
-            ".github/workflows/bench-sha256.yml",
-            ".github/workflows/ci.yml",
-            ".github/workflows/release.yml",
-            ".github/workflows/stamp-check.yml",
             "packages/site/package.json"
           ],
-          "checks": [
-            "Bench canonicalJson",
-            "Bench docker",
-            "Bench sha256",
-            "Build and pack / *",
-            "CI / *",
-            "CI OK",
-            "Git tag and GitHub release / *",
-            "Publish to npm",
-            "Stamp compare",
-            "Stamp read (${{ matrix.os }})",
-            "Version pull request / *",
-            "bench-docker / *",
-            "changes",
-            "stamp-check / *"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

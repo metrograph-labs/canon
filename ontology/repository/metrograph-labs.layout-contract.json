@@ -8,7 +8,7 @@
     "exists": true,
     "description": "The shared contract of the packing and highways layout engines: geometry, records, tolerances and converters.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -29,9 +29,11 @@
           "exists": true,
           "necessary": true,
           "files": [
+            "packages/joint/package.json",
             "packages/layout-contract/package.json"
           ],
           "checks": [
+            "Bidi conformance of the layout",
             "Build and pack / *",
             "CI / *",
             "CI OK",
@@ -42,32 +44,13 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": true,
+          "exists": false,
           "files": [
-            ".github/workflows/carry-sources.yml",
-            ".github/workflows/joint-bench.yml",
-            ".github/workflows/memory-probe.yml",
-            ".github/workflows/text-bench.yml",
             "packages/joint/package.json",
             "packages/layout-contract/package.json"
           ],
-          "checks": [
-            "Carry sources OK",
-            "Joint bench OK",
-            "Text bench OK",
-            "analyze",
-            "bench",
-            "carry-audit",
-            "check",
-            "gate",
-            "plan",
-            "prior",
-            "probe",
-            "reanalyze",
-            "run",
-            "smoke",
-            "stop-flip"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

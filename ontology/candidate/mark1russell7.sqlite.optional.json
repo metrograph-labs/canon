@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.sqlite.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "ad68a98fe31a808156fd7e2f64a0e869f03d9570",
+    "commit": "9d4d4840524828ebae149d33e1aee729b77b583a",
     "places": [
       {
         "file": "packages/sqlite/src/checked-log.ts",

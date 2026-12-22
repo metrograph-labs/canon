@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Keeps the memory and processors of one computer free enough for the jobs on it: observe, lease, enforce.",
     "test_gates": {
-      "read_at": "2026-12-12T23:36:38Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -17,8 +17,10 @@
       "gates": {
         "mutation": {
           "exists": false,
+          "files": [
+            "mutation.json"
+          ],
           "missing": [
-            "the lane file `mutation.json`",
             "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
           ]
         },
@@ -46,7 +48,7 @@
           "exists": false,
           "missing": [
             "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
-            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
     "test_gates": {
-      "read_at": "2026-12-17T09:05:46Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -33,6 +33,7 @@
           "necessary": true,
           "files": [
             "packages/channel-mesh/package.json",
+            "packages/fetch/package.json",
             "packages/format-cap/package.json",
             "packages/format-datex/package.json",
             "packages/format-nws/package.json",
@@ -82,7 +83,7 @@
             "packages/testkit/package.json"
           ],
           "missing": [
-            "a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`"
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

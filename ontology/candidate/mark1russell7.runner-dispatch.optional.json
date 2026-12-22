@@ -2,26 +2,26 @@
   "id": "candidate.mark1russell7.runner-dispatch.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d0390fc755f0d05a5f6c30dc88a331db1796dd3d",
+    "commit": "1fdc93b6d4b01377084b185938318bb71d86cda4",
     "places": [
       {
         "file": "packages/dispatcher/src/cli.ts",
-        "line": 235,
+        "line": 358,
         "name": "textOf"
       },
       {
         "file": "packages/dispatcher/src/probe.ts",
-        "line": 200,
+        "line": 201,
         "name": "textOf"
       },
       {
         "file": "packages/dispatcher/src/program.ts",
-        "line": 177,
+        "line": 247,
         "name": "isRecord"
       },
       {
         "file": "packages/dispatcher/src/program.ts",
-        "line": 466,
+        "line": 701,
         "name": "textOf"
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "file": "packages/runner-dispatch/src/proxmox.ts",
-        "line": 434,
+        "line": 578,
         "name": "recordOf"
       }
     ]

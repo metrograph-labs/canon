@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "655644d213f93539a404309ea1c1c86084ba5d18",
+    "commit": "5944a86a62c005262ee44f2cb908f6b706e5cddc",
     "places": [
       {
         "file": "packages/cells/targets/etcd-lease/lease.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/harness/image/mongo/client-mongo.mjs",
-        "line": 169,
+        "line": 164,
         "name": "numberOf"
       },
       {
@@ -56,12 +56,12 @@
       },
       {
         "file": "packages/kind/src/schema.ts",
-        "line": 180,
+        "line": 182,
         "name": "recordOf"
       },
       {
         "file": "packages/kind/src/schema.ts",
-        "line": 333,
+        "line": 335,
         "name": "readRecord"
       },
       {

@@ -2,13 +2,8 @@
   "id": "candidate.metrograph-labs.highways.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "fe20d936e6fcb64119b7b10333dbe643aa22a8db",
+    "commit": "eb4164e5ce319068130ec5d183f047762f02a727",
     "places": [
-      {
-        "file": "packages/core/scripts/case-order-verdict.ts",
-        "line": 387,
-        "name": "variance"
-      },
       {
         "file": "packages/core/scripts/levels.ts",
         "line": 127,
@@ -21,52 +16,27 @@
       },
       {
         "file": "packages/core/scripts/promotion.ts",
-        "line": 97,
-        "name": "quantile"
-      },
-      {
-        "file": "packages/core/scripts/promotion.ts",
-        "line": 135,
+        "line": 118,
         "name": "bootstrap"
       },
       {
-        "file": "packages/core/scripts/promotion.ts",
-        "line": 148,
-        "name": "holm"
-      },
-      {
         "file": "packages/core/scripts/queue.ts",
-        "line": 450,
-        "name": "spearman"
-      },
-      {
-        "file": "packages/core/scripts/queue.ts",
-        "line": 518,
+        "line": 491,
         "name": "bootstrap"
       },
       {
         "file": "packages/core/scripts/search-objective.ts",
-        "line": 92,
+        "line": 99,
         "name": "spearman"
-      },
-      {
-        "file": "packages/core/scripts/search-objective.ts",
-        "line": 121,
-        "name": "quantile"
-      },
-      {
-        "file": "packages/core/scripts/search-objective.ts",
-        "line": 143,
-        "name": "holm"
       },
       {
         "file": "packages/core/src/bench/compare.ts",
-        "line": 24,
+        "line": 25,
         "name": "medianOf"
       },
       {
         "file": "packages/core/src/bench/measures/lanes.ts",
-        "line": 378,
+        "line": 381,
         "name": "variance"
       },
       {
@@ -76,7 +46,7 @@
       },
       {
         "file": "packages/core/src/bench/measures/stats.ts",
-        "line": 60,
+        "line": 58,
         "name": "kendallTau"
       },
       {
@@ -86,7 +56,7 @@
       },
       {
         "file": "packages/core/src/bench/screen/screen.ts",
-        "line": 210,
+        "line": 221,
         "name": "median"
       }
     ]

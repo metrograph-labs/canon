@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.system-stack.plain-text",
   "kind": "candidate",
   "attrs": {
-    "commit": "f29af4ebae3c676df2312dbee7835e06cb22a3f8",
+    "commit": "67cd283dee4a9c9d3ad9adaf673dcc4fe7c3613d",
     "places": [
       {
         "file": "packages/stack-spend/src/gcp-stop.ts",

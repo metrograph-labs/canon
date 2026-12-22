@@ -1,0 +1,30 @@
+{
+  "id": "target.test-gate.metrograph-labs.typeset.speed",
+  "kind": "target",
+  "attrs": {
+    "gap": "test-gate",
+    "home": "metrograph-labs/typeset",
+    "title": "Add a speed gate to metrograph-labs/typeset",
+    "size": "M",
+    "claimable": false,
+    "acceptance": {
+      "text": "A workflow of metrograph-labs/typeset starts a bench of `@mark1russell7/rigor-bench` on each pull request, and its verdict can fail the pull request.",
+      "checks": [
+        "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
+        "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
+        "The summary job of the bench gives `gate: speed` to the action `gate-summary`.",
+        "The next import of canon gives the speed gate of metrograph-labs/typeset with `exists: true`."
+      ]
+    },
+    "why": "The read of metrograph-labs/typeset on the branch main does not find a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.typeset"
+    }
+  ]
+}

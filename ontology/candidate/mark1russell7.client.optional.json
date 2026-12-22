@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "dc9420c49d5392492f4829bbd8602118f0d5e2a5",
+    "commit": "613eae867a2eadd0d8d5922b28754a701f52c1e3",
     "places": [
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
@@ -41,7 +41,7 @@
       },
       {
         "file": "packages/client-mongo/src/storage/document-storage.ts",
-        "line": 751,
+        "line": 769,
         "name": "isPlainObject"
       },
       {
@@ -71,7 +71,7 @@
       },
       {
         "file": "packages/client/src/adapters/websocket/shared/rpc.ts",
-        "line": 127,
+        "line": 128,
         "name": "textOf"
       },
       {
@@ -120,18 +120,13 @@
         "name": "numberOf"
       },
       {
-        "file": "packages/gh/src/billing.ts",
-        "line": 109,
-        "name": "isRecord"
-      },
-      {
         "file": "packages/json/src/value.ts",
         "line": 50,
         "name": "isPlainObject"
       },
       {
         "file": "packages/llm/src/anthropic.ts",
-        "line": 144,
+        "line": 155,
         "name": "textOf"
       },
       {
@@ -156,7 +151,7 @@
       },
       {
         "file": "packages/site/scripts/measured-record.ts",
-        "line": 119,
+        "line": 155,
         "name": "readRecord"
       },
       {
@@ -166,7 +161,7 @@
       },
       {
         "file": "scripts/server-request.ts",
-        "line": 398,
+        "line": 399,
         "name": "recordOf"
       }
     ]

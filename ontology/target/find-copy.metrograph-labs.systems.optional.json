@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.systems, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.metrograph-labs.systems.optional: `packages/cells/targets/etcd-lease/lease.ts:214` textOf, `packages/harness/image/mongo/client-mongo.mjs:169` numberOf, `packages/harness/src/driver.ts:47` fieldOf, `packages/harness/src/driver.ts:48` fieldOf, `packages/harness/src/egress.ts:56` fieldOf and 8 more places.",
+        "The read examines each place of candidate.metrograph-labs.systems.optional: `packages/cells/targets/etcd-lease/lease.ts:214` textOf, `packages/harness/image/mongo/client-mongo.mjs:164` numberOf, `packages/harness/src/driver.ts:47` fieldOf, `packages/harness/src/driver.ts:48` fieldOf, `packages/harness/src/egress.ts:56` fieldOf and 8 more places.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.systems and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 13 functions with the names of optional values and results in metrograph-labs/systems at the commit 655644d213f9. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 13 functions with the names of optional values and results in metrograph-labs/systems at the commit 5944a86a62c0. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

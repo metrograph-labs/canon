@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.coeval.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "1f8af614bdf0ba56886ec15ed4498735f6d54e27",
+    "commit": "8b9d1932e9f65c31d54a915f124ee856967a33b5",
     "places": [
       {
         "file": "packages/core/src/doc.ts",
@@ -11,17 +11,12 @@
       },
       {
         "file": "packages/core/src/stepper.ts",
-        "line": 745,
-        "name": "fieldOf"
-      },
-      {
-        "file": "packages/core/src/types.ts",
-        "line": 1348,
+        "line": 778,
         "name": "fieldOf"
       },
       {
         "file": "packages/site/src/components/Playground.tsx",
-        "line": 146,
+        "line": 163,
         "name": "fieldOf"
       }
     ]

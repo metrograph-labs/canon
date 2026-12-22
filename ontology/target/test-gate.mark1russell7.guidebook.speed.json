@@ -16,7 +16,7 @@
         "The next import of canon gives the speed gate of mark1russell7/guidebook with `exists: true`."
       ]
     },
-    "why": "The read of mark1russell7/guidebook on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies and a job that starts a bench: a summary job with `gate: speed`, the action `stamp-gate`, the bin `rigor-gate-line` or `rigor-stamp`, or a command `bench`."
+    "why": "The read of mark1russell7/guidebook on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies and a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`."
   },
   "envelope": {
     "derived": true

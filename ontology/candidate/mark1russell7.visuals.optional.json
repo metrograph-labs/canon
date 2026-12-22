@@ -2,16 +2,21 @@
   "id": "candidate.mark1russell7.visuals.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "824dd73218d9fac8798acb08d070e329b08db036",
+    "commit": "52f7278286b002f243a476befb0bc47d296a9ea4",
     "places": [
       {
         "file": "packages/site/src/room-sample.ts",
-        "line": 66,
+        "line": 78,
         "name": "textOf"
       },
       {
         "file": "packages/site/src/thread/document.ts",
-        "line": 319,
+        "line": 349,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/visuals/src/scenes/picture-model.ts",
+        "line": 60,
         "name": "textOf"
       }
     ]

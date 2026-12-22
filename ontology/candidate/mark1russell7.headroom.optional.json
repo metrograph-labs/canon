@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "40838684ca075e71355eefdad588ceac3c75772d",
+    "commit": "045ad2f2ca4429ab51af297a39648e0e8736c497",
     "places": [
       {
         "file": "packages/core/src/docker.ts",
@@ -11,12 +11,17 @@
       },
       {
         "file": "packages/core/src/engine.ts",
-        "line": 2497,
+        "line": 3816,
         "name": "recordOf"
       },
       {
+        "file": "packages/core/src/owner-start-budget.ts",
+        "line": 141,
+        "name": "textOf"
+      },
+      {
         "file": "packages/core/src/peer.ts",
-        "line": 91,
+        "line": 120,
         "name": "isRecord"
       }
     ]

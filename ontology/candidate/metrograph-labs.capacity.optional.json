@@ -2,26 +2,26 @@
   "id": "candidate.metrograph-labs.capacity.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d45fdcb7eaf8d1cc6f0cb259b7aa7ba5d51a39a2",
+    "commit": "ccb249b0931ce0104c8f29118df7c30aa3f6b679",
     "places": [
       {
         "file": "packages/capacity/src/program.ts",
-        "line": 64,
+        "line": 96,
         "name": "recordOf"
       },
       {
         "file": "packages/capacity/src/program.ts",
-        "line": 70,
+        "line": 102,
         "name": "recordOf"
       },
       {
         "file": "packages/lab/src/law-fixtures.ts",
-        "line": 67,
+        "line": 69,
         "name": "recordOf"
       },
       {
         "file": "packages/lab/src/record.ts",
-        "line": 364,
+        "line": 368,
         "name": "recordOf"
       }
     ]

@@ -8,7 +8,7 @@
     "exists": true,
     "description": "The whole system stack as data: each part is a record, and each risk and each cost limit is a query over the records.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "Bench OK",
@@ -34,6 +34,7 @@
             "packages/stack-needs/package.json",
             "packages/stack-placement/package.json",
             "packages/stack-risk/package.json",
+            "packages/stack-setup/package.json",
             "packages/stack-spend/package.json",
             "packages/stack-tofu/package.json",
             "packages/system-stack/package.json"
