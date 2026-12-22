@@ -29,7 +29,7 @@ The first rungs started before the query had an index of its relations. Each tim
 
 Two causes gave almost all of the cost. The query read all relations to find the relations of one record. The site put each record in its scripts.
 
-After the fix, the query reads each relation from a map that it builds one time. The site keeps its records in data files. These are the measures of CI on 2026-12-22 with the two changes:
+After the fix, the query reads each relation from a map that it builds one time. The site keeps its records in data files. These are the measures of one CI run on 2026-12-22 with the two changes. A second run took up to two times as long:
 
 | Measure | 1,002 targets | 3,015 targets | 9,969 targets |
 | --- | --- | --- | --- |
@@ -81,9 +81,11 @@ Three rungs or more give a law of each cost over the count of targets. The forms
 
 The gate of `rungs.yml` holds the growth of each law at the largest rung. A growth of 1 is linear, and the limit is 1.3. The first query had a growth of 2.3, so this gate refuses it.
 
+Each rung has its own computer of CI. Two runs of the same `git add` took 1.1 s and 2.3 s at 10,000 targets. Thus the limit of a time is higher: 1.6 for rungs from 1,000 to 10,000 targets, and 1.45 to 100,000.
+
 A law gives a cost at a count that no run measured. The table marks that cost, because no measure confirms it.
 
-On 2026-12-22 the gate passed. The largest growth was 1.03, for the bytes that `canon targets --write` prints.
+On 2026-12-22 the largest growth of a size was 1.03, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.32, for `git add` in a run with a slow computer.
 
 ### The rung of 1,000,000 targets
 

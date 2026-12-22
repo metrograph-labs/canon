@@ -1,6 +1,6 @@
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
-import { costAt, costLaw, costLaws, costMeasures, lawTable, MOST_GROWTH } from "./rung-laws.ts";
+import { costAt, costLaw, costLaws, costMeasures, lawTable, MOST_GROWTH, mostGrowth } from "./rung-laws.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
 /** This function gives the lines of a step at each rung, with the time of a cost function and a seeded noise. */
@@ -83,6 +83,23 @@ describe("costLaws", () => {
     expect(fails.problems).toHaveLength(1);
     expect(fails.problems[0]).toContain("targets: the cost grows with the power");
     expect(costLaws(linesOf("targets", RUNGS, 2, (rung) => after.get(rung) ?? 0), [], 40).problems).toEqual([]);
+  });
+
+  it("accepts the times of rungs on computers of different speed, and refuses the same growth of a size", () => {
+    // Two CI runs of the same `git add`. The computer of the last rung was two times slower in the second run.
+    const runs = [[137.3, 482.4, 1117.4], [111.8, 550.4, 2340.8]];
+    for (const values of runs) {
+      const lines = RUNGS.map((rung, index): RungLine => ({ format: RUNG_FORMAT, rung, step: "git add", round: 1, exit: 0, wallMs: values[index] ?? 0 }));
+      expect(costLaws(lines).problems).toEqual([]);
+    }
+    const sizes = RUNGS.map((rung, index): RungLine => ({ format: RUNG_FORMAT, rung, step: "sizes", round: 0, facts: { packBytes: runs[1]?.[index] ?? 0 } }));
+    expect(costLaws(sizes).problems).toHaveLength(1);
+  });
+
+  it("allows less for the speed of a computer over a longer span of the rungs", () => {
+    expect(mostGrowth("ms", 1000, 10_000)).toBeCloseTo(1.6, 2);
+    expect(mostGrowth("ms", 1000, 100_000)).toBeCloseTo(1.45, 2);
+    expect(mostGrowth("MiB", 1000, 10_000)).toBe(MOST_GROWTH);
   });
 
   it("fails for a step with a fault and for a goal rung with no line", () => {

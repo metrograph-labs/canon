@@ -18,11 +18,26 @@ export const LAW_LEVEL = 0.95;
 export const MOST_GROWTH = 1.3;
 
 /**
+ * The factor between the times of one step on two computers of CI. Each rung has its own computer, so a slow computer
+ * at the last rung looks like growth. Two runs of the same `git add` took 1.1 s and 2.3 s at 10,000 targets.
+ */
+export const COMPUTER_FACTOR = 2;
+
+/**
  * The largest count of targets at which a fault is a problem of the gate. A larger rung finds the step that stops
  * first, so its fault is a measure and not a problem. A rung can have some more targets than its goal, so the gate
  * reads up to 10% more.
  */
 export const MOST_GATED = 100_000;
+
+/**
+ * This function gives the highest growth that the gate accepts for a measure from `from` to `to` targets. A time gets
+ * more: the growth that `COMPUTER_FACTOR` alone makes over the rungs. A memory peak and a size do not change with the
+ * speed of a computer.
+ */
+export function mostGrowth(unit: CostUnit, from: number, to: number): number {
+  return unit === "ms" ? MOST_GROWTH + Math.log(COMPUTER_FACTOR) / Math.log(to / from) : MOST_GROWTH;
+}
 
 /** The unit of a measure: a time, a memory peak, a size or a count. */
 export type CostUnit = "ms" | "MiB" | "bytes" | "count";
@@ -215,7 +230,7 @@ export interface CostLaws {
  *
  * - a rung of `goals` has no line, so a run that stopped does not pass,
  * - a step has a fault at `MOST_GATED` targets or fewer,
- * - the growth of a law is more than `MOST_GROWTH`. With an interval, its low end is more than the limit.
+ * - the growth of a law is more than the limit of `mostGrowth`. With an interval, its low end is more than the limit.
  *
  * `runs` is the count of runs of each bootstrap.
  */
@@ -232,7 +247,8 @@ export function costLaws(lines: readonly RungLine[], goals: readonly number[] = 
     }
     laws.push(law.value);
     const least = law.value.growth.low ?? law.value.growth.value;
-    if (least > MOST_GROWTH) problems.push(`${measure.id}: the cost grows with the power ${least.toFixed(2)} of the targets or more. The limit is ${String(MOST_GROWTH)}.`);
+    const limit = mostGrowth(measure.unit, law.value.from, law.value.to);
+    if (least > limit) problems.push(`${measure.id}: the cost grows with the power ${least.toFixed(2)} of the targets or more. The limit is ${limit.toFixed(2)}.`);
   }
   return { laws, without, problems };
 }
