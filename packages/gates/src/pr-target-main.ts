@@ -58,9 +58,9 @@ const facts: PullRequestFacts = {
 };
 const known = readKnownIds(root, head);
 const changed = head === undefined ? [] : changedRecordsOf(root, head, KIND_FOLDER, "target-kind");
-const namesKindTarget = namesOf(pr.body).some((name) => name.kind === "target" && name.id.startsWith(KIND_TARGET_PREFIX) && !known.targets.has(name.id));
-const base = changed.length > 0 || namesKindTarget ? readOntology(root) : undefined;
-const checked = checkPullRequest(facts, base === undefined ? known : withKindTargets(known, base));
+const kindTargets = namesOf(pr.body).filter((name) => name.kind === "target" && name.id.startsWith(KIND_TARGET_PREFIX) && !known.targets.has(name.id)).map((name) => name.id);
+const base = changed.length > 0 || kindTargets.length > 0 ? readOntology(root) : undefined;
+const checked = checkPullRequest(facts, base === undefined ? known : withKindTargets(known, base, kindTargets));
 // A pull request that is not exempt and whose files the gate cannot read does not pass
 const result = files.ok || checked.verdict === "exempt" ? checked : { ...checked, verdict: "refused" as const, problems: [...checked.problems, files.reason] };
 const kinds = base === undefined || changed.length === 0 ? undefined : checkKinds(base, changed);

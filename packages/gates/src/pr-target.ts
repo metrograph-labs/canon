@@ -57,6 +57,8 @@ export interface KnownIds {
   readonly proposals?: ReadonlySet<string>;
   /** The id of each target kind that the pull request adds or changes. Without a read of the head, no kind is known. */
   readonly kinds?: ReadonlySet<string>;
+  /** The sentence that tells why no target kind of the base branch gives a target, by the id of the target. */
+  readonly reasons?: ReadonlyMap<string, string>;
 }
 
 /** One name that a pull request gives, with its line. */
@@ -106,9 +108,11 @@ function isKnown(kind: NameKind, id: string, author: string, known: KnownIds): b
   return (kind === "target" ? known.targets : known.items).has(id);
 }
 
-/** This function gives the problem of a name that is not known. */
-function unknownName(name: NamedId, author: string): string {
+/** This function gives the problem of a name that is not known. For a target of a target kind, it tells why the kind does not give it. */
+function unknownName(name: NamedId, author: string, reasons: KnownIds["reasons"]): string {
   const login = author.toLowerCase();
+  const reason = name.kind === "target" ? reasons?.get(name.id) : undefined;
+  if (reason !== undefined) return `The target \`${name.id}\` is not open on the base branch. ${reason}`;
   if (name.kind === "target") return `The target \`${name.id}\` is not a record of \`${TARGET_FOLDER}/\` on the base branch, and no target kind of the base branch gives it.`;
   if (name.kind === "roadmap") return `The roadmap item \`${name.id}\` is not a row of \`${ROADMAP_FILE}\` on the base branch.`;
   if (name.kind === "proposal") return `The proposal \`${name.id}\` is not a record that the pull request adds to \`${PROPOSAL_FOLDER}/\` with an id that starts with \`proposal.${login}.\`.`;
@@ -138,7 +142,7 @@ export function checkPullRequest(pr: PullRequestFacts, known: KnownIds): TargetV
         "A pull request that adds a target kind adds the line `Kind: <id>` with the id of its kind.",
     );
   }
-  for (const name of names) if (!name.known) problems.push(unknownName(name, pr.author));
+  for (const name of names) if (!name.known) problems.push(unknownName(name, pr.author, known.reasons));
   const machine = machineProblem(pr.files ?? []);
   if (machine !== undefined) problems.push(machine);
   return { verdict: problems.length === 0 ? "named" : "refused", names, problems };
