@@ -1,6 +1,7 @@
 // The entry of the commands gate in CI (roadmap C21). It starts each command record of a clone of canon in a container
 // with the limits of the record. Docker must have the image before the start. With --out, it writes one line of JSON
 // for each command to a file, with the label of --run, the commit of --commit and the time of the start (roadmap C53).
+// The line also has the speed of the runner from the compute probe (roadmap C63).
 // The limits tool reads these lines. With --limits, the commands of a JSON file start under its memory limits, in MiB by
 // the id of a command: the check runs of a lower limit (roadmap C64).
 // Usage: node packages/gates/src/commands-main.ts <absolute folder of the clone> <image> [--out <file> --run <label> --commit <sha>] [--limits <file>]
@@ -13,6 +14,7 @@ import { errorMessage, escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { COMMAND_FOLDER, parseCommandRecord, reportOfCommands, runCommands, withMemoryLimits, type CommandRecord } from "./commands.ts";
 import { runLineOf, type RunLabel } from "./limits.ts";
+import { measureSpeed, rateText, type ComputerSpeed } from "./speed.ts";
 
 const printer = createPrinter({ out: process.stdout, err: process.stderr });
 const USAGE = "Usage: node packages/gates/src/commands-main.ts <absolute folder of the clone> <image> [--out <file> --run <label> --commit <sha>] [--limits <file>]";
@@ -74,6 +76,18 @@ const temp = process.env["RUNNER_TEMP"] ?? tmpdir();
 const home = mkdtempSync(join(temp, "canon-home-"));
 const tools = mkdtempSync(join(temp, "canon-tools-"));
 
+// The probe comes before the commands, so it does not share the CPUs with them. A failure of the probe is no failure of a
+// command: the lines of the run then have no speed.
+let speed: ComputerSpeed | undefined;
+if (out !== undefined) {
+  try {
+    speed = await measureSpeed();
+    printer.line(`The speed of this runner is ${rateText(speed.opsPerSecond)}, from ${rateText(speed.low)} to ${rateText(speed.high)}.`);
+  } catch (error) {
+    printer.line(`::warning::${escapeWorkflowData(`The speed probe failed, so the lines have no speed: ${errorMessage(error)}`)}`);
+  }
+}
+
 const at = new Date().toISOString();
 printer.line(`Start ${records.length} commands of ${COMMAND_FOLDER} in containers of ${image}.`);
 const verdicts = await runCommands(records, { image, root, home, tools });
@@ -82,7 +96,7 @@ printer.line(report);
 const summary = process.env["GITHUB_STEP_SUMMARY"];
 if (summary !== undefined) appendFileSync(summary, `${report}\n`);
 if (out !== undefined) {
-  const label: RunLabel = { run: out.run, commit: out.commit, at };
+  const label: RunLabel = { run: out.run, commit: out.commit, at, ...(speed === undefined ? {} : { opsPerSecond: speed.opsPerSecond }) };
   writeFileSync(out.file, verdicts.map((verdict) => `${runLineOf(verdict, label)}\n`).join(""));
 }
 for (const verdict of verdicts) {
