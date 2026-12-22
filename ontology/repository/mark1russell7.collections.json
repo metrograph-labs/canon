@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Pure collections and graphs for TypeScript.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -45,17 +45,12 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": false,
+          "exists": false,
           "files": [
-            ".github/workflows/bench.yml",
-            ".github/workflows/reliability-rungs.yml",
             "packages/collections/package.json"
           ],
-          "checks": [
-            "${{ inputs.suite }} bench (job ${{ matrix.job }})",
-            "report",
-            "rungs"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

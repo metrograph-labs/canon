@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor.",
     "test_gates": {
-      "read_at": "2026-12-20T09:28:31Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -29,6 +29,7 @@
           "necessary": true,
           "files": [
             "packages/context-pool/package.json",
+            "packages/node/package.json",
             "packages/page/package.json"
           ],
           "checks": [
@@ -43,14 +44,12 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": false,
+          "exists": false,
           "files": [
-            ".github/workflows/nightly.yml",
             "packages/page/package.json"
           ],
-          "checks": [
-            "speed (report only)"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

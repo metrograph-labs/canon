@@ -2,11 +2,16 @@
   "id": "candidate.mark1russell7.runner-dispatch.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "d0390fc755f0d05a5f6c30dc88a331db1796dd3d",
+    "commit": "1fdc93b6d4b01377084b185938318bb71d86cda4",
     "places": [
       {
         "file": "packages/runner-dispatch/src/summary.ts",
-        "line": 102,
+        "line": 133,
+        "name": "quantiles"
+      },
+      {
+        "file": "packages/runner-dispatch/src/summary.ts",
+        "line": 142,
         "name": "quantiles"
       },
       {

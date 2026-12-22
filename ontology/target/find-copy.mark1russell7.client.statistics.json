@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.mark1russell7.client, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.client.statistics: `packages/client-mongo/bench/tenant-report.ts:72` median, `packages/site/src/pages/Lab.tsx:220` percentile, `scripts/mark-call.ts:197` median and `scripts/setup-profile.ts:160` median.",
+        "The read examines each place of candidate.mark1russell7.client.statistics: `packages/client-mongo/bench/tenant-report.ts:72` median, `packages/site/src/pages/Lab.tsx:220` percentile, `scripts/mark-call.ts:198` median and `scripts/setup-profile.ts:161` median.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.client and area.statistics.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 4 functions with the names of statistics in mark1russell7/client at the commit dc9420c49d53. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 4 functions with the names of statistics in mark1russell7/client at the commit 613eae867a2e. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

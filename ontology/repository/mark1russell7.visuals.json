@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Viewers of records in the browser: 3D scenes, plans, maps and globes, with picking, themes and fallbacks.",
     "test_gates": {
-      "read_at": "2026-12-20T09:28:31Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -54,21 +54,13 @@
           ]
         },
         "speed": {
-          "exists": true,
-          "necessary": true,
+          "exists": false,
           "files": [
-            ".github/workflows/ci.yml",
-            ".github/workflows/release.yml",
+            "packages/site/package.json",
             "packages/visuals/package.json"
           ],
-          "checks": [
-            "Build and pack / *",
-            "CI / *",
-            "CI OK",
-            "Git tag and GitHub release / *",
-            "Publish to npm",
-            "Speed gate of the bars",
-            "Version pull request / *"
+          "missing": [
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

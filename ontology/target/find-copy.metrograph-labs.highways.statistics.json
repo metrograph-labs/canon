@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.metrograph-labs.highways, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.metrograph-labs.highways.statistics: `packages/core/scripts/case-order-verdict.ts:387` variance, `packages/core/scripts/levels.ts:127` medianOf, `packages/core/scripts/portfolio-time.ts:561` medianOf, `packages/core/scripts/promotion.ts:97` quantile, `packages/core/scripts/promotion.ts:135` bootstrap and 12 more places.",
+        "The read examines each place of candidate.metrograph-labs.highways.statistics: `packages/core/scripts/levels.ts:127` medianOf, `packages/core/scripts/portfolio-time.ts:561` medianOf, `packages/core/scripts/promotion.ts:118` bootstrap, `packages/core/scripts/queue.ts:491` bootstrap, `packages/core/scripts/search-objective.ts:99` spearman and 6 more places.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.highways and area.statistics.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 17 functions with the names of statistics in metrograph-labs/highways at the commit fe20d936e6fc. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 11 functions with the names of statistics in metrograph-labs/highways at the commit eb4164e5ce31. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

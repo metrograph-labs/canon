@@ -2,32 +2,22 @@
   "id": "candidate.metrograph-labs.layout-contract.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "e062d56a840f44e412211f552f3a31cafc534c8c",
+    "commit": "57914c61be5419a978e8a2dc927cacfb58d22d89",
     "places": [
       {
-        "file": "packages/joint/scripts/fit-cost.mjs",
-        "line": 144,
-        "name": "quantile"
-      },
-      {
-        "file": "packages/joint/scripts/sweep.mjs",
-        "line": 544,
+        "file": "packages/joint/scripts/sweep.ts",
+        "line": 757,
         "name": "brier"
       },
       {
         "file": "packages/joint/src/analysis.ts",
-        "line": 665,
+        "line": 703,
         "name": "bootstrap"
       },
       {
         "file": "packages/joint/src/joint-measures.ts",
-        "line": 218,
+        "line": 187,
         "name": "spearman"
-      },
-      {
-        "file": "packages/joint/src/sensitivity.ts",
-        "line": 95,
-        "name": "quantile"
       }
     ]
   },

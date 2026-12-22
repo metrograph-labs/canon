@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Points on the Earth: distance, bearing, polygons, geohash and GeoJSON, as plain functions with no dependencies.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "Bench buffer OK",
@@ -48,15 +48,12 @@
             ".github/workflows/bench-buffer.yml",
             ".github/workflows/bench-locate.yml",
             ".github/workflows/bench-simplify.yml",
-            ".github/workflows/bench-suite.yml",
             "packages/bench/package.json"
           ],
           "checks": [
             "Bench buffer OK",
             "Bench locate OK",
-            "Bench simplify OK",
-            "bench",
-            "bench / *"
+            "Bench simplify OK"
           ]
         },
         "rigs": {

@@ -8,7 +8,7 @@
     "exists": true,
     "description": "polite-crawler: a polite web crawler for research and AI agents. Fetch once, keep it, read it many times. robots.txt, one request per site, full-text search, MCP server.",
     "test_gates": {
-      "read_at": "2026-12-03T19:39:27Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -43,11 +43,9 @@
         },
         "speed": {
           "exists": false,
-          "files": [
-            ".github/workflows/bench.yml"
-          ],
           "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies"
+            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
         "rigs": {

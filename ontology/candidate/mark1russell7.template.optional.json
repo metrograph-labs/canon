@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.template.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "781e3c0dec3ec24836946718af8d4d7c31a44620",
+    "commit": "dec4c85ae31062544ae3c4a618d4fbf2528f7be9",
     "places": [
       {
         "file": "packages/api-report/src/run.ts",
@@ -21,7 +21,7 @@
       },
       {
         "file": "packages/conventions/src/workflow.ts",
-        "line": 565,
+        "line": 645,
         "name": "textOf"
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "file": "scripts/workflows/verified-tree.ts",
-        "line": 493,
+        "line": 536,
         "name": "textOf"
       }
     ]

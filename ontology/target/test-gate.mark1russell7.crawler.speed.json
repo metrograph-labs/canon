@@ -16,7 +16,7 @@
         "The next import of canon gives the speed gate of mark1russell7/crawler with `exists: true`."
       ]
     },
-    "why": "The read of mark1russell7/crawler on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies."
+    "why": "The read of mark1russell7/crawler on the branch main does not find a package file that names `@mark1russell7/rigor-bench` in its dependencies and a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`."
   },
   "envelope": {
     "derived": true

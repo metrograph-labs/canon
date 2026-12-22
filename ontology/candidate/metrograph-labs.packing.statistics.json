@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "75c6016ab144c9b4aaaa4a187cd4e19bec6fc831",
+    "commit": "e570be92467312377f52a538d986f0c3a96e48bf",
     "places": [
       {
         "file": "packages/packing/bench/cells.ts",
@@ -16,12 +16,12 @@
       },
       {
         "file": "packages/packing/bench/coverage.ts",
-        "line": 428,
+        "line": 429,
         "name": "wilson"
       },
       {
         "file": "packages/packing/bench/coverage.ts",
-        "line": 724,
+        "line": 725,
         "name": "median"
       },
       {
@@ -46,27 +46,27 @@
       },
       {
         "file": "packages/packing/bench/run.ts",
-        "line": 411,
+        "line": 444,
         "name": "median"
       },
       {
         "file": "packages/packing/bench/run.ts",
-        "line": 1082,
+        "line": 1172,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/sample-space.ts",
-        "line": 1220,
+        "line": 1262,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/screen.ts",
-        "line": 299,
+        "line": 305,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/snapshot.ts",
-        "line": 127,
+        "line": 128,
         "name": "medianOf"
       },
       {
@@ -76,7 +76,7 @@
       },
       {
         "file": "packages/packing/src/measures.ts",
-        "line": 668,
+        "line": 725,
         "name": "quantile"
       }
     ]

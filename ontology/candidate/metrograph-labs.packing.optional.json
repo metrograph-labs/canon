@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "75c6016ab144c9b4aaaa4a187cd4e19bec6fc831",
+    "commit": "e570be92467312377f52a538d986f0c3a96e48bf",
     "places": [
       {
         "file": "packages/packing/bench/coverage.ts",
@@ -11,12 +11,12 @@
       },
       {
         "file": "packages/packing/src/generators.ts",
-        "line": 1708,
+        "line": 1939,
         "name": "numberOf"
       },
       {
         "file": "packages/packing/src/pack-space.ts",
-        "line": 738,
+        "line": 949,
         "name": "isRecord"
       },
       {

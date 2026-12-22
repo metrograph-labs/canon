@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.highways, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.metrograph-labs.highways.optional: `packages/core/src/families/model.ts:51` numberOf and `packages/core/src/highways/gates/ids/index.ts:14` numberOf.",
+        "The read examines each place of candidate.metrograph-labs.highways.optional: `packages/core/src/families/model.ts:53` numberOf and `packages/core/src/highways/gates/ids/index.ts:14` numberOf.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.highways and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of optional values and results in metrograph-labs/highways at the commit fe20d936e6fc. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of optional values and results in metrograph-labs/highways at the commit eb4164e5ce31. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

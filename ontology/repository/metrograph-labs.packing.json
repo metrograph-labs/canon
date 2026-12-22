@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI.",
     "test_gates": {
-      "read_at": "2026-12-04T09:56:02Z",
+      "read_at": "2026-12-22T15:34:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -27,9 +27,23 @@
           ]
         },
         "property": {
-          "exists": false,
-          "missing": [
-            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/packing/package.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Skyline width OK",
+            "Version pull request / *",
+            "ci / *",
+            "publish",
+            "read",
+            "snapshot"
           ]
         },
         "speed": {

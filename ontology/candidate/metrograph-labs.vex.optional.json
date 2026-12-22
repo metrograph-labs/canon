@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.vex.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "16249017c1d54a4928c1e59d2d0a83bfcfcbb4cc",
+    "commit": "a422425af2719cd3b3b63fcffb41a936271cfd17",
     "places": [
       {
         "file": "packages/compiler/bench/gate-reads.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/compiler/src/module.ts",
-        "line": 5390,
+        "line": 5304,
         "name": "textOf"
       },
       {
@@ -21,18 +21,13 @@
       },
       {
         "file": "packages/core/src/codec.ts",
-        "line": 29,
+        "line": 30,
         "name": "isRecord"
       },
       {
         "file": "packages/core/src/codec.ts",
-        "line": 31,
+        "line": 32,
         "name": "isPlainRecord"
-      },
-      {
-        "file": "packages/domains/src/text.ts",
-        "line": 26,
-        "name": "textOf"
       },
       {
         "file": "packages/formula/src/chain.ts",
@@ -41,12 +36,12 @@
       },
       {
         "file": "packages/pilots/src/share-record.ts",
-        "line": 45,
+        "line": 53,
         "name": "readRecord"
       },
       {
         "file": "packages/sheet-app/src/chart.ts",
-        "line": 70,
+        "line": 61,
         "name": "numberOf"
       },
       {
@@ -61,7 +56,7 @@
       },
       {
         "file": "packages/sheet-app/src/values.ts",
-        "line": 15,
+        "line": 14,
         "name": "numberOf"
       }
     ]
