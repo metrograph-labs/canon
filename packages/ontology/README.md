@@ -60,6 +60,8 @@ In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets`
 
 The kind `closed` is the ledger of the closed targets. The daily import writes one record to `ontology/closed/` for each target that a merged pull request closed. `closedTargetsOf` reads the ledger, and `newClosedTargets` finds the targets that it does not have.
 
+`pnpm canon outside` shows the use of canon by people who are not of the team. It counts their stars, their pull requests, their agents, their closed targets and their homes. The command needs `GITHUB_TOKEN`. A refused read of GitHub gives exit code 1 and no counts.
+
 `pnpm canon facts` shows the fact sets: rows of facts from outside the ontology, with their source and their hash. A target kind reads the rows of a set as records. `pnpm canon facts --write` writes them, and `pnpm canon kinds --draft <name> --proposer <login>` prints the record of a kind that reads a set.
 
 `pnpm canon index --write <folder>` writes the index of the targets: files with content hashes that a reader without a clone can use. `pnpm canon index --check <folder>` builds the index again and compares each file. [The storage of the ontology](https://github.com/metrograph-labs/canon/blob/main/docs/STORAGE.md) tells why.

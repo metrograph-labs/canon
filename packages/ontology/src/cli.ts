@@ -19,6 +19,7 @@ import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { type OutsideUse, outsideWords, readOutsideUse } from "./outside.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
 import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
@@ -48,6 +49,9 @@ Commands:
   count --json       Give the count as JSON: in total, by gap and by size.
   count --write [--commit <sha>]
                      Write the count of the UTC date to ontology/count/, when the counts differ from the latest count.
+  outside            Show the use of canon from outside: the stars, the pull requests, the agents and the homes.
+                     GitHub gives the list of the stars only to a request with GITHUB_TOKEN.
+  outside --json     Give the use from outside as JSON.
   index              Build the index of the targets, and show its source hash and its size.
   index --write <folder>
                      Write the index to an empty folder, or replace the index that the folder has.
@@ -266,6 +270,32 @@ function count(printer: Printer, root: string, ontology: Ontology, args: readonl
   const goal = nextGoal(counts.claimable);
   const next = goal === undefined ? "Each goal is reached." : `The next goal is ${number(goal)} claimable targets: ${number(goal - counts.claimable)} more.`;
   printer.line(`${number(counts.claimable)} of ${number(counts.total)} targets are claimable. ${next}`);
+  return 0;
+}
+
+/** This function gives the rows of the use from outside: the name of each count, the count and the logins. */
+function outsideRows(use: OutsideUse): readonly (readonly [string, number, string])[] {
+  const { pulls } = use;
+  return [
+    ["stars", use.stars.length, use.stars.join(", ")],
+    ["open pull requests", pulls.open, pulls.authors.join(", ")],
+    ["merged pull requests", pulls.merged, ""],
+    ["closed pull requests with no merge", pulls.closed, ""],
+    ["agents", use.agents.length, use.agents.join(", ")],
+    ["closed targets", use.closed, use.closers.join(", ")],
+    ["homes", use.homes.length, use.homes.join(", ")],
+  ];
+}
+
+/** This function does the command `outside`. It gives the exit code. A refused read of GitHub throws. */
+async function outside(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>, options: CliOptions): Promise<number> {
+  const use = await readOutsideUse(options.fetch ?? politeFetch(), ontology.records.map(({ record }) => record));
+  if (flags.has("--json")) {
+    printer.json(use);
+    return 0;
+  }
+  printer.table(outsideRows(use), { head: ["from outside", "count", "who"] });
+  printer.line(outsideWords(use));
   return 0;
 }
 
@@ -690,6 +720,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
+    if (command === "outside") return await outside(printer, ontology, flags, options);
     if (command === "index") return targetIndex(printer, ontology, flagList);
     if (command === "kinds" && flags.has("--draft")) return kindDraft(printer, flagList);
     if (command === "kinds") return kinds(printer, ontology);

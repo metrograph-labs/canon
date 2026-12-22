@@ -131,7 +131,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C46 | Each test is fast on a slow computer | done | gates | C34 | A test that takes 1 second in CI can pass the limit of 5 seconds on the computer of a contributor. The reporter of `rigor-testkit` compares the CPU time of each test, times 11, with its timeout. A test over its timeout fails the run. |
 | C47 | The server tells how to fix an old clone | done | agents | C11 | A folder with no `schema/grammar.json` above it gives an error that names the file. The error tells the user to pull an old clone or to clone canon. |
 | C50 | Spaces with an order of strictness | in progress | gates | C8, C36 | A space is a set of homes with its guards and its merge rule. Space A is at least as strict as space B when A has each guard of B. A dependency on a less strict space needs a check of one exact version, pinned by its hash. Each space has the same verify gate. The kinds `space` and `vet`, the order, the trust of a result and the certificate of a long run are in canon. The check of the dependencies in `boundaries` is left. |
-| C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. |
+| C24 | The check of outside use after 30 days | open | launch | C22 | A count of the pull requests, the new homes and the agents from outside. `pnpm canon outside` gives the counts. The check starts 30 days after the launch posts. |
 
 ## Supply
 
