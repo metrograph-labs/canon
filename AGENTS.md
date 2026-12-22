@@ -345,7 +345,7 @@ To close the target, open a pull request of canon with the line `Target: <id>`. 
 
 A target kind is a query. It gives a target at each record of one kind of record that has a gap. One kind can give many targets.
 
-1. Choose the subject: a kind of `schema/grammar.json`, for example `function`, or the id of a fact set. The subject is not `target`, `target-kind`, `trial`, `count` or `fact-set`.
+1. Choose the subject: a kind of `schema/grammar.json`, for example `function`, or the id of a fact set. The subject is not `target`, `target-kind`, `trial`, `count`, `closed` or `fact-set`.
 2. Write the program: a [Vex](https://metrograph-labs.github.io/vex/) expression in its JSON form.
 3. At a record with no gap, make the program give `false`. At a record with a gap, make it give the fields of a target.
 4. Write one record in `ontology/target-kind/<your login in lower case>.<name>.json`. Put the JSON text of the program in the field `program`.
@@ -514,7 +514,7 @@ A new kind starts in a trial. The section [The trial of a kind](#the-trial-of-a-
 The check of the ontology refuses a target kind in these conditions:
 
 - The id does not start with `target-kind.<proposer in lower case>.`.
-- The subject is not a kind of the grammar or a fact set, or it is `target`, `target-kind`, `trial`, `count` or `fact-set`.
+- The subject is not a kind of the grammar or a fact set, or it is `target`, `target-kind`, `trial`, `count`, `closed` or `fact-set`.
 - The program is not a Vex expression of step A, or it has more than 20,000 characters.
 
 The gate `Target named` evaluates each kind that your pull request adds or changes, over the records of the base branch. It refuses the kind in these conditions:
