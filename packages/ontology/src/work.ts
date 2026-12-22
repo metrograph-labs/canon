@@ -3,7 +3,11 @@ import type { Acceptance } from "./targets.ts";
 
 /** This function gives a text in the form that the key reads: lower case, one space between words and no stop at the end. */
 export function workText(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "");
+  const line = text.toLowerCase().replace(/\s+/g, " ").trim();
+  // A loop and not the pattern /[.!?]+$/: the pattern reads a long line of stops one time from each of its stops
+  let end = line.length;
+  while (end > 0 && ".!?".includes(line.charAt(end - 1))) end -= 1;
+  return line.slice(0, end);
 }
 
 /**
