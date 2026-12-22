@@ -21,6 +21,7 @@
   "dependencies": {
     "@mark1russell7/canon-mcp": "workspace:*",
     "@mark1russell7/canon-ontology": "workspace:*",
+    "@mark1russell7/capacity": "^0.2.9",
     "@mark1russell7/collections": "^0.12.5",
     "@mark1russell7/optional": "^1.6.0",
     "@mark1russell7/otel-ts": "^0.16.1",

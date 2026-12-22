@@ -32,6 +32,14 @@ After the fix, the query reads each relation from a map that it builds one time.
 
 The index of 100,000 targets has 208 files and 114 MiB. A read by home and state gets 4 files and 0.7 MiB.
 
+## The laws
+
+Three rungs or more give a law of each cost over the count of targets. The forms are a constant, a logarithm, a line and a power. The form with the smallest error at a rung that its fit did not see wins. The rounds give an interval of 95%.
+
+The gate of `rungs.yml` holds the growth of each law at the largest rung. A growth of 1 is linear, and the limit is 1.3. The first query had a growth of 2.3, so this gate refuses it.
+
+A law gives a cost at a count that no run measured. The table marks that cost, because no measure confirms it.
+
 ## The index
 
 | File | Contents |

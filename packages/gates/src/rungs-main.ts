@@ -3,10 +3,12 @@
 // - measure: it starts each step of the read path in a fresh process, some steps in rounds, and writes one line each.
 // - page: it gives the line of the page from the lines of the timing run of the site.
 // - table: it reads the lines of each rung and gives the table in Markdown.
+// - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
 //        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>
 //        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
 //        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
+//        node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]
 import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -17,6 +19,7 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
+import { costLaws, lawTable } from "./rung-laws.ts";
 import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
@@ -24,6 +27,7 @@ const USAGE = [
   "       node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>",
   "       node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]",
   "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
+  "       node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]",
 ].join("\n");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -271,8 +275,8 @@ async function page(timing: string, goal: number, out: string, fault: string | u
   writeLine(out, pageLine(goal, rows, fault));
 }
 
-/** The command `table`: the table of the lines of each .jsonl file of a folder and its subfolders. */
-async function table(folder: string, out: string | undefined): Promise<void> {
+/** This function gives the lines of each .jsonl file of a folder and its subfolders. */
+async function linesOfFolder(folder: string): Promise<readonly RungLine[]> {
   const lines: RungLine[] = [];
   const files = readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".jsonl")).sort();
   for (const name of files) {
@@ -281,13 +285,34 @@ async function table(folder: string, out: string | undefined): Promise<void> {
       if (line !== undefined) lines.push(line);
     }
   }
-  const grows = lines.filter((line) => line.step === "grow");
-  const head = grows.map((line) => `- ${line.rung.toLocaleString("en-US")} targets: seed ${line.seed ?? ""}, commit ${line.commit?.slice(0, 7) ?? ""}, ${String(line.facts?.["copies"] ?? "")} copies`).join("\n");
-  const text = `## The rungs of the ontology\n\n${head}\n\n${rungTable(lines)}\n`;
+  return lines;
+}
+
+/** This function writes a text to stdout, to the file `out` and to the summary of the job of CI. */
+function publish(text: string, out: string | undefined): void {
   process.stdout.write(text);
   if (out !== undefined) writeFileSync(out, text);
   const summary = process.env["GITHUB_STEP_SUMMARY"];
   if (summary !== undefined && summary !== "") appendFileSync(summary, text);
+}
+
+/** The command `table`: the table of the lines of the rungs. */
+async function table(folder: string, out: string | undefined): Promise<void> {
+  const lines = await linesOfFolder(folder);
+  const grows = lines.filter((line) => line.step === "grow");
+  const head = grows.map((line) => `- ${line.rung.toLocaleString("en-US")} targets: seed ${line.seed ?? ""}, commit ${line.commit?.slice(0, 7) ?? ""}, ${String(line.facts?.["copies"] ?? "")} copies`).join("\n");
+  publish(`## The rungs of the ontology\n\n${head}\n\n${rungTable(lines)}\n`, out);
+}
+
+/** The counts of targets at which the table of the laws gives each cost. */
+const LAW_COUNTS: readonly number[] = [10_000, 100_000, 1_000_000];
+
+/** The command `laws`: the law of each cost, and the exit code 1 for each problem of the gate. */
+async function laws(folder: string, goals: readonly number[], out: string | undefined): Promise<void> {
+  const result = costLaws(await linesOfFolder(folder), goals);
+  const problems = result.problems.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...result.problems.map((problem) => `- ${problem}`)].join("\n");
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n`, out);
+  if (result.problems.length > 0) process.exitCode = 1;
 }
 
 /** This function reads a whole number of 1 or more, or throws with the usage. */
@@ -301,7 +326,7 @@ try {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
-    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" }, fault: { type: "string" } },
+    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" }, fault: { type: "string" }, goals: { type: "string" } },
   });
   const [command, given] = positionals;
   if (given === undefined || positionals.length !== 2) throw new Error(USAGE);
@@ -311,6 +336,7 @@ try {
   else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out);
   else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out, values.fault);
   else if (command === "table") await table(path, out);
+  else if (command === "laws") await laws(path, (values.goals ?? "").split(/[\s,]+/).filter((text) => text !== "").map(countOf), out);
   else throw new Error(USAGE);
 } catch (error) {
   process.stderr.write(`rungs: ${errorMessage(error)}\n`);

@@ -1,0 +1,102 @@
+import { random } from "@mark1russell7/rigor-generators";
+import { describe, expect, it } from "vitest";
+import { costAt, costLaw, costLaws, costMeasures, lawTable, MOST_GROWTH } from "./rung-laws.ts";
+import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
+
+/** This function gives the lines of a step at each rung, with the time of a cost function and a seeded noise. */
+function linesOf(step: string, rungs: readonly number[], rounds: number, cost: (targets: number) => number, noise = 0.03): readonly RungLine[] {
+  const rng = random(`rung-laws ${step}`);
+  return rungs.flatMap((rung) =>
+    Array.from({ length: rounds }, (_, round): RungLine => ({ format: RUNG_FORMAT, rung, step, round: round + 1, exit: 0, wallMs: cost(rung) * (1 + noise * (rng.next() * 2 - 1)) })),
+  );
+}
+
+const RUNGS = [1000, 3000, 10_000];
+const law = (lines: readonly RungLine[], runs?: number): ReturnType<typeof costLaw> => costLaw(costMeasures(lines)[0] ?? { id: "", unit: "ms", points: [], faults: [] }, runs);
+
+describe("costMeasures", () => {
+  it("gives the time, the memory peak and the sizes, and it reads the measured count of targets", () => {
+    const lines: readonly RungLine[] = [
+      { format: RUNG_FORMAT, rung: 1000, step: "grow", round: 0, wallMs: 9, facts: { copies: 3, writtenBytes: 4 } },
+      { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: 0, wallMs: 500, peakMiB: 90, facts: { workMs: 400 } },
+      { format: RUNG_FORMAT, rung: 1000, step: "sizes", round: 0, facts: { targets: 1012, records: 700, packBytes: 2048 } },
+    ];
+    expect(costMeasures(lines)).toEqual([
+      { id: "check", unit: "ms", points: [{ targets: 1012, value: 500 }], faults: [] },
+      { id: "check: peak", unit: "MiB", points: [{ targets: 1012, value: 90 }], faults: [] },
+      { id: "sizes: records", unit: "count", points: [{ targets: 1012, value: 700 }], faults: [] },
+      { id: "sizes: packBytes", unit: "bytes", points: [{ targets: 1012, value: 2048 }], faults: [] },
+    ]);
+  });
+
+  it("gives no point for a round with a fault", () => {
+    const lines: readonly RungLine[] = [
+      { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: null, wallMs: 1_800_000, fault: "time limit" },
+      { format: RUNG_FORMAT, rung: 1000, step: "check", round: 2, exit: 1, wallMs: 5 },
+    ];
+    expect(costMeasures(lines)).toEqual([{ id: "check", unit: "ms", points: [], faults: [{ targets: 1000, reason: "time limit" }, { targets: 1000, reason: "exit 1" }] }]);
+  });
+});
+
+describe("costLaw", () => {
+  it("finds the form of a line with a base, and its interval holds the true cost at an unseen count", () => {
+    const cost = (targets: number): number => 400 + 0.05 * targets;
+    const found = law(linesOf("read", RUNGS, 3, cost));
+    if (found.tag === "err") throw new Error(found.error);
+    expect(found.value.form).toBe("linear");
+    expect(found.value.growth.high).toBeLessThan(MOST_GROWTH);
+    const at = costAt(found.value, 100_000);
+    expect(at?.low).toBeLessThan(cost(100_000));
+    expect(at?.high).toBeGreaterThan(cost(100_000));
+  });
+
+  it("finds the exponent of a power at each seeded case", () => {
+    const rng = random("rung-laws exponents");
+    for (let index = 0; index < 6; index += 1) {
+      const exponent = 0.6 + rng.next() * 1.6;
+      const found = law(linesOf(`power ${String(index)}`, [1000, 3000, 10_000, 30_000], 3, (targets) => 0.01 * targets ** exponent, 0.01), 50);
+      if (found.tag === "err") throw new Error(found.error);
+      expect(Math.abs(found.value.growth.value - exponent)).toBeLessThan(0.1);
+    }
+  });
+
+  it("gives a law with no interval for a size, which has one value at each rung", () => {
+    const lines = RUNGS.map((rung): RungLine => ({ format: RUNG_FORMAT, rung, step: "sizes", round: 0, facts: { packBytes: 5000 + 500 * rung } }));
+    const found = law(lines);
+    if (found.tag === "err") throw new Error(found.error);
+    expect(found.value).toMatchObject({ form: "linear", unit: "bytes", replicates: [] });
+    expect(found.value.growth.low).toBeUndefined();
+    expect(costAt(found.value, 1_000_000)?.value).toBeCloseTo(500_005_000, -3);
+  });
+
+  it("refuses two rungs, and a value of 0", () => {
+    expect(law(linesOf("read", [1000, 10_000], 5, (targets) => targets))).toEqual({ tag: "err", error: "2 rungs have a value, and a law needs 3" });
+    expect(law(linesOf("read", RUNGS, 3, () => 0))).toEqual({ tag: "err", error: "a value is not more than 0" });
+  });
+});
+
+describe("costLaws", () => {
+  // The times of the target query of 1,012, 3,047 and 10,077 targets on one computer, before and after its index.
+  const before = new Map([[1000, 155], [3000, 1203], [10_000, 24_050]]);
+  const after = new Map([[1000, 27], [3000, 89], [10_000, 339]]);
+
+  it("fails for the target query before its index, and passes for the query after it", () => {
+    const fails = costLaws(linesOf("targets", RUNGS, 2, (rung) => before.get(rung) ?? 0));
+    expect(fails.problems).toHaveLength(1);
+    expect(fails.problems[0]).toContain("targets: the cost grows with the power");
+    expect(costLaws(linesOf("targets", RUNGS, 2, (rung) => after.get(rung) ?? 0)).problems).toEqual([]);
+  });
+
+  it("fails for a step with a fault and for a goal rung with no line", () => {
+    const lines: readonly RungLine[] = [...linesOf("read", RUNGS, 2, (targets) => targets), { format: RUNG_FORMAT, rung: 10_000, step: "page", round: 1, fault: "the site has no build" }];
+    expect(costLaws(lines, [...RUNGS, 30_000]).problems).toEqual(["The rung 30,000 has no line.", "page: a fault at 10,000 targets: the site has no build."]);
+  });
+
+  it("gives a table with the mark of a count outside the rungs and the measures with no law", () => {
+    const text = lawTable(costLaws([...linesOf("read", RUNGS, 3, (targets) => 100 + targets), ...linesOf("short", [1000], 3, () => 5)]), [10_000, 1_000_000]);
+    expect(text).toContain("| read | linear |");
+    expect(text).toMatch(/\) \| [0-9.]+ s \([0-9.]+ s to [0-9.]+ s\) \* \|/);
+    expect(text).toContain("- short: 1 rungs have a value, and a law needs 3.");
+    expect(lawTable(costLaws([]), [1])).toBe("No measure has a law. No rung has a line.");
+  });
+});

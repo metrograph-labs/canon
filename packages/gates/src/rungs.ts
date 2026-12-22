@@ -8,10 +8,11 @@ import { median } from "@mark1russell7/rigor-statistics";
 export const RUNG_FORMAT = "canon-rung/1";
 
 /**
- * The kinds that stay one copy: the areas, the sources, the commands, the counts, the target kinds and the proposals.
+ * The kinds that stay one copy: the areas, the sources, the commands, the counts, the target kinds, the proposals and the
+ * fact sets. A program writes the rows of a fact set with their hash, so a copy with other words is not correct.
  * A copy repeats each record of the other kinds, and the target query then gives the targets of each copy.
  */
-export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "target-kind", "proposal"];
+export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "target-kind", "proposal", "fact-set"];
 
 /** A text of this length or more, with a space, is prose. A copy changes it into other words of the records. */
 export const PROSE_LENGTH = 30;
@@ -316,7 +317,7 @@ export function factText(name: string, value: number): string {
 
 /**
  * This function gives the growth exponent `b` of `v = a * n^b` from two points, or undefined with no growth of `n`.
- * It is a label of the table, not a fit. Roadmap C120 fits a law to three rungs or more in the homes of statistics.
+ * It is a label of the table, not a fit. The module `rung-laws.ts` fits a law to three rungs or more.
  */
 export function growthExponent(n1: number, v1: number, n2: number, v2: number): number | undefined {
   if (!(n1 > 0 && n2 > n1 && v1 > 0 && v2 > 0)) return undefined;
@@ -324,7 +325,7 @@ export function growthExponent(n1: number, v1: number, n2: number, v2: number): 
 }
 
 /** This function gives the measured count of targets of a rung: the fact `targets` of its step `sizes`, or else the goal. */
-function targetsOfRung(lines: readonly RungLine[], rung: number): number {
+export function targetsOfRung(lines: readonly RungLine[], rung: number): number {
   return lines.find((line) => line.rung === rung && line.step === "sizes")?.facts?.["targets"] ?? rung;
 }
 

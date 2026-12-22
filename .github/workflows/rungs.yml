@@ -4,8 +4,8 @@ name: Rungs
 # goal count of targets. Each step of the read path then starts in a fresh process: the check, the target query, the
 # count, the board, the MCP tools, git, the build of the site and the timing of the page. The table of the rungs goes
 # to the summary of the run, and the lines of each rung go to an artifact. The runs are slow, so a person starts them.
-# A pull request that changes the driver runs three rungs of one round: the gate of the driver, and the least count of
-# rungs that a fit of a law needs.
+# A pull request that changes the driver runs three rungs of two rounds. That is the least data for the law of each
+# cost with an interval. The gate of the laws fails when a cost grows much faster than the count of targets.
 on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       rungs:
-        description: The goal counts of targets, separated by spaces. Each is a whole number from 1000 to 1000000.
+        description: The goal counts of targets, separated by spaces. Each is a whole number from 1000 to 1000000. A law needs three.
         type: string
-        default: "10000 100000"
+        default: "1000 10000 30000 100000"
       seed:
         description: The seed of the copies. The same seed gives the same copies.
         type: string
@@ -68,7 +68,7 @@ jobs:
           KIND: ${{ inputs.kind }}
         run: |
           if [ "$EVENT" = "pull_request" ]; then
-            RUNGS="1000 3000 10000" ROUNDS=1 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
+            RUNGS="1000 3000 10000" ROUNDS=2 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
           fi
           if [ -z "$SEED" ] || [ "${#SEED}" -gt 100 ]; then
             echo "::error::The input seed is a text of 1 to 100 characters."
@@ -197,9 +197,20 @@ jobs:
           path: ${{ runner.temp }}/rungs
       - name: Write the table
         run: node packages/gates/src/rungs-main.ts table "$RUNNER_TEMP/rungs" --out "$RUNNER_TEMP/rungs-table.md"
+      - name: Fit the law of each cost
+        id: laws
+        continue-on-error: true
+        env:
+          GOALS: ${{ join(fromJSON(needs.plan.outputs.rungs), ' ') }}
+        run: node packages/gates/src/rungs-main.ts laws "$RUNNER_TEMP/rungs" --goals "$GOALS" --out "$RUNNER_TEMP/rungs-laws.md"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rungs-table
-          path: ${{ runner.temp }}/rungs-table.md
+          path: ${{ runner.temp }}/rungs-*.md
           if-no-files-found: warn
+      - name: The gate of the laws
+        if: always() && steps.laws.outcome == 'failure'
+        run: |
+          echo "::error::The gate of the laws fails. The summary of this job has each problem."
+          exit 1
