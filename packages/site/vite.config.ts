@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { type RunsRead, siteRuns } from "@canon/gates";
+import { lastGoodRunsAt, pagesUrlOf, type RunsRead, RUNS_REPOSITORY, siteRuns } from "@canon/gates";
 import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { GlobeStill } from "@mark1russell7/visuals/globe-still";
 import { defineConfig, type Plugin } from "vite";
@@ -32,9 +32,10 @@ function mapCommit(): { sha: string; at: string } | null {
 /** The one read of the runs of a build. The file of the runs and the comets of the globe use it (roadmap C113). */
 let runsRead: Promise<RunsRead> | undefined;
 
-/** This function gives the read of the runs, and reads the runs only the first time. */
+/** This function gives the read of the runs, and reads the runs only the first time. A read under the floor gives the last good read. */
 function runsOnce(): Promise<RunsRead> {
-  runsRead ??= siteRuns(process.env);
+  // Under the floor of the GraphQL budget, the build keeps the runs that the last deploy of the site serves.
+  runsRead ??= siteRuns(process.env, Date.now, lastGoodRunsAt(pagesUrlOf(RUNS_REPOSITORY, RUNS_FILE)));
   return runsRead;
 }
 

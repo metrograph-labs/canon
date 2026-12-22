@@ -87,7 +87,7 @@ export {
   type TimingRun,
   type TimingVerdict,
 } from "./timing.ts";
-export { fileCountSink, githubClient, meteredGithubClient, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
+export { fileCountSink, githubClient, type LastGoodRuns, lastGoodRunsAt, meteredGithubClient, pagesUrlOf, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
 export {
   COUNT_EVERY_MS,
   GRAPHQL_FLOOR,
