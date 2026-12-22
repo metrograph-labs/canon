@@ -1,10 +1,13 @@
 // The effects of the runs (roadmap C19): the client of GitHub, the read for the site, and the store of an export.
 // The logic is in `runs.ts`.
+import { appendFile, mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import { errorMessage } from "@mark1russell7/text";
 import type { TracesExport } from "@mark1russell7/otel-ts/otlp";
 import { arrayOf } from "@mark1russell7/optional/read";
 import { createRestClient } from "@procedures/gh";
 import { type ExportEffects, readRuns, type RunsClient, type RunsRead, RUNS_REPOSITORY } from "./runs.ts";
+import { type CallCountSink, type MeteredClient, meteredClient, type MeterOptions } from "./runs-meter.ts";
 
 /** The longest time of the read of the site, in milliseconds. */
 export const SITE_READ_MS = 60_000;
@@ -18,6 +21,25 @@ export function githubClient(token: string, userAgent: string): RunsClient {
 }
 
 /**
+ * This function gives a client of the runs with a meter. The GraphQL calls count under the caller name `by`.
+ * A budget under the floor stops the next call. The user agent of the requests is `by` too.
+ */
+export function meteredGithubClient(token: string, options: MeterOptions): MeteredClient {
+  return meteredClient(createRestClient({ token, userAgent: options.by }), options);
+}
+
+/**
+ * This function gives a count sink that appends each record as one JSON line to the file `path`. It makes the folder of the
+ * file first. The format is the one that the count file of `@procedures/gh/conditional-get` has.
+ */
+export function fileCountSink(path: string): CallCountSink {
+  return async (record) => {
+    await mkdir(dirname(path), { recursive: true });
+    await appendFile(path, `${JSON.stringify(record)}\n`);
+  };
+}
+
+/**
  * This function gives the runs for a build of the site. With no `GITHUB_TOKEN`, or when GitHub refuses the read, it
  * gives no runs and a note. Thus a failed read does not stop the build, and the page tells why it has no runs.
  */
@@ -25,7 +47,8 @@ export async function siteRuns(env: Readonly<Record<string, string | undefined>>
   const token = env["GITHUB_TOKEN"] ?? "";
   if (token === "") return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: "The build had no token of GitHub, so it read no runs." };
   try {
-    return await readRuns(githubClient(token, "canon-site"), RUNS_REPOSITORY, { signal: AbortSignal.timeout(SITE_READ_MS), now });
+    // The build has no count file. The meter still stops the read under the floor, and the page tells it.
+    return await readRuns(meteredGithubClient(token, { by: "canon-site" }), RUNS_REPOSITORY, { signal: AbortSignal.timeout(SITE_READ_MS), now });
   } catch (error) {
     return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: `The read of the runs failed: ${errorMessage(error)}` };
   }

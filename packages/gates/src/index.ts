@@ -74,4 +74,19 @@ export {
   type SpanKind,
   type SpanStatus,
 } from "./runs.ts";
-export { githubClient, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
+export { fileCountSink, githubClient, meteredGithubClient, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
+export {
+  COUNT_EVERY_MS,
+  GRAPHQL_FLOOR,
+  graphqlBudgetOf,
+  GraphqlFloorError,
+  meteredClient,
+  type CallCountRecord,
+  type CallCountSink,
+  type GraphqlBudget,
+  type GraphqlHold,
+  type MeterableClient,
+  type MeteredClient,
+  type MeterOptions,
+  type MeterStats,
+} from "./runs-meter.ts";
