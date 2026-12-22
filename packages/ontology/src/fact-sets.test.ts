@@ -124,10 +124,17 @@ describe("a target kind with a fact set as its subject", () => {
     expect(result.failures[0]?.reason).toContain("The rows have the hash");
   });
 
-  it("passes the check with the set, and fails it with no set or with the kind fact-set as the subject", () => {
-    const messages = (...more: readonly EntityRecord[]): readonly string[] => checkOntology(ontologyOf([...records, ...more])).map((problem) => problem.message);
+  const messages = (...more: readonly EntityRecord[]): readonly string[] => checkOntology(ontologyOf([...records, ...more])).map((problem) => problem.message);
+
+  it("passes the check with the set", () => {
     expect(messages(set(rows), openKind("fact-set.things"))).toEqual([]);
+  });
+
+  it("fails the check with no set", () => {
     expect(messages(openKind("fact-set.things"))).toEqual(["The subject fact-set.things is not a fact set of the ontology."]);
+  });
+
+  it("fails the check with the kind fact-set as the subject", () => {
     expect(messages(set(rows), openKind("fact-set"))[0]).toContain("The subject of a target kind is not");
   });
 });

@@ -170,12 +170,21 @@ function attrsVerdicts(kind: string, attrs: unknown): Verdicts {
   return parsed.success ? { canon, engine: true, parsed: parsed.data } : { canon, engine: false };
 }
 
+/**
+ * This function gives a record with fewer items in each list of its attributes: each shape of an item comes one time or
+ * more. A fact set has hundreds of rows of one shape, and a changed row of the same shape gives no new case.
+ */
+function shortLists(record: EntityRecord): EntityRecord {
+  const attrs = Object.entries(record.attrs).map(([name, value]) => [name, Array.isArray(value) ? coveringSet(value, (item) => item) : value] as const);
+  return { ...record, attrs: Object.fromEntries(attrs) };
+}
+
 /** This function gives the covering records of the kind `kind`: each shape of an attribute comes in one of them. */
 function coveringRecords(kind: string): EntityRecord[] {
   return coveringSet(
     records.filter((record) => record.kind === kind),
     (record) => record.attrs,
-  );
+  ).map(shortLists);
 }
 
 /**
