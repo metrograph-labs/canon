@@ -5,6 +5,7 @@ import { edgesOf, isKindIn, isLive } from "./grammar.ts";
 import { kindOfId, npmPackageId } from "./ids.ts";
 import { evaluateKind, KIND_ID_PATTERN, kindProgram, kindSpace, kindTargetId, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
 import { hasFullScope } from "./results.ts";
+import { splitsOf } from "./split.ts";
 import { readTrial, trialIdOf, trialStatusOf } from "./trials.ts";
 import type { Edge, EntityRecord, GateName, Grammar, Ontology } from "./types.ts";
 
@@ -40,6 +41,7 @@ export const GAPS = [
   "compute-problem",
   "test-gate",
   "proposed",
+  "split-target",
   "kind",
 ] as const;
 
@@ -694,6 +696,67 @@ function proposed(graph: Graph): Draft[] {
   return drafts;
 }
 
+/** This function gives the id of the target of a draft. */
+function draftId(draft: Draft): string {
+  return draft.id ?? targetId(draft.gap, draft.subject);
+}
+
+/** The sizes of a target that a contributor can split. */
+const SPLIT_SIZES: readonly Size[] = ["L", "XL"];
+
+/**
+ * Rule split-target: each claimable target of the size L or XL with no split gives a target to split it. A split is
+ * two or more proposals with the attribute `splits` and the id of the large target.
+ *
+ * - The large target comes after its open parts, so it is not claimable. When each part has its pull request, the large
+ *   target is claimable again.
+ * - An open part of a large target that is not open gives no target, because its work has no use.
+ * - A target of a target kind has no split, because the trial of the kind counts how many of its targets close.
+ */
+function splitTargets(graph: Graph, drafts: readonly Draft[]): Draft[] {
+  const open = new Set(drafts.map(draftId));
+  const splits = splitsOf(graph.byId.values());
+  const parents = new Map([...splits].flatMap(([parent, parts]) => parts.map((part) => [part.id, parent] as const)));
+  const kept = drafts.filter((draft) => {
+    const parent = parents.get(draft.subject);
+    return parent === undefined || open.has(parent);
+  });
+  const left = new Set(kept.map(draftId));
+  const split = kept.map((draft): Draft => {
+    const parts = (splits.get(draftId(draft)) ?? []).map((part) => targetId("proposed", part.id)).filter((id) => left.has(id));
+    return parts.length === 0 || draft.gap === "kind" ? draft : { ...draft, claimable: false, after: [...new Set([...(draft.after ?? []), ...parts.sort()])] };
+  });
+  // The list after of a proposal keeps the ids of closed targets, so only the open ids count here
+  const claimable = (draft: Draft): boolean => draft.claimable && !(draft.after ?? []).some((id) => left.has(id));
+  const large = split.filter((draft) => SPLIT_SIZES.includes(draft.size) && draft.gap !== "kind" && claimable(draft) && !splits.has(draftId(draft)));
+  return [...split, ...large.map(splitDraft)];
+}
+
+/** This function gives the target to split the large target of a draft. */
+function splitDraft(draft: Draft): Draft {
+  const id = draftId(draft);
+  return {
+    subject: id,
+    about: draft.about ?? [draft.subject],
+    gap: "split-target",
+    title: `Split into small targets: ${draft.title}`,
+    home: ONTOLOGY_REPOSITORY,
+    ...(draft.area !== undefined ? { area: draft.area } : {}),
+    size: "S",
+    claimable: true,
+    acceptance: {
+      text: `Proposals of the size XS or S together do the work of ${id}.`,
+      checks: [
+        `Two or more proposals have the attribute \`splits\` with the id ${id}.`,
+        `Each check of ${id} is a check of a proposal of the split.`,
+        "The list `after` of each proposal names the parts that come first.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass.",
+      ],
+    },
+    why: `${id} has the size ${draft.size}. With small targets, more agents can work on it at the same time.`,
+  };
+}
+
 /** A failure of a target kind: its program is not valid, or the program fails or gives no valid target at a record. */
 export interface KindFailure {
   /** The id of the target kind. */
@@ -835,7 +898,7 @@ function kindRule(graph: Graph, kinds: readonly EntityRecord[], options: KindOpt
  * person wrote keeps only the open targets, and a target with an open target in that list is not claimable.
  */
 function recordsOf(drafts: readonly Draft[]): readonly TargetRecord[] {
-  const open = new Set(drafts.map((draft) => draft.id ?? targetId(draft.gap, draft.subject)));
+  const open = new Set(drafts.map(draftId));
   return drafts
     .map(({ subject, id, about = [subject], after, settle = false, ...rest }): TargetRecord => {
       const kept = settle ? after?.filter((ref) => open.has(ref)) : after;
@@ -888,5 +951,5 @@ export function targetsOf(ontology: Ontology): readonly TargetRecord[] {
     ...proposed(graph),
     ...kindRule(graph, kindsOf(graph), {}).drafts,
   ];
-  return recordsOf(drafts);
+  return recordsOf(splitTargets(graph, drafts));
 }

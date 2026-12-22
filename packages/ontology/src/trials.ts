@@ -4,6 +4,7 @@ import { arrayOf, readArray, textOf } from "@mark1russell7/optional/read";
 import { canonicalHash, deriveSeed, plackettLuceOrder, seedOf } from "@mark1russell7/rigor-generators";
 import { wilson } from "@mark1russell7/rigor-statistics";
 import { isLive } from "./grammar.ts";
+import { TEAM } from "./team.ts";
 import type { EntityRecord } from "./types.ts";
 
 /** The most open samples of one trial at one time. */
@@ -17,6 +18,21 @@ export const TRIAL_DAYS = 30;
 
 /** The floor of the share of closed samples. A kind goes live when the low end of the Wilson interval is at the floor or above it. */
 export const TRIAL_FLOOR = 0.5;
+
+/** The limits of a trial. `trialLimitsOf` gives the limits that agree with a measured rate of closes. */
+export interface TrialLimits {
+  /** The most open samples at one time. */
+  readonly wave: number;
+  /** The most samples in all. */
+  readonly most: number;
+  /** The days that a sample stays open. */
+  readonly days: number;
+  /** The floor of the share of closed samples. */
+  readonly floor: number;
+}
+
+/** The limits of each trial at this time. */
+export const TRIAL_LIMITS: TrialLimits = { wave: TRIAL_WAVE, most: TRIAL_MOST, days: TRIAL_DAYS, floor: TRIAL_FLOOR };
 
 /**
  * The most targets of the ontology with a new live kind. A kind that takes the count past this limit stays in the
@@ -33,7 +49,7 @@ export type TrialState = "trial" | "live" | "refused";
 
 /**
  * The outcome of a sample. `pending`: it is open. `closed`: a merged pull request of another person names it, and the
- * kind does not give it at this time. `gone`: the kind does not give it at this time, and no such pull request names
+ * kind does not give it at this time. A person who is not the proposer merged that pull request. `gone`: the kind does not give it at this time, and no such pull request names
  * it. `time`: it was open for more than `TRIAL_DAYS` days.
  */
 export type SampleOutcome = "pending" | "closed" | "gone" | "time";
@@ -79,6 +95,8 @@ export interface TargetClose {
   readonly repository: string;
   /** The GitHub login of the author. */
   readonly author: string;
+  /** The GitHub login of the account that merged the pull request. With no value, the search did not read it. */
+  readonly mergedBy?: string;
   /** The time of the merge, as an ISO 8601 text. */
   readonly mergedAt: string;
   readonly url: string;
@@ -235,6 +253,21 @@ function dayOf(date: string): number {
   return Date.parse(`${date}T00:00:00Z`);
 }
 
+/** The logins of the people of the team, in lower case. */
+const TEAM_PEOPLE: ReadonlySet<string> = new Set(TEAM.filter((account) => account.kind === "person").map((account) => account.login.toLowerCase()));
+
+/**
+ * This function tells if the merge of a close counts for a kind of `proposer`. The proposer cannot pass their own kind
+ * with a merge, so a close that the proposer merged does not count. A person of the team merges the pull requests of
+ * each contributor, so their merge counts also for a kind that they proposed. A close whose merger is not known does
+ * not count.
+ */
+export function mergeCounts(mergedBy: string | undefined, proposer: string): boolean {
+  if (mergedBy === undefined) return false;
+  const merger = mergedBy.toLowerCase();
+  return merger !== proposer.toLowerCase() || TEAM_PEOPLE.has(merger);
+}
+
 /** This function gives the outcome of an open sample from the closes and the targets of today. */
 function settle(sample: TrialSample, input: TrialInput, present: ReadonlySet<string>, proposer: string): TrialSample {
   const start = dayOf(sample.drawn);
@@ -247,6 +280,7 @@ function settle(sample: TrialSample, input: TrialInput, present: ReadonlySet<str
       candidate.repository.toLowerCase() === sample.home.toLowerCase() &&
       author !== proposer &&
       !author.endsWith("[bot]") &&
+      mergeCounts(candidate.mergedBy, proposer) &&
       merged >= start &&
       merged < end
     );

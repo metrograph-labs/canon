@@ -130,6 +130,21 @@ describe("githubCloseSearch", () => {
     expect(client.sent[0]?.query?.["q"]).toBe('"target.kind.someone.entries" in:body is:pr is:merged');
   });
 
+  it("reads the merger of each close of the given targets, one time for each pull request", async () => {
+    const two = { ...hit, body: "Target: target.kind.someone.entries.x\nTarget: target.kind.someone.entries.y\nTarget: target.kind.someone.entries.z" };
+    const client = fakeClient({ "GET /search/issues": () => ok({ total_count: 1, incomplete_results: false, items: [two] }), "GET /repos/acme/rigor/pulls/4": () => ok({ number: 4, merged_by: { login: "keeper" } }) });
+    const closes = await githubCloseSearch(client, signal)("target.kind.someone.entries.", new Set(["target.kind.someone.entries.x", "target.kind.someone.entries.y"]));
+    expect(closes.map((close) => [close.target.slice(-1), close.mergedBy])).toEqual([["x", "keeper"], ["y", "keeper"]]);
+    expect(client.sent.map((request) => request.path)).toEqual(["/search/issues", "/repos/acme/rigor/pulls/4"]);
+  });
+
+  it("throws when GitHub refuses the read of a merger, and keeps a close with no account that merged it", async () => {
+    const only = new Set(["target.kind.someone.entries.x"]);
+    await expect(githubCloseSearch(search({ total_count: 1, items: [hit] }), signal)("target.kind.someone.entries.", only)).rejects.toThrow(/pull\/4 with the status 404/);
+    const client = fakeClient({ "GET /search/issues": () => ok({ total_count: 1, items: [hit] }), "GET /repos/acme/rigor/pulls/4": () => ok({ merged_by: null }) });
+    expect((await githubCloseSearch(client, signal)("target.kind.someone.entries.", only))[0]).not.toHaveProperty("mergedBy");
+  });
+
   it("throws for a refusal, a search that is not complete and more results than the search gives", async () => {
     await expect(githubCloseSearch(fakeClient({}), signal)("target.kind.a.b.")).rejects.toBeInstanceOf(IssueApiError);
     await expect(githubCloseSearch(search({ total_count: 1, incomplete_results: true, items: [hit] }), signal)("target.kind.a.b.")).rejects.toThrow(/not complete/);

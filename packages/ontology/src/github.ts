@@ -148,13 +148,39 @@ export function closesOfItem(item: unknown, prefix: string): readonly TargetClos
     .map((name) => ({ target: name.id, repository, author, mergedAt, url }));
 }
 
+/** The search of the closes of the targets with an id prefix. With `targets`, it gives only their closes, each with its merger. */
+export type CloseSearch = (prefix: string, targets?: ReadonlySet<string>) => Promise<readonly TargetClose[]>;
+
+/** The number of a pull request in its URL. */
+const PULL_NUMBER = /\/pull\/(\d+)$/u;
+
+/**
+ * This function reads the account that merged each close. The search API does not give it, so each pull request is one
+ * more read. A close of a deleted account has no merger.
+ */
+async function withMergers(client: Pick<RestClient, "request">, signal: AbortSignal, closes: readonly TargetClose[]): Promise<readonly TargetClose[]> {
+  const mergers = new Map<string, string | undefined>();
+  for (const { url, repository } of closes) {
+    const number = PULL_NUMBER.exec(url)?.[1];
+    if (number === undefined || mergers.has(url)) continue;
+    const answer = await client.request({ method: "GET", path: `/repos/${repository}/pulls/${number}` }, signal);
+    if (answer.status >= 400) throw new IssueApiError(`GitHub refused the read of ${url} with the status ${String(answer.status)}.`, answer.status);
+    mergers.set(url, textOf(recordOf(answer.body, "merged_by"), "login"));
+  }
+  return closes.map((close) => {
+    const mergedBy = mergers.get(close.url);
+    return mergedBy === undefined ? close : { ...close, mergedBy };
+  });
+}
+
 /**
  * This function gives the search of the merged pull requests that name a target with the id prefix `prefix`, in each
  * public repository. The search reads at most 10 pages. More results than the search API gives throw an
- * `IssueApiError`, because a part of the closes is not a valid read.
+ * `IssueApiError`, because a part of the closes is not a valid read. With a set of targets, the search gives only
+ * their closes, and it also reads the merger of each close.
  */
-export function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): (prefix: string) => Promise<readonly TargetClose[]> {
-  return async (prefix) => {
+export function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): CloseSearch {
+  return async (prefix, targets) => {
     const phrase = prefix.replace(/\.$/u, "");
     const closes: TargetClose[] = [];
     for (let page = 1; page <= MAX_PAGES; page += 1) {
@@ -168,6 +194,6 @@ export function githubCloseSearch(client: Pick<RestClient, "request">, signal: A
       for (const item of items) closes.push(...closesOfItem(item, prefix));
       if (items.length < PAGE) break;
     }
-    return closes;
+    return targets === undefined ? closes : withMergers(client, signal, closes.filter((close) => targets.has(close.target)));
   };
 }

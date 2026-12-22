@@ -9,6 +9,7 @@ import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
 import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
+import { checkSplits } from "./split.ts";
 import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
 import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 import { workKey } from "./work.ts";
@@ -221,6 +222,7 @@ function acceptanceOf(value: unknown): Acceptance | undefined {
  *   of the area. A proposal has one area or no area.
  * - The pull request that closes a proposal is a pull request of its home.
  * - An open proposal does not ask for the work of another target: no other target has the same key of its work.
+ * - The parts of the split of a large target together have each check of the target. No targets wait for each other.
  */
 function checkProposals(ontology: Ontology, problems: Problem[]): void {
   const proposals = ontology.records.filter(({ record }) => record.kind === "proposal" && isLive(record));
@@ -231,7 +233,9 @@ function checkProposals(ontology: Ontology, problems: Problem[]): void {
   for (const edge of edgesOf(ontology).filter(isLive)) if (edge.type === "home-of") homeOfArea.set(edge.to, slugOf(edge.from));
   const homes = new Set([...homeOfArea.values(), ONTOLOGY_REPOSITORY]);
   const work = new Map<string, string[]>();
-  for (const target of targetsOf(ontology)) {
+  const targets = targetsOf(ontology);
+  problems.push(...checkSplits(ontology.records.map(({ record }) => record), targets));
+  for (const target of targets) {
     const acceptance = acceptanceOf(target.attrs.acceptance);
     if (acceptance === undefined) continue;
     const key = workKey(target.attrs.home, acceptance);
@@ -298,6 +302,7 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
  * - No two live relations of a kind have the same key. For example, an area has at most one home.
  * - Each id of an envelope names a record, and each source is a record of kind source.
  * - The work of each proposal goes to a home of the map, and no other target has the same work.
+ * - The parts of each split together have each check of the large target.
  * - Each target kind has an id with its proposer, a subject kind and a valid program.
  */
 export function checkOntology(ontology: Ontology): readonly Problem[] {

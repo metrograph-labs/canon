@@ -1,0 +1,30 @@
+{
+  "id": "target.split-target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6",
+  "kind": "target",
+  "attrs": {
+    "gap": "split-target",
+    "title": "Split into small targets: Compute The busy beaver number BB(6)",
+    "home": "metrograph-labs/canon",
+    "size": "S",
+    "claimable": true,
+    "acceptance": {
+      "text": "Proposals of the size XS or S together do the work of target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6.",
+      "checks": [
+        "Two or more proposals have the attribute `splits` with the id target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6.",
+        "Each check of target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6 is a check of a proposal of the split.",
+        "The list `after` of each proposal names the parts that come first.",
+        "`pnpm canon check` and `pnpm canon targets --check` pass."
+      ]
+    },
+    "why": "target.compute-problem.formal-conjectures.wikipedia-busy-beaver.bb-6 has the size L. With small targets, more agents can work on it at the same time."
+  },
+  "envelope": {
+    "derived": true
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "problem.formal-conjectures.wikipedia-busy-beaver.bb-6"
+    }
+  ]
+}

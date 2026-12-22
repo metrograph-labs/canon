@@ -21,7 +21,8 @@ import { claimFails, resultClaimsOf } from "./results.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
-import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type TargetClose, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
+import type { CloseSearch } from "./github.ts";
+import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 import { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";
 
@@ -290,12 +291,13 @@ async function trials(printer: Printer, root: string, ontology: Ontology, args: 
   const next: EntityRecord[] = [];
   for (const kind of kinds) {
     const trial = old.get(trialIdOf(kind.id));
-    const open = trial !== undefined && trial.state === "trial" && trial.programHash === programHashOf(kind) && trial.samples.some((sample) => sample.outcome === "pending");
-    if (open && options.closes === undefined) {
+    const current = trial !== undefined && trial.state === "trial" && trial.programHash === programHashOf(kind) ? trial : undefined;
+    const pending = new Set((current?.samples ?? []).filter((sample) => sample.outcome === "pending").map((sample) => sample.target));
+    if (pending.size > 0 && options.closes === undefined) {
       printer.status("fail", `The trial of ${kind.id} has open samples, and their closes need the API of GitHub. Set GITHUB_TOKEN.`);
       return 2;
     }
-    const closes = open && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id)) : [];
+    const closes = pending.size > 0 && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id), pending) : [];
     const targets = own.filter((target) => target.attrs.target_kind === kind.id).map((target) => ({ id: target.id, home: target.attrs.home, homeExists: target.attrs.claimable }));
     const others = all.filter((target) => target.attrs.target_kind !== kind.id).length;
     next.push(trialRecord(planTrial({ kind, trial, targets, closes, others, date, commit })));
@@ -341,8 +343,8 @@ export interface CliOptions {
   readonly now?: (() => number) | undefined;
   /** This function reads the URLs of the commands `import` and `clones`. The default is `politeFetch` with no token. */
   readonly fetch?: UrlFetch | undefined;
-  /** This function gives the merged pull requests that name a target with an id prefix, for the command `trials --write`. */
-  readonly closes?: ((prefix: string) => Promise<readonly TargetClose[]>) | undefined;
+  /** This function gives the merged pull requests that name the open samples of a kind, for the command `trials --write`. */
+  readonly closes?: CloseSearch | undefined;
 }
 
 /** This function gives the value after the option `name`, or undefined. */

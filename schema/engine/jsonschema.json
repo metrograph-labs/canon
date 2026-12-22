@@ -2076,6 +2076,11 @@
           },
           "description": "The targets that come first. The target of the proposal is claimable when none of them is open."
         },
+        "splits": {
+          "type": "string",
+          "pattern": "^target\\.[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+          "description": "The large target that this proposal is a part of. The parts of a target have the size XS or S, and together they have each check of the target. The large target waits for its open parts."
+        },
         "closed_by": {
           "type": "string",
           "pattern": "^https:\\/\\/github\\.com\\/[^/\\s]+\\/[^/\\s]+\\/pull\\/[1-9][0-9]*$",
@@ -2284,6 +2289,7 @@
             "compute-problem",
             "test-gate",
             "proposed",
+            "split-target",
             "kind"
           ],
           "description": "The kind of gap. The target query has one rule for each kind."

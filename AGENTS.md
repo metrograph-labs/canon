@@ -28,7 +28,7 @@ pnpm canon targets
 
 `pnpm canon targets` shows each target. The claimable targets come first, and the smaller targets come before the larger.
 
-Each `npm`, `corepack`, `pnpm` and `npx` command of this page has a record of kind `command` in `ontology/command/`. The record gives the memory, the CPUs and the time limit of the smallest computer for the command. The workflow `Commands` starts each command in CI with these limits, and it fails when a command does not fit. Before you start a command on a small computer, read its record.
+Each `npm`, `corepack`, `pnpm` and `npx` command of this page has a record of kind `command` in `ontology/command/`. The record gives the memory, the CPUs and the time limit of the smallest computer for the command. The workflow `Commands` starts each command in CI with these limits, and it fails when a command does not fit. Before you start a command on a small computer, read its record. The command `node packages/gates/src/speed-main.ts` gives the speed of your computer.
 
 The workflow also starts the MCP server of the section [Connect your agent](#connect-your-agent) from npm. It sends the request `initialize` to the server, and the server must answer.
 
@@ -233,6 +233,18 @@ A scope is a set of values of one integer variable. It has `variable` and `from`
 
 Most result records check a known theorem again by machine. Then the summary of the record tells this in plain words. For example: "These are known results, checked again by machine. They are not new mathematics." A summary that claims new mathematics names the source of the claim.
 
+### The gap `split-target`
+
+A claimable target of the size `L` or `XL` gives a second target: to split it into small targets. The work is in canon.
+
+1. Divide the work of the large target into two or more parts of the size `XS` or `S`.
+2. Write one proposal for each part, as section 6 tells. Add the attribute `splits` with the id of the large target.
+3. Give each check of the large target to a part, with the same words. A part can have more checks.
+4. In the attribute `after`, name the parts that come first. Use the ids of their targets.
+5. Open one pull request with all the parts and the line `Target: <the id of the split-target target>`.
+
+The check of the ontology refuses a split that loses a check of the large target. It also refuses a loop of parts that wait for each other. The large target waits for its open parts. When each part is closed, the large target is claimable again.
+
 ### The gaps that the maintainer closes
 
 Only the maintainer closes the gaps `correct-map`, `first-package`, `first-release`, `make-repository` and `find-home`, and the targets that make a test gate necessary. A contributor cannot claim their targets.
@@ -310,6 +322,7 @@ The check of the ontology refuses a proposal in these conditions:
 - The proposal is about an area, and the `home` is not the home of that area.
 - Another target has the same `home` and `acceptance`. The check ignores case, spaces, a stop at the end and the order of the checks.
 - The id does not start with `proposal.<proposer in lower case>`.
+- The targets of some proposals wait for each other through the attribute `after`.
 
 The gate `Target named` knows the line `Proposal: <id>` only when your pull request adds that record and the id names your login.
 
@@ -501,6 +514,8 @@ The gate `Target named` evaluates each kind that your pull request adds or chang
 - The evaluation needs more than 20 seconds.
 - The pull request adds or changes more than one kind.
 
+The gate also writes the count of the targets of each kind as a notice of its check run. A tool reads the count with `readKindNotices` of `@mark1russell7/canon-ontology/live`.
+
 A target of a kind closes when its work is done: then the program gives `false` at its record.
 
 The person who closes a target of a kind gets one point. The proposer of the kind also gets one point for each target of the kind that another person closes. A refused kind gives no points.
@@ -512,6 +527,7 @@ A new kind gives no claimable target at first. The daily import draws a few of i
 - The import draws a sample only from a target with a home. A home with many targets does not get many samples.
 - A trial has at most 5 open samples at one time, and at most 20 samples in all.
 - A sample closes when a merged pull request names it and the program gives `false` at its record. The proposer and bots do not close samples.
+- A close that the proposer merged does not count. The merge of a maintainer of canon counts for each kind.
 - A sample that is open for more than 30 days times out. A sample that the kind does not give at this time, with no such pull request, is gone.
 - The kind goes live when the low end of the Wilson interval of the closed samples is 0.5 or more. An open sample and a time-out count as failures.
 - The kind is refused when that is not possible with the samples that are left. A refused kind gives no claimable target.
