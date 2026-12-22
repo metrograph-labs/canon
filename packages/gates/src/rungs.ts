@@ -246,6 +246,8 @@ export interface RungLine {
   readonly exit?: number | null;
   /** The reason of a fault outside the step, for example the time limit. */
   readonly fault?: string;
+  /** The reason that the driver did not start the step, for example no time in the budget of the rung. */
+  readonly skipped?: string;
   /** The facts of the step: counts, sizes in bytes and times of its parts. */
   readonly facts?: Readonly<Record<string, number>>;
   /** The seed of the copies. Only the line of the step `grow` has it. */
@@ -359,11 +361,11 @@ export function rungTable(lines: readonly RungLine[]): string {
       const faults = rounds.filter((line) => line.fault !== undefined || (line.exit !== undefined && line.exit !== 0));
       const walls = rounds.flatMap((line) => (line.wallMs === undefined ? [] : [line.wallMs]));
       const peaks = rounds.flatMap((line) => (line.peakMiB === undefined ? [] : [line.peakMiB]));
-      return { faults, wall: walls.length === 0 ? undefined : median(walls), peak: peaks.length === 0 ? undefined : Math.max(...peaks) };
+      return { faults, skipped: rounds.find((line) => line.skipped !== undefined)?.skipped, wall: walls.length === 0 ? undefined : median(walls), peak: peaks.length === 0 ? undefined : Math.max(...peaks) };
     });
-    const cells = times.map(({ faults, wall, peak }) => {
+    const cells = times.map(({ faults, skipped, wall, peak }) => {
       if (faults.length > 0) return `fault in ${String(faults.length)} rounds: ${faults[0]?.fault ?? `exit ${String(faults[0]?.exit)}`}`;
-      if (wall === undefined) return "";
+      if (wall === undefined) return skipped === undefined ? "" : `skipped: ${skipped}`;
       return peak === undefined ? `${(wall / 1000).toFixed(2)} s` : `${(wall / 1000).toFixed(2)} s, ${Math.round(peak).toLocaleString("en-US")} MiB`;
     });
     rows.push(`| ${step} | ${cells.join(" | ")} | ${exponentText(times.map(({ faults, wall }) => (faults.length > 0 ? undefined : wall)))} |`);

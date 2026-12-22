@@ -87,7 +87,7 @@ This file is the plan of canon. The Status page of the site reads it.
 | C55 | The commands gate is a necessary check | open | harness | C21, C35 | The check `Commands fit` becomes necessary in the ruleset of canon. Then a change that breaks a command on a small computer does not merge. |
 | C115 | The read path of the ontology at each rung, from 10,000 to 1,000,000 targets | open | harness | C95 | Seeded copies of the real records grow the ontology. The workflow `rungs.yml` measures each read at each rung: the check, the query, the board, the MCP tools, git, the build and the page. The table tells if `LIVE_COUNT_LIMIT` can go up. The query reads its relations from an index, and `canon index` writes the targets as files with content hashes. [The storage design](STORAGE.md) has the options and the measures. The next run of the rungs gives the new table. |
 | C120 | A law of each cost of the read path | done | harness | C115 | Three rungs or more give a law of each cost over the count of targets, with intervals. The command `laws` of `rungs-main.ts` fits the forms of `@mark1russell7/capacity`. The workflow `rungs.yml` holds the growth of each law under the power 1.3. |
-| C121 | The rung of 1,000,000 targets | later | harness | C115 | A runner of CI has a limit of disk, memory and time. The table of C115 tells which step stops first at this rung, and how to measure it. |
+| C121 | The rung of 1,000,000 targets | open | harness | C115 | A runner of CI has a limit of disk, memory and time. The laws of the smaller rungs tell which step stops first at this rung, and how to measure it. The driver has a time budget. A step with no time or disk left gives a line with its reason. The start of this rung in CI is the rest. |
 
 ## Launch
 

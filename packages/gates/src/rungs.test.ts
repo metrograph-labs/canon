@@ -155,6 +155,12 @@ describe("startFiles", () => {
 });
 
 describe("the lines and the table", () => {
+  it("shows the reason of a step that the driver skipped, and a measured round wins over it", () => {
+    const line = { format: RUNG_FORMAT, rung: 1_000_000, step: "site build" } as const;
+    expect(rungTable([{ ...line, round: 1, skipped: "the time budget of the rung is used" }])).toContain("| site build | skipped: the time budget of the rung is used |");
+    expect(rungTable([{ ...line, round: 1, exit: 0, wallMs: 2000 }, { ...line, round: 2, skipped: "no time" }])).toContain("| site build | 2.00 s |");
+  });
+
   const line = (rung: number, step: string, round: number, more: Partial<RungLine> = {}): RungLine => ({ format: RUNG_FORMAT, rung, step, round, ...more });
 
   it("reads a line of the format, and skips bad JSON and other formats", () => {

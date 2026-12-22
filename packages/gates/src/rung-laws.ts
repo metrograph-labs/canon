@@ -17,6 +17,13 @@ export const LAW_LEVEL = 0.95;
  */
 export const MOST_GROWTH = 1.3;
 
+/**
+ * The largest count of targets at which a fault is a problem of the gate. A larger rung finds the step that stops
+ * first, so its fault is a measure and not a problem. A rung can have some more targets than its goal, so the gate
+ * reads up to 10% more.
+ */
+export const MOST_GATED = 100_000;
+
 /** The unit of a measure: a time, a memory peak, a size or a count. */
 export type CostUnit = "ms" | "MiB" | "bytes" | "count";
 
@@ -86,9 +93,12 @@ function unitOf(name: string): CostUnit {
 /** The steps whose facts tell the plan of a rung, and not a cost. */
 const PLAN_STEPS: readonly string[] = ["grow"];
 
+/** The facts that are no cost: the time inside the time of a step, and the disk that is left. */
+const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes"];
+
 /** This function tells if a fact is a cost: a size, a time of the page, or the count of records or of files. */
 function isCostFact(line: RungLine, name: string): boolean {
-  if (PLAN_STEPS.includes(line.step) || name === "workMs") return false;
+  if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
   return name.endsWith("Bytes") || name.endsWith("Ms") || name === "records" || name === "files";
 }
 
@@ -204,7 +214,7 @@ export interface CostLaws {
  * This function fits the law of each measure and starts the gate. The gate has three problems:
  *
  * - a rung of `goals` has no line, so a run that stopped does not pass,
- * - a step has a fault,
+ * - a step has a fault at `MOST_GATED` targets or fewer,
  * - the growth of a law is more than `MOST_GROWTH`. With an interval, its low end is more than the limit.
  */
 export function costLaws(lines: readonly RungLine[], goals: readonly number[] = []): CostLaws {
@@ -212,7 +222,7 @@ export function costLaws(lines: readonly RungLine[], goals: readonly number[] = 
   const without: { measure: string; reason: string }[] = [];
   const problems = goals.filter((goal) => !lines.some((line) => line.rung === goal)).map((goal) => `The rung ${goal.toLocaleString("en-US")} has no line.`);
   for (const measure of costMeasures(lines)) {
-    for (const fault of measure.faults) problems.push(`${measure.id}: a fault at ${fault.targets.toLocaleString("en-US")} targets: ${fault.reason}.`);
+    for (const fault of measure.faults.filter(({ targets }) => targets < MOST_GATED * 1.1)) problems.push(`${measure.id}: a fault at ${fault.targets.toLocaleString("en-US")} targets: ${fault.reason}.`);
     const law = costLaw(measure);
     if (law.tag === "err") {
       without.push({ measure: measure.id, reason: law.error });

@@ -1,15 +1,16 @@
 // The rungs of the ontology (roadmap C115): the workflow `rungs.yml` starts this file in CI, never on a shared computer.
 // - grow: it adds seeded copies of the real records to the ontology of a clone, for a goal count of targets.
 // - measure: it starts each step of the read path in a fresh process, some steps in rounds, and writes one line each.
+//   A step with no time in the budget of the rung, or with too little disk, does not start. Its line has the reason.
 // - page: it gives the line of the page from the lines of the timing run of the site.
 // - table: it reads the lines of each rung and gives the table in Markdown.
 // - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
-//        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>
+//        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file> [--minutes <count>]
 //        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
 //        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
 //        node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]
-import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -20,11 +21,12 @@ import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
+import { limitText, skipReason, STANDARD_RUNNER } from "./rung-limits.ts";
 import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
   "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
-  "       node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file>",
+  "       node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file> [--minutes <count>]",
   "       node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]",
   "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
   "       node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]",
@@ -34,14 +36,15 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const REPORT = join(HERE, "rung-report.ts");
 const STEP = join(HERE, "rung-step.ts");
 /** The longest time of one step: 30 minutes. A step at the time limit gives a line with a fault, and the run goes on. */
-const STEP_TIME_MS = 30 * 60_000;
+const STEP_TIME_MS = STANDARD_RUNNER.stepMs;
 /** The most output of one step that the parent keeps. The large outputs go to a counter in the step. */
 const STEP_OUTPUT = 64 * 2 ** 20;
 
 /** This function writes one line of a rung to the file `out`, at once, so a stop keeps the lines before it. */
 function writeLine(out: string, line: RungLine): void {
   appendFileSync(out, `${JSON.stringify(line)}\n`);
-  process.stdout.write(`${line.step} ${String(line.round)}: ${line.wallMs === undefined ? "" : `${(line.wallMs / 1000).toFixed(2)} s`}${line.fault === undefined ? "" : ` (${line.fault})`}\n`);
+  if (line.skipped !== undefined) process.stdout.write(`${line.step} ${String(line.round)}: skipped, ${line.skipped}\n`);
+  else process.stdout.write(`${line.step} ${String(line.round)}: ${line.wallMs === undefined ? "" : `${(line.wallMs / 1000).toFixed(2)} s`}${line.fault === undefined ? "" : ` (${line.fault})`}\n`);
 }
 
 /** This function gives the last line of a text, with no more than 300 characters, for the reason of a fault. */
@@ -57,19 +60,39 @@ interface Rung {
   readonly out: string;
   /** The folder of the report files of the steps. */
   readonly reports: string;
+  /** The start of the rung, on the clock of `performance.now`. */
+  readonly start: number;
+  /** The time budget of the rung, in milliseconds. A step that has no time left gives a line with `skipped`. */
+  readonly budgetMs: number;
+  /** The time and the fault of the last round of each step. */
+  readonly last: Map<string, { readonly wallMs: number; readonly fault: boolean }>;
+}
+
+/** This function gives the free disk of the folder, in bytes. */
+function freeDisk(folder: string): number {
+  const disk = statfsSync(folder);
+  return disk.bavail * disk.bsize;
 }
 
 /**
  * This function starts one step and writes its line. With `report`, the step starts with the reporter, and its line
- * has the time and the memory peak of its process and its facts. It gives the facts of the step.
+ * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
+ * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
  */
-async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean } = {}): Promise<Readonly<Record<string, number>>> {
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number } = {}): Promise<Readonly<Record<string, number>>> {
+  const last = rung.last.get(name);
+  const elapsedMs = performance.now() - rung.start;
+  const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
+  if (skipped !== undefined) {
+    writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped });
+    return {};
+  }
   const report = options.report ?? true;
   const file = join(rung.reports, `${String(round)}-${name.replace(/[^a-z0-9]+/gi, "-")}.json`);
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
   const start = performance.now();
-  const exit = await startProcess(report ? [process.execPath, "--import", REPORT, ...argv] : argv, { timeoutMs: STEP_TIME_MS, maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const exit = await startProcess(report ? [process.execPath, "--import", REPORT, ...argv] : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
   let fault = exit.timedOut === true ? "time limit" : exit.error;
   if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
@@ -88,6 +111,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
       fault ??= `no report: ${errorMessage(error)}`;
     }
   }
+  rung.last.set(name, { wallMs, fault: fault !== undefined });
   writeLine(rung.out, {
     format: RUNG_FORMAT,
     rung: rung.goal,
@@ -109,17 +133,20 @@ async function git(root: string, args: readonly string[]): Promise<string> {
   return exit.stdout;
 }
 
-/** This function gives the count and the bytes of the files of a folder and its subfolders. */
-function folderSize(folder: string): { readonly files: number; readonly bytes: number } {
+/** This function gives the count and the bytes of the files of a folder and its subfolders, and the disk that they use. */
+function folderSize(folder: string): { readonly files: number; readonly bytes: number; readonly disk: number } {
   let files = 0;
   let bytes = 0;
+  let disk = 0;
   for (const name of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
     const stat = statSync(join(folder, name));
     if (!stat.isFile()) continue;
     files += 1;
     bytes += stat.size;
+    // A block of `stat` has 512 bytes. A small file uses one page of the disk, which is more than its bytes.
+    disk += stat.blocks * 512;
   }
-  return { files, bytes };
+  return { files, bytes, disk };
 }
 
 /** The command `grow`: the copies of the real records, and the target kind of the rung. */
@@ -174,8 +201,8 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
 ];
 
 /** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
-async function measure(root: string, goal: number, rounds: number, out: string): Promise<void> {
-  const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")) };
+async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
+  const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
   await step(rung, "targets --write", 1, [STEP, root, "cli", "targets", "--write"]);
   const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid"];
   await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
@@ -191,10 +218,11 @@ async function measure(root: string, goal: number, rounds: number, out: string):
     await step(rung, "git status", round, ["git", "status", "--porcelain"], { report: false });
   }
 
+  const size = folderSize(join(root, "ontology"));
   const clones = mkdtempSync(join(tmpdir(), "rung-clones-"));
   for (let round = 1; round <= rounds; round += 1) {
     const target = join(clones, String(round));
-    await step(rung, "git clone --depth 1", round, ["git", "clone", "-q", "--no-local", "--depth", "1", pathToFileURL(root).href, target], { report: false, cwd: clones });
+    await step(rung, "git clone --depth 1", round, ["git", "clone", "-q", "--no-local", "--depth", "1", pathToFileURL(root).href, target], { report: false, cwd: clones, needBytes: size.disk });
     rmSync(target, { recursive: true, force: true });
   }
 
@@ -211,7 +239,6 @@ async function measure(root: string, goal: number, rounds: number, out: string):
 
   const pack = /size-pack: (\d+)/.exec(await git(root, ["count-objects", "-v"]))?.[1];
   const tree = await git(root, ["cat-file", "-s", "HEAD:ontology/target"]).catch(() => "");
-  const size = folderSize(join(root, "ontology"));
   writeLine(out, {
     format: RUNG_FORMAT,
     rung: goal,
@@ -221,6 +248,8 @@ async function measure(root: string, goal: number, rounds: number, out: string):
       ...(targets > 0 ? { targets } : {}),
       records: size.files,
       ontologyBytes: size.bytes,
+      diskBytes: size.disk,
+      freeDiskBytes: freeDisk(root),
       ...(pack === undefined ? {} : { packBytes: Number(pack) * 1024 }),
       ...(tree.trim() === "" ? {} : { targetTreeBytes: Number(tree.trim()) }),
     },
@@ -307,11 +336,14 @@ async function table(folder: string, out: string | undefined): Promise<void> {
 /** The counts of targets at which the table of the laws gives each cost. */
 const LAW_COUNTS: readonly number[] = [10_000, 100_000, 1_000_000];
 
+/** The largest rung. The laws tell which step stops first at it. */
+const LARGEST_RUNG = 1_000_000;
+
 /** The command `laws`: the law of each cost, and the exit code 1 for each problem of the gate. */
 async function laws(folder: string, goals: readonly number[], out: string | undefined): Promise<void> {
   const result = costLaws(await linesOfFolder(folder), goals);
   const problems = result.problems.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...result.problems.map((problem) => `- ${problem}`)].join("\n");
-  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n`, out);
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG)}\n`, out);
   if (result.problems.length > 0) process.exitCode = 1;
 }
 
@@ -326,14 +358,14 @@ try {
   const { values, positionals } = parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
-    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" }, fault: { type: "string" }, goals: { type: "string" } },
+    options: { goal: { type: "string" }, seed: { type: "string" }, out: { type: "string" }, rounds: { type: "string" }, "no-kind": { type: "boolean" }, fault: { type: "string" }, goals: { type: "string" }, minutes: { type: "string" } },
   });
   const [command, given] = positionals;
   if (given === undefined || positionals.length !== 2) throw new Error(USAGE);
   const path = resolve(given);
   const out = values.out;
   if (command === "grow" && out !== undefined && values.seed !== undefined) await grow(path, countOf(values.goal), values.seed, out, values["no-kind"] !== true);
-  else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out);
+  else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out, values.minutes === undefined ? STANDARD_RUNNER.jobMs : countOf(values.minutes) * 60_000);
   else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out, values.fault);
   else if (command === "table") await table(path, out);
   else if (command === "laws") await laws(path, (values.goals ?? "").split(/[\s,]+/).filter((text) => text !== "").map(countOf), out);

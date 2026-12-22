@@ -106,7 +106,8 @@ jobs:
     name: Rung ${{ matrix.rung }}
     needs: plan
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    # The driver has a budget of 270 minutes. The other time is for the install, the growth and the timing of the page.
+    timeout-minutes: 350
     strategy:
       fail-fast: false
       max-parallel: 3

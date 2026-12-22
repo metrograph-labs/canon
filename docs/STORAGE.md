@@ -40,6 +40,12 @@ The gate of `rungs.yml` holds the growth of each law at the largest rung. A grow
 
 A law gives a cost at a count that no run measured. The table marks that cost, because no measure confirms it.
 
+### The rung of 1,000,000 targets
+
+The laws also tell which step stops first at 1,000,000 targets. They compare each cost with the limits of a standard runner: 30 minutes for a step, 16 GiB of memory and 14 GiB of disk.
+
+The driver has a time budget. A step with a fault does not start again in the next round. A step with no time or no disk left gives a line with its reason. Thus a rung of 1,000,000 targets gives a line for each step.
+
 ## The index
 
 | File | Contents |
