@@ -1,0 +1,17 @@
+{
+  "id": "space.core",
+  "kind": "space",
+  "attrs": {
+    "title": "The core",
+    "summary": "The homes of the map of homes. A pull request merges when its necessary checks pass.",
+    "merge": "checks",
+    "guards": [
+      "ci",
+      "security"
+    ],
+    "accounts": [
+      "mark1russell7",
+      "metrograph-labs"
+    ]
+  }
+}

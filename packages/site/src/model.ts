@@ -116,6 +116,7 @@ const REVERSE: Readonly<Record<string, string>> = {
   "covers": "is covered by",
   "part-of": "holds",
   "home-of": "has its home in",
+  "in-space": "has the repository",
   "holds-copy": "has a copy in",
   "needs": "is needed by",
   "planned-in": "plans",

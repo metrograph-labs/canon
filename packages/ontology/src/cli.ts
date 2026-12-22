@@ -18,6 +18,7 @@ import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
+import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
@@ -49,6 +50,8 @@ Commands:
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
+  spaces             Show each space, the guards that no read of a repository shows, and the trust of each result.
+  spaces --json      Give the spaces, the gaps and the trust as JSON.
   engine             Load each record into the ontology engine, and check the files of schema/engine/.
   engine --write     Write the files that the engine makes from the grammar to schema/engine/.
   import             Read the map of homes and the live facts, and write the records of the map.
@@ -133,6 +136,22 @@ function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string
     return 1;
   }
   printer.status(open.length === 0 ? "ok" : "info", total);
+  return 0;
+}
+
+/** This function runs the command `spaces`. It gives the exit code. */
+function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  const members = [...spaceOfRepositories(ontology)];
+  const rows = [...spacesOf(ontology).values()].map((space) => ({ ...space, repositories: members.filter(([, own]) => own.id === space.id).map(([id]) => id).sort() }));
+  const gaps = guardGapsOf(ontology);
+  const trust = resultTrustOf(ontology);
+  if (flags.has("--json")) {
+    printer.json({ spaces: rows, gaps, trust });
+    return 0;
+  }
+  printer.table(rows.map((space) => [space.id, space.merge, space.guards.join(", "), space.accounts?.join(", ") ?? "each account", String(space.repositories.length)]), { head: ["space", "merge", "guards", "accounts", "repositories"] });
+  if (trust.length > 0) printer.table(trust.map((row) => [row.result, row.guards.join(", ") || "none", row.spaces.join(", "), row.outside.join(", ")]), { head: ["result", "trust", "spaces", "in no space"] });
+  for (const gap of gaps) printer.status("info", `${gap.repository}: ${gap.noRead ? "no read of" : "the last read does not show"} the guards ${gap.guards.join(", ")} of ${gap.space}.`);
   return 0;
 }
 
@@ -511,6 +530,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "kinds") return kinds(printer, ontology);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);
+    if (command === "spaces") return spaces(printer, ontology, flags);
     if (command === "engine") return await engine(printer, root, ontology, flags);
     if (command === "import") return await importHomes(printer, root, ontology, options);
     if (command === "board") return await board(printer, ontology, flagList, options);

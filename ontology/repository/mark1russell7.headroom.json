@@ -71,6 +71,10 @@
       "qualifiers": {
         "state": "unpublished"
       }
+    },
+    {
+      "type": "in-space",
+      "to": "space.core"
     }
   ]
 }

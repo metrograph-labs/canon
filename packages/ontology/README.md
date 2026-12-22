@@ -32,11 +32,29 @@ const targets = targetsOf(ontology);
 | `kindTargetsOf(ontology, options)` | It evaluates the target kinds, and gives their targets and each record where a program fails. A time budget stops a slow kind. |
 | `findRoot(folder)` | It gives the root of the clone that contains the folder, or `undefined`. |
 
+## Spaces
+
+A space is a set of repositories with the same guards and the same merge rule. A record of kind `space` gives it as data. The relation `in-space` puts a repository in one space.
+
+| Merge rule | Function of the rule |
+| --- | --- |
+| `open` | Each change merges. |
+| `checks` | A pull request merges when its necessary checks pass. The core has this rule. |
+| `review` | A pull request merges when its necessary checks pass and a person approves it. |
+
+- A space is at least as strict as a second space when its guards include each guard of the second.
+- A package can depend on a package of an equal or stricter space with no more checks.
+- A dependency on a less strict space needs a record of kind `vet`. The vet names one exact version, its SHA-256 and each guard that ran on it.
+- The verify gate is the same in each space. A result has the guards that each repository on its path has.
+- The field `accounts` of a space gives the accounts that can own its repositories. A space with no list accepts each account.
+
 ## The command line
 
 In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets` shows the targets, and `pnpm canon results` shows the state of each claim.
 
 `pnpm canon kinds` shows each target kind with the count of its targets, and each record where its program fails.
+
+`pnpm canon spaces` shows each space with its merge rule and its guards. It also shows the guards that the last read of a home does not show, and the trust of each result.
 
 `pnpm canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. The daily import starts `canon count --write`. It writes the count of the UTC date to `ontology/count/` when the counts change.
 

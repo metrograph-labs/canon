@@ -1189,6 +1189,139 @@
       ],
       "additionalProperties": false
     },
+    "space": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "notes": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the space is for, in one or two sentences."
+        },
+        "merge": {
+          "type": "string",
+          "enum": [
+            "open",
+            "checks",
+            "review"
+          ],
+          "description": "The rule of a merge. open: each change merges. checks: a pull request merges when its necessary checks pass. review: a pull request merges when its necessary checks pass and a person approves it."
+        },
+        "guards": {
+          "uniqueItems": true,
+          "description": "The guards that each repository of the space has. The merge rule adds the guards pull-request and review, so this list does not name them.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "ci",
+              "security",
+              "property",
+              "mutation",
+              "speed",
+              "rigs",
+              "pull-request",
+              "review"
+            ],
+            "description": "A guard of a space. ci: the check of the code passes. security: the security check passes. property, mutation, speed and rigs: the test gate passes. pull-request: each change goes through a pull request with its checks. review: a person reviews each change."
+          }
+        },
+        "accounts": {
+          "uniqueItems": true,
+          "description": "The accounts that can own a repository of the space. With no list, each account can own one. The search of a problem runs on the runners of its own account. The gates of canon run on the runners of canon.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$",
+            "description": "The name of an account or an organization of GitHub."
+          }
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "merge",
+        "guards"
+      ],
+      "additionalProperties": false
+    },
+    "vet": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "notes": {
+          "not": {},
+          "description": "A kind of canon has no value of this attribute of its parents."
+        },
+        "purl": {
+          "type": "string",
+          "pattern": "^pkg:[a-z][a-z0-9.+-]*\\/.+@.+$",
+          "description": "The package URL of the package with its exact version."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "The SHA-256 of the archive of the version, as 64 lowercase hex characters."
+        },
+        "guards": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "guard": {
+                "type": "string",
+                "enum": [
+                  "ci",
+                  "security",
+                  "property",
+                  "mutation",
+                  "speed",
+                  "rigs",
+                  "pull-request",
+                  "review"
+                ],
+                "description": "A guard of a space. ci: the check of the code passes. security: the security check passes. property, mutation, speed and rigs: the test gate passes. pull-request: each change goes through a pull request with its checks. review: a person reviews each change."
+              },
+              "evidence": {
+                "type": "string",
+                "pattern": "^https?:\\/\\/(([A-Za-z0-9._~!$&'()*+,;=:-]|%[0-9A-Fa-f]{2})*@)?(([A-Za-z0-9._~!$&'()*+,;=-]|%[0-9A-Fa-f]{2})+|\\[[0-9A-Fa-f:.]+\\])(:[0-9]*)?(\\/([A-Za-z0-9._~!$&'()*+,;=:@-]|%[0-9A-Fa-f]{2})*)*(\\?([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?(#([A-Za-z0-9._~!$&'()*+,;=:@/?-]|%[0-9A-Fa-f]{2})*)?$",
+                "description": "The address of a web page: http or https, in the syntax of RFC 3986, with a percent code for each other byte. The pattern is the full rule."
+              }
+            },
+            "required": [
+              "guard",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Each guard that passed on this version, with the page that shows it."
+        }
+      },
+      "required": [
+        "purl",
+        "sha256",
+        "guards"
+      ],
+      "additionalProperties": false
+    },
     "package": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -1921,6 +2054,27 @@
             "type": "string"
           },
           "description": "A command that examines the output again, in the folder of the code. The gate writes the output to its standard input. The result is verified only when the command gives the exit code 0."
+        },
+        "certificate": {
+          "type": "object",
+          "properties": {
+            "url": {
+              "type": "string",
+              "pattern": "^https:\\/\\/github\\.com\\/[A-Za-z0-9][A-Za-z0-9-]*\\/[A-Za-z0-9._-]+\\/releases\\/download\\/[A-Za-z0-9._~+-]+\\/[A-Za-z0-9._~+-]+$",
+              "description": "The file of a release of the repository of the code. Its bytes are the output of the run."
+            },
+            "searchSeconds": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The time of the run on the runner of the contributor."
+            }
+          },
+          "required": [
+            "url",
+            "searchSeconds"
+          ],
+          "additionalProperties": false,
+          "description": "The published output of a long run. The verify gate reads this file and starts only the check command, not the run. A result with a certificate has a check command."
         }
       },
       "required": [
@@ -2717,6 +2871,31 @@
         "from",
         "to",
         "state"
+      ],
+      "additionalProperties": false
+    },
+    "in-space": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+        }
+      },
+      "required": [
+        "from",
+        "to"
       ],
       "additionalProperties": false
     },

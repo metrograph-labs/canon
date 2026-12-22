@@ -6,6 +6,7 @@ import { npmFactOf, repositoriesOfPages, repositoryPageUrls } from "./facts.ts";
 import { GITHUB_SOURCE_ID, githubRepositoryOf, type HomeFacts, MAP_SOURCE_ID, recordsFromHomes } from "./homes.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { CORE_SPACE_ID } from "./spaces.ts";
 import type { EntityRecord } from "./types.ts";
 
 const base = readOntology(findRoot(import.meta.dirname) ?? ".");
@@ -44,12 +45,19 @@ const edgesOf = (id: string): readonly string[] => (records.get(id)?.edges ?? []
 
 describe("recordsFromHomes", () => {
   it("gives records that agree with the grammar", () => {
-    expect(checkOntology({ ...base, records: result.records.map((record) => ({ path: pathOfId(record.id), record })) })).toEqual([]);
+    // A person writes the record of the space, so the import does not give it.
+    const space = base.records.filter(({ record }) => record.id === CORE_SPACE_ID);
+    expect(checkOntology({ ...base, records: [...space, ...result.records.map((record) => ({ path: pathOfId(record.id), record }))] })).toEqual([]);
   });
 
   it("finds a repository under its owner of today, not under the owner of the map", () => {
     expect(edgesOf("repository.metrograph-labs.rigor")).toContain("home-of area.statistics");
     expect(records.has("repository.mark1russell7.rigor")).toBe(false);
+  });
+
+  it("puts each home that exists in the space of the core one time, and no other repository", () => {
+    expect(result.records.filter((record) => record.edges?.some((edge) => edge.type === "in-space") === true).map((record) => record.id)).toEqual(["repository.metrograph-labs.rigor"]);
+    expect(edgesOf("repository.metrograph-labs.rigor")).toEqual(["home-of area.service", "home-of area.statistics", "in-space space.core"]);
   });
 
   it("gives each package the state of npm", () => {

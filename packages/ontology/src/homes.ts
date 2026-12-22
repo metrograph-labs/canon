@@ -2,6 +2,7 @@
 import { type Home, reposOf } from "@mark1russell7/conventions";
 import type { AtlasRead } from "./atlas.ts";
 import { makeId, npmPackageId, npmPurl, repositoryId } from "./ids.ts";
+import { CORE_SPACE_ID } from "./spaces.ts";
 import type { EdgeRecord, EntityRecord } from "./types.ts";
 
 /** The id of the record of kind source for the map of homes. */
@@ -108,6 +109,7 @@ class RecordSet {
  *
  * - Each home gives a record of kind area, and its repository gives a record of kind repository with the relation home-of.
  * - The import finds each repository under each owner, so a move between the owners does not wait on the map.
+ * - Each home that exists is in the space of the core. A person writes the record of that space.
  * - A repository that is not public is left out. A home whose repository is not public is left out, except a planned home:
  *   its repository is a record with `exists: false`.
  * - Each package of the map gives a record of kind package. Its repository comes from npm when npm names one.
@@ -148,7 +150,11 @@ export function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): Home
       continue;
     }
     const homeRepository = found ?? { owner, name, url: `https://github.com/${home.repo}` };
-    const homeId = addRepository(homeRepository, found !== undefined, [{ type: "home-of", to: areaId, qualifiers: { state: home.state } }]);
+    const homeId = addRepository(homeRepository, found !== undefined, [
+      { type: "home-of", to: areaId, qualifiers: { state: home.state } },
+      // A planned home has no code and no guard yet, so it is in no space.
+      ...(found === undefined ? [] : [{ type: "in-space", to: CORE_SPACE_ID }]),
+    ]);
     const attrs: Record<string, unknown> = { title: home.title, covers: home.covers };
     const note = home.note ?? "";
     if (note !== "") attrs["note"] = note;
