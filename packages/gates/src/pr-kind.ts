@@ -1,6 +1,6 @@
 // The gate of a target kind: the target gate evaluates each kind that a pull request adds or changes over the records of
 // the base branch. A kind passes when it gives at least one target, fails at no record, and asks for no work twice.
-import { type EntityRecord, isKindIn, isLive, kindTargetId, kindTargetPrefix, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, isKindIn, isLive, type KindNotice, kindTargetId, kindTargetPrefix, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
 import { isPlainObject, textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 import type { FolderRecord, KnownIds } from "./pr-target.ts";
@@ -18,6 +18,8 @@ export const KIND_SHOWN = 3;
 export interface KindVerdict {
   /** One line for each kind: its id and the count of its targets. */
   readonly lines: readonly string[];
+  /** The counts of each kind. The gate writes them as notices of its check run, and a tool reads them there. */
+  readonly counts: readonly KindNotice[];
   /** One sentence for each problem. */
   readonly problems: readonly string[];
 }
@@ -86,6 +88,7 @@ function shown(parts: readonly string[]): string {
  */
 export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], options: KindGateOptions = {}): KindVerdict {
   const lines: string[] = [];
+  const counts: KindNotice[] = [];
   const problems: string[] = [];
   if (kinds.length > KINDS_PER_PULL_REQUEST) {
     problems.push(`The pull request adds or changes the target kinds ${listOf(kinds.map((kind) => kind.id))}. A pull request adds or changes one kind, so that the gate and the review read one query.`);
@@ -96,6 +99,7 @@ export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], optio
   for (const kind of kinds) {
     const { targets, failures } = kindTargetsOf(base, { kinds: [entityOf(kind)], ignoreTrials: true, budgetMs: options.budgetMs ?? KIND_BUDGET_MS, ...(options.clock === undefined ? {} : { clock: options.clock }) });
     const homed = targets.filter((target) => target.attrs.claimable).length;
+    counts.push({ kind: kind.id, targets: targets.length, homed });
     lines.push(`- Kind \`${kind.id}\`: ${String(targets.length)} targets over the records of the base branch, ${String(homed)} with a home. The kind starts in trial, so only the samples that the daily import draws are claimable.`);
     const whole = failures.filter((failure) => failure.subject === undefined);
     const atRecords = failures.filter((failure) => failure.subject !== undefined);
@@ -118,5 +122,5 @@ export function checkKinds(base: Ontology, kinds: readonly FolderRecord[], optio
       problems.push(`The target kind \`${kind.id}\` asks for the work of other targets: ${shown(same)}. The acceptance of each target names its record, so two targets do not have one key of work.`);
     }
   }
-  return { lines, problems };
+  return { lines, counts, problems };
 }

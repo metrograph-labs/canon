@@ -501,6 +501,8 @@ The gate `Target named` evaluates each kind that your pull request adds or chang
 - The evaluation needs more than 20 seconds.
 - The pull request adds or changes more than one kind.
 
+The gate also writes the count of the targets of each kind as a notice of its check run. A tool reads the count with `readKindNotices` of `@mark1russell7/canon-ontology/live`.
+
 A target of a kind closes when its work is done: then the program gives `false` at its record.
 
 The person who closes a target of a kind gets one point. The proposer of the kind also gets one point for each target of the kind that another person closes. A refused kind gives no points.

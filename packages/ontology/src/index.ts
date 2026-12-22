@@ -20,6 +20,7 @@ export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type 
 export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
 export { canonicalScope, inScope, readScope, sameScope, type Scope, SCOPE_MODULUS_LIMIT, scopeText } from "./scope.ts";
 export { evaluateKind, KIND_DOMAINS, KIND_ID_PATTERN, KIND_PROGRAM_LIMIT, KIND_STEP, type KindProgram, kindProgram, type KindRow, kindSpace, kindTargetId, kindTargetPrefix, type KindValue, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
+export { KIND_NOTICE_TITLE, type KindNotice, kindNoticeCommand, kindNoticeText, readKindNotice, readKindNotices, TARGET_CHECK } from "./kind-notice.ts";
 export { type Acceptance, compareTargets, GAPS, type Gap, type KindFailure, type KindOptions, type KindTargets, kindTargetsOf, NECESSARY_GATES, type NecessaryGate, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
 export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
 export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";
