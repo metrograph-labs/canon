@@ -115,7 +115,7 @@ export function startGlobe(root: HTMLElement, scene: Scene, sky: Sky, start: Glo
   let shown: SceneView = "globe";
   let selected: string | undefined;
   const viewOf = (view: SceneView, place = GLOBE_HOME): StageView => (view === "globe" ? globeViewAt(place) : view === "flat" ? FLAT_VIEW : ORRERY_VIEW);
-  const recordOf = (box: string | undefined): string | undefined => (shown === "orrery" && box !== undefined ? (homes.get(box) ?? box) : box);
+  const shownRecord = (box: string | undefined): string | undefined => (shown === "orrery" && box !== undefined ? (homes.get(box) ?? box) : box);
   return {
     stage,
     view: () => shown,
@@ -126,12 +126,12 @@ export function startGlobe(root: HTMLElement, scene: Scene, sky: Sky, start: Glo
       }
       shown = view;
       stage.setContent(contents[view]());
-      stage.select(recordOf(selected));
+      stage.select(shownRecord(selected));
       stage.setView(viewOf(view, places.get(selected ?? "")), false);
     },
     select(box, turn = false) {
       selected = box;
-      stage.select(recordOf(box));
+      stage.select(shownRecord(box));
       const place = places.get(box ?? "");
       if (turn && shown === "globe" && place !== undefined) stage.setView(globeViewAt(place), true);
     },

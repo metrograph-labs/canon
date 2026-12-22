@@ -1,9 +1,10 @@
 import { fileURLToPath } from "node:url";
 import { readOntology } from "@mark1russell7/canon-ontology";
+import { distance3 } from "@mark1russell7/layout-contract";
 import { itemsUnder } from "@mark1russell7/visuals/slabs";
 import { describe, expect, it } from "vitest";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
-import { homeBoxes, MOON_SIZE, MOONS_PER_RING, moonAt, orreryOf, planetAt, planetReach, type Planet, type Point, ROLL, TUBE, tubeTurns } from "./orrery-data.ts";
+import { homeBoxes, MOON_SIZE, MOONS_PER_RING, moonAt, orreryOf, planetAt, planetReach, type Planet, ROLL, TUBE, tubeTurns } from "./orrery-data.ts";
 import { buildScene } from "./scene.ts";
 import { labelOf } from "./stack.ts";
 
@@ -14,11 +15,6 @@ const homes = scene.boxes.filter((box) => box.kind === "repository");
 
 /** The times of the checks, in seconds: the start, and times up to one hour. */
 const TIMES = [0, 0.5, 7, 33.3, 71, 250, 997, 3600];
-
-/** This function gives the distance between two points. */
-function apart(a: Point, b: Point): number {
-  return Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-}
 
 describe("the orrery", () => {
   it("has one planet for each home, with one moon for each open target of the home", () => {
@@ -44,7 +40,7 @@ describe("the orrery", () => {
         expect(Math.hypot(place.x, place.z) - planet.reach).toBeGreaterThan(Math.hypot(TUBE.half, TUBE.radius));
         expect(Math.hypot(place.x, place.z) + planet.reach).toBeLessThanOrEqual(orrery.reach + 1e-9);
         for (let other = index + 1; other < at.length; other += 1) {
-          expect(apart(place, at[other]!), `${planet.box.id} and ${orrery.planets[other]!.box.id} at ${seconds} s`).toBeGreaterThan(planet.reach + orrery.planets[other]!.reach);
+          expect(distance3(place, at[other]!), `${planet.box.id} and ${orrery.planets[other]!.box.id} at ${seconds} s`).toBeGreaterThan(planet.reach + orrery.planets[other]!.reach);
         }
       });
     }
@@ -74,7 +70,7 @@ describe("the moons of a planet", () => {
           const far = Math.hypot(place.x, place.y, place.z);
           expect(far).toBeGreaterThan(home.radius + MOON_SIZE / 2);
           expect(far + (MOON_SIZE * Math.sqrt(3)) / 2).toBeLessThanOrEqual(home.reach + 1e-9);
-          for (const other of places.slice(index + 1)) expect(apart(place, other)).toBeGreaterThan(MOON_SIZE);
+          for (const other of places.slice(index + 1)) expect(distance3(place, other)).toBeGreaterThan(MOON_SIZE);
         }
       }
     }
