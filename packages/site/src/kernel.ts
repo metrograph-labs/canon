@@ -9,7 +9,7 @@
  * the data saver of the browser, or with no WebGL 2, the still stays. A press on the still opens the list of all open targets.
  * A link with the id of a record, `/#<id>`, shows the record in the panel.
  */
-import { byId, copyText, hashText } from "@mark1russell7/site-pages/chrome";
+import { byId, copyText, followHash } from "@mark1russell7/site-pages/chrome";
 
 /** The time in milliseconds that the button shows the result of a copy. */
 const COPY_MS = 2000;
@@ -76,14 +76,13 @@ let records = false;
  * boards send such links. The records are a large file, so the kernel imports them only for an address with a hash. An
  * empty hash after a record, from the back press of the browser, closes the view of the record.
  */
-function showRecord(): void {
-  const linked = hashText(location.hash);
+function showRecord(linked: string): void {
   if (linked === "" && !records) return;
   records = true;
   void import("./record-panel.ts").then((panel) => panel.showLinked(linked));
 }
-showRecord();
-addEventListener("hashchange", showRecord);
+// A second link of canon in the same tab changes only the hash, so the page follows each change, not only the first hash.
+followHash(showRecord);
 
 /** The address of a view opens the view at once, also in the still mode. For example `?targets` lists all open targets. */
 const opened = VIEWS.find((name) => new URLSearchParams(location.search).has(name));

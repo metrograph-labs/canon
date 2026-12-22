@@ -4,10 +4,10 @@ import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { errorMessage } from "@mark1russell7/text";
 import type { TracesExport } from "@mark1russell7/otel-ts/otlp";
-import { arrayOf } from "@mark1russell7/optional/read";
+import { arrayOf, booleanOf, numberOf, textOf } from "@mark1russell7/optional/read";
 import { createRestClient } from "@procedures/gh";
 import { type ExportEffects, readRuns, type RunsClient, type RunsRead, RUNS_REPOSITORY } from "./runs.ts";
-import { type CallCountSink, type MeteredClient, meteredClient, type MeterOptions } from "./runs-meter.ts";
+import { type CallCountSink, GraphqlFloorError, type MeteredClient, meteredClient, type MeterOptions } from "./runs-meter.ts";
 
 /** The longest time of the read of the site, in milliseconds. */
 export const SITE_READ_MS = 60_000;
@@ -39,17 +39,56 @@ export function fileCountSink(path: string): CallCountSink {
   };
 }
 
+/** This function gives the last good read of the runs, or `undefined` when there is none. It does not throw. */
+export type LastGoodRuns = () => Promise<RunsRead | undefined>;
+
+/** This function gives the address of a file of the deployed site of the repository `owner/name` on GitHub Pages. */
+export function pagesUrlOf(repository: string, file: string): string {
+  const [owner = "", name = ""] = repository.split("/");
+  return `https://${owner.toLowerCase()}.github.io/${name}/${file}`;
+}
+
+/**
+ * This function gives the last good read of the runs from the `runs.json` that the last deploy of the site serves at `url`.
+ * A good read has the runs of `RUNS_REPOSITORY`, a time, and no note. A body with another form, a status that is not 200
+ * and a failed fetch give `undefined`.
+ */
+export function lastGoodRunsAt(url: string, fetcher: typeof fetch = fetch): LastGoodRuns {
+  return async () => {
+    try {
+      const answer = await fetcher(url, { signal: AbortSignal.timeout(STORE_REQUEST_MS) });
+      if (!answer.ok) return undefined;
+      const body: unknown = await answer.json();
+      const runs = arrayOf(body, "runs", (run) => run);
+      const readAt = numberOf(body, "readAt");
+      if (textOf(body, "repository") !== RUNS_REPOSITORY || runs === undefined || runs.length === 0 || readAt === undefined || textOf(body, "note") !== undefined) return undefined;
+      return { repository: RUNS_REPOSITORY, readAt, runs: runs as RunsRead["runs"], complete: booleanOf(body, "complete") ?? false };
+    } catch {
+      return undefined;
+    }
+  };
+}
+
 /**
  * This function gives the runs for a build of the site. With no `GITHUB_TOKEN`, or when GitHub refuses the read, it
  * gives no runs and a note. Thus a failed read does not stop the build, and the page tells why it has no runs.
+ *
+ * When the floor of the meter holds the read (GitHub has fewer than 1,000 GraphQL calls left), the build gives the
+ * read from `lastGood` when it has one. That read keeps its own time, so the page tells how old the runs are. The site
+ * check does not fail because the budget of the other sessions is low. `clientOf` gives the client from the token. Tests
+ * replace it.
  */
-export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now): Promise<RunsRead> {
+export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" })): Promise<RunsRead> {
   const token = env["GITHUB_TOKEN"] ?? "";
   if (token === "") return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: "The build had no token of GitHub, so it read no runs." };
   try {
     // The build has no count file. The meter still stops the read under the floor, and the page tells it.
-    return await readRuns(meteredGithubClient(token, { by: "canon-site" }), RUNS_REPOSITORY, { signal: AbortSignal.timeout(SITE_READ_MS), now });
+    return await readRuns(clientOf(token), RUNS_REPOSITORY, { signal: AbortSignal.timeout(SITE_READ_MS), now });
   } catch (error) {
+    if (error instanceof GraphqlFloorError && lastGood !== undefined) {
+      const kept = await lastGood();
+      if (kept !== undefined) return kept;
+    }
     return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: `The read of the runs failed: ${errorMessage(error)}` };
   }
 }
