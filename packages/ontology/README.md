@@ -58,6 +58,8 @@ In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets`
 
 `pnpm canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. The daily import starts `canon count --write`. It writes the count of the UTC date to `ontology/count/` when the counts change.
 
+`pnpm canon index --write <folder>` writes the index of the targets: files with content hashes that a reader without a clone can use. `pnpm canon index --check <folder>` builds the index again and compares each file. [The storage of the ontology](https://github.com/metrograph-labs/canon/blob/main/docs/STORAGE.md) tells why.
+
 `pnpm canon engine` loads each record into the ontology engine [`@mark1russell7/ontology`](https://github.com/metrograph-labs/ontology). It fails when the engine changes or refuses a value. It also fails when the files of `schema/engine/` do not agree with the grammar. `pnpm canon engine --write` writes these files again.
 
 ## License

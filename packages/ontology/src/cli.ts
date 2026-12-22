@@ -1,7 +1,8 @@
 // The command line of the ontology: check the data, give the targets, and import the map of homes.
+import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { HOMES } from "@mark1russell7/conventions";
-import { findUp } from "@mark1russell7/files";
+import { findUp, toPosix } from "@mark1russell7/files";
 import { staleGenerated, writeGenerated } from "@mark1russell7/ontology/node";
 import type { Printer } from "@mark1russell7/text/print";
 import { ATLAS_SOURCE_ID, ATLAS_URL, readAtlas, recordsFromAtlas } from "./atlas.ts";
@@ -21,6 +22,7 @@ import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
 import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
+import { buildTargetIndex, TARGET_INDEX_FILE, type TargetIndex, targetIndexDrift, type TargetIndexFiles } from "./target-index.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { CloseSearch } from "./github.ts";
 import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
@@ -43,6 +45,11 @@ Commands:
   count --json       Give the count as JSON: in total, by gap and by size.
   count --write [--commit <sha>]
                      Write the count of the UTC date to ontology/count/, when the counts differ from the latest count.
+  index              Build the index of the targets, and show its source hash and its size.
+  index --write <folder>
+                     Write the index to an empty folder, or replace the index that the folder has.
+  index --check <folder>
+                     Build the index again, and compare each file. Exit code 1 when a file does not agree.
   kinds              Show each target kind with its state, the count of its targets, and each record where its program fails.
                      Exit code 1 when a program fails.
   trials             Show the trial of each target kind: its state, its samples and the reason of the state.
@@ -249,6 +256,55 @@ function count(printer: Printer, root: string, ontology: Ontology, args: readonl
   const goal = nextGoal(counts.claimable);
   const next = goal === undefined ? "Each goal is reached." : `The next goal is ${number(goal)} claimable targets: ${number(goal - counts.claimable)} more.`;
   printer.line(`${number(counts.claimable)} of ${number(counts.total)} targets are claimable. ${next}`);
+  return 0;
+}
+
+/** This function reads each file of a folder and its subfolders, by its path in the folder. An absent folder gives no file. */
+function filesOf(folder: string): TargetIndexFiles {
+  let names: string[];
+  try {
+    names = readdirSync(folder, { recursive: true, encoding: "utf8" }).sort();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+    throw error;
+  }
+  return new Map(names.filter((name) => statSync(join(folder, name)).isFile()).map((name) => [toPosix(name), readFileSync(join(folder, name), "utf8")]));
+}
+
+/** This function does the command `index`. It gives the exit code: 1 when the index of the folder does not agree with a new build. */
+function targetIndex(printer: Printer, ontology: Ontology, args: readonly string[]): number {
+  const [mode, folder] = args;
+  if (mode !== undefined && ((mode !== "--write" && mode !== "--check") || folder === undefined || folder === "" || folder.startsWith("--"))) {
+    printer.status("fail", "Give --write <folder> or --check <folder>.");
+    return 2;
+  }
+  const built = buildTargetIndex(ontology);
+  const index = JSON.parse(built.get(TARGET_INDEX_FILE) ?? "{}") as TargetIndex;
+  const bytes = [...built.values()].reduce((sum, text) => sum + Buffer.byteLength(text), 0);
+  const facts = `${String(index.targets)} targets in ${String(built.size)} files of ${String(bytes)} bytes, from the source ${index.source}.`;
+  if (mode === undefined || folder === undefined) {
+    printer.status("ok", facts);
+    return 0;
+  }
+  const found = filesOf(folder);
+  if (mode === "--check") {
+    const drift = targetIndexDrift(found, built);
+    for (const line of drift) printer.status("fail", line);
+    if (drift.length === 0) printer.status("ok", facts);
+    return drift.length === 0 ? 0 : 1;
+  }
+  // A folder with other files is not an index, so the command removes nothing from it.
+  if (found.size > 0 && !found.has(TARGET_INDEX_FILE)) {
+    printer.status("fail", `The folder ${folder} has files and no index. Give an empty folder.`);
+    return 2;
+  }
+  const old = found.has(TARGET_INDEX_FILE) ? Object.keys((JSON.parse(found.get(TARGET_INDEX_FILE) ?? "{}") as Partial<TargetIndex>).files ?? {}) : [];
+  for (const path of old) if (found.has(path) && !built.has(path)) rmSync(join(folder, path));
+  for (const [path, text] of built) {
+    mkdirSync(dirname(join(folder, path)), { recursive: true });
+    writeFileSync(join(folder, path), text);
+  }
+  printer.status("ok", facts);
   return 0;
 }
 
@@ -541,6 +597,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
+    if (command === "index") return targetIndex(printer, ontology, flagList);
     if (command === "kinds") return kinds(printer, ontology);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);
     if (command === "results") return results(printer, ontology, flags);

@@ -163,6 +163,7 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["targets --json", ["cli", "targets", "--json"]],
   ["count --json", ["cli", "count", "--json"]],
   ["results --json", ["cli", "results", "--json"]],
+  ["index", ["cli", "index"]],
   ["engine", ["cli", "engine"]],
   ["board", ["board"]],
   ["mcp", ["mcp"]],
