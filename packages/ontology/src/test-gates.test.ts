@@ -96,6 +96,11 @@ jobs:
     name: Speed gate OK
     needs: [bench]
     runs-on: ubuntu-latest
+    steps:
+      - uses: mark1russell7/template/.github/actions/gate-summary@0123abc # main
+        with:
+          needs: \${{ toJSON(needs) }}
+          gate: speed
 `;
 
 const RIGS = `on:
@@ -178,7 +183,7 @@ describe("readTestGates", () => {
     expect(read?.gates).toEqual({
       mutation: { exists: true, necessary: true, files: [".github/workflows/mutation.yml", "mutation.json"], checks: ["Mutation OK", "mutation / *"] },
       property: { exists: true, necessary: true, files: ["packages/core/package.json"], checks: ["CI OK", "ci / *"] },
-      speed: { exists: true, necessary: true, files: [".github/workflows/speed.yml", "packages/core/package.json"], checks: ["Speed gate OK", "Speed gates ${{ matrix.rep }}"] },
+      speed: { exists: true, necessary: true, files: [".github/workflows/speed.yml", "packages/core/package.json"], checks: ["Speed gate OK"] },
       rigs: { exists: true, necessary: true, files: [".github/workflows/rigs.yml", "docs/rigs.json"], checks: ["rigs / *"] },
     });
   });
@@ -285,7 +290,7 @@ jobs:
           needs: \${{ toJSON(needs) }}
           gate: speed
 `;
-    // The release workflow has the word bench in a command, so the word rule takes it as a speed gate.
+    // The release workflow has the word bench in a command, and it is not a speed gate.
     const RELEASE = `name: Release
 on:
   push:
@@ -301,17 +306,17 @@ jobs:
     const read = (bench: string): ReturnType<typeof gatesOf> =>
       gatesOf(marked, new Map([[".github/workflows/bench.yml", ok(bench)], [".github/workflows/release.yml", ok(RELEASE)], ["package.json", ok(PACKAGE_ALL)]]), { checks: ["Bench OK"] });
 
-    it("takes the marked summary job as the check, and no job that the word rule finds", () => {
+    it("takes the marked summary job as the check, and no job with the word bench", () => {
       expect(read(MARKED).speed).toEqual({ exists: true, necessary: true, files: [".github/workflows/bench.yml", "package.json"], checks: ["Bench OK"] });
     });
 
-    it("uses the word rule in a repository with no marker", () => {
-      const unmarked = MARKED.replace("          gate: speed\n", "");
-      expect(read(unmarked).speed).toMatchObject({ exists: true, files: [".github/workflows/release.yml", "package.json"], checks: ["publish"] });
+    it("finds no speed gate with no marker, although a job has the word bench (C61)", () => {
+      const unmarked = MARKED.replace("          gate: speed\n", "").replace("run timing", "run bench:gate");
+      expect(read(unmarked).speed).toEqual({ exists: false, files: ["package.json"], missing: ["a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"] });
     });
 
     it("reads a marker of another kind, or a word that is not a gate, as no speed marker", () => {
-      for (const word of ["rigs", "bench", "Speed"]) expect(read(MARKED.replace("gate: speed", `gate: ${word}`)).speed).toMatchObject({ files: [".github/workflows/release.yml", "package.json"] });
+      for (const word of ["rigs", "bench", "Speed"]) expect(read(MARKED.replace("gate: speed", `gate: ${word}`)).speed).toMatchObject({ exists: false });
     });
 
     it("reads the marker of the copy of the action in the template itself", () => {

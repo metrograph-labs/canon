@@ -1,0 +1,176 @@
+{
+  "format": "canon-home-timing/1",
+  "runs": [
+    {
+      "run": "50327022116",
+      "firstPaintMs": {
+        "median": 380,
+        "difference": 2
+      },
+      "openToSceneMs": {
+        "median": 3575,
+        "difference": 62.5
+      },
+      "kernelBytes": {
+        "median": 17235,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206760,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50474058307",
+      "firstPaintMs": {
+        "median": 372,
+        "difference": 2
+      },
+      "openToSceneMs": {
+        "median": 2967,
+        "difference": 25.5
+      },
+      "kernelBytes": {
+        "median": 17240,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206761,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50495853380",
+      "firstPaintMs": {
+        "median": 368,
+        "difference": 8
+      },
+      "openToSceneMs": {
+        "median": 2884,
+        "difference": 2.5
+      },
+      "kernelBytes": {
+        "median": 17240,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206759,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50545236465",
+      "firstPaintMs": {
+        "median": 372,
+        "difference": 2
+      },
+      "openToSceneMs": {
+        "median": 3314,
+        "difference": 21.5
+      },
+      "kernelBytes": {
+        "median": 17242,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206760,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50560984322",
+      "firstPaintMs": {
+        "median": 372,
+        "difference": 8
+      },
+      "openToSceneMs": {
+        "median": 3202,
+        "difference": 8.5
+      },
+      "kernelBytes": {
+        "median": 17239,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206756,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50635120113",
+      "firstPaintMs": {
+        "median": 368,
+        "difference": 4
+      },
+      "openToSceneMs": {
+        "median": 2966,
+        "difference": 17.5
+      },
+      "kernelBytes": {
+        "median": 17237,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206765,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50663512118",
+      "firstPaintMs": {
+        "median": 380,
+        "difference": 8
+      },
+      "openToSceneMs": {
+        "median": 3590,
+        "difference": 93
+      },
+      "kernelBytes": {
+        "median": 17237,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206768,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50669777769",
+      "firstPaintMs": {
+        "median": 384,
+        "difference": 14
+      },
+      "openToSceneMs": {
+        "median": 3618,
+        "difference": 63
+      },
+      "kernelBytes": {
+        "median": 17239,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206767,
+        "difference": 0
+      }
+    },
+    {
+      "run": "50685836061",
+      "firstPaintMs": {
+        "median": 388,
+        "difference": 10
+      },
+      "openToSceneMs": {
+        "median": 3413,
+        "difference": 55
+      },
+      "kernelBytes": {
+        "median": 17239,
+        "difference": 0
+      },
+      "sceneBytes": {
+        "median": 206768,
+        "difference": 0
+      }
+    }
+  ]
+}

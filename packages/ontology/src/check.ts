@@ -9,6 +9,7 @@ import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
 import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
+import { spaceProblems } from "./spaces.ts";
 import { checkSplits } from "./split.ts";
 import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
 import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
@@ -292,6 +293,21 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
 }
 
 /**
+ * This function examines the certificates of the results. The gate starts no run for a certificate, so a result with a
+ * certificate has a check command. The repository of the code publishes the certificate.
+ */
+function checkCertificates(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== "result") continue;
+    const url = textOf(record.attrs["certificate"], "url");
+    if (url === undefined) continue;
+    if (record.attrs["check"] === undefined) problems.push({ path, message: "The result has a certificate and no check command. The gate does not start the run, so the check command must examine the certificate." });
+    const repository = textOf(record.attrs, "repository") ?? "";
+    if (!url.toLowerCase().startsWith(`https://github.com/${repository}/releases/download/`.toLowerCase())) problems.push({ path, message: `The certificate is not a file of a release of ${repository}, the repository of the code.` });
+  }
+}
+
+/**
  * This function checks the ontology, and gives each problem that it finds, in the order of the paths. No problem means
  * that the data is valid:
  *
@@ -304,6 +320,8 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
  * - The work of each proposal goes to a home of the map, and no other target has the same work.
  * - The parts of each split together have each check of the large target.
  * - Each target kind has an id with its proposer, a subject kind and a valid program.
+ * - Each repository of a space agrees with the rules of the space, and a vet covers each dependency on a less strict space.
+ * - A result with a certificate has a check command, and its certificate is a release file of the repository of its code.
  */
 export function checkOntology(ontology: Ontology): readonly Problem[] {
   const problems: Problem[] = [];
@@ -372,5 +390,7 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkCounts(ontology, problems);
   checkProposals(ontology, problems);
   checkKinds(ontology, problems);
+  for (const { id, message } of spaceProblems(ontology)) problems.push({ path: paths.get(id) ?? pathOfId(id), message });
+  checkCertificates(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));
 }

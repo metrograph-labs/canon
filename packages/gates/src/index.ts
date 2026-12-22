@@ -74,4 +74,17 @@ export {
   type SpanKind,
   type SpanStatus,
 } from "./runs.ts";
+export {
+  parseRounds,
+  parseRuns,
+  timingFails,
+  timingLimits,
+  timingReport,
+  TIMING_ROUNDS,
+  timingVerdicts,
+  type TimingLimit,
+  type TimingRound,
+  type TimingRun,
+  type TimingVerdict,
+} from "./timing.ts";
 export { githubClient, siteRuns, sinkOf, StoreError } from "./runs-io.ts";

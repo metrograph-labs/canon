@@ -216,6 +216,17 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
 
 The file `packages/gates/fixtures/self-check.json` is a full example. The workflow `Verify` starts each new or changed result record again. A record with another hash, or with a check that fails, does not merge. A solved or disproved problem, or a `solves` relation, with no result record does not merge.
 
+#### The certificate of a long run
+
+The verify gate does not start a run again when its result has a `certificate`. It reads the published output and starts only the `check` command. Use a certificate when the run takes longer than the time limit of the gate.
+
+1. Start the run on the runner of your own account. Canon sends no job to your runner.
+2. Publish the output as a file of a release of the home repository.
+3. Put the address of the file in `certificate.url`, and the time of the run in `certificate.searchSeconds`.
+4. Write a `check` command that proves the claim from the file alone. The gate refuses a certificate with no check.
+
+The report of the gate shows the time of the gate and the time of the run.
+
 #### The scope of a result
 
 A scope is a set of values of one integer variable. It has `variable` and `from`, and optionally `to`. It can also have a `modulus` with `residues` or `except`.

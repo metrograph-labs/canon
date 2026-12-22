@@ -74,7 +74,16 @@
           "timing.yml",
           "rungs.yml"
         ],
-        "reason": "The workflows timing.yml and rungs.yml measure and are not gates. timing.yml starts only on a change of the site, and roadmap C80 makes it a gate. rungs.yml starts on a pull request only when its driver changes, to check the driver."
+        "reason": "timing.yml is the gate of the bytes and the times of the home page. It starts only on a change of the site, so it is not a necessary check. rungs.yml measures and is not a gate. It starts on a pull request only when its driver changes, to check the driver."
+      },
+      "follow-hash": {
+        "ignore": [
+          "packages/site/about/index.html",
+          "packages/site/targets/index.html",
+          "packages/site/src/kernel-probe.ts",
+          "packages/site/src/scene-panel.ts"
+        ],
+        "reason": "The two old pages only send the browser to the one page, so they end after the read. The probe checks the hash that a press leaves. The panel compares the hash before it writes the address. The kernel shows the record of the hash, and it has a listener of hashchange."
       }
     }
   }

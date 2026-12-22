@@ -35,7 +35,7 @@ SELECT
   envelope->>'valid_to' AS envelope_valid_to,
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
-WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'subclass-of', 'subkind-of', 'target', 'target-kind', 'trial');
+WHERE kind IN ('about', 'area', 'candidate', 'claim', 'classified-as', 'clone-of', 'command', 'concept', 'count', 'covers', 'depends-on', 'entity', 'facet', 'finding', 'function', 'has-facet', 'holds-copy', 'home-of', 'in-space', 'instance-of', 'kind', 'needs', 'package', 'part-of', 'planned-in', 'problem', 'proposal', 'relation', 'repository', 'result', 'solves', 'source', 'space', 'subclass-of', 'subkind-of', 'target', 'target-kind', 'trial', 'vet');
 
 CREATE OR REPLACE VIEW v_concept AS
 SELECT
@@ -125,7 +125,7 @@ SELECT
   envelope->>'valid_to' AS envelope_valid_to,
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
-WHERE kind IN ('about', 'classified-as', 'clone-of', 'covers', 'depends-on', 'has-facet', 'holds-copy', 'home-of', 'instance-of', 'needs', 'part-of', 'planned-in', 'relation', 'solves', 'subclass-of', 'subkind-of');
+WHERE kind IN ('about', 'classified-as', 'clone-of', 'covers', 'depends-on', 'has-facet', 'holds-copy', 'home-of', 'in-space', 'instance-of', 'needs', 'part-of', 'planned-in', 'relation', 'solves', 'subclass-of', 'subkind-of');
 
 CREATE OR REPLACE VIEW v_source AS
 SELECT
@@ -175,6 +175,36 @@ SELECT
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('repository');
+
+CREATE OR REPLACE VIEW v_space AS
+SELECT
+  id,
+  kind,
+  attrs->>'title' AS "title",
+  attrs->>'summary' AS "summary",
+  attrs->>'merge' AS "merge",
+  attrs->'guards' AS "guards",
+  attrs->'accounts' AS "accounts",
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
+FROM entities
+WHERE kind IN ('space');
+
+CREATE OR REPLACE VIEW v_vet AS
+SELECT
+  id,
+  kind,
+  attrs->>'purl' AS "purl",
+  attrs->>'sha256' AS "sha256",
+  attrs->'guards' AS "guards",
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
+FROM entities
+WHERE kind IN ('vet');
 
 CREATE OR REPLACE VIEW v_package AS
 SELECT
@@ -280,6 +310,7 @@ SELECT
   CAST(attrs->>'limitSeconds' AS DOUBLE) AS "limitSeconds",
   attrs->'output' AS "output",
   CAST(attrs->'check' AS VARCHAR[]) AS "check",
+  attrs->'certificate' AS "certificate",
   envelope->>'scope' AS envelope_scope,
   envelope->>'valid_from' AS envelope_valid_from,
   envelope->>'valid_to' AS envelope_valid_to,
@@ -505,6 +536,21 @@ SELECT
   envelope->>'observed_at' AS envelope_observed_at
 FROM entities
 WHERE kind IN ('home-of');
+
+CREATE OR REPLACE VIEW v_in_space AS
+SELECT
+  id,
+  kind,
+  attrs->>'name' AS "name",
+  attrs->>'notes' AS "notes",
+  attrs->>'from' AS "from",
+  attrs->>'to' AS "to",
+  envelope->>'scope' AS envelope_scope,
+  envelope->>'valid_from' AS envelope_valid_from,
+  envelope->>'valid_to' AS envelope_valid_to,
+  envelope->>'observed_at' AS envelope_observed_at
+FROM entities
+WHERE kind IN ('in-space');
 
 CREATE OR REPLACE VIEW v_holds_copy AS
 SELECT
