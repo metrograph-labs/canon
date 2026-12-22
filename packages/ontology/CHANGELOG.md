@@ -1,5 +1,19 @@
 # @mark1russell7/canon-ontology
 
+## 0.9.0
+
+### Minor Changes
+
+- d68f0ee: A close of a trial now needs a merger that is not the proposer of the kind. `TargetClose` has the new field `mergedBy`, and a close with no `mergedBy` does not count. The search of `githubCloseSearch` takes a set of targets, and then it reads the merger of each close. `closeRateOf` measures the share of the targets that close in a number of days, and `trialLimitsOf` gives the limits of a trial from that share.
+- d68f0ee: A new gap `split-target`: each claimable target of the size L or XL gives a target to split it into small targets. A proposal has the new optional attribute `splits` with the id of the large target. The check refuses a split that loses a check of the large target, that has a part that is not small, or whose targets wait for each other. The large target waits for its open parts. The new exports are `checkSplits`, `splitsOf`, `uncoveredChecks`, `waitLoops`, `PART_SIZES` and `LEAST_PARTS`.
+
+### Patch Changes
+
+- d68f0ee: `planBoard` gives each target kind its own share of the board. Before, the targets of all the kinds shared one share, so one kind could fill it.
+- d68f0ee: `readKindNotices` reads the count of the targets of each target kind of a pull request from the check run `Target named`. The entries `.` and `./live` export it, with `kindNoticeCommand`, `kindNoticeText` and `readKindNotice`.
+- d68f0ee: `problemResultsOf` gives each problem with its result records, and `canon results --problems` shows the count. The read of the test gates finds a speed gate only by the marker `gate: speed` of a summary job. A job with the word `bench` in a command is not a speed gate now, because a bench can report and never fail.
+- d68f0ee: A repository of canon is in a space: a set of repositories with the same guards and the same merge rule. The new kinds `space` and `vet` and the relation `in-space` give the spaces as data. `isAtLeastAsStrict`, `dependencyVerdict` and `resultTrustOf` read them, and `canon spaces` shows them. A result can have a `certificate`, the published output of a long run.
+
 ## 0.8.0
 
 ### Minor Changes
