@@ -83,12 +83,23 @@ export interface TargetRecord extends EntityRecord {
   readonly attrs: TargetAttrs;
 }
 
-/** The indexes of the ontology that the rules read. */
+/** This function gives the key of an index from its parts. No part has a line feed, so two keys are equal only with equal parts. */
+function indexKey(...parts: readonly string[]): string {
+  return parts.join("\n");
+}
+
+/** The indexes of the ontology that the rules read. Each read of a relation costs the relations that it gives, not all relations. */
 class Graph {
   readonly grammar: Grammar;
   readonly byId: ReadonlyMap<string, EntityRecord>;
   /** The live relations that do not start at a target. */
   readonly edges: readonly Edge[];
+  /** The relations by their type and their start, by their type and their end, and by their type. Each list keeps the order of `edges`. */
+  private readonly outgoing: ReadonlyMap<string, readonly Edge[]>;
+  private readonly incoming: ReadonlyMap<string, readonly Edge[]>;
+  private readonly ofType: ReadonlyMap<string, readonly Edge[]>;
+  /** The ids of the live findings by their claim, their result and one record that they are about. The first use of `finding` makes it. */
+  private findings: ReadonlyMap<string, readonly string[]> | undefined;
   /** The id of each repository by its slug in lower case. The first use of `repositoryOfSlug` makes it. */
   private slugs: ReadonlyMap<string, string> | undefined;
 
@@ -96,21 +107,24 @@ class Graph {
     this.grammar = ontology.grammar;
     this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
     this.edges = edgesOf(ontology).filter((edge) => isLive(edge) && kindOfId(edge.from) !== "target");
+    this.outgoing = Map.groupBy(this.edges, (edge) => indexKey(edge.type, edge.from));
+    this.incoming = Map.groupBy(this.edges, (edge) => indexKey(edge.type, edge.to));
+    this.ofType = Map.groupBy(this.edges, (edge) => edge.type);
   }
 
   /** This function gives the live relations of the type `type` that start at `from`. */
   out(from: string, type: string): readonly Edge[] {
-    return this.edges.filter((edge) => edge.from === from && edge.type === type);
+    return this.outgoing.get(indexKey(type, from)) ?? [];
   }
 
   /** This function gives the live relations of the type `type` that end at `to`. */
   in(to: string, type: string): readonly Edge[] {
-    return this.edges.filter((edge) => edge.to === to && edge.type === type);
+    return this.incoming.get(indexKey(type, to)) ?? [];
   }
 
   /** This function gives each live relation of the type `type`. */
   all(type: string): readonly Edge[] {
-    return this.edges.filter((edge) => edge.type === type);
+    return this.ofType.get(type) ?? [];
   }
 
   /** This function gives the text attribute `name` of the record `id`, or an empty text. */
@@ -152,14 +166,21 @@ class Graph {
     return edge === undefined ? undefined : { repository: edge.from, state: String(edge.qualifiers["state"] ?? "") };
   }
 
-  /** This function gives the id of a live finding about each record of `about` with the claim `claim` and the result `result`. */
-  finding(claim: string, result: string, about: readonly string[]): string | undefined {
-    for (const [id, record] of this.byId) {
-      if (record.kind !== "finding" || record.attrs["claim"] !== claim || record.attrs["result"] !== result || !isLive(record)) continue;
-      const ends = new Set(this.out(id, "about").map((edge) => edge.to));
-      if (about.every((end) => ends.has(end))) return id;
-    }
-    return undefined;
+  /** This function gives the id of the first live finding about each record of `about` with the claim `claim` and the result `result`. */
+  finding(claim: string, result: string, about: readonly [string, ...string[]]): string | undefined {
+    this.findings ??= this.findingIndex();
+    const [first, ...rest] = about;
+    return this.findings.get(indexKey(claim, result, first))?.find((id) => rest.every((end) => this.out(id, "about").some((edge) => edge.to === end)));
+  }
+
+  /** This function gives the index of the live findings, with the findings of each key in the order of the records. */
+  private findingIndex(): ReadonlyMap<string, readonly string[]> {
+    const rows = [...this.byId].flatMap(([id, record]) => {
+      const { claim, result } = record.attrs;
+      if (record.kind !== "finding" || typeof claim !== "string" || typeof result !== "string" || !isLive(record)) return [];
+      return this.out(id, "about").map((edge) => ({ id, key: indexKey(claim, result, edge.to) }));
+    });
+    return new Map([...Map.groupBy(rows, (row) => row.key)].map(([key, found]) => [key, found.map((row) => row.id)]));
   }
 
   /** This function gives the name of a record in a title. A package or a function gives its name, an area its title, a repository its slug. */

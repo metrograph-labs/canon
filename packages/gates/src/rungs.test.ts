@@ -201,6 +201,33 @@ describe("the lines and the table", () => {
   });
 });
 
+describe("the target query at 10,000 targets", () => {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+
+  // The gate compares two sizes on the same computer, so a slow computer does not change the result. A scan of all
+  // relations at each read of a relation gives an exponent of 2.2 here, and the index gives 1.1.
+  it("grows almost linearly from 1,000 targets to 10,000", { timeout: 120_000 }, () => {
+    const real = readOntology(root);
+    const records = real.records.map((loaded) => loaded.record);
+    const keyedTo = keyedToRelations(real.grammar);
+    const withKind = { ...real, records: [...real.records, ...rungKindRecords().map((record) => ({ path: pathOfId(record.id), record }))] };
+    const perCopy = targetsOfOneCopy(withKind, "test", keyedTo);
+    const base = targetsOf(withKind).length;
+    const [small, large] = [1_000, 10_000].map((goal) => {
+      const copies = [...copyRecords(records, rungPlan(goal, base, perCopy).copies, "test", keyedTo)];
+      const grown = { ...withKind, records: [...withKind.records, ...copies.map((record) => ({ path: pathOfId(record.id), record }))] };
+      const rounds = Array.from({ length: 3 }, () => {
+        const start = performance.now();
+        const targets = targetsOf(grown).length;
+        return { targets, ms: performance.now() - start };
+      });
+      return { targets: rounds[0]?.targets ?? 0, ms: Math.min(...rounds.map((round) => round.ms)) };
+    });
+    expect(large?.targets).toBeGreaterThan(9_000);
+    expect(growthExponent(small?.targets ?? 0, small?.ms ?? 0, large?.targets ?? 0, large?.ms ?? 0)).toBeLessThan(1.6);
+  });
+});
+
 describe("a rung of the real ontology", () => {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
   const folder = mkdtempSync(join(tmpdir(), "rung-test-"));
