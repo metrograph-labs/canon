@@ -71,7 +71,9 @@ jobs:
       # The install takes only the dependencies of the gate
       - name: Install the gate
         working-directory: ${{ steps.gate.outputs.dir }}
-        run: pnpm install --frozen-lockfile --filter "@canon/gates..."
+        uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+        with:
+          args: --frozen-lockfile --filter "@canon/gates..."
       - name: Self-check, a record that the gate verifies
         env:
           GATE: ${{ steps.gate.outputs.dir }}/packages/gates/src/verify-main.ts
