@@ -5,7 +5,7 @@
 import { summary as built } from "virtual:canon-summary";
 import type { TargetRow } from "./model.ts";
 import { ROWS_FOLDER } from "./page-scene.ts";
-import { findRecord, POINT_RULES_FILE, type PointRulesFile, type RecordEntry, type RecordFile, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary } from "./site-files.ts";
+import { findRecord, POINTS_FILE, type PointsFile, type RecordEntry, type RecordFile, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary } from "./site-files.ts";
 import type { SceneTarget } from "./stack.ts";
 
 /** The time limit of one read, in milliseconds. */
@@ -43,9 +43,9 @@ export function recordEntryOf(linked: string): Promise<RecordEntry | undefined> 
   return findRecord(linked, summary.recordFiles, (path) => readFile<RecordFile>(path));
 }
 
-/** This function gives the rules of the points. */
-export function readPointRules(): Promise<PointRulesFile> {
-  return readFile<PointRulesFile>(POINT_RULES_FILE);
+/** This function gives the points of the build. */
+export function readPoints(): Promise<PointsFile> {
+  return readFile<PointsFile>(POINTS_FILE);
 }
 
 /** This function reads the files with the rows of the targets. After it, `rowsAt` gives the rows at once. */

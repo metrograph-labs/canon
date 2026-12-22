@@ -172,8 +172,6 @@ export function cometTails(runs: readonly CometRun[], now: number): number[] {
 export interface Sky {
   readonly cups: Cups;
   readonly tails: readonly number[];
-  /** This text tells why the sky has no cups or no comets, for example a build with no token of GitHub. */
-  readonly note?: string | undefined;
 }
 
 /** The sky of a build that read nothing. */

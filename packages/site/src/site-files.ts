@@ -9,7 +9,7 @@
 import { leanKey } from "@mark1russell7/canon-ontology/targets";
 import { fnv1a32 } from "@mark1russell7/rigor-generators";
 import type { Detail, TargetRow, TargetWork } from "./model.ts";
-import type { PointRules } from "./points.ts";
+import type { Points } from "./points.ts";
 
 /** The folder of the data files on the site. */
 export const DATA_FOLDER = "data";
@@ -17,8 +17,8 @@ export const DATA_FOLDER = "data";
 /** The folder of the target index on the site. The command `canon index --check` reads the same files. */
 export const TARGETS_FOLDER: string = `${DATA_FOLDER}/targets`;
 
-/** The file with the rules of the points. The view of the points reads it. */
-export const POINT_RULES_FILE: string = `${DATA_FOLDER}/point-rules.json`;
+/** The file with the points. The view of the points reads it. */
+export const POINTS_FILE: string = `${DATA_FOLDER}/points.json`;
 
 /** The mean count of records in one file, at most. */
 export const RECORDS_PER_FILE = 40;
@@ -50,10 +50,12 @@ export interface SiteSummary {
   /** The count of the records of each kind. */
   readonly counts: Readonly<Record<string, number>>;
   readonly targets: { readonly total: number; readonly claimable: number };
+  /** The count of the closed targets of the ledger that count for points (roadmap C75). */
+  readonly closed: number;
 }
 
-/** The file of the rules of the points. */
-export type PointRulesFile = PointRules;
+/** The file of the points. */
+export type PointsFile = Points;
 
 /** This function gives the count of the record files for `records` records: a power of two. */
 export function recordFileCount(records: number): number {

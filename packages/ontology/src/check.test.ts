@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
+import { closedRecord } from "./closed.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
@@ -286,5 +287,26 @@ describe("checkOntology and the proposals", () => {
       const done = { ...whole, attrs: { ...whole.attrs, closed_by: "https://github.com/acme/rigor/pull/9" } };
       expect(problemsOf([...map, done, one])).toEqual([]);
     });
+  });
+});
+
+describe("the ledger of the closed targets", () => {
+  const closed = closedRecord({
+    target: "target.find-copy.acme.rigor.median",
+    title: "A copy of median",
+    size: "S",
+    gap: "find-copy",
+    home: "acme/rigor",
+    pr: "https://github.com/acme/rigor/pull/9",
+    author: "octocat",
+    association: "NONE",
+    mergedAt: "2026-12-09T10:00:00Z",
+    left: { commit: "a".repeat(40), at: "2026-12-10T10:00:00Z" },
+  });
+
+  it("accepts a record of the import, and refuses one whose id is of another target", () => {
+    expect(checkOntology(ontologyOf([closed]))).toEqual([]);
+    const other = { ...closed, id: `${closed.id}-2` };
+    expect(checkOntology(ontologyOf([other])).map((problem) => problem.message)).toEqual([`The id of the closed target target.find-copy.acme.rigor.median is ${closed.id}, not ${other.id}.`]);
   });
 });

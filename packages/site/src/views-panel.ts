@@ -4,16 +4,15 @@
  *
  * The module makes each view at its first show, and keeps it. Thus the live numbers, the points and the runs read GitHub
  * and the site only when a visitor opens their view, and only one time. The module has only the counts of the records, and
- * the view of the points reads its rules from a file (roadmap C122). It has no 3D code.
+ * the view of the points reads its points from a file (roadmap C122). It has no 3D code.
  */
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
 import { mountLive } from "./live-view.ts";
 import { AGENT_PROMPT, AGENTS_PAGE } from "./model.ts";
-import { mountPoints } from "./points-view.ts";
-import { ownersOf } from "./points.ts";
+import { showPoints } from "./points-view.ts";
 import { mountRuns } from "./runs-view.ts";
 import { openView, showView, type ViewName } from "./scene-panel.ts";
-import { readPointRules, summary } from "./site-data.ts";
+import { readPoints, summary } from "./site-data.ts";
 import "./views.css";
 
 /** The command that starts the work by hand: it clones canon, installs it and lists the open targets. */
@@ -64,7 +63,7 @@ function numbersView(): HTMLElement {
   const again = againButton();
   const board = h("p", { class: "board-line" });
   const tiles = h("ul", { "class": "tiles", "aria-label": "The live numbers of the target board and of the pull requests from outside" });
-  mountLive({ tiles, status, again, mapAge, board }, __MAP_COMMIT__, all.claimable);
+  mountLive({ tiles, status, again, mapAge, board }, __MAP_COMMIT__, all.claimable, summary.closed);
   return h(
     "div",
     {},
@@ -77,7 +76,7 @@ function numbersView(): HTMLElement {
     h(
       "p",
       { class: "note" },
-      "Each number is a link to the search of GitHub that gives it. A pull request and an agent count only when they come from outside the team of canon. The team file of the ontology names the accounts of the team, and bots do not count.",
+      "Each number is a link to the page of GitHub that gives it. The number of the done targets is the count of the ledger at the last build. A pull request and an agent count only when they come from outside the team of canon. The team file of the ontology names the accounts of the team, and bots do not count.",
     ),
   );
 }
@@ -87,14 +86,21 @@ function pointsView(): HTMLElement {
   const list = h("ol", { "class": "points-list", "aria-label": "The people with the most points" });
   const status = statusLine();
   const again = againButton();
+  const tools = readTools(status, again);
   const words = h("div", { "class": "note points-words", "aria-live": "polite" });
   const search = h("a", { href: "https://github.com/search?type=pullrequests", rel: "noopener" }, "The search of GitHub");
   const start = (): void => {
-    status.textContent = "The page reads the rules of the points.";
-    readPointRules().then(
-      (rules) => mountPoints({ list, status, again, words, search }, rules, ownersOf(rules.repositories)),
+    tools.hidden = false;
+    again.disabled = true;
+    status.textContent = "The page reads the points.";
+    readPoints().then(
+      (points) => {
+        tools.hidden = true;
+        showPoints({ list, words, search }, points);
+      },
       () => {
-        status.textContent = "The page did not get the rules of the points.";
+        status.textContent = "The page did not get the points.";
+        again.disabled = false;
         again.addEventListener("click", start, { once: true });
       },
     );
@@ -104,15 +110,15 @@ function pointsView(): HTMLElement {
     "div",
     {},
     h("p", {}, "You get one point for each target that your merged pull request closes. Put the line ", h("code", {}, "Target: <the id of the target>"), " in the body of the pull request."),
-    readTools(status, again),
+    tools,
     list,
     words,
     h(
       "p",
       { class: "note" },
-      "A pull request in a repository of the map gives a point when the map no longer has its target. The first merge gets the point. The proposer of a target kind also gets one point when another person closes a target of the kind. The team and bots get no points. ",
+      "A pull request in a repository of the map gives a point when the map no longer has its target. The daily import then adds the target to the ledger of the closed targets. The first merge gets the point. The proposer of a target kind also gets one point when another person closes a target of the kind. The team and bots get no points. ",
       search,
-      " gives each point.",
+      " shows each pull request that names a target.",
     ),
   );
 }

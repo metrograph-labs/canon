@@ -2463,6 +2463,134 @@
       "defaultScope": "public"
     },
     {
+      "name": "closed",
+      "parent": "entity",
+      "mode": "information",
+      "description": "A target that a merged pull request closed. The ledger has one record for each closed target, and the record stays when the target comes back. The daily import writes the records, and nobody writes them by hand.",
+      "attributes": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^target\\.[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+            "description": "The id of the target. The id of the record is closed.<the id with no target.>."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "XS",
+              "S",
+              "M",
+              "L",
+              "XL"
+            ],
+            "description": "XS: under an hour. S: under a day. M: one to three days. L: up to two weeks. XL: more."
+          },
+          "gap": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The kind of gap of the target. A new gap needs no change of the grammar."
+          },
+          "home": {
+            "type": "string",
+            "pattern": "^[^/\\s]+\\/[^/\\s]+$",
+            "description": "The home of the target, as owner/name."
+          },
+          "target_kind": {
+            "type": "string",
+            "pattern": "^target-kind\\.[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$",
+            "description": "The id of the target kind that made the target. Only a target of the gap kind has it."
+          },
+          "proposer": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "The GitHub login of the proposer of the target or of its kind."
+          },
+          "pr": {
+            "type": "string",
+            "pattern": "^https:\\/\\/",
+            "description": "The URL of the pull request that closed the target."
+          },
+          "author": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "The GitHub login of the author of the pull request."
+          },
+          "association": {
+            "type": "string",
+            "enum": [
+              "OWNER",
+              "MEMBER",
+              "COLLABORATOR",
+              "CONTRIBUTOR",
+              "FIRST_TIME_CONTRIBUTOR",
+              "FIRST_TIMER",
+              "MANNEQUIN",
+              "NONE"
+            ],
+            "description": "The relation of the author to the repository of the pull request, as GitHub gave it at the read."
+          },
+          "merged": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+              }
+            ],
+            "description": "A time of RFC 3339 with an upper-case T and Z, and with no leap second. The pattern makes the rule the same in each reader of the grammar."
+          },
+          "left": {
+            "type": "string",
+            "allOf": [
+              {
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              {
+                "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\\.[0-9]{1,9})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9])$"
+              }
+            ],
+            "description": "A time of RFC 3339 with an upper-case T and Z, and with no leap second. The pattern makes the rule the same in each reader of the grammar."
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit of main that took the target off the map. A target that left the map in the import itself has the commit that the import read."
+          },
+          "name": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          },
+          "notes": {
+            "not": {},
+            "description": "A kind of canon has no value of this attribute of its parents."
+          }
+        },
+        "required": [
+          "target",
+          "title",
+          "size",
+          "gap",
+          "home",
+          "pr",
+          "author",
+          "association",
+          "merged",
+          "left",
+          "commit"
+        ],
+        "additionalProperties": false
+      },
+      "defaultScope": "public"
+    },
+    {
       "name": "count",
       "parent": "entity",
       "mode": "information",

@@ -5,13 +5,14 @@ export { actionComment, applyBoard, type BoardAction, type BoardInput, type Boar
 export { closeRateOf, type CloseRate, type CloseRateOptions, type CloseShare, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialLimitsOf } from "./close-rate.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
+export { CLOSED_KIND, closedByTeam, closedIdOf, closedRecord, type ClosedTarget, closedTargetsOf, type LedgerInput, type MapChange, type MergedPull, newClosedTargets, type PastTarget, readClosed } from "./closed.ts";
 export { type CountFacts, countRecord, countTargets, type KindCount, latestCount, nextGoal, sameCounts, SUPPLY_GOALS, type TargetCount, type TargetCounts } from "./count.ts";
 export { type CliOptions, findRoot, runCli, USAGE } from "./cli.ts";
 export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS, engineAddOn, EngineGrammarError, type EngineLoad, engineRegistry, loadIntoEngine } from "./engine.ts";
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
 export { PICK_SIZES, PICK_TRIES, pickCandidates, pickTarget, type TargetPick } from "./pick.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
-export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
+export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf, type PullSearch } from "./github.ts";
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";

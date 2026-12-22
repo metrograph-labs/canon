@@ -12,7 +12,7 @@ export const RUNG_FORMAT = "canon-rung/1";
  * fact sets. A program writes the rows of a fact set with their hash, so a copy with other words is not correct.
  * A copy repeats each record of the other kinds, and the target query then gives the targets of each copy.
  */
-export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "target-kind", "proposal", "fact-set"];
+export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "closed", "target-kind", "proposal", "fact-set"];
 
 /** A text of this length or more, with a space, is prose. A copy changes it into other words of the records. */
 export const PROSE_LENGTH = 30;

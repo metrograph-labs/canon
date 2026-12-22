@@ -61,7 +61,7 @@ function save(key: string, read: Dated): void {
 }
 
 /** One read of GitHub that a page keeps current: its stored copy, its read and its view. */
-export interface KeptRead<S extends Dated> {
+interface KeptRead<S extends Dated> {
   /** The key of the stored copy in the storage of the browser. */
   readonly key: string;
   readonly parse: (text: string | null) => S | undefined;
@@ -77,7 +77,7 @@ export interface KeptRead<S extends Dated> {
  * This function shows the stored copy of a read at once, and keeps it current. It reads GitHub when the stored copy is
  * old and the page shows, and when the reader clicks the button. A refused read keeps the stored copy, with its age.
  */
-export function keepRead<S extends Dated>(kept: KeptRead<S>): void {
+function keepRead<S extends Dated>(kept: KeptRead<S>): void {
   let state: LiveState<S> = { kind: "reading", stored: load(kept.key, kept.parse) };
   let lastTry: number | undefined;
   let until: number | undefined;
@@ -126,7 +126,7 @@ export function keepRead<S extends Dated>(kept: KeptRead<S>): void {
   readWhenOld();
 }
 
-/** This function gives the element of a tile. The tile is a link to the search of GitHub that gives its number. */
+/** This function gives the element of a tile. The tile is a link to the page of GitHub that gives its number. */
 function tileElement(tile: Tile): HTMLElement {
   return h(
     "li",
@@ -147,9 +147,10 @@ export interface LiveElements {
 
 /**
  * This function shows the live numbers and the age of the map, and keeps them current. It reads GitHub again when the
- * page shows after it was hidden and the read is old, and when the reader clicks the button.
+ * page shows after it was hidden and the read is old, and when the reader clicks the button. The count `closed` is the
+ * closed targets of the ledger at the build.
  */
-export function mountLive(elements: LiveElements, commit: MapCommit | null, claimable: number): void {
+export function mountLive(elements: LiveElements, commit: MapCommit | null, claimable: number, closed: number): void {
   keepRead<StoredRead>({
     key: STORE_KEY,
     parse: storedOf,
@@ -159,7 +160,7 @@ export function mountLive(elements: LiveElements, commit: MapCommit | null, clai
       return { at: Date.now(), numbers: liveNumbersOf(issues, pulls) };
     },
     show: (state, reading, now) => {
-      const tiles = state.stored ? tilesOf(state.stored.numbers) : tilesOf(NO_NUMBERS).map((tile) => ({ ...tile, value: "–" }));
+      const tiles = state.stored ? tilesOf(state.stored.numbers, closed) : tilesOf(NO_NUMBERS, closed).map((tile) => (tile.key === "done" ? tile : { ...tile, value: "–" }));
       elements.tiles.replaceChildren(...tiles.map(tileElement));
       elements.tiles.setAttribute("aria-busy", String(reading));
       elements.status.textContent = stateWords(state, now);

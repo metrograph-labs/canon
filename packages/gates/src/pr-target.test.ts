@@ -137,7 +137,7 @@ describe("checkPullRequest", () => {
     expect(checkPullRequest(pr(named, { files: ["ontology/target-kind/someone.entries.json", "README.md"] }), KNOWN).verdict).toBe("named");
     const trial = checkPullRequest(pr(named, { files: ["ontology/trial/someone.entries.json"] }), KNOWN);
     expect(trial.verdict).toBe("refused");
-    expect(trial.problems).toEqual(["The pull request changes `ontology/trial/someone.entries.json`. Only the daily import writes `ontology/trial/` and `ontology/count/`, so remove these changes from the pull request."]);
+    expect(trial.problems).toEqual(["The pull request changes `ontology/trial/someone.entries.json`. Only the daily import writes `ontology/trial/`, `ontology/count/` and `ontology/closed/`, so remove these changes from the pull request."]);
     const counts = ["ontology/count/2026-12-01.json", "ontology/count/2026-12-02.json", "ontology/count/2026-12-03.json", "ontology/count/2026-12-04.json", "ontology/count/2026-12-04.json"];
     expect(checkPullRequest(pr(named, { files: counts }), KNOWN).problems[0]).toContain("`ontology/count/2026-12-03.json` and 1 more.");
     // The old path of a renamed file counts too

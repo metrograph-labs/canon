@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { leanKey, problemIdOf, readOntology, type TargetRecord } from "@mark1russell7/canon-ontology";
+import { closedRecord, leanKey, problemIdOf, readOntology, type TargetRecord } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
 import { type Canon, canonOf, detailOf, rowOf, workOf } from "./model.ts";
-import { type PointRules, pointRulesOf } from "./points.ts";
+import type { Points } from "./points.ts";
 import { buildScene } from "./scene.ts";
-import { findRecord, POINT_RULES_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE } from "./site-files.ts";
+import { findRecord, POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE } from "./site-files.ts";
 
 const ontology = readOntology(fileURLToPath(new URL("../../../", import.meta.url)));
 const kinds = kindDataOf(ontology);
@@ -96,9 +96,18 @@ describe("the data in the scripts of the site", () => {
     expect(largest(more, "data/rows/")).toBeLessThan(ROWS_PER_FILE * 400);
   });
 
-  it("has the counts of the records and the rules of the points", () => {
+  it("has the counts of the records, and one count of the closed targets for the points and the done number (roadmap C75)", () => {
     for (const [kind, list] of canon.ofKind) expect(data.summary.counts[kind], kind).toBe(list.length);
-    expect(JSON.parse(data.files.get(POINT_RULES_FILE) ?? "") as PointRules).toEqual(pointRulesOf(canon, kinds.kinds));
+    const ledger = ["a", "b"].map((name, at) =>
+      closedRecord({ target: `target.find-copy.${name}`, title: name, size: "S", gap: "find-copy", home: "acme/rigor", pr: `https://github.com/acme/rigor/pull/${String(at)}`, author: "octocat", association: "NONE", mergedAt: "2026-12-09T10:00:00Z", left: { commit: "a".repeat(40), at: "2026-12-10T10:00:00Z" } }),
+    );
+    // The ledger of the repository is not in the count of the test
+    const model = canonOf([...records.filter((record) => record.kind !== "closed"), ...ledger]);
+    const site = siteDataOf(model, buildScene(model), kinds.kinds);
+    const points = JSON.parse(site.files.get(POINTS_FILE) ?? "") as Points;
+    expect(points).toMatchObject({ people: [{ login: "octocat", points: 2 }], closed: 2, team: 0 });
+    expect(points.owners).toContain("metrograph-labs");
+    expect(site.summary.closed).toBe(points.closed);
   });
 
   it("has no import of a record in the source of the page", () => {

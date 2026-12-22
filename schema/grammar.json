@@ -1137,6 +1137,98 @@
       }
     },
     {
+      "name": "closed",
+      "parent": null,
+      "mode": "information",
+      "description": "A target that a merged pull request closed. The ledger has one record for each closed target, and the record stays when the target comes back. The daily import writes the records, and nobody writes them by hand.",
+      "facets": [],
+      "attributes": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target",
+          "title",
+          "size",
+          "gap",
+          "home",
+          "pr",
+          "author",
+          "association",
+          "merged",
+          "left",
+          "commit"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "pattern": "^target\\.[a-z0-9][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$",
+            "description": "The id of the target. The id of the record is closed.<the id with no target.>."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "$ref": "#/$defs/size"
+          },
+          "gap": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The kind of gap of the target. A new gap needs no change of the grammar."
+          },
+          "home": {
+            "type": "string",
+            "pattern": "^[^/\\s]+/[^/\\s]+$",
+            "description": "The home of the target, as owner/name."
+          },
+          "target_kind": {
+            "type": "string",
+            "pattern": "^target-kind\\.[a-z0-9][a-z0-9-]*\\.[a-z0-9][a-z0-9-]*$",
+            "description": "The id of the target kind that made the target. Only a target of the gap kind has it."
+          },
+          "proposer": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "The GitHub login of the proposer of the target or of its kind."
+          },
+          "pr": {
+            "type": "string",
+            "pattern": "^https://",
+            "description": "The URL of the pull request that closed the target."
+          },
+          "author": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$",
+            "description": "The GitHub login of the author of the pull request."
+          },
+          "association": {
+            "enum": [
+              "OWNER",
+              "MEMBER",
+              "COLLABORATOR",
+              "CONTRIBUTOR",
+              "FIRST_TIME_CONTRIBUTOR",
+              "FIRST_TIMER",
+              "MANNEQUIN",
+              "NONE"
+            ],
+            "description": "The relation of the author to the repository of the pull request, as GitHub gave it at the read."
+          },
+          "merged": {
+            "$ref": "#/$defs/dateTime"
+          },
+          "left": {
+            "$ref": "#/$defs/dateTime"
+          },
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "The commit of main that took the target off the map. A target that left the map in the import itself has the commit that the import read."
+          }
+        }
+      }
+    },
+    {
       "name": "count",
       "parent": null,
       "mode": "information",

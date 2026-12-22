@@ -1,12 +1,13 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { lastGoodRunsAt, pagesUrlOf, type RunsRead, RUNS_REPOSITORY, siteRuns } from "@canon/gates";
-import { buildTargetIndex, type Ontology, readOntology } from "@mark1russell7/canon-ontology";
+import { buildTargetIndex, closedTargetsOf, type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { GlobeStill } from "@mark1russell7/visuals/globe-still";
 import { defineConfig, type Plugin } from "vite";
 import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "./scripts/site-data.ts";
-import { readSky } from "./scripts/sky-data.ts";
+import { countedTargets } from "./scripts/points-data.ts";
+import { skyOf } from "./scripts/sky-data.ts";
 import { EMPTY_SKY } from "./src/globe-data.ts";
 import { type Canon, canonOf } from "./src/model.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
@@ -80,8 +81,8 @@ const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, SUMMARY_MODULE, SKY_MO
  * The records and the rows of the targets go into data files, which a page reads on demand (roadmap C122). The module
  * `virtual:canon-summary` has only their counts. The build also writes the target index for a reader with no clone.
  *
- * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads it from GitHub. The dev server
- * and the tests read nothing from GitHub, so their sky is empty.
+ * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads its runs from GitHub. The dev
+ * server and the tests read nothing from GitHub, so their sky is empty.
  */
 function mapScene(): Plugin {
   let ontology: Ontology | undefined;
@@ -148,8 +149,8 @@ function mapScene(): Plugin {
     async load(id) {
       if (id === `\0${MAP_MODULE}`) return `export const scene = ${JSON.stringify(dataOf().scene)};`;
       if (id === `\0${SKY_MODULE}`) {
-        const sky = build ? await readSky(process.env, { canon: modelOf(), scene: sceneOf(), kinds: kindsOf().kinds, runs: await runsOnce() }) : EMPTY_SKY;
-        if (sky.note !== undefined) this.warn(sky.note);
+        const closed = countedTargets(closedTargetsOf(ontologyOf().records.map((loaded) => loaded.record)), kindsOf().kinds);
+        const sky = build ? skyOf({ closed, scene: sceneOf(), runs: await runsOnce() }) : EMPTY_SKY;
         return `export const sky = ${JSON.stringify(sky)};`;
       }
       return id === `\0${SUMMARY_MODULE}` ? `export const summary = ${JSON.stringify(dataOf().summary)};` : undefined;

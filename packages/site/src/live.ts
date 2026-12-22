@@ -1,5 +1,5 @@
 /**
- * The live numbers of the home page (roadmap C23). This module has the pure parts. They are the tiles, the search of
+ * The live numbers of the home page (roadmap C23). This module has the pure parts. They are the tiles, the page of
  * GitHub that gives each number, the stored copy of the last read and the words of each state. It uses no API of a browser, so the
  * tests read it with Node.js. The view is in `live-view.ts`.
  */
@@ -32,7 +32,7 @@ export interface Tile {
   readonly value: string;
   readonly label: string;
   readonly detail: string;
-  /** The search of GitHub that gives the number, so a reader can check it. */
+  /** The page of GitHub that gives the number, so a reader can check it. */
   readonly url: string;
 }
 
@@ -52,15 +52,30 @@ function notAuthor(login: string): string {
   return `-author:${bot ? `app/${bot[1] ?? ""}` : login}`;
 }
 
-/** This function gives the five tiles of the live numbers. */
-export function tilesOf(numbers: LiveNumbers, repository: string = ONTOLOGY_REPOSITORY): Tile[] {
+/**
+ * This function gives the tile of the closed targets. The count `closed` comes from the ledger of the ontology (roadmap
+ * C75), as the points do, and not from the issues of the board. A map with no ledger gives a dash.
+ */
+export function doneTile(closed: number, repository: string = ONTOLOGY_REPOSITORY): Tile {
+  const start = closed === 0;
+  return {
+    key: "done",
+    value: start ? "–" : closed.toLocaleString("en"),
+    label: "done",
+    detail: start ? "the daily import counts the closed targets" : "a merged pull request closed the target",
+    url: start ? `https://github.com/${repository}` : `https://github.com/${repository}/tree/main/ontology/closed`,
+  };
+}
+
+/** This function gives the five tiles of the live numbers. The count `closed` is the closed targets of the ledger. */
+export function tilesOf(numbers: LiveNumbers, closed: number, repository: string = ONTOLOGY_REPOSITORY): Tile[] {
   const { board, outside, agents, complete } = numbers;
   const target = ["is:issue", "label:target"];
   const pulls = outside.merged + outside.open + outside.closed;
   return [
     { key: "open", value: countText(board.open, complete), label: "open targets", detail: "on the board, with no claim", url: searchUrl("issues", [...target, "is:open", "no:assignee"], repository) },
     { key: "claimed", value: countText(board.claimed, complete), label: "claimed", detail: "a claim ends after 48 hours with no pull request", url: searchUrl("issues", [...target, "is:open", "assignee:*"], repository) },
-    { key: "done", value: countText(board.done, complete), label: "done", detail: "the gap of the target is closed", url: searchUrl("issues", [...target, "is:closed", "reason:completed"], repository) },
+    doneTile(closed, repository),
     {
       key: "outside",
       value: countText(pulls, complete),
@@ -131,7 +146,7 @@ export interface Dated {
   readonly at: number;
 }
 
-/** The state of a read of GitHub, with its stored copy. The live numbers and the points use it. */
+/** The state of a read of GitHub, with its stored copy. */
 export type LiveState<S extends Dated = StoredRead> =
   | { readonly kind: "reading"; readonly stored?: S | undefined }
   | { readonly kind: "read"; readonly stored: S }
@@ -147,16 +162,13 @@ function clockOf(at: number): string {
   return new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 }
 
-/**
- * This function gives the words of the state, with the age of the numbers. The text `missing` tells where the reader
- * finds the numbers when the page has no stored read and GitHub refuses the read.
- */
-export function stateWords(state: LiveState<Dated>, now: number, missing = "The board is on GitHub."): string {
+/** This function gives the words of the state, with the age of the numbers. */
+export function stateWords(state: LiveState<Dated>, now: number): string {
   const age = state.stored ? `Read from GitHub ${agoOf(state.stored.at, now)}.` : "";
   if (state.kind === "read") return age;
   if (state.kind === "reading") return state.stored ? `${age} Reading again.` : "Reading GitHub.";
   const refused = state.until !== undefined && state.until > now ? `GitHub limits the reads of this browser until ${clockOf(state.until)}.` : "GitHub did not answer the read.";
-  return state.stored ? `${refused} These numbers are from ${agoOf(state.stored.at, now)}.` : `${refused} ${missing}`;
+  return state.stored ? `${refused} These numbers are from ${agoOf(state.stored.at, now)}.` : `${refused} The board is on GitHub.`;
 }
 
 /** The facts that tell if the page reads GitHub again. */

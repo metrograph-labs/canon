@@ -5,6 +5,7 @@ import { listOf } from "@mark1russell7/text/english";
 import { Ajv2020, type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import formats from "ajv-formats";
 import { FACT_SET_KIND, factSetProblems, factSubjectsOf, isFactSubject } from "./fact-sets.ts";
+import { CLOSED_KIND, closedIdOf } from "./closed.ts";
 import { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 import { GRAMMAR_FILE, kindOfId, pathOfId } from "./ids.ts";
 import { KIND_ID_PATTERN, kindProgram, NO_SUBJECT_KINDS } from "./kinds.ts";
@@ -172,6 +173,15 @@ function pairOf(value: unknown): { readonly total: number; readonly claimable: n
   if (typeof value !== "object" || value === null) return undefined;
   const { total, claimable } = value as Readonly<Record<string, unknown>>;
   return typeof total === "number" && typeof claimable === "number" ? { total, claimable } : undefined;
+}
+
+/** This function checks each record of the ledger: its id has the id of its target, so a target has one record only. */
+function checkClosed(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (record.kind !== CLOSED_KIND) continue;
+    const target = record.attrs["target"];
+    if (typeof target === "string" && record.id !== closedIdOf(target)) problems.push({ path, message: `The id of the closed target ${target} is ${closedIdOf(target)}, not ${record.id}.` });
+  }
 }
 
 /**
@@ -401,6 +411,7 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkScopes(ontology, problems);
   checkFormalNames(ontology, problems);
   checkCounts(ontology, problems);
+  checkClosed(ontology, problems);
   checkProposals(ontology, problems);
   checkKinds(ontology, problems);
   checkFactSets(ontology, problems);

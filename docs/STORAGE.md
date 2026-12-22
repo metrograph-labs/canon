@@ -8,7 +8,8 @@ This file is the design of the storage of canon for 1,000 to 1,000,000 targets. 
 2. **The target query makes the targets of a kind.** It does this work at each read. No commit has them.
 3. **The site publishes an index of the targets.** The index is a set of files with content hashes. A reader with no checkout reads the index and not the source.
 4. **A gate builds the index again.** The same records give the same bytes, so `pnpm canon index --check <folder>` compares each file.
-5. **The claims stay on the target board of GitHub.** An issue has one writer for each change, and the points come from the closed targets.
+5. **The claims stay on the target board of GitHub.** An issue has one writer for each change.
+6. **The ledger keeps the closed targets.** A closed target has one record in `ontology/closed/`. The daily import writes it. The points, the done number and the cups of the globe read these records.
 
 ## The measures
 
@@ -42,10 +43,22 @@ The build writes the rest into small files, and a page reads only the files that
 | --- | --- | --- |
 | `data/records/<count>/<n>.json` | Approximately 40 records or fewer, with their relations. The hash of the id gives `n`. | A link to a record, and an open row |
 | `data/rows/<hash>/<n>.json` | 500 rows of open targets, stack by stack | A list of targets |
-| `data/point-rules.json` | The rules of the points | The view of the points |
+| `data/points.json` | The points of each person, from the ledger | The view of the points |
 | `data/targets/` | The target index | A reader with no clone |
 
 A search of a list reads each file of rows of that list. The rung driver compares the target index of each build with the records.
+
+## The ledger of the closed targets
+
+A target leaves the map when its gap is closed, so its record goes away. The ledger keeps what the points need: the target, its size, its home, the pull request, the author and the commit of the change.
+
+The daily import compares two maps: the targets of the last import and the targets of this import. The history of git gives each target file that left the map. The index of the last import gives the targets of the kinds, because they have no file.
+
+A target gets a record only when a merged pull request names it in the line `Target: <id>`. The first merge gets the target. A target that left the map with no such pull request gets no record.
+
+The import refuses a run when the search of GitHub fails, so a fault gives no gap in the ledger. The next import finds the same targets again.
+
+One limit stays. A target of a kind that comes and goes between two imports has no file and no index, so the ledger does not get it.
 
 ## The laws
 

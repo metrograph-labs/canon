@@ -25,7 +25,7 @@ import { startTube } from "./title-bar.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
 
-/** The sky of the build. The plugin of `vite.config.ts` makes it with `readSky`, so it has the type `Sky`. */
+/** The sky of the build. The plugin of `vite.config.ts` makes it with `skyOf`, so it has the type `Sky`. */
 const sky = builtSky as Sky;
 
 /** The name of the live globe for a screen reader. The test of the page counts its words. */

@@ -264,7 +264,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 
 1. Open the pull request in the `home` repository of the target.
 2. Put this line in the body: `Target: <the id of the target>`.
-   When the map no longer has the target, you get one point in the view Points of the site.
+   When the map no longer has the target, the daily import adds the target to the ledger `ontology/closed/`. You then get one point in the view Points of the site.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
    A pull request that proposes a target names its proposal with the line `Proposal: <id>`. Section 6 tells the steps.
    A pull request that adds or changes a target kind names it with the line `Kind: <id>`. Section 7 tells the steps.
@@ -287,7 +287,7 @@ CI starts the same gates and more. A pull request merges only when each necessar
 - When a check fails, read its log, correct the cause, and push again.
 - Do not weaken a gate, skip a test or delete a check.
 - Do not change a file in `ontology/target/` by hand. Start `pnpm canon targets --write`.
-- Do not add or change a file in `ontology/count/`. The daily import writes the count of the targets.
+- Do not add or change a file in `ontology/count/` or `ontology/closed/`. The daily import writes the count of the targets and the ledger of the closed targets.
 
 ### Who merges
 
@@ -564,7 +564,7 @@ A new kind gives no claimable target at first. The daily import draws a few of i
 - A kind that takes the count of targets past 10,000 stays in the trial. The limit goes up when the site and the board hold more targets.
 - A change of the program or of the subject starts a new trial.
 
-`pnpm canon trials` shows the state and the samples of each kind. Do not change `ontology/trial/` or `ontology/count/` in a pull request: the gate `Target named` refuses it.
+`pnpm canon trials` shows the state and the samples of each kind. Do not change `ontology/trial/`, `ontology/count/` or `ontology/closed/` in a pull request: the gate `Target named` refuses it.
 
 ## Rules
 

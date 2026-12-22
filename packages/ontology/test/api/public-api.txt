@@ -26,6 +26,7 @@ type BoardIssue: build/index.d.mts#BoardIssue
 CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
 CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
 CLONE_FLOOR: build/index.d.mts#CLONE_FLOOR
+CLOSED_KIND: build/index.d.mts#CLOSED_KIND
 CORE_SPACE_ID: build/index.d.mts#CORE_SPACE_ID
 type ClaimCommand: build/index.d.mts#ClaimCommand
 type ClaimDecision: build/index.d.mts#ClaimDecision
@@ -39,6 +40,7 @@ type CloseRate: build/index.d.mts#CloseRate
 type CloseRateOptions: build/index.d.mts#CloseRateOptions
 type CloseSearch: build/index.d.mts#CloseSearch
 type CloseShare: build/index.d.mts#CloseShare
+type ClosedTarget: build/index.d.mts#ClosedTarget
 type CountFacts: build/count.chunk.d.mts#CountFacts
 type DependencyVerdict: build/index.d.mts#DependencyVerdict
 ENGINE_FOLDER: build/index.d.mts#ENGINE_FOLDER
@@ -96,11 +98,14 @@ type KindTargets: build/targets.chunk.d.mts#KindTargets
 type KindValue: build/index.d.mts#KindValue
 LEAST_PARTS: build/index.d.mts#LEAST_PARTS
 LIVE_COUNT_LIMIT: build/count.chunk.d.mts#LIVE_COUNT_LIMIT
+type LedgerInput: build/index.d.mts#LedgerInput
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
 MERGE_RULES: build/index.d.mts#MERGE_RULES
 MUTATION_LANE: build/index.d.mts#MUTATION_LANE
+type MapChange: build/index.d.mts#MapChange
 type MergeRule: build/index.d.mts#MergeRule
+type MergedPull: build/index.d.mts#MergedPull
 NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
 NO_SUBJECT_KINDS: build/index.d.mts#NO_SUBJECT_KINDS
 type Name: build/index.d.mts#Name
@@ -117,6 +122,7 @@ PICK_SIZES: build/index.d.mts#PICK_SIZES
 PICK_TRIES: build/index.d.mts#PICK_TRIES
 PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
 PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
+type PastTarget: build/index.d.mts#PastTarget
 type PinnedVersion: build/index.d.mts#PinnedVersion
 type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
@@ -124,6 +130,7 @@ type ProblemRead: build/targets.chunk.d.mts#ProblemRead
 type ProblemResult: build/targets.chunk.d.mts#ProblemResult
 type ProblemResults: build/index.d.mts#ProblemResults
 type PublicRepository: build/index.d.mts#PublicRepository
+type PullSearch: build/index.d.mts#PullSearch
 RATE_MOST: build/index.d.mts#RATE_MOST
 RATE_POOR: build/index.d.mts#RATE_POOR
 RATE_POWER: build/index.d.mts#RATE_POWER
@@ -198,6 +205,10 @@ claimTimeOf: build/index.d.mts#claimTimeOf
 cloneGroups: build/index.d.mts#cloneGroups
 cloneReport: build/index.d.mts#cloneReport
 closeRateOf: build/index.d.mts#closeRateOf
+closedByTeam: build/index.d.mts#closedByTeam
+closedIdOf: build/index.d.mts#closedIdOf
+closedRecord: build/index.d.mts#closedRecord
+closedTargetsOf: build/index.d.mts#closedTargetsOf
 closesOfItem: build/index.d.mts#closesOfItem
 commonGuards: build/index.d.mts#commonGuards
 compareTargets: build/targets.chunk.d.mts#compareTargets
@@ -223,6 +234,7 @@ gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
 gatesOf: build/index.d.mts#gatesOf
 githubCloseSearch: build/index.d.mts#githubCloseSearch
 githubIssueApi: build/index.d.mts#githubIssueApi
+githubPullSearch: build/index.d.mts#githubPullSearch
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 guardGapsOf: build/index.d.mts#guardGapsOf
 hasFullScope: build/index.d.mts#hasFullScope
@@ -254,9 +266,11 @@ lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
 mergeCounts: build/count.chunk.d.mts#mergeCounts
+mergedPullOf: build/index.d.mts#mergedPullOf
 missingGuards: build/index.d.mts#missingGuards
 namesOf: build/index.d.mts#namesOf
 necessaryChecksOf: build/index.d.mts#necessaryChecksOf
+newClosedTargets: build/index.d.mts#newClosedTargets
 nextFactSet: build/index.d.mts#nextFactSet
 nextGoal: build/count.chunk.d.mts#nextGoal
 npmFactOf: build/index.d.mts#npmFactOf
@@ -274,6 +288,7 @@ problemIdOf: build/targets.chunk.d.mts#problemIdOf
 problemResultsOf: build/index.d.mts#problemResultsOf
 programHashOf: build/count.chunk.d.mts#programHashOf
 readAtlas: build/index.d.mts#readAtlas
+readClosed: build/index.d.mts#readClosed
 readFactRows: build/index.d.mts#readFactRows
 readHomeFacts: build/index.d.mts#readHomeFacts
 readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
@@ -675,6 +690,9 @@ export declare const CLAIM_STATUSES: readonly string[];
 ### build/index.d.mts#CLONE_FLOOR
 export declare const CLONE_FLOOR = 200;
 
+### build/index.d.mts#CLOSED_KIND
+export declare const CLOSED_KIND = "closed";
+
 ### build/index.d.mts#CORE_SPACE_ID
 export declare const CORE_SPACE_ID = "space.core";
 
@@ -757,6 +775,22 @@ interface CloseShare {
   readonly share: number;
   readonly low: number;
   readonly high: number;
+}
+
+### build/index.d.mts#ClosedTarget
+interface ClosedTarget {
+  readonly target: string;
+  readonly title: string;
+  readonly size: Size;
+  readonly gap: string;
+  readonly home: string;
+  readonly targetKind?: string;
+  readonly proposer?: string;
+  readonly pr: string;
+  readonly author: string;
+  readonly association: string;
+  readonly mergedAt: string;
+  readonly left: MapChange;
 }
 
 ### build/index.d.mts#DependencyVerdict
@@ -945,6 +979,17 @@ type KindValue = {
 ### build/index.d.mts#LEAST_PARTS
 export declare const LEAST_PARTS = 2;
 
+### build/index.d.mts#LedgerInput
+interface LedgerInput {
+  readonly past: ReadonlyMap<string, PastTarget>;
+  readonly present: ReadonlySet<string>;
+  readonly recorded: ReadonlySet<string>;
+  readonly kinds: ReadonlyMap<string, TrialState>;
+  readonly repositories: readonly string[];
+  readonly pulls: readonly MergedPull[];
+  readonly change: MapChange;
+}
+
 ### build/index.d.mts#MAP_SOURCE_ID
 export declare const MAP_SOURCE_ID = "source.conventions-map";
 
@@ -954,8 +999,25 @@ export declare const MERGE_RULES: Readonly<Record<MergeRule, readonly Guard[]>>;
 ### build/index.d.mts#MUTATION_LANE
 export declare const MUTATION_LANE = "mutation.json";
 
+### build/index.d.mts#MapChange
+interface MapChange {
+  readonly commit: string;
+  readonly at: string;
+}
+
 ### build/index.d.mts#MergeRule
 type MergeRule = "open" | "checks" | "review";
+
+### build/index.d.mts#MergedPull
+interface MergedPull {
+  readonly repository: string;
+  readonly author: string;
+  readonly bot: boolean;
+  readonly association: string;
+  readonly mergedAt: string;
+  readonly url: string;
+  readonly body: string;
+}
 
 ### build/index.d.mts#NO_SUBJECT_KINDS
 export declare const NO_SUBJECT_KINDS: readonly string[];
@@ -1001,6 +1063,12 @@ export declare const PICK_TRIES = 5;
 ### build/index.d.mts#PROPERTY_PACKAGES
 export declare const PROPERTY_PACKAGES: readonly string[];
 
+### build/index.d.mts#PastTarget
+interface PastTarget {
+  readonly target: TargetRecord;
+  readonly left?: MapChange;
+}
+
 ### build/index.d.mts#PinnedVersion
 interface PinnedVersion {
   readonly version: string;
@@ -1029,6 +1097,9 @@ interface PublicRepository {
   readonly archived?: boolean | undefined;
   readonly defaultBranch?: string | undefined;
 }
+
+### build/index.d.mts#PullSearch
+type PullSearch = (from: string, to: string) => Promise<readonly MergedPull[]>;
 
 ### build/index.d.mts#RATE_MOST
 export declare const RATE_MOST = 100;
@@ -1241,6 +1312,18 @@ export declare function cloneReport(groups: readonly CloneGroup[], records: read
 ### build/index.d.mts#closeRateOf
 export declare function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined;
 
+### build/index.d.mts#closedByTeam
+export declare function closedByTeam(closed: Pick<ClosedTarget, "author" | "association">, team?: readonly string[]): boolean;
+
+### build/index.d.mts#closedIdOf
+export declare function closedIdOf(target: string): string;
+
+### build/index.d.mts#closedRecord
+export declare function closedRecord(closed: ClosedTarget): EntityRecord;
+
+### build/index.d.mts#closedTargetsOf
+export declare function closedTargetsOf(records: readonly EntityRecord[]): readonly ClosedTarget[];
+
 ### build/index.d.mts#closesOfItem
 export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
 
@@ -1302,6 +1385,9 @@ export declare function githubCloseSearch(client: Pick<RestClient, "request">, s
 
 ### build/index.d.mts#githubIssueApi
 export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
+
+### build/index.d.mts#githubPullSearch
+export declare function githubPullSearch(client: Pick<RestClient, "request">, signal: AbortSignal, owners: readonly string[]): PullSearch;
 
 ### build/index.d.mts#githubRepositoryOf
 export declare function githubRepositoryOf(url: string): string | undefined;
@@ -1377,6 +1463,9 @@ export declare function loadIntoEngine(registry: Registry, records: readonly Loa
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
 
+### build/index.d.mts#mergedPullOf
+export declare function mergedPullOf(item: unknown): MergedPull | undefined;
+
 ### build/index.d.mts#missingGuards
 export declare function missingGuards(needed: readonly Guard[], had: readonly Guard[]): readonly Guard[];
 
@@ -1387,6 +1476,9 @@ export declare function namesOf(body: string | null): Name[];
 export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
   readonly checks: readonly string[];
 } | NoRead;
+
+### build/index.d.mts#newClosedTargets
+export declare function newClosedTargets(input: LedgerInput): readonly ClosedTarget[];
 
 ### build/index.d.mts#nextFactSet
 export declare function nextFactSet(old: EntityRecord | undefined, input: FactSetInput): EntityRecord;
@@ -1426,6 +1518,9 @@ export declare function problemResultsOf(ontology: Ontology): readonly ProblemRe
 
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
+
+### build/index.d.mts#readClosed
+export declare function readClosed(record: EntityRecord): ClosedTarget | undefined;
 
 ### build/index.d.mts#readFactRows
 export declare function readFactRows(record: EntityRecord): readonly FactRow[] | string;
