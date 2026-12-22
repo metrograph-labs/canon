@@ -609,7 +609,7 @@ function addWork(gate: NecessaryGate, slug: string): Pick<TargetAttrs, "title" |
     claimable: false,
     acceptance: {
       text: `A workflow of ${slug} starts a bench of \`@mark1russell7/rigor-bench\` on each pull request, and its verdict can fail the pull request.`,
-      checks: ["A package file names `@mark1russell7/rigor-bench` in its dependencies.", "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.", next("speed")],
+      checks: ["A package file names `@mark1russell7/rigor-bench` in its dependencies.", "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.", "The summary job of the bench gives `gate: speed` to the action `gate-summary`.", next("speed")],
     },
   };
 }

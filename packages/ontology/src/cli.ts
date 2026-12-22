@@ -17,7 +17,7 @@ import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
-import { claimFails, resultClaimsOf } from "./results.ts";
+import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
 import { guardGapsOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { kindTargetPrefix } from "./kinds.ts";
@@ -48,6 +48,7 @@ Commands:
   trials --write --commit <sha>
                      Plan the trial of each target kind, and write the records of ontology/trial/. The commit seeds the draws.
   results            Show each claim that needs a result record, and its state: checked, partial or not checked.
+  results --problems Show each problem that has a result record, and the count of these problems.
   results --json     Give the claims as JSON.
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
   spaces             Show each space, the guards that no read of a repository shows, and the trust of each result.
@@ -118,6 +119,17 @@ async function engine(printer: Printer, root: string, ontology: Ontology, flags:
 
 /** This function runs the command `results`. It gives the exit code. */
 function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>): number {
+  if (flags.has("--problems")) {
+    const problems = problemResultsOf(ontology);
+    const held = problems.filter((entry) => entry.results.length > 0);
+    if (flags.has("--json")) {
+      printer.json(problems);
+      return 0;
+    }
+    if (held.length > 0) printer.table(held.map((entry) => [entry.problem, entry.results.join(", ")]), { head: ["problem", "results"] });
+    printer.status("info", `${String(held.length)} of ${String(problems.length)} problems have a result record. A result can hold a part of the statement only.`);
+    return 0;
+  }
   const claims = resultClaimsOf(ontology);
   if (flags.has("--json")) {
     printer.json(claims);

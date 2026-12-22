@@ -52,6 +52,38 @@ export function hasFullScope(result: EntityRecord | undefined, problem: EntityRe
   return a !== undefined && b !== undefined && sameScope(a, b);
 }
 
+/** This function gives the ids of the live results for each target of a relation `about`, in id order. */
+function resultsByTarget(ontology: Ontology): ReadonlyMap<string, readonly string[]> {
+  const results = new Set(liveRecords(ontology, "result").map((record) => record.id));
+  const byTarget = new Map<string, Set<string>>();
+  for (const edge of edgesOf(ontology)) {
+    if (!isLive(edge) || edge.type !== "about" || !results.has(edge.from)) continue;
+    const found = byTarget.get(edge.to) ?? new Set<string>();
+    found.add(edge.from);
+    byTarget.set(edge.to, found);
+  }
+  return new Map([...byTarget].map(([id, found]) => [id, [...found].sort()]));
+}
+
+/** One live problem and its live results. */
+export interface ProblemResults {
+  /** The id of the problem. */
+  readonly problem: string;
+  /** The ids of the live results about the problem, in id order. A result can hold a part of the statement only. */
+  readonly results: readonly string[];
+}
+
+/**
+ * This function gives each live problem with its live results, in id order. A problem with no result has an empty list.
+ * An open problem can have results too, so this list is not the list of the claims (roadmap C48).
+ */
+export function problemResultsOf(ontology: Ontology): readonly ProblemResults[] {
+  const byTarget = resultsByTarget(ontology);
+  return liveRecords(ontology, "problem")
+    .map(({ id }) => ({ problem: id, results: byTarget.get(id) ?? [] }))
+    .sort((a, b) => (a.problem < b.problem ? -1 : a.problem > b.problem ? 1 : 0));
+}
+
 function liveRecords(ontology: Ontology, kind: string): readonly EntityRecord[] {
   return ontology.records.map(({ record }) => record).filter((record) => record.kind === kind && isLive(record));
 }

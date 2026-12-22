@@ -108,6 +108,7 @@ type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
 type Problem: build/targets.chunk.d.mts#Problem
 type ProblemRead: build/targets.chunk.d.mts#ProblemRead
 type ProblemResult: build/targets.chunk.d.mts#ProblemResult
+type ProblemResults: build/index.d.mts#ProblemResults
 type PublicRepository: build/index.d.mts#PublicRepository
 RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
@@ -227,6 +228,7 @@ planTrial: build/count.chunk.d.mts#planTrial
 planWrite: build/index.d.mts#planWrite
 politeFetch: build/index.d.mts#politeFetch
 problemIdOf: build/targets.chunk.d.mts#problemIdOf
+problemResultsOf: build/index.d.mts#problemResultsOf
 programHashOf: build/count.chunk.d.mts#programHashOf
 readAtlas: build/index.d.mts#readAtlas
 readHomeFacts: build/index.d.mts#readHomeFacts
@@ -876,6 +878,12 @@ interface PoliteFetchOptions {
   readonly transport?: Transport | undefined;
 }
 
+### build/index.d.mts#ProblemResults
+interface ProblemResults {
+  readonly problem: string;
+  readonly results: readonly string[];
+}
+
 ### build/index.d.mts#PublicRepository
 interface PublicRepository {
   readonly owner: string;
@@ -1190,6 +1198,9 @@ export declare function planWrite(root: string, records: readonly EntityRecord[]
 
 ### build/index.d.mts#politeFetch
 export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
+
+### build/index.d.mts#problemResultsOf
+export declare function problemResultsOf(ontology: Ontology): readonly ProblemResults[];
 
 ### build/index.d.mts#readAtlas
 export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;

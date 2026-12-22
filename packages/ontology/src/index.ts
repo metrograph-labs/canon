@@ -17,7 +17,7 @@ export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY
 export { OntologyReadError, readOntology } from "./load.ts";
 export { type Name, type NameKind, namesOf } from "./names.ts";
 export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type ProblemResult } from "./problems.ts";
-export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
+export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, problemResultsOf, type ProblemResults, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
 export { canonicalScope, inScope, readScope, sameScope, type Scope, SCOPE_MODULUS_LIMIT, scopeText } from "./scope.ts";
 export { commonGuards, CORE_SPACE_ID, dependencyVerdict, type DependencyVerdict, type Guard, type GuardGap, guardGapsOf, GUARDS, isAtLeastAsStrict, MERGE_RULES, type MergeRule, missingGuards, type PinnedVersion, type ResultTrust, resultTrustOf, type Space, spaceOf, spaceOfRepositories, type SpaceProblem, spaceProblems, spacesOf, type Vet, vetsOf } from "./spaces.ts";
 export { evaluateKind, KIND_DOMAINS, KIND_ID_PATTERN, KIND_PROGRAM_LIMIT, KIND_STEP, type KindProgram, kindProgram, type KindRow, kindSpace, kindTargetId, kindTargetPrefix, type KindValue, NO_SUBJECT_KINDS, textsOf } from "./kinds.ts";
