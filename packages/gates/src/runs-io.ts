@@ -39,7 +39,7 @@ export function fileCountSink(path: string): CallCountSink {
   };
 }
 
-/** This function gives the last good read of the runs, or `undefined` when there is none. It never throws. */
+/** This function gives the last good read of the runs, or `undefined` when there is none. It does not throw. */
 export type LastGoodRuns = () => Promise<RunsRead | undefined>;
 
 /** This function gives the address of a file of the deployed site of the repository `owner/name` on GitHub Pages. */

@@ -67,7 +67,7 @@
           "packages/site/src/kernel-probe.ts",
           "packages/site/src/scene-panel.ts"
         ],
-        "reason": "The two old pages only send the browser to the one page, so they end after the read. The probe checks the hash that a press leaves. The panel compares the hash before it writes the address. The page kernel.ts follows each change of the hash with a listener of hashchange."
+        "reason": "Each file here reads the hash and does not follow its changes, for its own cause. about/index.html and targets/index.html read the hash one time and forward the browser to the one page, so they end after the read. kernel-probe.ts reads the hash that a press leaves, to check it, and it is no page. scene-panel.ts compares the hash with the address before it writes the address, and the page kernel.ts follows each change of the hash with followHash."
       },
       "gate-trigger": {
         "allow": [

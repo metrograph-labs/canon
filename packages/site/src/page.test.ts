@@ -123,7 +123,7 @@ describe("the home page", () => {
     expect(home).not.toContain("about/");
     const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
     expect(kernel).toContain('void import("./record-panel.ts").then((panel) => panel.showLinked(linked));');
-    expect(kernel).toContain('addEventListener("hashchange", showRecord);');
+    expect(kernel).toContain("followHash(showRecord);");
     expect(importsOf(new URL("./kernel.ts", import.meta.url), false)).not.toContain("./data.ts");
     // The view of a record has the records and the data of the scene. Of visuals, it has only the slabs, with no three.
     const records = importsOf(new URL("./record-panel.ts", import.meta.url));
