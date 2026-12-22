@@ -129,9 +129,9 @@ jobs:
         with:
           node-version: 26
       - name: Install the gate
-        working-directory: gate
         uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
         with:
+          working-directory: gate
           args: --frozen-lockfile --filter "@canon/gates..."
       - name: Pull the image
         run: |
@@ -344,9 +344,9 @@ jobs:
         with:
           node-version: 26
       - name: Install the gate
-        working-directory: gate
         uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
         with:
+          working-directory: gate
           args: --frozen-lockfile --filter "@canon/gates..."
       - name: Pull the image
         run: docker pull --quiet "$IMAGE"

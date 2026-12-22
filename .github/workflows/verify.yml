@@ -70,9 +70,9 @@ jobs:
         run: echo "Node.js $(node --version) runs the result records." | tee -a "$GITHUB_STEP_SUMMARY"
       # The install takes only the dependencies of the gate
       - name: Install the gate
-        working-directory: ${{ steps.gate.outputs.dir }}
         uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
         with:
+          working-directory: ${{ steps.gate.outputs.dir }}
           args: --frozen-lockfile --filter "@canon/gates..."
       - name: Self-check, a record that the gate verifies
         env:
