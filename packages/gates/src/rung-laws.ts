@@ -216,14 +216,16 @@ export interface CostLaws {
  * - a rung of `goals` has no line, so a run that stopped does not pass,
  * - a step has a fault at `MOST_GATED` targets or fewer,
  * - the growth of a law is more than `MOST_GROWTH`. With an interval, its low end is more than the limit.
+ *
+ * `runs` is the count of runs of each bootstrap.
  */
-export function costLaws(lines: readonly RungLine[], goals: readonly number[] = []): CostLaws {
+export function costLaws(lines: readonly RungLine[], goals: readonly number[] = [], runs: number = LAW_RUNS): CostLaws {
   const laws: CostLaw[] = [];
   const without: { measure: string; reason: string }[] = [];
   const problems = goals.filter((goal) => !lines.some((line) => line.rung === goal)).map((goal) => `The rung ${goal.toLocaleString("en-US")} has no line.`);
   for (const measure of costMeasures(lines)) {
     for (const fault of measure.faults.filter(({ targets }) => targets < MOST_GATED * 1.1)) problems.push(`${measure.id}: a fault at ${fault.targets.toLocaleString("en-US")} targets: ${fault.reason}.`);
-    const law = costLaw(measure);
+    const law = costLaw(measure, runs);
     if (law.tag === "err") {
       without.push({ measure: measure.id, reason: law.error });
       continue;

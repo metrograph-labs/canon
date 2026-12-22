@@ -97,7 +97,7 @@ describe("the list of the open targets", () => {
   it("reads only the rows, shows one row for each open target, and searches with no other read", async () => {
     const { panel } = await open(site);
     panel.showBoard();
-    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    await vi.waitFor(() => expect(rows().length).toBe(site.built.rows.length));
     expect(read.every((path) => path.startsWith("data/rows/"))).toBe(true);
     expect(page.querySelector("aside.panel .rows")?.lastElementChild?.getAttribute("class")).toBe("note");
     const before = read.length;
@@ -108,14 +108,14 @@ describe("the list of the open targets", () => {
     search("no-such-word-in-any-target");
     expect(shownText(".empty")).toBe("No target has these words.");
     search("");
-    expect(rows()).toHaveLength(site.built.rows.length);
+    expect(rows().length).toBe(site.built.rows.length);
     expect(read).toHaveLength(before);
   });
 
   it("puts the rows of each box under a header with the count of the box", async () => {
     const { panel } = await open(site);
     panel.showBoard();
-    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    await vi.waitFor(() => expect(rows().length).toBe(site.built.rows.length));
     const { boxes, stacks, loose } = site.built;
     const expected = Object.entries(stacks).map(([id, stack]) => `${boxes.find((box) => box.id === id)?.label ?? "?"} (${String(stack.length)})`);
     expect(headers()).toEqual([...expected, ...(loose.length === 0 ? [] : [`No box on the map (${String(loose.length)})`])]);
@@ -131,7 +131,7 @@ describe("the list of the open targets", () => {
   it("counts the targets that a search finds, and gives no header to a list of one box", async () => {
     const { panel } = await open(site);
     panel.showBoard();
-    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    await vi.waitFor(() => expect(rows().length).toBe(site.built.rows.length));
     search("function");
     const total = headers().reduce((sum, text) => sum + Number(/\((\d+)\)$/.exec(text)?.[1]), 0);
     expect(headers().length).toBeGreaterThan(1);
@@ -140,7 +140,7 @@ describe("the list of the open targets", () => {
     expect(rows().length).toBeGreaterThan(0);
     const [stack = []] = Object.values(site.built.stacks);
     panel.showTargets("One box", "", stack);
-    await vi.waitFor(() => expect(rows()).toHaveLength(stack.length));
+    await vi.waitFor(() => expect(rows().length).toBe(stack.length));
     expect(headers()).toEqual([]);
   });
 
@@ -170,10 +170,10 @@ describe("the list of the open targets", () => {
     const total = long.built.rows.length;
     expect(total).toBeGreaterThan(panel.ROWS_STEP);
     panel.showBoard();
-    await vi.waitFor(() => expect(rows()).toHaveLength(panel.ROWS_STEP));
+    await vi.waitFor(() => expect(rows().length).toBe(panel.ROWS_STEP));
     expect(read).toHaveLength(1);
     (page.querySelector("aside.panel .rows button.show") as unknown as HTMLElement).click();
-    await vi.waitFor(() => expect(rows()).toHaveLength(Math.min(total, 2 * panel.ROWS_STEP)));
+    await vi.waitFor(() => expect(rows().length).toBe(Math.min(total, 2 * panel.ROWS_STEP)));
     expect(read).toHaveLength(2);
   });
 
@@ -184,7 +184,7 @@ describe("the list of the open targets", () => {
     await vi.waitFor(() => expect(shownText(".empty")).toContain("did not get the targets"));
     refuse = false;
     (page.querySelector("aside.panel .rows button.show") as unknown as HTMLElement).click();
-    await vi.waitFor(() => expect(rows()).toHaveLength(site.built.rows.length));
+    await vi.waitFor(() => expect(rows().length).toBe(site.built.rows.length));
   });
 });
 

@@ -6,6 +6,9 @@ import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
 const RUNGS = [1000, 3000, 10_000, 30_000];
 
+/** The runs of each bootstrap: an interval of 95% needs 40 values, and more runs only cost CPU time in a test. */
+const RUNS = 40;
+
 /** This function gives the lines of a rung set: a check of 0.03 ms a target, a build with `peak` MiB a target, and the sizes. */
 function lines(peak: number, diskBytes: number, distBytes: number): readonly RungLine[] {
   return RUNGS.flatMap((rung): readonly RungLine[] => [
@@ -17,8 +20,10 @@ function lines(peak: number, diskBytes: number, distBytes: number): readonly Run
 }
 
 describe("limitReads", () => {
+  // The tests read the same laws, so the fit starts one time.
+  const { laws } = costLaws(lines(0.1, 8000, 2000), [], RUNS);
+
   it("gives the memory of the build as the first stop, before the disk and the size of the site", () => {
-    const { laws } = costLaws(lines(0.1, 8000, 2000));
     const stops = limitReads(laws, 1_000_000).filter((read) => read.read === "stops");
     expect(stops.map((read) => `${read.step}: ${read.what}`)).toEqual(["site build: memory", "git clone --depth 1: disk", "site: size on GitHub Pages"]);
     const text = limitText(laws, 1_000_000);
@@ -28,14 +33,12 @@ describe("limitReads", () => {
   });
 
   it("finds no stop at a count that the rungs measured", () => {
-    const { laws } = costLaws(lines(0.1, 8000, 2000));
     expect(limitReads(laws, 10_000).filter((read) => read.read !== "passes")).toEqual([]);
     expect(limitText(laws, 10_000)).toContain("The laws show no step that stops at 10,000 targets");
     expect(limitText([], 10_000)).toBe("No law tells the costs of 10,000 targets.");
   });
 
   it("says that the laws do not tell when only the high end is over the limit", () => {
-    const { laws } = costLaws(lines(0.1, 8000, 2000));
     const peak = limitReads(laws, 1_000_000).find((read) => read.step === "check" && read.what === "time");
     const between = ((peak?.cost.value ?? 0) + (peak?.cost.high ?? 0)) / 2;
     const read = limitReads(laws, 1_000_000, { ...STANDARD_RUNNER, stepMs: between }).find((other) => other.step === "check" && other.what === "time");

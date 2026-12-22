@@ -50,14 +50,12 @@ describe("costLaw", () => {
     expect(at?.high).toBeGreaterThan(cost(100_000));
   });
 
-  it("finds the exponent of a power at each seeded case", () => {
-    const rng = random("rung-laws exponents");
-    for (let index = 0; index < 6; index += 1) {
-      const exponent = 0.6 + rng.next() * 1.6;
-      const found = law(linesOf(`power ${String(index)}`, [1000, 3000, 10_000, 30_000], 3, (targets) => 0.01 * targets ** exponent, 0.01), 50);
-      if (found.tag === "err") throw new Error(found.error);
-      expect(Math.abs(found.value.growth.value - exponent)).toBeLessThan(0.1);
-    }
+  // Each case is a test of its own, so each case has its own share of the CPU time.
+  it.each([0, 1, 2, 3, 4, 5])("finds the exponent of a power at the seeded case %i", (index) => {
+    const exponent = 0.6 + random(`rung-laws exponent ${String(index)}`).next() * 1.6;
+    const found = law(linesOf(`power ${String(index)}`, [1000, 3000, 10_000, 30_000], 3, (targets) => 0.01 * targets ** exponent, 0.01), 40);
+    if (found.tag === "err") throw new Error(found.error);
+    expect(Math.abs(found.value.growth.value - exponent)).toBeLessThan(0.1);
   });
 
   it("gives a law with no interval for a size, which has one value at each rung", () => {
@@ -81,10 +79,10 @@ describe("costLaws", () => {
   const after = new Map([[1000, 27], [3000, 89], [10_000, 339]]);
 
   it("fails for the target query before its index, and passes for the query after it", () => {
-    const fails = costLaws(linesOf("targets", RUNGS, 2, (rung) => before.get(rung) ?? 0));
+    const fails = costLaws(linesOf("targets", RUNGS, 2, (rung) => before.get(rung) ?? 0), [], 40);
     expect(fails.problems).toHaveLength(1);
     expect(fails.problems[0]).toContain("targets: the cost grows with the power");
-    expect(costLaws(linesOf("targets", RUNGS, 2, (rung) => after.get(rung) ?? 0)).problems).toEqual([]);
+    expect(costLaws(linesOf("targets", RUNGS, 2, (rung) => after.get(rung) ?? 0), [], 40).problems).toEqual([]);
   });
 
   it("fails for a step with a fault and for a goal rung with no line", () => {
