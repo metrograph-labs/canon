@@ -60,6 +60,15 @@
         "fail": true,
         "reason": "A new repository starts with no console call. Output for a person goes to the printer of @mark1russell7/text/print, and a diagnostic goes to a log record of @mark1russell7/otel-ts."
       },
+      "follow-hash": {
+        "ignore": [
+          "packages/site/about/index.html",
+          "packages/site/targets/index.html",
+          "packages/site/src/kernel-probe.ts",
+          "packages/site/src/scene-panel.ts"
+        ],
+        "reason": "The two pages only forward to the one page. The probe reads the hash to check it, and the panel compares the hash before it writes the address. The page kernel.ts follows each change of the hash with a listener of hashchange."
+      },
       "gate-trigger": {
         "allow": [
           "timing.yml",
