@@ -110,34 +110,48 @@ jobs:
       # The environment of a run (roadmap C39): each command gets only PATH, a new empty HOME, TZ, LC_ALL and the seed. A
       # variable of the runner changes the hash of the output, and the gate refuses it. Only the pull request that adds
       # this self-check finds no fixture on the base branch. It starts the gate of its own head.
-      - name: Self-check, the environment of a run
+      - id: env-gate
+        name: Choose the checkout of the environment self-check
         env:
           DIR: ${{ steps.gate.outputs.dir }}
         run: |
-          dir="$DIR"
-          if [ ! -f "$dir/packages/gates/fixtures/self-check-env.json" ]; then
-            dir=data
-            (cd data && pnpm install --frozen-lockfile --filter "@canon/gates...")
-          fi
-          node "$dir/packages/gates/src/verify-main.ts" "$dir/packages/gates/fixtures/self-check-env.json"
+          if [ -f "$DIR/packages/gates/fixtures/self-check-env.json" ]; then echo "dir=$DIR" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the gate of the head for the environment self-check
+        if: steps.env-gate.outputs.dir != steps.gate.outputs.dir
+        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          working-directory: ${{ steps.env-gate.outputs.dir }}
+          args: --frozen-lockfile --filter "@canon/gates..."
+      - name: Self-check, the environment of a run
+        env:
+          DIR: ${{ steps.env-gate.outputs.dir }}
+        run: node "$DIR/packages/gates/src/verify-main.ts" "$DIR/packages/gates/fixtures/self-check-env.json"
       # The time gate of a record (roadmap C38): observed_at is not later than the time when GitHub got the pull request,
       # plus 2 minutes, and not earlier than the commit that the record reads. GitHub sets updated_at of the event, and a
       # client cannot set it. Only the pull request that adds this gate finds no time gate on the base branch. It starts
       # the time gate of its own head.
-      - name: The time of each changed record
+      - id: time-gate
+        name: Choose the checkout of the time gate
         if: github.event_name == 'pull_request'
         env:
           DIR: ${{ steps.gate.outputs.dir }}
+        run: |
+          if [ -f "$DIR/packages/gates/src/record-time-main.ts" ]; then echo "dir=$DIR" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
+      - name: Install the gate of the head for the time gate
+        if: github.event_name == 'pull_request' && steps.time-gate.outputs.dir != steps.gate.outputs.dir
+        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        with:
+          working-directory: ${{ steps.time-gate.outputs.dir }}
+          args: --frozen-lockfile --filter "@canon/gates..."
+      - name: The time of each changed record
+        if: github.event_name == 'pull_request'
+        env:
+          DIR: ${{ steps.time-gate.outputs.dir }}
           NOT_AFTER: ${{ github.event.pull_request.updated_at }}
         run: |
-          dir="$DIR"
-          if [ ! -f "$dir/packages/gates/src/record-time-main.ts" ]; then
-            dir=data
-            (cd data && pnpm install --frozen-lockfile --filter "@canon/gates...")
-          fi
-          gate="$GITHUB_WORKSPACE/$dir/packages/gates/src/record-time-main.ts"
+          gate="$GITHUB_WORKSPACE/$DIR/packages/gates/src/record-time-main.ts"
           # Self-check: a record of 13:00 with a head commit dated 13:05 fails against the time of GitHub, 12:25:36.
-          future="$GITHUB_WORKSPACE/$dir/packages/gates/fixtures/observed-future-commit.json"
+          future="$GITHUB_WORKSPACE/$DIR/packages/gates/fixtures/observed-future-commit.json"
           if node "$gate" 2026-12-03T12:25:36Z "$future" > "$RUNNER_TEMP/future-commit.txt"; then
             cat "$RUNNER_TEMP/future-commit.txt"
             echo "::error::The time gate passed a record that is later than the time of GitHub."
