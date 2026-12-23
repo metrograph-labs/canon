@@ -33,7 +33,13 @@ function siteOf(copies = 0): Site {
 
 /** The site of the ontology, and a site with a list that is longer than the first rows. */
 const site = siteOf();
-const long = siteOf(2);
+
+/**
+ * The least number of the rows of the long list: more than one step of the panel (`ROWS_STEP`). The number of the copies
+ * comes from the ontology, because each closed target makes the list shorter.
+ */
+const LONG_ROWS = 501;
+const long = siteOf(Math.ceil(LONG_ROWS / site.built.rows.length) - 1);
 
 /** The paths that the page read, in order. */
 let read: string[] = [];
