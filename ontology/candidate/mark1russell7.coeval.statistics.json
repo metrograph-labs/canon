@@ -2,16 +2,16 @@
   "id": "candidate.mark1russell7.coeval.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "7cd163febb9f626819f8581d22019d3006d330a7",
+    "commit": "d3c6a3eaa8edd56b9318dd917d00468e5d95e565",
     "places": [
       {
         "file": "packages/core/src/query-pipeline.ts",
-        "line": 468,
+        "line": 593,
         "name": "quantile"
       },
       {
         "file": "packages/core/src/query-sqlite.ts",
-        "line": 274,
+        "line": 445,
         "name": "quantile"
       },
       {

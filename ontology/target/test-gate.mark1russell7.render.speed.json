@@ -4,19 +4,17 @@
   "attrs": {
     "gap": "test-gate",
     "home": "mark1russell7/render",
-    "title": "Add a speed gate to mark1russell7/render",
-    "size": "M",
+    "title": "Make the speed gate a necessary check of mark1russell7/render",
+    "size": "XS",
     "claimable": false,
     "acceptance": {
-      "text": "A workflow of mark1russell7/render starts a bench of `@mark1russell7/rigor-bench` on each pull request, and its verdict can fail the pull request.",
+      "text": "The rules of the branch main of mark1russell7/render name a check of the speed gate as a necessary check.",
       "checks": [
-        "A package file names `@mark1russell7/rigor-bench` in its dependencies.",
-        "The bench job gives the verdict of `gateOf` or `notSlowerVerdict`, and a slower case fails the job.",
-        "The summary job of the bench gives `gate: speed` to the action `gate-summary`.",
-        "The next import of canon gives the speed gate of mark1russell7/render with `exists: true`."
+        "`gh api repos/mark1russell7/render/rules/branches/main` names the check `Page loader speed OK`.",
+        "The next import of canon gives the speed gate of mark1russell7/render with `necessary: true`."
       ]
     },
-    "why": "The read of mark1russell7/render on the branch main does not find a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`."
+    "why": "mark1russell7/render has the speed gate, but the rules of the branch main name no check of it as necessary. Only the maintainer changes the rules of a branch."
   },
   "envelope": {
     "derived": true

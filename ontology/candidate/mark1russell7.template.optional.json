@@ -2,26 +2,26 @@
   "id": "candidate.mark1russell7.template.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d38650924be99e71a40454bf23e606fcbeb57679",
+    "commit": "a2a880b353b5c334a6994277e181c8742141eb3a",
     "places": [
       {
         "file": "packages/api-report/src/run.ts",
-        "line": 172,
+        "line": 173,
         "name": "textOf"
       },
       {
         "file": "packages/conventions/src/rules/publish-text-safe.ts",
-        "line": 157,
+        "line": 164,
         "name": "fieldOf"
       },
       {
         "file": "packages/conventions/src/rules/shared-docs.ts",
-        "line": 106,
+        "line": 87,
         "name": "isRecord"
       },
       {
         "file": "packages/conventions/src/workflow.ts",
-        "line": 645,
+        "line": 681,
         "name": "textOf"
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "file": "scripts/workflows/verified-tree.ts",
-        "line": 536,
+        "line": 513,
         "name": "textOf"
       }
     ]

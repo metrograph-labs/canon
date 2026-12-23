@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "26430466211558f0a14463b03278842b4e442999",
+    "commit": "d17248d960050e2c482ab054a92f988544d3798b",
     "places": [
       {
         "file": "packages/core/src/worktrees.ts",

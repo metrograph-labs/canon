@@ -2,16 +2,16 @@
   "id": "candidate.metrograph-labs.highways.geometry",
   "kind": "candidate",
   "attrs": {
-    "commit": "af394fa652dd3b65085c3d03cacb520049803d60",
+    "commit": "28250a811ff31f952adbadc40c9d926fca3a0090",
     "places": [
       {
         "file": "packages/core/src/bench/links.ts",
-        "line": 173,
+        "line": 177,
         "name": "boxesOverlap"
       },
       {
         "file": "packages/core/src/geom.ts",
-        "line": 63,
+        "line": 69,
         "name": "segmentsCross"
       },
       {

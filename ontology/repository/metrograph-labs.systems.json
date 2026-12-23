@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-23T15:27:32Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -43,10 +43,13 @@
             "packages/algebra/package.json",
             "packages/cells/package.json",
             "packages/harness/package.json",
+            "packages/reference/package.json",
             "packages/service/package.json",
             "packages/site/package.json"
           ],
           "checks": [
+            "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shadow OK' }}",
+            "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shares OK' }}",
             "Build, pack and test / *",
             "CI / *",
             "CI OK",
@@ -59,11 +62,14 @@
             "Load OK",
             "Process OK",
             "Publish to npm",
+            "RabbitMQ OK",
             "Redis OK",
             "Resources OK",
             "VM",
             "VM OK",
             "Version pull request / *",
+            "agreement",
+            "broker",
             "capture",
             "cells",
             "checks / *",

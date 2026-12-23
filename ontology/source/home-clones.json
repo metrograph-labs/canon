@@ -1,0 +1,8 @@
+{
+  "id": "source.home-clones",
+  "kind": "source",
+  "attrs": {
+    "title": "The API reports and the test files of a clone of each home repository",
+    "url": "https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository"
+  }
+}

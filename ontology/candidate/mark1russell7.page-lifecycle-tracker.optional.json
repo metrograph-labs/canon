@@ -2,22 +2,12 @@
   "id": "candidate.mark1russell7.page-lifecycle-tracker.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "abb98783bf5def5efda7072074217f07de330c70",
+    "commit": "fb836936e3f87ff45f42022d33165a800e6cd1ed",
     "places": [
       {
         "file": "packages/site/src/live/visit.ts",
         "line": 71,
         "name": "isRecord"
-      },
-      {
-        "file": "packages/site/tooling/frontmatter.ts",
-        "line": 21,
-        "name": "isRecord"
-      },
-      {
-        "file": "packages/site/tooling/rehype-export-toc.ts",
-        "line": 15,
-        "name": "textOf"
       }
     ]
   },
