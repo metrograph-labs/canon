@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -19,12 +19,15 @@
       ],
       "gates": {
         "mutation": {
-          "exists": false,
+          "exists": true,
+          "necessary": false,
           "files": [
+            ".github/workflows/mutation.yml",
             "mutation.json"
           ],
-          "missing": [
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "checks": [
+            "Mutation OK",
+            "mutation / *"
           ]
         },
         "property": {
@@ -38,12 +41,12 @@
             "packages/workflow/package.json"
           ],
           "checks": [
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Measure OK' }}",
             "Build and pack / *",
             "CI / *",
             "CI OK",
             "Git tag and GitHub release / *",
             "Lean OK",
-            "Measure OK",
             "Publish to npm",
             "Version pull request / *",
             "agree",
@@ -60,7 +63,7 @@
             "packages/core/package.json"
           ],
           "checks": [
-            "Speed OK"
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed OK' }}"
           ]
         },
         "rigs": {

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.coeval.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "8b9d1932e9f65c31d54a915f124ee856967a33b5",
+    "commit": "7cd163febb9f626819f8581d22019d3006d330a7",
     "places": [
       {
         "file": "packages/core/src/doc.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/core/src/stepper.ts",
-        "line": 778,
+        "line": 806,
         "name": "fieldOf"
       },
       {

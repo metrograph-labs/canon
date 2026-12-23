@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "e570be92467312377f52a538d986f0c3a96e48bf",
+    "commit": "555b64d98235836859cef8b311ebb311e5eb6f44",
     "places": [
       {
         "file": "packages/packing/bench/cells.ts",
@@ -46,27 +46,27 @@
       },
       {
         "file": "packages/packing/bench/run.ts",
-        "line": 444,
+        "line": 450,
         "name": "median"
       },
       {
         "file": "packages/packing/bench/run.ts",
-        "line": 1172,
+        "line": 1178,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/sample-space.ts",
-        "line": 1262,
+        "line": 1317,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/screen.ts",
-        "line": 305,
+        "line": 309,
         "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/snapshot.ts",
-        "line": 128,
+        "line": 129,
         "name": "medianOf"
       },
       {

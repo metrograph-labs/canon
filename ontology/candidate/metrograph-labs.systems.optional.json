@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "5944a86a62c005262ee44f2cb908f6b706e5cddc",
+    "commit": "6259c0be1bf35e093c0ef046cf84b1b957ea821a",
     "places": [
       {
         "file": "packages/cells/targets/etcd-lease/lease.ts",
@@ -56,17 +56,17 @@
       },
       {
         "file": "packages/kind/src/schema.ts",
-        "line": 182,
+        "line": 183,
         "name": "recordOf"
       },
       {
         "file": "packages/kind/src/schema.ts",
-        "line": 335,
+        "line": 336,
         "name": "readRecord"
       },
       {
         "file": "packages/service/src/limiter/quota.ts",
-        "line": 331,
+        "line": 338,
         "name": "recordOf"
       }
     ]

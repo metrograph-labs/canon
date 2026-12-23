@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -37,6 +37,7 @@
             "tools/mutation/package.json"
           ],
           "checks": [
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed gate OK' }}",
             "Build and pack / *",
             "CI / *",
             "CI OK",
@@ -44,13 +45,15 @@
             "Names, seed ${{ matrix.seed }}",
             "Publish to npm",
             "Version pull request / *",
-            "ci / *"
+            "ci / *",
+            "names / *"
           ]
         },
         "speed": {
           "exists": true,
           "necessary": true,
           "files": [
+            ".github/workflows/gates.yml",
             ".github/workflows/speed-gate.yml",
             "packages/compiler/package.json",
             "packages/core/package.json",
@@ -58,7 +61,9 @@
             "tools/mutation/package.json"
           ],
           "checks": [
-            "Speed gate OK"
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed gate OK' }}",
+            "Speed gate OK",
+            "speed / *"
           ]
         },
         "rigs": {

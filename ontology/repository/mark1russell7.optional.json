@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A value that is present or absent, and Result (a value or an error), with the functor and monad laws as tests; typed reads of unknown values.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -16,10 +16,15 @@
       ],
       "gates": {
         "mutation": {
-          "exists": false,
-          "missing": [
-            "the lane file `mutation.json`",
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/mutation.yml",
+            "mutation.json"
+          ],
+          "checks": [
+            "Mutation OK",
+            "mutation / *"
           ]
         },
         "property": {

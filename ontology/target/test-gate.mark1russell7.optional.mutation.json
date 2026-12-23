@@ -4,18 +4,18 @@
   "attrs": {
     "gap": "test-gate",
     "home": "mark1russell7/optional",
-    "title": "Add the mutation gate to mark1russell7/optional",
-    "size": "M",
-    "claimable": true,
+    "title": "Make the mutation gate a necessary check of mark1russell7/optional",
+    "size": "S",
+    "claimable": false,
     "acceptance": {
-      "text": "mark1russell7/optional has a lane file of mutation tests and a workflow that calls `reusable-mutation.yml` of `mark1russell7/template`.",
+      "text": "The rules of the branch main of mark1russell7/optional name a check of the mutation gate as a necessary check.",
       "checks": [
-        "The lane file names each package of mark1russell7/optional, and each package has a gate.",
-        "The workflow gives a score for each package, at or above its gate.",
-        "The next import of canon gives the mutation gate of mark1russell7/optional with `exists: true`."
+        "A workflow on each pull request calls `reusable-mutation.yml` with the input `changed`, so its check starts on each pull request.",
+        "`gh api repos/mark1russell7/optional/rules/branches/main` names the check `Mutation OK` or `mutation / *`.",
+        "The next import of canon gives the mutation gate of mark1russell7/optional with `necessary: true`."
       ]
     },
-    "why": "The read of mark1russell7/optional on the branch main does not find the lane file `mutation.json` and a job that calls `reusable-mutation.yml` of `mark1russell7/template`."
+    "why": "mark1russell7/optional has the mutation gate, but the rules of the branch main name no check of it as necessary. Only the maintainer changes the rules of a branch."
   },
   "envelope": {
     "derived": true

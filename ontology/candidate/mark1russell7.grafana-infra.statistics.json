@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.grafana-infra.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "a3073826a34021910be351dfef7aa0047264bf85",
+    "commit": "a241d4965e6fd5a2567b4d29f3093d77f2bd1539",
     "places": [
       {
-        "file": "scripts/build-dashboards.mjs",
-        "line": 56,
+        "file": "scripts/build-dashboards.ts",
+        "line": 96,
         "name": "quantile"
       }
     ]

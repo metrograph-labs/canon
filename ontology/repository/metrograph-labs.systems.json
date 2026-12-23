@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -87,6 +87,7 @@
           "files": [
             "packages/cells/package.json",
             "packages/harness/package.json",
+            "packages/service/package.json",
             "packages/site/package.json"
           ],
           "missing": [

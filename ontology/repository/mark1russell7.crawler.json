@@ -8,7 +8,7 @@
     "exists": true,
     "description": "polite-crawler: a polite web crawler for research and AI agents. Fetch once, keep it, read it many times. robots.txt, one request per site, full-text search, MCP server.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -35,6 +35,7 @@
             "Git tag and GitHub release / *",
             "Publish to npm",
             "Publish to the MCP registry",
+            "The real model",
             "Version pull request / *",
             "ci / *",
             "test-node / *",
