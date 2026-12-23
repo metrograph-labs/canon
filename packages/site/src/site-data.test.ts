@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { closedRecord, leanKey, problemIdOf, readOntology, type TargetRecord } from "@mark1russell7/canon-ontology";
+import { closedRecord, importPoliciesOf, leanKey, problemIdOf, readOntology, type TargetRecord } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
 import { type Canon, canonOf, detailOf, rowOf, workOf } from "./model.ts";
 import type { Points } from "./points.ts";
 import { buildScene } from "./scene.ts";
-import { findRecord, POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE } from "./site-files.ts";
+import { findRecord, POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE, SPACES_FILE } from "./site-files.ts";
 
 const ontology = readOntology(fileURLToPath(new URL("../../../", import.meta.url)));
 const kinds = kindDataOf(ontology);
@@ -32,6 +32,14 @@ function grown(copies: number): Canon {
   const more = canon.targets.flatMap((target) => Array.from({ length: copies }, (_, n): TargetRecord => ({ ...target, id: `${target.id}-c${String(n)}` })));
   return canonOf([...records, ...more]);
 }
+
+describe("the file of the spaces", () => {
+  it("gives the template sync the import policy of each home (roadmap C50)", () => {
+    const policies = JSON.parse(data.files.get(SPACES_FILE) ?? "{}") as ReturnType<typeof importPoliciesOf>;
+    expect(policies).toEqual(importPoliciesOf(ontology));
+    expect(policies["mark1russell7/collections"]?.space).toBe("space.core");
+  });
+});
 
 describe("the record files of the site", () => {
   it("give the details of each record, and the text of the row of each target, from one file", async () => {

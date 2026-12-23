@@ -59,6 +59,8 @@ In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets`
 
 `pnpm canon spaces --policy <owner/name>` gives the spaces as JSON for one repository. The JSON is the value of the option `spaces` of [`@mark1russell7/boundaries`](https://github.com/mark1russell7/template/tree/main/packages/boundaries). With it, the import check of that repository refuses a dependency on a less strict space that no vet covers.
 
+The site of canon gives the same data for all homes in the file [`data/spaces.json`](https://metrograph-labs.github.io/canon/data/spaces.json), by the name of the repository in lower case. Each policy of the file names only the packages that the home cannot import without a vet. So the file of a home does not change when a package of an equal space comes.
+
 `pnpm canon count` shows the count of the targets and of the claimable targets by gap, and the next goal of the supply. The daily import starts `canon count --write`. It writes the count of the UTC date to `ontology/count/` when the counts change.
 
 The kind `closed` is the ledger of the closed targets. The daily import writes one record to `ontology/closed/` for each target that a merged pull request closed. `closedTargetsOf` reads the ledger, and `newClosedTargets` finds the targets that it does not have.

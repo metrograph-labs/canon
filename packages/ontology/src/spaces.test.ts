@@ -13,6 +13,7 @@ import {
   type Guard,
   guardGapsOf,
   GUARDS,
+  importPoliciesOf,
   importPolicyOf,
   isAtLeastAsStrict,
   MERGE_RULES,
@@ -274,6 +275,39 @@ describe("guardGapsOf", () => {
       { repository: "repository.acme.new", space: "space.strict", guards: ["ci", "security", "speed"], noRead: true },
       { repository: "repository.acme.part", space: "space.strict", guards: ["speed"], noRead: false },
     ]);
+  });
+});
+
+describe("importPoliciesOf", () => {
+  const INTEGRITY = `sha512-${"A".repeat(86)}==`;
+  const strict = space("strict", "checks", ["ci", "security"]);
+  const free = space("free", "open", ["ci"]);
+  const packages = [npmPackage("code", "repository.acme.Code"), npmPackage("lab", "repository.acme.lab"), npmPackage("own", "repository.person.own")];
+  const records = [strict, free, repository("acme", "Code", "strict"), repository("acme", "lab", "free"), repository("person", "own"), ...packages];
+
+  it("names only the packages that each repository cannot import without a vet", () => {
+    const policies = importPoliciesOf(ontologyOf(...records));
+    expect(Object.keys(policies)).toEqual(["acme/code", "acme/lab"]);
+    expect(policies["acme/code"]).toMatchObject({ space: "space.strict", packages: { lab: "space.free", own: null }, vets: [] });
+    expect(policies["acme/lab"]).toMatchObject({ space: "space.free", packages: { own: null }, vets: [] });
+  });
+
+  it("keeps the vet of a less strict package, and changes for no package of an equal space", () => {
+    const vetted = vet("lab", "1.2.0", ["security"]);
+    const withVet = [...records, { ...vetted, attrs: { ...vetted.attrs, integrity: INTEGRITY } }];
+    const policies = importPoliciesOf(ontologyOf(...withVet));
+    expect(Object.values(policies).map((policy) => policy.vets.map((each) => each.package))).toEqual([["lab"], []]);
+    expect(importPoliciesOf(ontologyOf(...withVet, npmPackage("more", "repository.acme.Code")))).toEqual(policies);
+  });
+
+  it("gives each home of canon its policy, with a reason for each package that it names", () => {
+    const policies = importPoliciesOf(base);
+    expect(Object.keys(policies)).toHaveLength(spaceOfRepositories(base).size);
+    for (const [slug, policy] of Object.entries(policies)) {
+      const full = importPolicyOf(base, slug);
+      expect(full).toMatchObject(policy);
+      for (const [name, own] of Object.entries(full?.packages ?? {})) expect([slug, name, Object.hasOwn(policy.packages, name)]).toEqual([slug, name, own !== CORE_SPACE_ID]);
+    }
   });
 });
 

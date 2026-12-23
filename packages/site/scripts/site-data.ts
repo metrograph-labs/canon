@@ -3,12 +3,12 @@
  * path, the data of the scene and the summary. The plugin of `vite.config.ts` writes the files, and the dev server serves
  * them. `src/site-files.ts` has the paths and the formats. Only the build and the tests import this module.
  */
-import { closedTargetsOf, countTargets, formalKeyOf, isLive } from "@mark1russell7/canon-ontology";
+import { closedTargetsOf, countTargets, formalKeyOf, importPoliciesOf, isLive, pathOfId } from "@mark1russell7/canon-ontology";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import { type Canon, detailOf, rowOf, workOf } from "../src/model.ts";
 import type { PointKind } from "../src/points.ts";
 import type { BuiltScene } from "../src/scene.ts";
-import { POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, rowPath, ROWS_PER_FILE, type SiteSummary } from "../src/site-files.ts";
+import { POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, rowPath, ROWS_PER_FILE, type SiteSummary, SPACES_FILE } from "../src/site-files.ts";
 import { dataOfScene, type SceneData } from "../src/stack.ts";
 import { pointsOf } from "./points-data.ts";
 
@@ -63,6 +63,8 @@ export function siteDataOf(canon: Canon, built: BuiltScene, kinds: readonly Poin
   for (let at = 0; at < rows.length; at += ROWS_PER_FILE) files.set(rowPath(folder, at), JSON.stringify(rows.slice(at, at + ROWS_PER_FILE)));
   const points = pointsOf(closedTargetsOf([...canon.byId.values()]), kinds, ownersOf(canon));
   files.set(POINTS_FILE, JSON.stringify(points));
+  const loaded = [...canon.byId.values()].map((record) => ({ path: pathOfId(record.id), record }));
+  files.set(SPACES_FILE, JSON.stringify(importPoliciesOf({ records: loaded })));
   const { total, claimable } = countTargets(canon.targets);
   const counts = Object.fromEntries([...canon.ofKind].map(([kind, records]) => [kind, records.length]));
   return { scene: dataOfScene(built, folder), summary: { recordFiles: count, counts, targets: { total, claimable }, closed: points.closed }, files };

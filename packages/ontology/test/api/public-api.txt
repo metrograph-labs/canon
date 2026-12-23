@@ -241,6 +241,7 @@ githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 guardGapsOf: build/index.d.mts#guardGapsOf
 hasFullScope: build/index.d.mts#hasFullScope
 idPart: build/index.d.mts#idPart
+importPoliciesOf: build/index.d.mts#importPoliciesOf
 importPolicyOf: build/index.d.mts#importPolicyOf
 inScope: build/index.d.mts#inScope
 isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
@@ -1363,7 +1364,7 @@ export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<
 }, vets: readonly Vet[]): DependencyVerdict;
 
 ### build/index.d.mts#edgesOf
-export declare function edgesOf(ontology: Ontology): readonly Edge[];
+export declare function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[];
 
 ### build/index.d.mts#engineAddOn
 export declare function engineAddOn(grammar: Grammar): RegistryInput;
@@ -1421,8 +1422,11 @@ export declare function hasFullScope(result: EntityRecord | undefined, problem: 
 ### build/index.d.mts#idPart
 export declare function idPart(name: string): string;
 
+### build/index.d.mts#importPoliciesOf
+export declare function importPoliciesOf(ontology: Pick<Ontology, "records">): Readonly<Record<string, ImportPolicy>>;
+
 ### build/index.d.mts#importPolicyOf
-export declare function importPolicyOf(ontology: Ontology, repository: string): ImportPolicy | undefined;
+export declare function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined;
 
 ### build/index.d.mts#inScope
 export declare function inScope(scope: Scope, value: bigint): boolean;
@@ -1612,13 +1616,13 @@ export declare function sourceHashOf(ontology: Ontology): string;
 export declare function spaceOf(record: EntityRecord): Space | undefined;
 
 ### build/index.d.mts#spaceOfRepositories
-export declare function spaceOfRepositories(ontology: Ontology): ReadonlyMap<string, Space>;
+export declare function spaceOfRepositories(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
 
 ### build/index.d.mts#spaceProblems
 export declare function spaceProblems(ontology: Ontology): readonly SpaceProblem[];
 
 ### build/index.d.mts#spacesOf
-export declare function spacesOf(ontology: Ontology): ReadonlyMap<string, Space>;
+export declare function spacesOf(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
 
 ### build/index.d.mts#splitsOf
 export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
@@ -1651,7 +1655,7 @@ export declare function trialLimitsOf(share: number, days?: number): TrialLimits
 export declare function uncoveredChecks(target: TargetRecord, parts: readonly EntityRecord[]): readonly string[];
 
 ### build/index.d.mts#vetsOf
-export declare function vetsOf(ontology: Ontology): readonly Vet[];
+export declare function vetsOf(ontology: Pick<Ontology, "records">): readonly Vet[];
 
 ### build/index.d.mts#waitLoops
 export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];

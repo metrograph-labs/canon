@@ -31,7 +31,7 @@ export function isKindIn(grammar: Grammar, name: string, allowed: readonly strin
 }
 
 /** This function gives each relation of the ontology with its two ends, in the order of the record files. */
-export function edgesOf(ontology: Ontology): readonly Edge[] {
+export function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[] {
   return ontology.records.flatMap(({ record }) =>
     (record.edges ?? []).map((edge) => ({
       from: record.id,

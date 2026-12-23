@@ -20,6 +20,9 @@ export const TARGETS_FOLDER: string = `${DATA_FOLDER}/targets`;
 /** The file with the points. The view of the points reads it. */
 export const POINTS_FILE: string = `${DATA_FOLDER}/points.json`;
 
+/** The file with the import policy of each home (roadmap C50). No page reads it. The template sync of the homes reads it. */
+export const SPACES_FILE: string = `${DATA_FOLDER}/spaces.json`;
+
 /** The mean count of records in one file, at most. */
 export const RECORDS_PER_FILE = 40;
 
