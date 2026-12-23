@@ -51,13 +51,13 @@ jobs:
         with:
           persist-credentials: false
       - if: steps.release.outputs.published == 'true'
-        uses: mark1russell7/template/.github/actions/setup-pnpm@7f9cc26fd0c61c13c0ab4d70aedb963a176d8d41 # main
+        uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
       - if: steps.release.outputs.published == 'true'
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
       - if: steps.release.outputs.published == 'true'
-        uses: mark1russell7/template/.github/actions/pnpm-install@e925b4eafad204447aa33c6073a737e81e16be57 # main
+        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
           args: --frozen-lockfile --filter "@mark1russell7/canon-mcp..."
       # The registry shows a new version some minutes after the publish.
