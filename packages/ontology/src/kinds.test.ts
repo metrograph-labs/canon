@@ -213,7 +213,7 @@ describe("the check of the target kinds", () => {
   it("finds an id with another proposer, a subject that is not a kind or is a target, and a program that is not valid", () => {
     expect(problems(kind(entryProgram(), { proposer: "someone" }))).toEqual([expect.stringContaining("target-kind.someone.<name>")]);
     expect(problems(kind(entryProgram(), { subject: "widget" }))).toEqual([expect.stringContaining("is not a kind of the grammar")]);
-    expect(problems(kind(entryProgram(), { subject: "target" }))).toEqual([expect.stringContaining("is not target, target-kind, trial or count")]);
+    expect(problems(kind(entryProgram(), { subject: "target" }))).toEqual([expect.stringContaining("is not target, target-kind, trial, count, closed or fact-set")]);
     expect(problems(kind("[1, 2]"))).toEqual([expect.stringContaining("not a Vex expression")]);
   });
 });

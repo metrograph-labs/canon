@@ -3,9 +3,9 @@
   "kind": "function",
   "attrs": {
     "name": "camelCase, kebabCase, snakeCase, titleCase",
-    "summary": "Case conversion of names and words (item X4 of the roadmap of the home). The copies that the duplication atlas found are the fixtures.",
-    "state": "planned",
-    "entry": "@mark1russell7/text",
+    "summary": "Case conversion of names and words. The copies that the duplication atlas found are the fixtures.",
+    "state": "exists",
+    "entry": "@mark1russell7/text/case",
     "size": "S",
     "acceptance": {
       "text": "The home converts a name between camel case, kebab case, snake case and title case.",
@@ -17,7 +17,7 @@
     }
   },
   "envelope": {
-    "observed_at": "2026-12-03T06:00:00Z",
+    "observed_at": "2026-12-22T11:00:00Z",
     "attribution": "A read of the main branch of each repository and of npm"
   },
   "edges": [

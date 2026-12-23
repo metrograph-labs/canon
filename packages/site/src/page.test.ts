@@ -62,6 +62,9 @@ function screenCounts(html: string): { words: number; controls: number; links: n
 /** The module names of the 3D code. The kernel imports none of them before the page is idle, so its first screen loads no 3D code. */
 const THREE_D = /^(?:three(?:\/|$)|@mark1russell7\/visuals(?:\/|$)|virtual:canon-map$)/;
 
+/** The modules of the build only: they hold each record. No module of the page imports one of them (roadmap C122). */
+const BUILD_ONLY = /^\.\/(?:data|scene)\.ts$|\/scripts\/|^virtual:canon-kinds$/;
+
 /**
  * This function gives each module name that a source file of the site imports, and each name that its local imports
  * import. A local import is a path that starts with a dot. With `dynamic` false, it does not follow `import("...")`.
@@ -119,15 +122,15 @@ describe("the home page", () => {
     expect(config).toContain("stillCss(");
   });
 
-  it("shows the record of a link with its id in the panel, and loads the records only for such a link (roadmap C104)", () => {
+  it("shows the record of a link with its id in the panel, and reads only the file of that record (roadmap C104, C122)", () => {
     expect(home).not.toContain("about/");
     const kernel = readFileSync(new URL("./kernel.ts", import.meta.url), "utf8");
     expect(kernel).toContain('void import("./record-panel.ts").then((panel) => panel.showLinked(linked));');
     expect(kernel).toContain("followHash(showRecord);");
-    expect(importsOf(new URL("./kernel.ts", import.meta.url), false)).not.toContain("./data.ts");
-    // The view of a record has the records and the data of the scene. Of visuals, it has only the slabs, with no three.
+    // No module of the page has the records of the build. The view of a record reads the file of its record.
+    expect(importsOf(new URL("./kernel.ts", import.meta.url)).filter((name) => BUILD_ONLY.test(name))).toEqual([]);
     const records = importsOf(new URL("./record-panel.ts", import.meta.url));
-    expect(records).toContain("./data.ts");
+    expect(records).toContain("./site-data.ts");
     expect([...new Set(records.filter((name) => THREE_D.test(name)))].sort()).toEqual(["@mark1russell7/visuals/slabs", "virtual:canon-map"]);
   });
 
@@ -141,8 +144,6 @@ describe("the home page", () => {
     // The address ?targets imports the panel at once. The panel has the data of the scene, but no 3D code.
     const panel = importsOf(new URL("./scene-panel.ts", import.meta.url));
     expect(panel).toContain("virtual:canon-map");
-    // The list loads no records: only the views of the strip and the view of a record have them.
-    expect(importsOf(new URL("./scene-panel.ts", import.meta.url), false)).not.toContain("./data.ts");
     expect(panel.filter((name) => THREE_D.test(name) && name !== "virtual:canon-map")).toEqual([]);
     expect(importsOf(new URL("./home-scene.ts", import.meta.url)).filter((name) => THREE_D.test(name)).length).toBeGreaterThan(2);
     expect([...home.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map((match) => match[1])).toEqual(["./src/kernel.ts"]);
@@ -210,10 +211,10 @@ describe("the views of the strip of the panel", () => {
     expect(viewsOf(kernel)).toEqual(viewsOf(panel));
   });
 
-  it("are in a module with the records and no 3D code, which the panel imports only for a view", () => {
+  it("are in a module with the counts of the records and no 3D code, which the panel imports only for a view", () => {
     expect(panel).toContain('void import("./views-panel.ts").then((views) => views.showStripView(name));');
     const views = importsOf(new URL("./views-panel.ts", import.meta.url));
-    expect(views).toContain("./data.ts");
+    expect(views).toContain("./site-data.ts");
     expect(views.filter((name) => THREE_D.test(name) && name !== "virtual:canon-map")).toEqual([]);
   });
 

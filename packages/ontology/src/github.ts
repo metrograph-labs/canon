@@ -3,6 +3,7 @@
 import { arrayOf, booleanOf, numberOf, readArray, recordOf, textOf, timeOf } from "@mark1russell7/optional/read";
 import type { RestAnswer, RestClient, RestRequest } from "@procedures/gh";
 import { type BoardIssue, type IssueApi, type IssueChange, type IssueText, TARGET_LABEL } from "./board.ts";
+import type { MergedPull } from "./closed.ts";
 import { namesOf } from "./names.ts";
 import type { TargetClose } from "./trials.ts";
 
@@ -151,6 +152,26 @@ export function closesOfItem(item: unknown, prefix: string): readonly TargetClos
 /** The search of the closes of the targets with an id prefix. With `targets`, it gives only their closes, each with its merger. */
 export type CloseSearch = (prefix: string, targets?: ReadonlySet<string>) => Promise<readonly TargetClose[]>;
 
+/**
+ * This function reads each page of one search of pull requests. The text `name` names the search in an error. A search
+ * with more results than the search API gives has its count and no items.
+ */
+async function searchPulls(client: Pick<RestClient, "request">, signal: AbortSignal, q: string, name: string): Promise<{ readonly total: number; readonly items: readonly unknown[] }> {
+  const items: unknown[] = [];
+  let total = 0;
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const answer = await client.request({ method: "GET", path: "/search/issues", query: { q, per_page: String(PAGE), page: String(page) } }, signal);
+    if (answer.status >= 400) throw new IssueApiError(`GitHub refused a search of the pull requests of ${name} with the status ${String(answer.status)}.`, answer.status);
+    if (booleanOf(answer.body, "incomplete_results") === true) throw new IssueApiError(`The search of the pull requests of ${name} timed out at GitHub, so its results are not complete.`, answer.status);
+    total = numberOf(answer.body, "total_count") ?? 0;
+    if (total > SEARCH_MOST) return { total, items: [] };
+    const got = arrayOf(answer.body, "items", (item: unknown) => item) ?? [];
+    items.push(...got);
+    if (got.length < PAGE) break;
+  }
+  return { total, items };
+}
+
 /** The number of a pull request in its URL. */
 const PULL_NUMBER = /\/pull\/(\d+)$/u;
 
@@ -182,18 +203,45 @@ async function withMergers(client: Pick<RestClient, "request">, signal: AbortSig
 export function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): CloseSearch {
   return async (prefix, targets) => {
     const phrase = prefix.replace(/\.$/u, "");
-    const closes: TargetClose[] = [];
-    for (let page = 1; page <= MAX_PAGES; page += 1) {
-      const query = { q: `"${phrase}" in:body is:pr is:merged`, per_page: String(PAGE), page: String(page) };
-      const answer = await client.request({ method: "GET", path: "/search/issues", query }, signal);
-      if (answer.status >= 400) throw new IssueApiError(`GitHub refused a search of the pull requests of ${phrase} with the status ${String(answer.status)}.`, answer.status);
-      const total = numberOf(answer.body, "total_count") ?? 0;
-      if (booleanOf(answer.body, "incomplete_results") === true) throw new IssueApiError(`The search of the pull requests of ${phrase} timed out at GitHub, so its results are not complete.`, answer.status);
-      if (total > SEARCH_MOST) throw new IssueApiError(`The search of the pull requests of ${phrase} gives ${String(total)} results, more than the ${String(SEARCH_MOST)} that GitHub gives.`, answer.status);
-      const items = arrayOf(answer.body, "items", (item: unknown) => item) ?? [];
-      for (const item of items) closes.push(...closesOfItem(item, prefix));
-      if (items.length < PAGE) break;
-    }
+    const { total, items } = await searchPulls(client, signal, `"${phrase}" in:body is:pr is:merged`, phrase);
+    if (total > SEARCH_MOST) throw new IssueApiError(`The search of the pull requests of ${phrase} gives ${String(total)} results, more than the ${String(SEARCH_MOST)} that GitHub gives.`, 200);
+    const closes = items.flatMap((item) => closesOfItem(item, prefix));
     return targets === undefined ? closes : withMergers(client, signal, closes.filter((close) => targets.has(close.target)));
   };
+}
+
+/** This function gives the merged pull request of an item of the search API. An open item, or one with no author, gives `undefined`. */
+export function mergedPullOf(item: unknown): MergedPull | undefined {
+  const repository = /\/repos\/([^/\s]+\/[^/\s]+)$/u.exec(textOf(item, "repository_url") ?? "")?.[1];
+  const user = recordOf(item, "user");
+  const author = textOf(user, "login");
+  const mergedAt = textOf(recordOf(item, "pull_request"), "merged_at");
+  const url = textOf(item, "html_url");
+  if (repository === undefined || author === undefined || mergedAt === undefined || url === undefined) return undefined;
+  return { repository, author, bot: textOf(user, "type") === "Bot" || author.endsWith("[bot]"), association: textOf(item, "author_association") ?? "NONE", mergedAt, url, body: textOf(item, "body") ?? "" };
+}
+
+/** The search of the merged pull requests with a line `Target:`, from the UTC date `from` to the UTC date `to`. */
+export type PullSearch = (from: string, to: string) => Promise<readonly MergedPull[]>;
+
+/** The milliseconds of one day. */
+const DAY_MS = 86_400_000;
+
+/**
+ * This function gives the search of the public merged pull requests that name a target, in the repositories of the
+ * accounts `owners`. The search API gives at most 1,000 results. So a time with more results becomes two shorter times,
+ * and the search has no limit of its own. One day with more results throws an `IssueApiError`.
+ */
+export function githubPullSearch(client: Pick<RestClient, "request">, signal: AbortSignal, owners: readonly string[]): PullSearch {
+  const users = owners.map((owner) => ` user:${owner}`).join("");
+  const read = async (from: number, to: number): Promise<readonly MergedPull[]> => {
+    const [first, last] = [from, to].map((day) => new Date(day * DAY_MS).toISOString().slice(0, 10)) as [string, string];
+    const q = `"Target: target." in:body is:pr is:merged is:public merged:${first}..${last}${users}`;
+    const { total, items } = await searchPulls(client, signal, q, `the time from ${first} to ${last}`);
+    if (total <= SEARCH_MOST) return items.flatMap((item) => mergedPullOf(item) ?? []);
+    if (from >= to) throw new IssueApiError(`The search of the pull requests of ${first} gives ${String(total)} results, more than the ${String(SEARCH_MOST)} that GitHub gives.`, 200);
+    const middle = Math.floor((from + to) / 2);
+    return [...(await read(from, middle)), ...(await read(middle + 1, to))];
+  };
+  return (from, to) => read(Math.floor(Date.parse(from) / DAY_MS), Math.floor(Date.parse(to) / DAY_MS));
 }

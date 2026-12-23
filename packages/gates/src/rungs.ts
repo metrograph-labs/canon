@@ -8,10 +8,11 @@ import { median } from "@mark1russell7/rigor-statistics";
 export const RUNG_FORMAT = "canon-rung/1";
 
 /**
- * The kinds that stay one copy: the areas, the sources, the commands, the counts, the target kinds and the proposals.
+ * The kinds that stay one copy: the areas, the sources, the commands, the counts, the target kinds, the proposals and the
+ * fact sets. A program writes the rows of a fact set with their hash, so a copy with other words is not correct.
  * A copy repeats each record of the other kinds, and the target query then gives the targets of each copy.
  */
-export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "target-kind", "proposal"];
+export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "closed", "target-kind", "proposal", "fact-set"];
 
 /** A text of this length or more, with a space, is prose. A copy changes it into other words of the records. */
 export const PROSE_LENGTH = 30;
@@ -245,6 +246,8 @@ export interface RungLine {
   readonly exit?: number | null;
   /** The reason of a fault outside the step, for example the time limit. */
   readonly fault?: string;
+  /** The reason that the driver did not start the step, for example no time in the budget of the rung. */
+  readonly skipped?: string;
   /** The facts of the step: counts, sizes in bytes and times of its parts. */
   readonly facts?: Readonly<Record<string, number>>;
   /** The seed of the copies. Only the line of the step `grow` has it. */
@@ -290,6 +293,16 @@ export function pageFacts(rounds: readonly unknown[]): Readonly<Record<string, n
   return facts;
 }
 
+/**
+ * This function gives the line of the page of a rung, from the rows of the timing file. A timing run writes its rows
+ * after its last round, so a run that stops gives no row. The line then has a fault with `reason`, and the table shows it.
+ */
+export function pageLine(goal: number, rows: readonly string[], reason = "the timing run gave no round"): RungLine {
+  const rounds = rows.filter((row) => row.trim() !== "").map((row): unknown => JSON.parse(row));
+  if (rounds.length === 0) return { format: RUNG_FORMAT, rung: goal, step: "page", round: 1, fault: reason };
+  return { format: RUNG_FORMAT, rung: goal, step: "page", round: 0, facts: pageFacts(rounds) };
+}
+
 /** This function gives a count of bytes in B under 1 KiB, in KiB under 1 MiB, and else in MiB, with one decimal. */
 function bytesText(bytes: number): string {
   if (bytes < 1024) return `${String(Math.round(bytes))} B`;
@@ -306,7 +319,7 @@ export function factText(name: string, value: number): string {
 
 /**
  * This function gives the growth exponent `b` of `v = a * n^b` from two points, or undefined with no growth of `n`.
- * It is a label of the table, not a fit. Roadmap C120 fits a law to three rungs or more in the homes of statistics.
+ * It is a label of the table, not a fit. The module `rung-laws.ts` fits a law to three rungs or more.
  */
 export function growthExponent(n1: number, v1: number, n2: number, v2: number): number | undefined {
   if (!(n1 > 0 && n2 > n1 && v1 > 0 && v2 > 0)) return undefined;
@@ -314,7 +327,7 @@ export function growthExponent(n1: number, v1: number, n2: number, v2: number): 
 }
 
 /** This function gives the measured count of targets of a rung: the fact `targets` of its step `sizes`, or else the goal. */
-function targetsOfRung(lines: readonly RungLine[], rung: number): number {
+export function targetsOfRung(lines: readonly RungLine[], rung: number): number {
   return lines.find((line) => line.rung === rung && line.step === "sizes")?.facts?.["targets"] ?? rung;
 }
 
@@ -348,11 +361,11 @@ export function rungTable(lines: readonly RungLine[]): string {
       const faults = rounds.filter((line) => line.fault !== undefined || (line.exit !== undefined && line.exit !== 0));
       const walls = rounds.flatMap((line) => (line.wallMs === undefined ? [] : [line.wallMs]));
       const peaks = rounds.flatMap((line) => (line.peakMiB === undefined ? [] : [line.peakMiB]));
-      return { faults, wall: walls.length === 0 ? undefined : median(walls), peak: peaks.length === 0 ? undefined : Math.max(...peaks) };
+      return { faults, skipped: rounds.find((line) => line.skipped !== undefined)?.skipped, wall: walls.length === 0 ? undefined : median(walls), peak: peaks.length === 0 ? undefined : Math.max(...peaks) };
     });
-    const cells = times.map(({ faults, wall, peak }) => {
+    const cells = times.map(({ faults, skipped, wall, peak }) => {
       if (faults.length > 0) return `fault in ${String(faults.length)} rounds: ${faults[0]?.fault ?? `exit ${String(faults[0]?.exit)}`}`;
-      if (wall === undefined) return "";
+      if (wall === undefined) return skipped === undefined ? "" : `skipped: ${skipped}`;
       return peak === undefined ? `${(wall / 1000).toFixed(2)} s` : `${(wall / 1000).toFixed(2)} s, ${Math.round(peak).toLocaleString("en-US")} MiB`;
     });
     rows.push(`| ${step} | ${cells.join(" | ")} | ${exponentText(times.map(({ faults, wall }) => (faults.length > 0 ? undefined : wall)))} |`);

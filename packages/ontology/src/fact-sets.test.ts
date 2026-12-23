@@ -1,0 +1,367 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { app, lit, rec, ref, serialize } from "@mark1russell7/vex";
+import { type Random, random } from "@mark1russell7/rigor-generators";
+import { createPrinter } from "@mark1russell7/text/print";
+import { describe, expect, it, onTestFinished } from "vitest";
+import { ATLAS_SOURCE_ID, type Atlas } from "./atlas.ts";
+import { checkOntology } from "./check.ts";
+import { findRoot, runCli } from "./cli.ts";
+import { FACT_ROW_LIMIT, type FactRow, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
+import { cloneFacts, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf } from "./fact-sources.ts";
+import { pathOfId } from "./ids.ts";
+import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
+import { readOntology } from "./load.ts";
+import type { Scope } from "./scope.ts";
+import { kindTargetsOf, targetsOf } from "./targets.ts";
+import { programHashOf, trialRecord } from "./trials.ts";
+import type { EntityRecord, Ontology } from "./types.ts";
+
+const repositoryRoot = findRoot(import.meta.dirname) ?? ".";
+const base = readOntology(repositoryRoot);
+
+const CASES = 200;
+
+/** This function draws 1 to 8 rows with different keys and with facts of each type. */
+function drawRows(rng: Random): FactRow[] {
+  return Array.from({ length: rng.int(1, 8) }, (_, index) => {
+    const values = [`text ${rng.int(0, 99)}`, rng.int(0, 1) === 1, rng.int(-1000, 1000)];
+    return { key: `k${index}${rng.int(0, 99)}`, facts: Object.fromEntries(values.slice(0, rng.int(0, 3)).map((value, place) => [`f${place}`, value])) };
+  });
+}
+
+function ontologyOf(records: readonly EntityRecord[]): Ontology {
+  return { ...base, records: records.map((record) => ({ path: pathOfId(record.id), record })) };
+}
+
+function repository(owner: string, name: string, areas: readonly string[] = []): EntityRecord {
+  return { id: `repository.${owner}.${name}`, kind: "repository", attrs: { owner, name, url: `https://github.com/${owner}/${name}`, exists: true }, edges: areas.map((area) => ({ type: "home-of", to: `area.${area}`, qualifiers: { state: "published" } })) };
+}
+
+const records: readonly EntityRecord[] = [
+  { id: ATLAS_SOURCE_ID, kind: "source", attrs: { title: "The atlas", url: "https://example.com/atlas" } },
+  { id: "area.statistics", kind: "area", attrs: { title: "Statistics", covers: "medians" } },
+  repository("acme", "rigor", ["statistics"]),
+  repository("acme", "app"),
+  repository("acme", "site"),
+];
+
+const row = (key: string, facts: FactRow["facts"]): FactRow => ({ key, facts });
+const set = (rows: readonly FactRow[]): EntityRecord => factSetRecord({ name: "things", title: "A thing", sources: [ATLAS_SOURCE_ID], rows });
+
+/** A target kind that asks for work at each row whose fact `open` is true. */
+function openKind(subject: string): EntityRecord {
+  const program = serialize(
+    app(
+      "if",
+      ref(["attrs", "open"]),
+      rec({ title: app("concat", lit("Do "), ref(["attrs", "name"])), home: ref(["attrs", "repository"]), size: lit("S"), acceptance: rec({ text: app("concat", lit("Done: "), ref(["id"])), checks: lit(["A test."]) }), why: lit("It is open.") }),
+      lit(false),
+    ),
+  );
+  if (!program.ok) throw new Error("no text");
+  return { id: "target-kind.octocat.things", kind: "target-kind", attrs: { title: "Each thing", subject, why: "Things are open.", proposer: "Octocat", program: program.value } };
+}
+
+describe("the record of a fact set", () => {
+  it("has the rows in the order of their keys and their hash, and gives each row as a record", () => {
+    const record = set([row("b", { name: "two" }), row("a.x", { name: "one" })]);
+    expect(factSetProblems(record)).toEqual([]);
+    expect(factRecordsOf(record)).toEqual([
+      { id: "fact.things.a.x", kind: "fact", attrs: { name: "one" } },
+      { id: "fact.things.b", kind: "fact", attrs: { name: "two" } },
+    ]);
+  });
+
+  it("refuses a changed row, a second row with one key, a bad key, a bad fact, no source and too many rows", () => {
+    const good = set([row("a", { name: "one" }), row("b", { name: "two" })]);
+    const withRows = (rows: readonly unknown[]): EntityRecord => ({ ...good, attrs: { ...good.attrs, rows } });
+    expect(factSetProblems(withRows([row("a", { name: "changed" }), row("b", { name: "two" })]))[0]).toContain("The rows have the hash");
+    expect(factSetProblems(withRows([row("a", {}), row("a", {})]))[0]).toContain("in the order of their keys");
+    expect(factSetProblems(withRows([row("A b", {})]))[0]).toContain("is not one or more parts of an id");
+    expect(factSetProblems(withRows([{ key: "a", facts: { name: { deep: 1 } } }]))[0]).toContain("The fact name of the row a");
+    expect(factSetProblems({ ...good, envelope: {} })[0]).toContain("names no source");
+    expect(factSetProblems(withRows(Array.from({ length: FACT_ROW_LIMIT + 1 }, (_, i) => row(`k${String(i)}`, {}))))[0]).toContain("The limit is");
+  });
+
+  it("keeps the old record, with its time, when a new read gives the same rows", () => {
+    const input = { name: "things", title: "A thing", sources: [ATLAS_SOURCE_ID], rows: [row("a", { name: "one" })] };
+    const old = nextFactSet(undefined, { ...input, observedAt: "2026-12-01T00:00:00Z" });
+    expect(nextFactSet(old, { ...input, observedAt: "2026-12-02T00:00:00Z" })).toBe(old);
+    expect(nextFactSet(old, { ...input, rows: [row("a", { name: "new" })], observedAt: "2026-12-02T00:00:00Z" }).envelope?.observed_at).toBe("2026-12-02T00:00:00Z");
+  });
+
+  it("holds for each list of rows: the record passes the check, and one changed text fails it", () => {
+    const rng = random("canon-fact-rows");
+    for (let i = 0; i < CASES; i++) {
+      const record = set(drawRows(rng));
+      expect(factSetProblems(record)).toEqual([]);
+      const [first, ...rest] = readFactRows(record) as readonly FactRow[];
+      const changed = { ...record, attrs: { ...record.attrs, rows: [{ key: first?.key, facts: { ...first?.facts, added: "x" } }, ...rest] } };
+      expect(factSetProblems(changed)).toHaveLength(1);
+    }
+  });
+});
+
+describe("a target kind with a fact set as its subject", () => {
+  const rows = [row("a", { name: "one", open: true, repository: "acme/app" }), row("b", { name: "two", open: false, repository: "acme/app" })];
+
+  it("gives a target at each row with a gap, about the set and the kind", () => {
+    const kind = openKind("fact-set.things");
+    const { targets, failures } = kindTargetsOf(ontologyOf([...records, set(rows), kind]), { ignoreTrials: true });
+    expect(failures).toEqual([]);
+    expect(targets).toHaveLength(1);
+    expect(targets[0]).toMatchObject({ id: "target.kind.octocat.things.things.a", attrs: { title: "Do one", home: "acme/app", claimable: true }, edges: [{ type: "about", to: "fact-set.things" }, { type: "about", to: kind.id }] });
+  });
+
+  it("gives a failure of the kind for a set that is absent, and for a set whose hash is wrong", () => {
+    const kind = openKind("fact-set.things");
+    expect(kindTargetsOf(ontologyOf([...records, kind])).failures[0]?.reason).toContain("is not a fact set of the ontology");
+    const bad = { ...set(rows), attrs: { ...set(rows).attrs, sha256: "0".repeat(64) } };
+    const result = kindTargetsOf(ontologyOf([...records, bad, kind]));
+    expect(result.targets).toEqual([]);
+    expect(result.failures[0]?.reason).toContain("The rows have the hash");
+  });
+
+  const messages = (...more: readonly EntityRecord[]): readonly string[] => checkOntology(ontologyOf([...records, ...more])).map((problem) => problem.message);
+
+  it("passes the check with the set", () => {
+    expect(messages(set(rows), openKind("fact-set.things"))).toEqual([]);
+  });
+
+  it("fails the check with no set", () => {
+    expect(messages(openKind("fact-set.things"))).toEqual(["The subject fact-set.things is not a fact set of the ontology."]);
+  });
+
+  it("fails the check with the kind fact-set as the subject", () => {
+    expect(messages(set(rows), openKind("fact-set"))[0]).toContain("The subject of a target kind is not");
+  });
+});
+
+describe("cloneFacts", () => {
+  const member = (repo: string, name = "median", line = 1): Atlas["classes"][number]["members"][number] => ({ repo, file: "src/a.ts", line, name });
+  const atlas = (areas: readonly string[], ...members: Atlas["classes"][number]["members"]): Atlas => ({
+    repositories: ["rigor", "app", "site"].map((repo) => ({ repo, owner: "acme", commit: "a".repeat(40) })),
+    rows: [],
+    classes: [{ nodes: 300, areas, members }],
+  });
+
+  it("gives a row for each repository with a copy of a class with a home, and none for the home", () => {
+    const rows = cloneFacts(atlas(["statistics"], member("rigor"), member("app"), member("site")), records);
+    expect(rows.map((item) => item.facts["repository"])).toEqual(["acme/app", "acme/site"]);
+    expect(rows[0]?.facts).toMatchObject({ homed: true, home: "acme/rigor", area: "area.statistics", copies: 3 });
+  });
+
+  it("gives no row for a pair that has a candidate, because the target query has its target", () => {
+    const candidate: EntityRecord = { id: "candidate.acme.app.statistics", kind: "candidate", attrs: {}, edges: [{ type: "about", to: "area.statistics" }, { type: "about", to: "repository.acme.app" }] };
+    expect(cloneFacts(atlas(["statistics"], member("rigor"), member("app")), [...records, candidate])).toEqual([]);
+  });
+
+  it("gives one row for a class with no home in two repositories, and none for one repository or a small class", () => {
+    const rows = cloneFacts(atlas([], member("app"), member("site")), records);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.facts).toMatchObject({ homed: false, repositories: "acme/app and acme/site" });
+    expect(cloneFacts(atlas([], member("app"), member("app", "median", 9)), records)).toEqual([]);
+    expect(cloneFacts(atlas([], member("app"), member("site")), records, 301)).toEqual([]);
+  });
+
+  it("keeps the key of a row when the line of a function changes", () => {
+    const keys = (line: number): readonly string[] => cloneFacts(atlas([], member("app", "median", line), member("site")), records).map((item) => item.key);
+    expect(keys(1)).toEqual(keys(77));
+  });
+});
+
+const REPORT = `# The public API of @acme/stats
+#
+## . (build/index.d.ts): names
+
+LIMIT: build/index.d.ts#LIMIT
+median: build/index.d.ts#median
+type Row: build/index.d.ts#Row
+
+## ./rank (build/rank.d.ts): names
+
+median: build/index.d.ts#median
+rank: build/rank.d.ts#rank
+
+## build/index.d.ts: declarations
+
+export declare const LIMIT = 3;
+export declare function median(values: readonly number[]): number;
+### build/rank.d.ts#rank
+
+declare function rank<T>(values: readonly T[]): number[];
+`;
+
+describe("exportFacts", () => {
+  it("reads the functions of an API report with their first entry", () => {
+    expect(exportedFunctions(REPORT)).toEqual([
+      { name: "median", package: "@acme/stats", entry: "@acme/stats" },
+      { name: "rank", package: "@acme/stats", entry: "@acme/stats/rank" },
+    ]);
+    expect(exportedFunctions("median: x")).toEqual([]);
+  });
+
+  it("reads the report of this package, with functions that the package exports", () => {
+    const own = exportedFunctions(readFileSync(join(import.meta.dirname, "../test/api/public-api.txt"), "utf8"));
+    expect(own.map((item) => item.name)).toEqual(expect.arrayContaining(["targetsOf", "checkOntology"]));
+    expect(new Set(own.map((item) => item.entry))).toContain("@mark1russell7/canon-ontology");
+  });
+
+  it("gives a row for a function that only an example test names", () => {
+    const files = (test: string): ReadonlyMap<string, string> => new Map([["packages/stats/test/api/public-api.txt", REPORT], ["src/a.test.ts", test]]);
+    const names = (test: string): readonly unknown[] => exportFacts("acme/rigor", files(test)).map((item) => item.facts["name"]);
+    expect(names(`expect(median([1])).toBe(1)`)).toEqual(["median", "rank"]);
+    expect(names(`import fc from "fast-check"; median(x)`)).toEqual(["rank"]);
+    expect(names(`import { arrays } from "@mark1russell7/rigor-testkit/arrays"; rank(x); median(x)`)).toEqual([]);
+  });
+
+  it("keeps the rows of a home with no clone, and removes the rows of a home with a new read", () => {
+    const old = [row("a.median", { name: "median", repository: "acme/rigor" }), row("b.sort", { name: "sort", repository: "acme/app" })];
+    expect(exportFactSet(new Map([["acme/rigor", []]]), old).rows.map((item) => item.key)).toEqual(["b.sort"]);
+  });
+});
+
+describe("computationFacts", () => {
+  const scope = (more: Partial<Scope>): Scope => ({ variable: "n", from: 1n, to: undefined, modulus: 1, residues: [0], ...more });
+
+  it("gives ranges with no gap and no overlap from the first value to the last value", () => {
+    const rng = random("canon-ranges");
+    for (let i = 0; i < CASES; i++) {
+      const from = rng.int(1, 1000);
+      const to = from + rng.int(0, 5000);
+      const step = rng.int(1, 700);
+      const ranges = rangesOf({ from, to, step });
+      expect(ranges[0]?.from).toBe(from);
+      expect(ranges.at(-1)?.to).toBe(to);
+      expect(ranges.every((range) => range.to >= range.from && range.to - range.from < step)).toBe(true);
+      expect(ranges.slice(1).every((range, index) => range.from === (ranges[index]?.to ?? 0) + 1)).toBe(true);
+    }
+  });
+
+  it("joins the classes of the results, and does not cover a range that a result has in part", () => {
+    const even = scope({ modulus: 2, residues: [0] });
+    const odd = scope({ modulus: 4, residues: [1, 3], to: 100n });
+    expect(isCovered([even, odd], "n", 1, 100)).toBe(true);
+    expect(isCovered([even, odd], "n", 1, 101)).toBe(false);
+    expect(isCovered([even], "n", 1, 100)).toBe(false);
+    expect(isCovered([even, odd], "m", 1, 100)).toBe(false);
+    expect(isCovered([], "n", 1, 1)).toBe(false);
+  });
+
+  it("agrees with the test of each value for seeded scopes", () => {
+    const rng = random("canon-covered");
+    const seen = new Set<boolean>();
+    for (let i = 0; i < CASES; i++) {
+      const parts = Array.from({ length: rng.int(0, 5) }, () => {
+        const modulus = rng.int(1, 6);
+        const residues = Array.from({ length: modulus }, (_, residue) => residue).filter(() => rng.int(0, 2) === 0);
+        return { modulus, residues: residues.length === 0 ? [0] : residues };
+      });
+      const each = Array.from({ length: 60 }, (_, index) => index + 1).every((value) => parts.some((item) => item.residues.includes(value % item.modulus)));
+      seen.add(each);
+      expect(isCovered(parts.map((item) => scope(item)), "n", 1, 60)).toBe(each);
+    }
+    expect(seen.size).toBe(2);
+  });
+
+  it("has no row for the range that the results of the repository settle, and the next range is open", () => {
+    const keys = computationFacts(base.records.map(({ record }) => record)).map((item) => item.key);
+    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-3-10000000");
+    expect(keys).toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
+  });
+
+  it("gives the rows of the fact set of the repository", () => {
+    const file = base.records.find(({ record }) => record.id === "fact-set.computation-ranges")?.record;
+    const rows = [...computationFacts(base.records.map(({ record }) => record))].sort((a, b) => (a.key < b.key ? -1 : 1));
+    expect(file?.attrs["rows"]).toEqual(rows);
+  });
+});
+
+describe("the drafts of the kinds", () => {
+  const atlas: Atlas = {
+    repositories: ["rigor", "app", "site"].map((repo) => ({ repo, owner: "acme", commit: "a".repeat(40) })),
+    rows: [],
+    classes: [
+      { nodes: 300, areas: ["statistics"], members: [{ repo: "rigor", file: "a.ts", line: 1, name: "median" }, { repo: "app", file: "b.ts", line: 2, name: "median" }] },
+      { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "<anonymous>" }] },
+    ],
+  };
+  const inputs: Readonly<Record<string, readonly FactRow[]>> = {
+    "clone-classes": cloneFacts(atlas, records),
+    "property-tests": exportFacts("acme/rigor", new Map([["public-api.txt", REPORT]])),
+    "computation-ranges": computationFacts(base.records.map(({ record }) => record)),
+  };
+
+  it.each(Object.keys(KIND_DRAFTS))("%s gives a valid target at each row, with one key of work each, and passes the check", (name) => {
+    const kind = kindRecordOf(name, "Octocat");
+    const rows = inputs[name] ?? [];
+    expect(kind).toBeDefined();
+    expect(rows.length).toBeGreaterThan(0);
+    if (kind === undefined) return;
+    const facts = factSetRecord({ name: String(kind.attrs["subject"]).slice("fact-set.".length), title: "Rows", sources: [ATLAS_SOURCE_ID], rows });
+    const canon = repository("metrograph-labs", "canon");
+    const { targets, failures } = kindTargetsOf(ontologyOf([...records, canon, facts, kind]), { ignoreTrials: true });
+    expect(failures).toEqual([]);
+    expect(targets).toHaveLength(rows.length);
+    expect(targets.every((target) => target.attrs.claimable)).toBe(true);
+    expect(new Set(targets.map((target) => JSON.stringify([target.attrs.home, target.attrs.acceptance]))).size).toBe(rows.length);
+    expect(checkOntology(ontologyOf([...records, canon, facts, kind]))).toEqual([]);
+    const live = trialRecord({ kind: kind.id, programHash: programHashOf(kind), started: "2026-12-01", state: "live", reason: "The test gives the state.", samples: [] });
+    expect(targetsOf(ontologyOf([...records, canon, facts, kind, live])).filter((target) => target.attrs.gap === "kind")).toHaveLength(rows.length);
+  });
+});
+
+describe("the command facts", () => {
+  /** This function gives a folder with the schemas and the records, and a function that runs the command line there. */
+  function workspace(own: readonly EntityRecord[]): { readonly root: string; readonly run: (...args: readonly string[]) => Promise<{ readonly code: number; readonly out: string }> } {
+    const root = mkdtempSync(join(tmpdir(), "canon-facts-"));
+    onTestFinished(() => {
+      rmSync(root, { recursive: true, force: true });
+    });
+    cpSync(join(repositoryRoot, "schema"), join(root, "schema"), { recursive: true });
+    for (const record of own) {
+      const path = join(root, pathOfId(record.id));
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, JSON.stringify(record));
+    }
+    return {
+      root,
+      run: async (...args) => {
+        let out = "";
+        const sink = { write: (part: string) => (out += part) };
+        const code = await runCli([...args, "--root", root], createPrinter({ out: sink, err: sink }), root, { now: () => Date.UTC(2026, 11, 22) });
+        return { code, out };
+      },
+    };
+  }
+
+  it("writes the exports of each clone, warns for a home with no clone, and shows the sets", async () => {
+    const conjectures = base.records.find(({ record }) => record.id === "source.formal-conjectures")?.record;
+    const { root, run } = workspace([...records, ...(conjectures === undefined ? [] : [conjectures]), repository("acme", "files", ["statistics"])]);
+    expect((await run("facts", "--homes")).out).toBe("acme/files\nacme/rigor\n");
+    const clones = join(root, "clones");
+    mkdirSync(join(clones, "acme/rigor/test"), { recursive: true });
+    writeFileSync(join(clones, "acme/rigor/test/public-api.txt"), REPORT);
+    writeFileSync(join(clones, "acme/rigor/test/median.property.ts"), `import fc from "fast-check"; median([]);`);
+    const write = await run("facts", "--write", "--exports", clones);
+    expect(write.out).toContain("no clone of acme/files");
+    expect(write.code).toBe(0);
+    const file = JSON.parse(readFileSync(join(root, "ontology/fact-set/exports-without-property.json"), "utf8")) as EntityRecord;
+    expect((file.attrs["rows"] as readonly FactRow[]).map((item) => item.key)).toEqual(["acme-stats.rank"]);
+    expect((await run("facts")).out).toContain("fact-set.exports-without-property");
+    // A second write with the same clones changes no file.
+    expect((await run("facts", "--write", "--exports", clones)).out).not.toContain("write ontology");
+  });
+
+  it("refuses a folder with no clone, and a draft with no login or with an unknown name", async () => {
+    const { root, run } = workspace(records);
+    expect((await run("facts", "--write", "--exports", join(root, "nothing"))).code).toBe(1);
+    expect((await run("facts", "--write", "--exports")).code).toBe(2);
+    expect((await run("kinds", "--draft", "clone-classes")).code).toBe(2);
+    expect((await run("kinds", "--draft", "nothing", "--proposer", "octocat")).out).toContain("clone-classes, property-tests, computation-ranges");
+    const draft = await run("kinds", "--draft", "property-tests", "--proposer", "Octocat");
+    expect((JSON.parse(draft.out) as EntityRecord).id).toBe("target-kind.octocat.property-tests");
+  });
+});

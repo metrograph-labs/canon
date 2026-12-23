@@ -3,7 +3,8 @@
 # polite-crawler/api). When the records, the targets or the count of the targets change, the job gives them to the job
 # open as a patch. The count record of the day (ontology/count/) has the commit of main that the run read. The trial
 # of each target kind (ontology/trial/) reads the merged pull requests that close its samples, and the commit seeds
-# its draws. Only this job writes the two folders: the target gate refuses a change of them from a person.
+# its draws. The ledger (ontology/closed/) gets one record for each target that a merged pull request closed (C75).
+# Only this job writes the three folders: the target gate refuses a change of them from a person.
 #
 # The job open runs no code of the repository. It applies the patch only in the folder ontology, and it pushes the
 # branch import/run-<run id> with the token of the version App (scripts/release/version-app-setup.ts). GitHub starts
@@ -44,6 +45,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The ledger reads each version of the targets from the history of main
+          fetch-depth: 0
       - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -51,15 +54,34 @@ jobs:
           cache: pnpm
       - uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
-          args: --frozen-lockfile --filter @mark1russell7/canon-ontology
+          args: --frozen-lockfile --filter "@canon/gates..."
+      # A target of a target kind has no file, so the history does not have it. The ledger gets these targets from the
+      # map of the last import. A target that this map also does not have gives no record.
+      - name: Write the targets of the last import as an index
+        run: |
+          set -euo pipefail
+          last=$(git log -1 --first-parent --format=%H --grep='^The import of the live facts')
+          git worktree add -q --detach "$RUNNER_TEMP/last" "${last:-HEAD}"
+          node packages/ontology/src/main.ts index --write "$RUNNER_TEMP/before" --root "$RUNNER_TEMP/last"
+      # The fact set of the exported functions reads a clone of each home. A clone that fails keeps the rows of its home.
+      - name: Clone each home repository
+        run: |
+          set -euo pipefail
+          node packages/ontology/src/main.ts facts --homes > "$RUNNER_TEMP/homes.txt"
+          while read -r slug; do
+            mkdir -p "$RUNNER_TEMP/homes/$(dirname "$slug")"
+            git clone -q --depth 1 --no-tags "https://github.com/$slug.git" "$RUNNER_TEMP/homes/$slug" < /dev/null || echo "::warning::The clone of $slug failed."
+          done < "$RUNNER_TEMP/homes.txt"
       # The token gives the rate limit of a token to the API of GitHub. The import sends it to no other host.
-      - name: Read the live facts, and write the records, the trials, the targets and the count
+      - name: Read the live facts, and write the records, the trials, the targets, the ledger and the count
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           node packages/ontology/src/main.ts import
+          node packages/ontology/src/main.ts facts --write --exports "$RUNNER_TEMP/homes"
           node packages/ontology/src/main.ts trials --write --commit "$GITHUB_SHA"
           node packages/ontology/src/main.ts targets --write
+          node packages/gates/src/ledger-main.ts --write --before "$RUNNER_TEMP/before" --commit "$GITHUB_SHA"
           node packages/ontology/src/main.ts count --write --commit "$GITHUB_SHA"
           node packages/ontology/src/main.ts check
           node packages/ontology/src/main.ts targets --check

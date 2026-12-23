@@ -264,7 +264,7 @@ Only the maintainer closes the gaps `correct-map`, `first-package`, `first-relea
 
 1. Open the pull request in the `home` repository of the target.
 2. Put this line in the body: `Target: <the id of the target>`.
-   When the map no longer has the target, you get one point in the view Points of the site.
+   When the map no longer has the target, the daily import adds the target to the ledger `ontology/closed/`. You then get one point in the view Points of the site.
    A pull request of canon that closes no target names a row of `docs/ROADMAP.md` with the line `Roadmap: <id>`.
    A pull request that proposes a target names its proposal with the line `Proposal: <id>`. Section 6 tells the steps.
    A pull request that adds or changes a target kind names it with the line `Kind: <id>`. Section 7 tells the steps.
@@ -287,7 +287,7 @@ CI starts the same gates and more. A pull request merges only when each necessar
 - When a check fails, read its log, correct the cause, and push again.
 - Do not weaken a gate, skip a test or delete a check.
 - Do not change a file in `ontology/target/` by hand. Start `pnpm canon targets --write`.
-- Do not add or change a file in `ontology/count/`. The daily import writes the count of the targets.
+- Do not add or change a file in `ontology/count/` or `ontology/closed/`. The daily import writes the count of the targets and the ledger of the closed targets.
 
 ### Who merges
 
@@ -345,7 +345,7 @@ To close the target, open a pull request of canon with the line `Target: <id>`. 
 
 A target kind is a query. It gives a target at each record of one kind of record that has a gap. One kind can give many targets.
 
-1. Choose the subject: a kind of `schema/grammar.json`, for example `function`. The subject is not `target`, `target-kind`, `trial` or `count`.
+1. Choose the subject: a kind of `schema/grammar.json`, for example `function`, or the id of a fact set. The subject is not `target`, `target-kind`, `trial`, `count`, `closed` or `fact-set`.
 2. Write the program: a [Vex](https://metrograph-labs.github.io/vex/) expression in its JSON form.
 3. At a record with no gap, make the program give `false`. At a record with a gap, make it give the fields of a target.
 4. Write one record in `ontology/target-kind/<your login in lower case>.<name>.json`. Put the JSON text of the program in the field `program`.
@@ -514,7 +514,7 @@ A new kind starts in a trial. The section [The trial of a kind](#the-trial-of-a-
 The check of the ontology refuses a target kind in these conditions:
 
 - The id does not start with `target-kind.<proposer in lower case>.`.
-- The subject is not a kind of the grammar, or it is `target`, `target-kind`, `trial` or `count`.
+- The subject is not a kind of the grammar or a fact set, or it is `target`, `target-kind`, `trial`, `count`, `closed` or `fact-set`.
 - The program is not a Vex expression of step A, or it has more than 20,000 characters.
 
 The gate `Target named` evaluates each kind that your pull request adds or changes, over the records of the base branch. It refuses the kind in these conditions:
@@ -531,6 +531,24 @@ A target of a kind closes when its work is done: then the program gives `false` 
 
 The person who closes a target of a kind gets one point. The proposer of the kind also gets one point for each target of the kind that another person closes. A refused kind gives no points.
 
+### A kind that reads a fact set
+
+A fact set has facts that come from outside the ontology: a scan, an API report or a plan. It is one record `ontology/fact-set/<name>.json` with its source, its rows and the hash of its rows. Each row has a `key` and its `facts`. A set has a row only for work that is open.
+
+Give the id of the set as the subject, for example `fact-set.computation-ranges`. Then the program reads each row as a record: `attrs.<name>` is a fact of the row, and `id` is `fact.<set>.<key>`. Each target is about the set. The work of a target removes its row at the next read, and that closes the target.
+
+| Fact set | Its rows | Who writes it |
+| --- | --- | --- |
+| `fact-set.clone-classes` | A class of cloned code: one row for each repository with a copy outside the home, or one row for a class with no home. | The daily import, from the duplication atlas. |
+| `fact-set.exports-without-property` | An exported function of a home that no property test names. | The daily import, from the API reports and the test files of each home. |
+| `fact-set.computation-ranges` | A range of an open statement that no result record settles. | `pnpm canon facts --write`. |
+
+- `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records.
+- `pnpm canon kinds --draft computation-ranges --proposer octocat` prints the record of a kind for one of these sets. Put your login in the place of `octocat`. The other names are `clone-classes` and `property-tests`.
+- Do not change the rows of a set by hand. The check refuses a set whose hash does not agree with its rows.
+- Merge the fact set before the kind that reads it. The gate evaluates a kind over the records of the base branch.
+- The op `concat` joins two texts and ignores each other argument. Put one `concat` in another for more parts.
+
 ### The trial of a kind
 
 A new kind gives no claimable target at first. The daily import draws a few of its targets as samples, and only the samples are claimable. The import keeps the record of the trial in `ontology/trial/`.
@@ -546,7 +564,7 @@ A new kind gives no claimable target at first. The daily import draws a few of i
 - A kind that takes the count of targets past 10,000 stays in the trial. The limit goes up when the site and the board hold more targets.
 - A change of the program or of the subject starts a new trial.
 
-`pnpm canon trials` shows the state and the samples of each kind. Do not change `ontology/trial/` or `ontology/count/` in a pull request: the gate `Target named` refuses it.
+`pnpm canon trials` shows the state and the samples of each kind. Do not change `ontology/trial/`, `ontology/count/` or `ontology/closed/` in a pull request: the gate `Target named` refuses it.
 
 ## Rules
 

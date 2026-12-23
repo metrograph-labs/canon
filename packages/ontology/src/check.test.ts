@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
+import { closedRecord } from "./closed.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Ontology } from "./types.ts";
@@ -176,16 +177,17 @@ describe("checkOntology and the scopes of the results", () => {
     expect(problemsOf([named("a", "conjecture", { superseded_by: "problem.acme.b" }), named("b", "conjecture")])).toEqual([]);
   });
 
-  it("accepts a count whose groups add up to its totals, and refuses a wrong id, a wrong sum and a group with too many claimable targets", () => {
-    type Row = { gap: string; total: number; claimable: number };
-    const count = (id: string, byGap: readonly Row[]): EntityRecord => ({
-      id,
-      kind: "count",
-      attrs: { date: "2026-12-04", total: 5, claimable: 3, by_gap: byGap, by_size: [{ size: "XS", total: 2, claimable: 1 }, { size: "S", total: 3, claimable: 2 }] },
-    });
-    const row = (gap: string, total: number, claimable: number): Row => ({ gap, total, claimable });
-    const good = [row("find-copy", 2, 2), row("test-gate", 3, 1)];
-    const path = pathOfId("count.2026-12-04");
+  type Row = { gap: string; total: number; claimable: number };
+  const count = (id: string, byGap: readonly Row[]): EntityRecord => ({
+    id,
+    kind: "count",
+    attrs: { date: "2026-12-04", total: 5, claimable: 3, by_gap: byGap, by_size: [{ size: "XS", total: 2, claimable: 1 }, { size: "S", total: 3, claimable: 2 }] },
+  });
+  const row = (gap: string, total: number, claimable: number): Row => ({ gap, total, claimable });
+  const good = [row("find-copy", 2, 2), row("test-gate", 3, 1)];
+  const path = pathOfId("count.2026-12-04");
+
+  it("accepts a count whose groups add up to its totals, and refuses a wrong sum and a group with too many claimable targets", () => {
     expect(problemsOf([count("count.2026-12-04", good)])).toEqual([]);
     expect(problemsOf([count("count.2026-12-04", [row("find-copy", 2, 2), row("test-gate", 2, 1)])])).toEqual([
       `${path}: The groups of by_gap add up to 3 of 4, not to the totals 3 of 5.`,
@@ -193,6 +195,9 @@ describe("checkOntology and the scopes of the results", () => {
     expect(problemsOf([count("count.2026-12-04", [row("find-copy", 2, 3), row("test-gate", 3, 0)])])).toEqual([
       `${path}: The group find-copy of by_gap has 3 claimable targets, more than its 2 targets.`,
     ]);
+  });
+
+  it("refuses a count with a wrong id, a group with two rows and a gap that is not a name", () => {
     expect(problemsOf([count("count.2026-12-05", good)], { "count.2026-12-05": pathOfId("count.2026-12-05") })).toEqual([
       `${pathOfId("count.2026-12-05")}: The id of the count of 2026-12-04 is count.2026-12-04, not count.2026-12-05.`,
     ]);
@@ -286,5 +291,26 @@ describe("checkOntology and the proposals", () => {
       const done = { ...whole, attrs: { ...whole.attrs, closed_by: "https://github.com/acme/rigor/pull/9" } };
       expect(problemsOf([...map, done, one])).toEqual([]);
     });
+  });
+});
+
+describe("the ledger of the closed targets", () => {
+  const closed = closedRecord({
+    target: "target.find-copy.acme.rigor.median",
+    title: "A copy of median",
+    size: "S",
+    gap: "find-copy",
+    home: "acme/rigor",
+    pr: "https://github.com/acme/rigor/pull/9",
+    author: "octocat",
+    association: "NONE",
+    mergedAt: "2026-12-09T10:00:00Z",
+    left: { commit: "a".repeat(40), at: "2026-12-10T10:00:00Z" },
+  });
+
+  it("accepts a record of the import, and refuses one whose id is of another target", () => {
+    expect(checkOntology(ontologyOf([closed]))).toEqual([]);
+    const other = { ...closed, id: `${closed.id}-2` };
+    expect(checkOntology(ontologyOf([other])).map((problem) => problem.message)).toEqual([`The id of the closed target target.find-copy.acme.rigor.median is ${closed.id}, not ${other.id}.`]);
   });
 });

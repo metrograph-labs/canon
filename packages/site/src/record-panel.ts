@@ -4,28 +4,23 @@
  * its record, so the back press of the browser goes to the record before. The full Lean name of a problem also finds its record, as a
  * proof board gives it (roadmap C12). The tools of canon send such links (C105).
  *
- * This module has each record of the ontology, so the kernel imports it only for an address with a hash. When the record
- * is a box of the map, the live map selects the box.
+ * The module reads the file of the record of the link (roadmap C122), and no other record. When the record is a box of the
+ * map, the live map selects the box.
  */
-import { problemIdOf } from "@mark1russell7/canon-ontology/targets";
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder } from "@mark1russell7/visuals/slabs";
-import { scene as built } from "virtual:canon-map";
-import { canon } from "./data.ts";
-import { type Detail, detailOf, type Relation, targetPrompt } from "./model.ts";
-import { closeRecordView, showTargets, showView } from "./scene-panel.ts";
-import { countWords, KIND_WORDS, labelOf, type Scene } from "./stack.ts";
-
-/** The scene of the build, as in `scene-panel.ts`. */
-const scene = built as Scene;
+import { type Detail, type Relation, targetPrompt } from "./model.ts";
+import { scene } from "./page-scene.ts";
+import { addressWatch, closeRecordView, showTargets, showView } from "./scene-panel.ts";
+import type { RecordEntry } from "./site-files.ts";
+import { recordEntryOf } from "./site-data.ts";
+import { countWords, KIND_WORDS, labelOf } from "./stack.ts";
 
 /** The boxes of the map by their ids. A box of a home, an area or a package has the id of its record. */
 const boxes = new Map(scene.boxes.map((box) => [box.id, box]));
 
-/** This function gives the id of the record of a link: the id of a record, or the full Lean name of a problem. */
-function idOfLink(linked: string): string | undefined {
-  return canon.byId.has(linked) ? linked : problemIdOf(canon.byId.values(), linked);
-}
+/** The count of the links that the panel got. A read of an older link shows nothing. */
+let links = 0;
 
 /** This function gives the item of one relation: a link to the other record, and the kind of that record. */
 function relationItem(relation: Relation): HTMLElement {
@@ -63,18 +58,33 @@ function partsOf(detail: Detail): (Node | string)[] {
 
 /**
  * This function shows the record of a link in the panel. An empty link closes the view, for the back press to the address
- * with no hash. A link to no record shows a short note.
+ * with no hash. A link to no record shows a short note. A read that ends after the next link, or after the address
+ * changed, shows nothing.
  */
-export function showLinked(linked: string): void {
+export async function showLinked(linked: string): Promise<void> {
+  links += 1;
+  const link = links;
   if (linked === "") {
     closeRecordView();
     return;
   }
-  const id = idOfLink(linked);
-  const detail = id === undefined ? undefined : detailOf(canon, id);
-  if (detail === undefined) {
+  const kept = addressWatch();
+  let entry: RecordEntry | undefined;
+  let failed = false;
+  try {
+    entry = await recordEntryOf(linked);
+  } catch {
+    failed = true;
+  }
+  if (link !== links || !kept()) return;
+  if (failed) {
+    showView("No answer", "The page did not get the record. Load the page again to try again.", []);
+    return;
+  }
+  if (entry === undefined) {
     showView("No record", `The map has no record with the id ${linked}.`, []);
     return;
   }
+  const { detail } = entry;
   showView(detail.title, KIND_WORDS[detail.kind] ?? detail.kind, partsOf(detail), { box: boxes.has(detail.id) ? detail.id : undefined });
 }

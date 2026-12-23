@@ -1,0 +1,4012 @@
+{
+  "id": "fact-set.computation-ranges",
+  "kind": "fact-set",
+  "attrs": {
+    "title": "A range of an open statement that no result record settles",
+    "sha256": "91e40a7001a1d29d523543025aee007249eaf09ced24a59e2c2ea1ca2acbb071",
+    "rows": [
+      {
+        "key": "erdos-problems-242.erdos-242.n-100000001-110000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "100000001",
+          "to": "110000000",
+          "range": "n from 100,000,001 to 110,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-10000001-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "10000001",
+          "to": "20000000",
+          "range": "n from 10,000,001 to 20,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-110000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "110000001",
+          "to": "120000000",
+          "range": "n from 110,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-120000001-130000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "120000001",
+          "to": "130000000",
+          "range": "n from 120,000,001 to 130,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-130000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "130000001",
+          "to": "140000000",
+          "range": "n from 130,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-140000001-150000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "140000001",
+          "to": "150000000",
+          "range": "n from 140,000,001 to 150,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-150000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "150000001",
+          "to": "160000000",
+          "range": "n from 150,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-160000001-170000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "160000001",
+          "to": "170000000",
+          "range": "n from 160,000,001 to 170,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-170000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "170000001",
+          "to": "180000000",
+          "range": "n from 170,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-180000001-190000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "180000001",
+          "to": "190000000",
+          "range": "n from 180,000,001 to 190,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-190000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "190000001",
+          "to": "200000000",
+          "range": "n from 190,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-200000001-210000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "200000001",
+          "to": "210000000",
+          "range": "n from 200,000,001 to 210,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-20000001-30000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "20000001",
+          "to": "30000000",
+          "range": "n from 20,000,001 to 30,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-210000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "210000001",
+          "to": "220000000",
+          "range": "n from 210,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-220000001-230000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "220000001",
+          "to": "230000000",
+          "range": "n from 220,000,001 to 230,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-230000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "230000001",
+          "to": "240000000",
+          "range": "n from 230,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-240000001-250000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "240000001",
+          "to": "250000000",
+          "range": "n from 240,000,001 to 250,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-250000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "250000001",
+          "to": "260000000",
+          "range": "n from 250,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-260000001-270000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "260000001",
+          "to": "270000000",
+          "range": "n from 260,000,001 to 270,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-270000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "270000001",
+          "to": "280000000",
+          "range": "n from 270,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-280000001-290000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "280000001",
+          "to": "290000000",
+          "range": "n from 280,000,001 to 290,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-290000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "290000001",
+          "to": "300000000",
+          "range": "n from 290,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-300000001-310000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "300000001",
+          "to": "310000000",
+          "range": "n from 300,000,001 to 310,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-30000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "30000001",
+          "to": "40000000",
+          "range": "n from 30,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-310000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "310000001",
+          "to": "320000000",
+          "range": "n from 310,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-320000001-330000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "320000001",
+          "to": "330000000",
+          "range": "n from 320,000,001 to 330,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-330000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "330000001",
+          "to": "340000000",
+          "range": "n from 330,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-340000001-350000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "340000001",
+          "to": "350000000",
+          "range": "n from 340,000,001 to 350,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-350000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "350000001",
+          "to": "360000000",
+          "range": "n from 350,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-360000001-370000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "360000001",
+          "to": "370000000",
+          "range": "n from 360,000,001 to 370,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-370000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "370000001",
+          "to": "380000000",
+          "range": "n from 370,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-380000001-390000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "380000001",
+          "to": "390000000",
+          "range": "n from 380,000,001 to 390,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-390000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "390000001",
+          "to": "400000000",
+          "range": "n from 390,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-400000001-410000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "400000001",
+          "to": "410000000",
+          "range": "n from 400,000,001 to 410,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-40000001-50000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "40000001",
+          "to": "50000000",
+          "range": "n from 40,000,001 to 50,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-410000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "410000001",
+          "to": "420000000",
+          "range": "n from 410,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-420000001-430000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "420000001",
+          "to": "430000000",
+          "range": "n from 420,000,001 to 430,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-430000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "430000001",
+          "to": "440000000",
+          "range": "n from 430,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-440000001-450000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "440000001",
+          "to": "450000000",
+          "range": "n from 440,000,001 to 450,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-450000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "450000001",
+          "to": "460000000",
+          "range": "n from 450,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-460000001-470000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "460000001",
+          "to": "470000000",
+          "range": "n from 460,000,001 to 470,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-470000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "470000001",
+          "to": "480000000",
+          "range": "n from 470,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-480000001-490000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "480000001",
+          "to": "490000000",
+          "range": "n from 480,000,001 to 490,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-490000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "490000001",
+          "to": "500000000",
+          "range": "n from 490,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-50000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "50000001",
+          "to": "60000000",
+          "range": "n from 50,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-60000001-70000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "60000001",
+          "to": "70000000",
+          "range": "n from 60,000,001 to 70,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-70000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "70000001",
+          "to": "80000000",
+          "range": "n from 70,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-80000001-90000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "80000001",
+          "to": "90000000",
+          "range": "n from 80,000,001 to 90,000,000"
+        }
+      },
+      {
+        "key": "erdos-problems-242.erdos-242.n-90000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
+          "title": "Erdős-Straus: 4/n as three unit fractions",
+          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
+          "variable": "n",
+          "from": "90000001",
+          "to": "100000000",
+          "range": "n from 90,000,001 to 100,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-100000001-110000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "100000001",
+          "to": "110000000",
+          "range": "n from 100,000,001 to 110,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-10000001-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "10000001",
+          "to": "20000000",
+          "range": "n from 10,000,001 to 20,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-110000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "110000001",
+          "to": "120000000",
+          "range": "n from 110,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-120000001-130000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "120000001",
+          "to": "130000000",
+          "range": "n from 120,000,001 to 130,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-130000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "130000001",
+          "to": "140000000",
+          "range": "n from 130,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-140000001-150000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "140000001",
+          "to": "150000000",
+          "range": "n from 140,000,001 to 150,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-150000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "150000001",
+          "to": "160000000",
+          "range": "n from 150,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-160000001-170000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "160000001",
+          "to": "170000000",
+          "range": "n from 160,000,001 to 170,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-170000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "170000001",
+          "to": "180000000",
+          "range": "n from 170,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-180000001-190000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "180000001",
+          "to": "190000000",
+          "range": "n from 180,000,001 to 190,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-190000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "190000001",
+          "to": "200000000",
+          "range": "n from 190,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-200000001-210000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "200000001",
+          "to": "210000000",
+          "range": "n from 200,000,001 to 210,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-20000001-30000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "20000001",
+          "to": "30000000",
+          "range": "n from 20,000,001 to 30,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-210000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "210000001",
+          "to": "220000000",
+          "range": "n from 210,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-220000001-230000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "220000001",
+          "to": "230000000",
+          "range": "n from 220,000,001 to 230,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-230000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "230000001",
+          "to": "240000000",
+          "range": "n from 230,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-240000001-250000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "240000001",
+          "to": "250000000",
+          "range": "n from 240,000,001 to 250,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-250000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "250000001",
+          "to": "260000000",
+          "range": "n from 250,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-260000001-270000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "260000001",
+          "to": "270000000",
+          "range": "n from 260,000,001 to 270,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-270000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "270000001",
+          "to": "280000000",
+          "range": "n from 270,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-280000001-290000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "280000001",
+          "to": "290000000",
+          "range": "n from 280,000,001 to 290,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-290000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "290000001",
+          "to": "300000000",
+          "range": "n from 290,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-300000001-310000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "300000001",
+          "to": "310000000",
+          "range": "n from 300,000,001 to 310,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-30000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "30000001",
+          "to": "40000000",
+          "range": "n from 30,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-31-10000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "31",
+          "to": "10000000",
+          "range": "n from 31 to 10,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-310000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "310000001",
+          "to": "320000000",
+          "range": "n from 310,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-320000001-330000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "320000001",
+          "to": "330000000",
+          "range": "n from 320,000,001 to 330,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-330000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "330000001",
+          "to": "340000000",
+          "range": "n from 330,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-340000001-350000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "340000001",
+          "to": "350000000",
+          "range": "n from 340,000,001 to 350,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-350000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "350000001",
+          "to": "360000000",
+          "range": "n from 350,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-360000001-370000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "360000001",
+          "to": "370000000",
+          "range": "n from 360,000,001 to 370,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-370000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "370000001",
+          "to": "380000000",
+          "range": "n from 370,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-380000001-390000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "380000001",
+          "to": "390000000",
+          "range": "n from 380,000,001 to 390,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-390000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "390000001",
+          "to": "400000000",
+          "range": "n from 390,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-400000001-410000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "400000001",
+          "to": "410000000",
+          "range": "n from 400,000,001 to 410,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-40000001-50000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "40000001",
+          "to": "50000000",
+          "range": "n from 40,000,001 to 50,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-410000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "410000001",
+          "to": "420000000",
+          "range": "n from 410,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-420000001-430000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "420000001",
+          "to": "430000000",
+          "range": "n from 420,000,001 to 430,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-430000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "430000001",
+          "to": "440000000",
+          "range": "n from 430,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-440000001-450000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "440000001",
+          "to": "450000000",
+          "range": "n from 440,000,001 to 450,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-450000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "450000001",
+          "to": "460000000",
+          "range": "n from 450,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-460000001-470000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "460000001",
+          "to": "470000000",
+          "range": "n from 460,000,001 to 470,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-470000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "470000001",
+          "to": "480000000",
+          "range": "n from 470,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-480000001-490000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "480000001",
+          "to": "490000000",
+          "range": "n from 480,000,001 to 490,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-490000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "490000001",
+          "to": "500000000",
+          "range": "n from 490,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-50000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "50000001",
+          "to": "60000000",
+          "range": "n from 50,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-60000001-70000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "60000001",
+          "to": "70000000",
+          "range": "n from 60,000,001 to 70,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-70000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "70000001",
+          "to": "80000000",
+          "range": "n from 70,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-80000001-90000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "80000001",
+          "to": "90000000",
+          "range": "n from 80,000,001 to 90,000,000"
+        }
+      },
+      {
+        "key": "oeis-157237.conjecture.n-90000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-157237.conjecture",
+          "title": "Odd numbers as a prime plus two powers of 2 (OEIS A157237)",
+          "statement": "Except 35, 41, 47, 101, 167, 2021, 119171, every odd n > 30 is p + 2^a + 11*2^b with p a prime 1 mod 6 and a, b >= 1 (Sun)",
+          "variable": "n",
+          "from": "90000001",
+          "to": "100000000",
+          "range": "n from 90,000,001 to 100,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-1-10000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "1",
+          "to": "10000000",
+          "range": "n from 1 to 10,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-100000001-110000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "100000001",
+          "to": "110000000",
+          "range": "n from 100,000,001 to 110,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-10000001-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "10000001",
+          "to": "20000000",
+          "range": "n from 10,000,001 to 20,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-110000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "110000001",
+          "to": "120000000",
+          "range": "n from 110,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-120000001-130000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "120000001",
+          "to": "130000000",
+          "range": "n from 120,000,001 to 130,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-130000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "130000001",
+          "to": "140000000",
+          "range": "n from 130,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-140000001-150000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "140000001",
+          "to": "150000000",
+          "range": "n from 140,000,001 to 150,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-150000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "150000001",
+          "to": "160000000",
+          "range": "n from 150,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-160000001-170000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "160000001",
+          "to": "170000000",
+          "range": "n from 160,000,001 to 170,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-170000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "170000001",
+          "to": "180000000",
+          "range": "n from 170,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-180000001-190000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "180000001",
+          "to": "190000000",
+          "range": "n from 180,000,001 to 190,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-190000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "190000001",
+          "to": "200000000",
+          "range": "n from 190,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-200000001-210000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "200000001",
+          "to": "210000000",
+          "range": "n from 200,000,001 to 210,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-20000001-30000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "20000001",
+          "to": "30000000",
+          "range": "n from 20,000,001 to 30,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-210000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "210000001",
+          "to": "220000000",
+          "range": "n from 210,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-220000001-230000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "220000001",
+          "to": "230000000",
+          "range": "n from 220,000,001 to 230,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-230000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "230000001",
+          "to": "240000000",
+          "range": "n from 230,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-240000001-250000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "240000001",
+          "to": "250000000",
+          "range": "n from 240,000,001 to 250,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-250000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "250000001",
+          "to": "260000000",
+          "range": "n from 250,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-260000001-270000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "260000001",
+          "to": "270000000",
+          "range": "n from 260,000,001 to 270,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-270000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "270000001",
+          "to": "280000000",
+          "range": "n from 270,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-280000001-290000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "280000001",
+          "to": "290000000",
+          "range": "n from 280,000,001 to 290,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-290000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "290000001",
+          "to": "300000000",
+          "range": "n from 290,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-300000001-310000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "300000001",
+          "to": "310000000",
+          "range": "n from 300,000,001 to 310,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-30000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "30000001",
+          "to": "40000000",
+          "range": "n from 30,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-310000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "310000001",
+          "to": "320000000",
+          "range": "n from 310,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-320000001-330000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "320000001",
+          "to": "330000000",
+          "range": "n from 320,000,001 to 330,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-330000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "330000001",
+          "to": "340000000",
+          "range": "n from 330,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-340000001-350000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "340000001",
+          "to": "350000000",
+          "range": "n from 340,000,001 to 350,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-350000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "350000001",
+          "to": "360000000",
+          "range": "n from 350,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-360000001-370000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "360000001",
+          "to": "370000000",
+          "range": "n from 360,000,001 to 370,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-370000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "370000001",
+          "to": "380000000",
+          "range": "n from 370,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-380000001-390000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "380000001",
+          "to": "390000000",
+          "range": "n from 380,000,001 to 390,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-390000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "390000001",
+          "to": "400000000",
+          "range": "n from 390,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-400000001-410000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "400000001",
+          "to": "410000000",
+          "range": "n from 400,000,001 to 410,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-40000001-50000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "40000001",
+          "to": "50000000",
+          "range": "n from 40,000,001 to 50,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-410000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "410000001",
+          "to": "420000000",
+          "range": "n from 410,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-420000001-430000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "420000001",
+          "to": "430000000",
+          "range": "n from 420,000,001 to 430,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-430000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "430000001",
+          "to": "440000000",
+          "range": "n from 430,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-440000001-450000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "440000001",
+          "to": "450000000",
+          "range": "n from 440,000,001 to 450,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-450000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "450000001",
+          "to": "460000000",
+          "range": "n from 450,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-460000001-470000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "460000001",
+          "to": "470000000",
+          "range": "n from 460,000,001 to 470,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-470000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "470000001",
+          "to": "480000000",
+          "range": "n from 470,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-480000001-490000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "480000001",
+          "to": "490000000",
+          "range": "n from 480,000,001 to 490,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-490000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "490000001",
+          "to": "500000000",
+          "range": "n from 490,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-50000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "50000001",
+          "to": "60000000",
+          "range": "n from 50,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-60000001-70000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "60000001",
+          "to": "70000000",
+          "range": "n from 60,000,001 to 70,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-70000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "70000001",
+          "to": "80000000",
+          "range": "n from 70,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-80000001-90000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "80000001",
+          "to": "90000000",
+          "range": "n from 80,000,001 to 90,000,000"
+        }
+      },
+      {
+        "key": "oeis-34693.exists-k-stronger.n-90000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-34693.exists-k-stronger",
+          "title": "A small k that makes nk + 1 prime (OEIS A034693)",
+          "statement": "For every n there is k < 1 + n^0.75 with nk + 1 prime",
+          "variable": "n",
+          "from": "90000001",
+          "to": "100000000",
+          "range": "n from 90,000,001 to 100,000,000"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1001-1050",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1001",
+          "to": "1050",
+          "range": "n from 1,001 to 1,050"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1051-1100",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1051",
+          "to": "1100",
+          "range": "n from 1,051 to 1,100"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1101-1150",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1101",
+          "to": "1150",
+          "range": "n from 1,101 to 1,150"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1151-1200",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1151",
+          "to": "1200",
+          "range": "n from 1,151 to 1,200"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1201-1250",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1201",
+          "to": "1250",
+          "range": "n from 1,201 to 1,250"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1251-1300",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1251",
+          "to": "1300",
+          "range": "n from 1,251 to 1,300"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1301-1350",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1301",
+          "to": "1350",
+          "range": "n from 1,301 to 1,350"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1351-1400",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1351",
+          "to": "1400",
+          "range": "n from 1,351 to 1,400"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1401-1450",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1401",
+          "to": "1450",
+          "range": "n from 1,401 to 1,450"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1451-1500",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1451",
+          "to": "1500",
+          "range": "n from 1,451 to 1,500"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1501-1550",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1501",
+          "to": "1550",
+          "range": "n from 1,501 to 1,550"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1551-1600",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1551",
+          "to": "1600",
+          "range": "n from 1,551 to 1,600"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1601-1650",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1601",
+          "to": "1650",
+          "range": "n from 1,601 to 1,650"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1651-1700",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1651",
+          "to": "1700",
+          "range": "n from 1,651 to 1,700"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1701-1750",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1701",
+          "to": "1750",
+          "range": "n from 1,701 to 1,750"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1751-1800",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1751",
+          "to": "1800",
+          "range": "n from 1,751 to 1,800"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1801-1850",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1801",
+          "to": "1850",
+          "range": "n from 1,801 to 1,850"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1851-1900",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1851",
+          "to": "1900",
+          "range": "n from 1,851 to 1,900"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1901-1950",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1901",
+          "to": "1950",
+          "range": "n from 1,901 to 1,950"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-1951-2000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "1951",
+          "to": "2000",
+          "range": "n from 1,951 to 2,000"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-251-300",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "251",
+          "to": "300",
+          "range": "n from 251 to 300"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-301-350",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "301",
+          "to": "350",
+          "range": "n from 301 to 350"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-351-400",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "351",
+          "to": "400",
+          "range": "n from 351 to 400"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-401-450",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "401",
+          "to": "450",
+          "range": "n from 401 to 450"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-451-500",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "451",
+          "to": "500",
+          "range": "n from 451 to 500"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-501-550",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "501",
+          "to": "550",
+          "range": "n from 501 to 550"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-551-600",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "551",
+          "to": "600",
+          "range": "n from 551 to 600"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-601-650",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "601",
+          "to": "650",
+          "range": "n from 601 to 650"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-651-700",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "651",
+          "to": "700",
+          "range": "n from 651 to 700"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-701-750",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "701",
+          "to": "750",
+          "range": "n from 701 to 750"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-751-800",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "751",
+          "to": "800",
+          "range": "n from 751 to 800"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-801-850",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "801",
+          "to": "850",
+          "range": "n from 801 to 850"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-851-900",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "851",
+          "to": "900",
+          "range": "n from 851 to 900"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-901-950",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "901",
+          "to": "950",
+          "range": "n from 901 to 950"
+        }
+      },
+      {
+        "key": "oeis-69923.conjecture.n-951-1000",
+        "facts": {
+          "problem": "problem.formal-conjectures.oeis-69923.conjecture",
+          "title": "A prime after each power of 2 (OEIS A069923)",
+          "statement": "For every n > 0 there is a prime in [2^n, 2^n + prime(n)]",
+          "variable": "n",
+          "from": "951",
+          "to": "1000",
+          "range": "n from 951 to 1,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-100000001-110000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "100000001",
+          "to": "110000000",
+          "range": "n from 100,000,001 to 110,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-10000001-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "10000001",
+          "to": "20000000",
+          "range": "n from 10,000,001 to 20,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-110000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "110000001",
+          "to": "120000000",
+          "range": "n from 110,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-120000001-130000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "120000001",
+          "to": "130000000",
+          "range": "n from 120,000,001 to 130,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-130000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "130000001",
+          "to": "140000000",
+          "range": "n from 130,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-140000001-150000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "140000001",
+          "to": "150000000",
+          "range": "n from 140,000,001 to 150,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-150000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "150000001",
+          "to": "160000000",
+          "range": "n from 150,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-160000001-170000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "160000001",
+          "to": "170000000",
+          "range": "n from 160,000,001 to 170,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-170000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "170000001",
+          "to": "180000000",
+          "range": "n from 170,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-180000001-190000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "180000001",
+          "to": "190000000",
+          "range": "n from 180,000,001 to 190,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-190000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "190000001",
+          "to": "200000000",
+          "range": "n from 190,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-200000001-210000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "200000001",
+          "to": "210000000",
+          "range": "n from 200,000,001 to 210,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-20000001-30000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "20000001",
+          "to": "30000000",
+          "range": "n from 20,000,001 to 30,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-210000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "210000001",
+          "to": "220000000",
+          "range": "n from 210,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-220000001-230000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "220000001",
+          "to": "230000000",
+          "range": "n from 220,000,001 to 230,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-230000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "230000001",
+          "to": "240000000",
+          "range": "n from 230,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-240000001-250000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "240000001",
+          "to": "250000000",
+          "range": "n from 240,000,001 to 250,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-250000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "250000001",
+          "to": "260000000",
+          "range": "n from 250,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-260000001-270000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "260000001",
+          "to": "270000000",
+          "range": "n from 260,000,001 to 270,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-270000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "270000001",
+          "to": "280000000",
+          "range": "n from 270,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-280000001-290000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "280000001",
+          "to": "290000000",
+          "range": "n from 280,000,001 to 290,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-290000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "290000001",
+          "to": "300000000",
+          "range": "n from 290,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-300000001-310000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "300000001",
+          "to": "310000000",
+          "range": "n from 300,000,001 to 310,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-30000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "30000001",
+          "to": "40000000",
+          "range": "n from 30,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-310000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "310000001",
+          "to": "320000000",
+          "range": "n from 310,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-320000001-330000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "320000001",
+          "to": "330000000",
+          "range": "n from 320,000,001 to 330,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-330000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "330000001",
+          "to": "340000000",
+          "range": "n from 330,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-340000001-350000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "340000001",
+          "to": "350000000",
+          "range": "n from 340,000,001 to 350,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-350000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "350000001",
+          "to": "360000000",
+          "range": "n from 350,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-360000001-370000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "360000001",
+          "to": "370000000",
+          "range": "n from 360,000,001 to 370,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-370000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "370000001",
+          "to": "380000000",
+          "range": "n from 370,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-380000001-390000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "380000001",
+          "to": "390000000",
+          "range": "n from 380,000,001 to 390,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-390000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "390000001",
+          "to": "400000000",
+          "range": "n from 390,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-4-10000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "4",
+          "to": "10000000",
+          "range": "n from 4 to 10,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-400000001-410000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "400000001",
+          "to": "410000000",
+          "range": "n from 400,000,001 to 410,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-40000001-50000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "40000001",
+          "to": "50000000",
+          "range": "n from 40,000,001 to 50,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-410000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "410000001",
+          "to": "420000000",
+          "range": "n from 410,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-420000001-430000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "420000001",
+          "to": "430000000",
+          "range": "n from 420,000,001 to 430,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-430000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "430000001",
+          "to": "440000000",
+          "range": "n from 430,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-440000001-450000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "440000001",
+          "to": "450000000",
+          "range": "n from 440,000,001 to 450,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-450000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "450000001",
+          "to": "460000000",
+          "range": "n from 450,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-460000001-470000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "460000001",
+          "to": "470000000",
+          "range": "n from 460,000,001 to 470,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-470000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "470000001",
+          "to": "480000000",
+          "range": "n from 470,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-480000001-490000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "480000001",
+          "to": "490000000",
+          "range": "n from 480,000,001 to 490,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-490000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "490000001",
+          "to": "500000000",
+          "range": "n from 490,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-50000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "50000001",
+          "to": "60000000",
+          "range": "n from 50,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-60000001-70000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "60000001",
+          "to": "70000000",
+          "range": "n from 60,000,001 to 70,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-70000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "70000001",
+          "to": "80000000",
+          "range": "n from 70,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-80000001-90000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "80000001",
+          "to": "90000000",
+          "range": "n from 80,000,001 to 90,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-grimm.grimm-conjecture.n-90000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+          "title": "Grimm's conjecture",
+          "statement": "For any run of k composites n..n+k-1 there are k distinct primes, one dividing each",
+          "variable": "n",
+          "from": "90000001",
+          "to": "100000000",
+          "range": "n from 90,000,001 to 100,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-100000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "100000001",
+          "to": "120000000",
+          "range": "n from 100,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-120000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "120000001",
+          "to": "140000000",
+          "range": "n from 120,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-140000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "140000001",
+          "to": "160000000",
+          "range": "n from 140,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-160000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "160000001",
+          "to": "180000000",
+          "range": "n from 160,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-180000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "180000001",
+          "to": "200000000",
+          "range": "n from 180,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-200000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "200000001",
+          "to": "220000000",
+          "range": "n from 200,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-20000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "20000001",
+          "to": "40000000",
+          "range": "n from 20,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-220000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "220000001",
+          "to": "240000000",
+          "range": "n from 220,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-240000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "240000001",
+          "to": "260000000",
+          "range": "n from 240,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-260000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "260000001",
+          "to": "280000000",
+          "range": "n from 260,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-280000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "280000001",
+          "to": "300000000",
+          "range": "n from 280,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-300000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "300000001",
+          "to": "320000000",
+          "range": "n from 300,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-320000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "320000001",
+          "to": "340000000",
+          "range": "n from 320,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-340000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "340000001",
+          "to": "360000000",
+          "range": "n from 340,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-343868-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "343868",
+          "to": "20000000",
+          "range": "n from 343,868 to 20,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-360000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "360000001",
+          "to": "380000000",
+          "range": "n from 360,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-380000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "380000001",
+          "to": "400000000",
+          "range": "n from 380,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-400000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "400000001",
+          "to": "420000000",
+          "range": "n from 400,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "40000001",
+          "to": "60000000",
+          "range": "n from 40,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-420000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "420000001",
+          "to": "440000000",
+          "range": "n from 420,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-440000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "440000001",
+          "to": "460000000",
+          "range": "n from 440,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-460000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "460000001",
+          "to": "480000000",
+          "range": "n from 460,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-480000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "480000001",
+          "to": "500000000",
+          "range": "n from 480,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-500000001-520000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "500000001",
+          "to": "520000000",
+          "range": "n from 500,000,001 to 520,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-520000001-540000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "520000001",
+          "to": "540000000",
+          "range": "n from 520,000,001 to 540,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-540000001-560000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "540000001",
+          "to": "560000000",
+          "range": "n from 540,000,001 to 560,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-560000001-580000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "560000001",
+          "to": "580000000",
+          "range": "n from 560,000,001 to 580,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-580000001-600000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "580000001",
+          "to": "600000000",
+          "range": "n from 580,000,001 to 600,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-600000001-620000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "600000001",
+          "to": "620000000",
+          "range": "n from 600,000,001 to 620,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-60000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "60000001",
+          "to": "80000000",
+          "range": "n from 60,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-620000001-640000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "620000001",
+          "to": "640000000",
+          "range": "n from 620,000,001 to 640,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-640000001-660000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "640000001",
+          "to": "660000000",
+          "range": "n from 640,000,001 to 660,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-660000001-680000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "660000001",
+          "to": "680000000",
+          "range": "n from 660,000,001 to 680,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-680000001-700000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "680000001",
+          "to": "700000000",
+          "range": "n from 680,000,001 to 700,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-700000001-720000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "700000001",
+          "to": "720000000",
+          "range": "n from 700,000,001 to 720,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-720000001-740000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "720000001",
+          "to": "740000000",
+          "range": "n from 720,000,001 to 740,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-740000001-760000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "740000001",
+          "to": "760000000",
+          "range": "n from 740,000,001 to 760,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-760000001-780000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "760000001",
+          "to": "780000000",
+          "range": "n from 760,000,001 to 780,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-780000001-800000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "780000001",
+          "to": "800000000",
+          "range": "n from 780,000,001 to 800,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-800000001-820000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "800000001",
+          "to": "820000000",
+          "range": "n from 800,000,001 to 820,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-80000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "80000001",
+          "to": "100000000",
+          "range": "n from 80,000,001 to 100,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-820000001-840000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "820000001",
+          "to": "840000000",
+          "range": "n from 820,000,001 to 840,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-840000001-860000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "840000001",
+          "to": "860000000",
+          "range": "n from 840,000,001 to 860,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-860000001-880000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "860000001",
+          "to": "880000000",
+          "range": "n from 860,000,001 to 880,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-880000001-900000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "880000001",
+          "to": "900000000",
+          "range": "n from 880,000,001 to 900,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-900000001-920000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "900000001",
+          "to": "920000000",
+          "range": "n from 900,000,001 to 920,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-920000001-940000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "920000001",
+          "to": "940000000",
+          "range": "n from 920,000,001 to 940,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-940000001-960000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "940000001",
+          "to": "960000000",
+          "range": "n from 940,000,001 to 960,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-960000001-980000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "960000001",
+          "to": "980000000",
+          "range": "n from 960,000,001 to 980,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-980000001-1000000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+          "title": "Pollock: sums of 4 tetrahedral numbers",
+          "statement": "343867 is the largest integer that is not a sum of 4 tetrahedral numbers",
+          "variable": "n",
+          "from": "980000001",
+          "to": "1000000000",
+          "range": "n from 980,000,001 to 1,000,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-100000001-110000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "100000001",
+          "to": "110000000",
+          "range": "n from 100,000,001 to 110,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-10000001-20000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "10000001",
+          "to": "20000000",
+          "range": "n from 10,000,001 to 20,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-110000001-120000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "110000001",
+          "to": "120000000",
+          "range": "n from 110,000,001 to 120,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-120000001-130000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "120000001",
+          "to": "130000000",
+          "range": "n from 120,000,001 to 130,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-130000001-140000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "130000001",
+          "to": "140000000",
+          "range": "n from 130,000,001 to 140,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-140000001-150000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "140000001",
+          "to": "150000000",
+          "range": "n from 140,000,001 to 150,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-150000001-160000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "150000001",
+          "to": "160000000",
+          "range": "n from 150,000,001 to 160,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-160000001-170000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "160000001",
+          "to": "170000000",
+          "range": "n from 160,000,001 to 170,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-170000001-180000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "170000001",
+          "to": "180000000",
+          "range": "n from 170,000,001 to 180,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-180000001-190000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "180000001",
+          "to": "190000000",
+          "range": "n from 180,000,001 to 190,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-190000001-200000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "190000001",
+          "to": "200000000",
+          "range": "n from 190,000,001 to 200,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-200000001-210000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "200000001",
+          "to": "210000000",
+          "range": "n from 200,000,001 to 210,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-20000001-30000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "20000001",
+          "to": "30000000",
+          "range": "n from 20,000,001 to 30,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-210000001-220000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "210000001",
+          "to": "220000000",
+          "range": "n from 210,000,001 to 220,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-220000001-230000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "220000001",
+          "to": "230000000",
+          "range": "n from 220,000,001 to 230,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-230000001-240000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "230000001",
+          "to": "240000000",
+          "range": "n from 230,000,001 to 240,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-240000001-250000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "240000001",
+          "to": "250000000",
+          "range": "n from 240,000,001 to 250,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-250000001-260000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "250000001",
+          "to": "260000000",
+          "range": "n from 250,000,001 to 260,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-260000001-270000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "260000001",
+          "to": "270000000",
+          "range": "n from 260,000,001 to 270,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-270000001-280000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "270000001",
+          "to": "280000000",
+          "range": "n from 270,000,001 to 280,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-280000001-290000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "280000001",
+          "to": "290000000",
+          "range": "n from 280,000,001 to 290,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-290000001-300000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "290000001",
+          "to": "300000000",
+          "range": "n from 290,000,001 to 300,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-300000001-310000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "300000001",
+          "to": "310000000",
+          "range": "n from 300,000,001 to 310,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-30000001-40000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "30000001",
+          "to": "40000000",
+          "range": "n from 30,000,001 to 40,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-310000001-320000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "310000001",
+          "to": "320000000",
+          "range": "n from 310,000,001 to 320,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-320000001-330000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "320000001",
+          "to": "330000000",
+          "range": "n from 320,000,001 to 330,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-330000001-340000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "330000001",
+          "to": "340000000",
+          "range": "n from 330,000,001 to 340,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-340000001-350000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "340000001",
+          "to": "350000000",
+          "range": "n from 340,000,001 to 350,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-350000001-360000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "350000001",
+          "to": "360000000",
+          "range": "n from 350,000,001 to 360,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-360000001-370000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "360000001",
+          "to": "370000000",
+          "range": "n from 360,000,001 to 370,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-370000001-380000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "370000001",
+          "to": "380000000",
+          "range": "n from 370,000,001 to 380,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-380000001-390000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "380000001",
+          "to": "390000000",
+          "range": "n from 380,000,001 to 390,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-390000001-400000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "390000001",
+          "to": "400000000",
+          "range": "n from 390,000,001 to 400,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-400000001-410000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "400000001",
+          "to": "410000000",
+          "range": "n from 400,000,001 to 410,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-40000001-50000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "40000001",
+          "to": "50000000",
+          "range": "n from 40,000,001 to 50,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-410000001-420000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "410000001",
+          "to": "420000000",
+          "range": "n from 410,000,001 to 420,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-420000001-430000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "420000001",
+          "to": "430000000",
+          "range": "n from 420,000,001 to 430,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-430000001-440000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "430000001",
+          "to": "440000000",
+          "range": "n from 430,000,001 to 440,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-440000001-450000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "440000001",
+          "to": "450000000",
+          "range": "n from 440,000,001 to 450,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-450000001-460000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "450000001",
+          "to": "460000000",
+          "range": "n from 450,000,001 to 460,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-460000001-470000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "460000001",
+          "to": "470000000",
+          "range": "n from 460,000,001 to 470,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-470000001-480000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "470000001",
+          "to": "480000000",
+          "range": "n from 470,000,001 to 480,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-480000001-490000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "480000001",
+          "to": "490000000",
+          "range": "n from 480,000,001 to 490,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-490000001-500000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "490000001",
+          "to": "500000000",
+          "range": "n from 490,000,001 to 500,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-50000001-60000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "50000001",
+          "to": "60000000",
+          "range": "n from 50,000,001 to 60,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-60000001-70000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "60000001",
+          "to": "70000000",
+          "range": "n from 60,000,001 to 70,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-70000001-80000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "70000001",
+          "to": "80000000",
+          "range": "n from 70,000,001 to 80,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-80000001-90000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "80000001",
+          "to": "90000000",
+          "range": "n from 80,000,001 to 90,000,000"
+        }
+      },
+      {
+        "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-90000001-100000000",
+        "facts": {
+          "problem": "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture",
+          "title": "Sierpinski: 5/n as three unit fractions",
+          "statement": "5/n = 1/x + 1/y + 1/z for every n >= 2",
+          "variable": "n",
+          "from": "90000001",
+          "to": "100000000",
+          "range": "n from 90,000,001 to 100,000,000"
+        }
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.formal-conjectures"
+    ],
+    "observed_at": "2026-12-22T11:18:32Z"
+  }
+}
