@@ -412,43 +412,43 @@ sameCounts: build/count.chunk.d.mts#sameCounts
 ## Declarations
 
 ### build/count.chunk.d.mts#CountFacts
-interface CountFacts {
+export interface CountFacts {
   readonly date: string;
   readonly baseCommit?: string | undefined;
 }
 
 ### build/count.chunk.d.mts#KindCount
-interface KindCount extends TargetCount {
+export interface KindCount extends TargetCount {
   readonly kind: string;
   readonly state: TrialState;
 }
 
 ### build/count.chunk.d.mts#LIVE_COUNT_LIMIT
-declare const LIVE_COUNT_LIMIT = 1e4;
+export declare const LIVE_COUNT_LIMIT = 1e4;
 
 ### build/count.chunk.d.mts#SUPPLY_GOALS
-declare const SUPPLY_GOALS: readonly number[];
+export declare const SUPPLY_GOALS: readonly number[];
 
 ### build/count.chunk.d.mts#SampleOutcome
-type SampleOutcome = "pending" | "closed" | "gone" | "time";
+export type SampleOutcome = "pending" | "closed" | "gone" | "time";
 
 ### build/count.chunk.d.mts#TRIAL_DAYS
-declare const TRIAL_DAYS = 30;
+export declare const TRIAL_DAYS = 30;
 
 ### build/count.chunk.d.mts#TRIAL_FLOOR
-declare const TRIAL_FLOOR = .5;
+export declare const TRIAL_FLOOR = .5;
 
 ### build/count.chunk.d.mts#TRIAL_LIMITS
-declare const TRIAL_LIMITS: TrialLimits;
+export declare const TRIAL_LIMITS: TrialLimits;
 
 ### build/count.chunk.d.mts#TRIAL_MOST
-declare const TRIAL_MOST = 20;
+export declare const TRIAL_MOST = 20;
 
 ### build/count.chunk.d.mts#TRIAL_WAVE
-declare const TRIAL_WAVE = 5;
+export declare const TRIAL_WAVE = 5;
 
 ### build/count.chunk.d.mts#TargetClose
-interface TargetClose {
+export interface TargetClose {
   readonly target: string;
   readonly repository: string;
   readonly author: string;
@@ -458,20 +458,20 @@ interface TargetClose {
 }
 
 ### build/count.chunk.d.mts#TargetCount
-interface TargetCount {
+export interface TargetCount {
   readonly total: number;
   readonly claimable: number;
 }
 
 ### build/count.chunk.d.mts#TargetCounts
-interface TargetCounts extends TargetCount {
+export interface TargetCounts extends TargetCount {
   readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
   readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
   readonly byKind: readonly KindCount[];
 }
 
 ### build/count.chunk.d.mts#Trial
-interface Trial {
+export interface Trial {
   readonly kind: string;
   readonly programHash: string;
   readonly started: string;
@@ -481,13 +481,13 @@ interface Trial {
 }
 
 ### build/count.chunk.d.mts#TrialDecision
-interface TrialDecision {
+export interface TrialDecision {
   readonly state: TrialState;
   readonly reason: string;
 }
 
 ### build/count.chunk.d.mts#TrialInput
-interface TrialInput {
+export interface TrialInput {
   readonly kind: EntityRecord;
   readonly trial: Trial | undefined;
   readonly targets: readonly TrialTarget[];
@@ -498,7 +498,7 @@ interface TrialInput {
 }
 
 ### build/count.chunk.d.mts#TrialLimits
-interface TrialLimits {
+export interface TrialLimits {
   readonly wave: number;
   readonly most: number;
   readonly days: number;
@@ -506,7 +506,7 @@ interface TrialLimits {
 }
 
 ### build/count.chunk.d.mts#TrialSample
-interface TrialSample {
+export interface TrialSample {
   readonly target: string;
   readonly home: string;
   readonly drawn: string;
@@ -518,62 +518,62 @@ interface TrialSample {
 }
 
 ### build/count.chunk.d.mts#TrialState
-type TrialState = "trial" | "live" | "refused";
+export type TrialState = "trial" | "live" | "refused";
 
 ### build/count.chunk.d.mts#TrialStatus
-interface TrialStatus {
+export interface TrialStatus {
   readonly state: TrialState;
   readonly open: ReadonlySet<string>;
 }
 
 ### build/count.chunk.d.mts#TrialTarget
-interface TrialTarget {
+export interface TrialTarget {
   readonly id: string;
   readonly home: string;
   readonly homeExists: boolean;
 }
 
 ### build/count.chunk.d.mts#countRecord
-declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
+export declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
 
 ### build/count.chunk.d.mts#countTargets
-declare function countTargets(targets: readonly TargetRecord[], kinds?: ReadonlyMap<string, TrialState>): TargetCounts;
+export declare function countTargets(targets: readonly TargetRecord[], kinds?: ReadonlyMap<string, TrialState>): TargetCounts;
 
 ### build/count.chunk.d.mts#decideTrial
-declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
+export declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
 
 ### build/count.chunk.d.mts#kindStatesOf
-declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, TrialState>;
+export declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, TrialState>;
 
 ### build/count.chunk.d.mts#latestCount
-declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
+export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
 
 ### build/count.chunk.d.mts#mergeCounts
-declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
+export declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
 
 ### build/count.chunk.d.mts#nextGoal
-declare function nextGoal(claimable: number): number | undefined;
+export declare function nextGoal(claimable: number): number | undefined;
 
 ### build/count.chunk.d.mts#planTrial
-declare function planTrial(input: TrialInput): Trial;
+export declare function planTrial(input: TrialInput): Trial;
 
 ### build/count.chunk.d.mts#programHashOf
-declare function programHashOf(kind: EntityRecord): string;
+export declare function programHashOf(kind: EntityRecord): string;
 
 ### build/count.chunk.d.mts#readTrial
-declare function readTrial(record: EntityRecord | undefined): Trial | undefined;
+export declare function readTrial(record: EntityRecord | undefined): Trial | undefined;
 
 ### build/count.chunk.d.mts#sameCounts
-declare function sameCounts(record: EntityRecord, counts: TargetCounts): boolean;
+export declare function sameCounts(record: EntityRecord, counts: TargetCounts): boolean;
 
 ### build/count.chunk.d.mts#trialIdOf
-declare function trialIdOf(kindId: string): string;
+export declare function trialIdOf(kindId: string): string;
 
 ### build/count.chunk.d.mts#trialRecord
-declare function trialRecord(trial: Trial): EntityRecord;
+export declare function trialRecord(trial: Trial): EntityRecord;
 
 ### build/count.chunk.d.mts#trialStatusOf
-declare function trialStatusOf(kind: EntityRecord, trial: Trial | undefined): TrialStatus;
+export declare function trialStatusOf(kind: EntityRecord, trial: Trial | undefined): TrialStatus;
 
 ### build/index.d.mts#ATLAS_LIMIT
 export declare const ATLAS_LIMIT: number;
@@ -1663,29 +1663,29 @@ export declare function withTestGates(records: readonly EntityRecord[], gates: R
 export declare function workKey(home: string, acceptance: Acceptance): string;
 
 ### build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
-declare const KIND_NOTICE_TITLE = "Targets of a target kind";
+export declare const KIND_NOTICE_TITLE = "Targets of a target kind";
 
 ### build/kind-notice.chunk.d.mts#KindNotice
-interface KindNotice {
+export interface KindNotice {
   readonly kind: string;
   readonly targets: number;
   readonly homed: number;
 }
 
 ### build/kind-notice.chunk.d.mts#TARGET_CHECK
-declare const TARGET_CHECK = "Target named";
+export declare const TARGET_CHECK = "Target named";
 
 ### build/kind-notice.chunk.d.mts#kindNoticeCommand
-declare function kindNoticeCommand(notice: KindNotice): string | undefined;
+export declare function kindNoticeCommand(notice: KindNotice): string | undefined;
 
 ### build/kind-notice.chunk.d.mts#kindNoticeText
-declare function kindNoticeText(notice: KindNotice): string;
+export declare function kindNoticeText(notice: KindNotice): string;
 
 ### build/kind-notice.chunk.d.mts#readKindNotice
-declare function readKindNotice(annotation: unknown): KindNotice | undefined;
+export declare function readKindNotice(annotation: unknown): KindNotice | undefined;
 
 ### build/kind-notice.chunk.d.mts#readKindNotices
-declare function readKindNotices(sha: string, get: (path: string) => Promise<unknown>, repository?: string): Promise<readonly KindNotice[] | undefined>;
+export declare function readKindNotices(sha: string, get: (path: string) => Promise<unknown>, repository?: string): Promise<readonly KindNotice[] | undefined>;
 
 ### build/live.d.mts#BoardNumbers
 export interface BoardNumbers {
@@ -1769,13 +1769,13 @@ export declare function readLive(list: LiveList, get: (url: string) => Promise<u
 export declare function teamLogins(team?: readonly TeamAccount[]): readonly string[];
 
 ### build/targets.chunk.d.mts#Acceptance
-interface Acceptance {
+export interface Acceptance {
   readonly text: string;
   readonly checks: readonly string[];
 }
 
 ### build/targets.chunk.d.mts#Edge
-interface Edge {
+export interface Edge {
   readonly from: string;
   readonly type: string;
   readonly to: string;
@@ -1784,7 +1784,7 @@ interface Edge {
 }
 
 ### build/targets.chunk.d.mts#EdgeRecord
-interface EdgeRecord {
+export interface EdgeRecord {
   readonly type: string;
   readonly to: string;
   readonly qualifiers?: Readonly<Record<string, unknown>>;
@@ -1792,7 +1792,7 @@ interface EdgeRecord {
 }
 
 ### build/targets.chunk.d.mts#EntityRecord
-interface EntityRecord {
+export interface EntityRecord {
   readonly id: string;
   readonly kind: string;
   readonly attrs: Readonly<Record<string, unknown>>;
@@ -1801,7 +1801,7 @@ interface EntityRecord {
 }
 
 ### build/targets.chunk.d.mts#Envelope
-interface Envelope {
+export interface Envelope {
   readonly valid_from?: string;
   readonly valid_to?: string;
   readonly observed_at?: string;
@@ -1816,20 +1816,20 @@ interface Envelope {
 }
 
 ### build/targets.chunk.d.mts#FacetDef
-interface FacetDef {
+export interface FacetDef {
   readonly name: string;
   readonly description: string;
   readonly attributes: JsonSchema;
 }
 
 ### build/targets.chunk.d.mts#GAPS
-declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "split-target", "kind"];
+export declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "split-target", "kind"];
 
 ### build/targets.chunk.d.mts#Gap
-type Gap = (typeof GAPS)[number];
+export type Gap = (typeof GAPS)[number];
 
 ### build/targets.chunk.d.mts#GateFact
-interface GateFact {
+export interface GateFact {
   readonly exists?: boolean;
   readonly necessary?: boolean;
   readonly files?: readonly string[];
@@ -1839,10 +1839,10 @@ interface GateFact {
 }
 
 ### build/targets.chunk.d.mts#GateName
-type GateName = "mutation" | "property" | "speed" | "rigs";
+export type GateName = "mutation" | "property" | "speed" | "rigs";
 
 ### build/targets.chunk.d.mts#Grammar
-interface Grammar {
+export interface Grammar {
   readonly version: string;
   readonly idPattern: string;
   readonly namePattern: string;
@@ -1853,10 +1853,10 @@ interface Grammar {
 }
 
 ### build/targets.chunk.d.mts#JsonSchema
-type JsonSchema = Readonly<Record<string, unknown>>;
+export type JsonSchema = Readonly<Record<string, unknown>>;
 
 ### build/targets.chunk.d.mts#KindDef
-interface KindDef {
+export interface KindDef {
   readonly name: string;
   readonly parent: string | null;
   readonly mode: KindMode;
@@ -1866,17 +1866,17 @@ interface KindDef {
 }
 
 ### build/targets.chunk.d.mts#KindFailure
-interface KindFailure {
+export interface KindFailure {
   readonly kind: string;
   readonly subject?: string;
   readonly reason: string;
 }
 
 ### build/targets.chunk.d.mts#KindMode
-type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
+export type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
 
 ### build/targets.chunk.d.mts#KindOptions
-interface KindOptions {
+export interface KindOptions {
   readonly kinds?: readonly EntityRecord[];
   readonly budgetMs?: number;
   readonly clock?: () => number;
@@ -1884,54 +1884,54 @@ interface KindOptions {
 }
 
 ### build/targets.chunk.d.mts#KindTargets
-interface KindTargets {
+export interface KindTargets {
   readonly targets: readonly TargetRecord[];
   readonly failures: readonly KindFailure[];
 }
 
 ### build/targets.chunk.d.mts#LoadedRecord
-interface LoadedRecord {
+export interface LoadedRecord {
   readonly path: string;
   readonly record: EntityRecord;
 }
 
 ### build/targets.chunk.d.mts#MAP_PACKAGE
-declare const MAP_PACKAGE = "@mark1russell7/conventions";
+export declare const MAP_PACKAGE = "@mark1russell7/conventions";
 
 ### build/targets.chunk.d.mts#NECESSARY_GATES
-declare const NECESSARY_GATES: readonly NecessaryGate[];
+export declare const NECESSARY_GATES: readonly NecessaryGate[];
 
 ### build/targets.chunk.d.mts#NecessaryGate
-type NecessaryGate = Exclude<GateName, "rigs">;
+export type NecessaryGate = Exclude<GateName, "rigs">;
 
 ### build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
-declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
+export declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
 
 ### build/targets.chunk.d.mts#Ontology
-interface Ontology {
+export interface Ontology {
   readonly grammar: Grammar;
   readonly recordSchema: JsonSchema;
   readonly records: readonly LoadedRecord[];
 }
 
 ### build/targets.chunk.d.mts#PLACES_SHOWN
-declare const PLACES_SHOWN = 5;
+export declare const PLACES_SHOWN = 5;
 
 ### build/targets.chunk.d.mts#Problem
-interface Problem {
+export interface Problem {
   readonly path: string;
   readonly message: string;
 }
 
 ### build/targets.chunk.d.mts#ProblemRead
-interface ProblemRead {
+export interface ProblemRead {
   readonly problem: EntityRecord;
   readonly path: string;
   readonly results: readonly ProblemResult[];
 }
 
 ### build/targets.chunk.d.mts#ProblemResult
-interface ProblemResult {
+export interface ProblemResult {
   readonly id: string;
   readonly path: string;
   readonly scope: string;
@@ -1940,7 +1940,7 @@ interface ProblemResult {
 }
 
 ### build/targets.chunk.d.mts#RelationKindDef
-interface RelationKindDef {
+export interface RelationKindDef {
   readonly name: string;
   readonly parent?: string;
   readonly description: string;
@@ -1954,13 +1954,13 @@ interface RelationKindDef {
 }
 
 ### build/targets.chunk.d.mts#SIZES
-declare const SIZES: readonly Size[];
+export declare const SIZES: readonly Size[];
 
 ### build/targets.chunk.d.mts#Size
-type Size = "XS" | "S" | "M" | "L" | "XL";
+export type Size = "XS" | "S" | "M" | "L" | "XL";
 
 ### build/targets.chunk.d.mts#TargetAttrs
-type TargetAttrs = {
+export type TargetAttrs = {
   readonly title: string;
   readonly gap: Gap;
   readonly home: string;
@@ -1976,13 +1976,13 @@ type TargetAttrs = {
 };
 
 ### build/targets.chunk.d.mts#TargetRecord
-interface TargetRecord extends EntityRecord {
+export interface TargetRecord extends EntityRecord {
   readonly kind: "target";
   readonly attrs: TargetAttrs;
 }
 
 ### build/targets.chunk.d.mts#TestGates
-interface TestGates {
+export interface TestGates {
   readonly read_at: string;
   readonly branch: string;
   readonly necessary_checks?: readonly string[];
@@ -1990,25 +1990,25 @@ interface TestGates {
 }
 
 ### build/targets.chunk.d.mts#compareTargets
-declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
+export declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
 
 ### build/targets.chunk.d.mts#findProblem
-declare function findProblem(ontology: Ontology, name: string): ProblemRead | undefined;
+export declare function findProblem(ontology: Ontology, name: string): ProblemRead | undefined;
 
 ### build/targets.chunk.d.mts#formalKeyOf
-declare function formalKeyOf(record: EntityRecord): string | undefined;
+export declare function formalKeyOf(record: EntityRecord): string | undefined;
 
 ### build/targets.chunk.d.mts#kindTargetsOf
-declare function kindTargetsOf(ontology: Ontology, options?: KindOptions): KindTargets;
+export declare function kindTargetsOf(ontology: Ontology, options?: KindOptions): KindTargets;
 
 ### build/targets.chunk.d.mts#leanKey
-declare function leanKey(name: string): string;
+export declare function leanKey(name: string): string;
 
 ### build/targets.chunk.d.mts#problemIdOf
-declare function problemIdOf(records: Iterable<EntityRecord>, name: string): string | undefined;
+export declare function problemIdOf(records: Iterable<EntityRecord>, name: string): string | undefined;
 
 ### build/targets.chunk.d.mts#targetId
-declare function targetId(gap: Gap, subject: string): string;
+export declare function targetId(gap: Gap, subject: string): string;
 
 ### build/targets.chunk.d.mts#targetsOf
-declare function targetsOf(ontology: Ontology): readonly TargetRecord[];
+export declare function targetsOf(ontology: Ontology): readonly TargetRecord[];
