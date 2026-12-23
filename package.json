@@ -22,6 +22,7 @@
   },
   "sitePages": {
     "bareErrors": "fail",
+    "textLayout": "fail",
     "screenBudget": {
       "/": {
         "words": 1,

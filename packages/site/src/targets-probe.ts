@@ -7,7 +7,7 @@
  * - The press Copy copies the instruction for an agent with the id of the target of its row.
  * - A press on the summary of a row opens the details of the target.
  * - The search field keeps the rows with its words, and tells when no target has them.
- * - The press Copy is a target of at least 24 by 24 px (WCAG 2.2), and the placeholder fits in its field.
+ * - The press Copy is a target of at least 24 by 24 px (WCAG 2.2).
  * - The key Esc closes the list, and then the address has no `?targets`.
  * - The old targets page forwards to the list. It sends a link with a record id to the record on the one page.
  * - The old 3D map page forwards to the one page, which has the same live map.
@@ -81,15 +81,6 @@ if (find instanceof HTMLInputElement) {
   check("a search with no result tells it", rows().length === 0 && ($("aside.panel .empty")?.textContent ?? "") !== "", $("aside.panel .rows")?.textContent);
   search("");
   check("an empty search shows each row again", rows().length === total, `${rows().length} of ${total} rows`);
-
-  const ruler = document.createElement("canvas").getContext("2d");
-  if (ruler) {
-    const style = getComputedStyle(find);
-    ruler.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    const room = find.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
-    const text = ruler.measureText(find.placeholder).width;
-    check("the placeholder fits in its field", text <= room, `${text.toFixed(0)} px of text in ${room.toFixed(0)} px`);
-  }
 } else check("the list of all open targets has a search field", false, "no search field");
 
 check("the page has no side scroll", document.documentElement.scrollWidth <= innerWidth, `${document.documentElement.scrollWidth} px of ${innerWidth} px`);
