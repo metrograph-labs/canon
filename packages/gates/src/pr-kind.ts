@@ -1,6 +1,6 @@
 // The gate of a target kind: the target gate evaluates each kind that a pull request adds or changes over the records of
 // the base branch. A kind passes when it gives at least one target, fails at no record, and asks for no work twice.
-import { type EntityRecord, isKindIn, isLive, type KindNotice, kindTargetId, kindTargetPrefix, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, factSubjectsOf, isFactSubject, isKindIn, isLive, type KindNotice, kindTargetId, kindTargetPrefix, kindTargetsOf, type Ontology, targetsOf, workKey } from "@mark1russell7/canon-ontology";
 import { isPlainObject, textOf } from "@mark1russell7/optional/read";
 import { listOf } from "@mark1russell7/text/english";
 import type { FolderRecord, KnownIds } from "./pr-target.ts";
@@ -45,7 +45,11 @@ export function noKindTargetReason(base: Ontology, id: string): string {
   const kind = records.find((record) => record.kind === "target-kind" && isLive(record) && id.startsWith(kindTargetPrefix(record.id)));
   if (kind === undefined) return "No target kind of the base branch has an id that agrees with it.";
   const subject = textOf(kind.attrs, "subject") ?? "";
-  const record = records.find((candidate) => kindTargetId(kind.id, candidate.id) === id && isLive(candidate) && isKindIn(base.grammar, candidate.kind, [subject]));
+  const facts = isFactSubject(subject);
+  const subjects = facts ? factSubjectsOf(records.find((candidate) => candidate.id === subject), subject) : records.filter((candidate) => isLive(candidate) && isKindIn(base.grammar, candidate.kind, [subject]));
+  if (typeof subjects === "string") return subjects;
+  const record = subjects.find((candidate) => kindTargetId(kind.id, candidate.id) === id);
+  if (record === undefined && facts) return `The target kind \`${kind.id}\` reads each row of \`${subject}\`, and no row agrees with the id. A row of work that is done is not in the set.`;
   if (record === undefined) return `The target kind \`${kind.id}\` reads each record of kind ${subject}, and no live record of that kind agrees with the id.`;
   const { targets, failures } = kindTargetsOf(base, { kinds: [kind], ignoreTrials: true, budgetMs: KIND_BUDGET_MS });
   if (targets.some((target) => target.id === id)) return `The target kind \`${kind.id}\` did not pass its trial, so none of its targets is open.`;

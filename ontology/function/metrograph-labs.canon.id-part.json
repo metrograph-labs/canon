@@ -3,7 +3,7 @@
   "kind": "function",
   "attrs": {
     "name": "idPart",
-    "summary": "The ids of canon use a local kebab-case conversion until the home has one.",
+    "summary": "The part of an id of canon from a name. It uses kebabCase of the home.",
     "state": "exists",
     "entry": "@mark1russell7/canon-ontology",
     "size": "XS",
@@ -16,17 +16,13 @@
     }
   },
   "envelope": {
-    "observed_at": "2026-12-03T06:00:00Z",
+    "observed_at": "2026-12-22T11:00:00Z",
     "attribution": "A read of the main branch of each repository and of npm"
   },
   "edges": [
     {
       "type": "depends-on",
       "to": "function.mark1russell7.text.case"
-    },
-    {
-      "type": "holds-copy",
-      "to": "area.plain-text"
     },
     {
       "type": "part-of",

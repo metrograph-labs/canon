@@ -1,5 +1,6 @@
 // The ids of the records and the paths of their files.
 import { formatPurl } from "@mark1russell7/package-id";
+import { kebabCase } from "@mark1russell7/text/case";
 
 /** The folder of the record files, relative to the root of the repository. */
 export const ONTOLOGY_FOLDER = "ontology";
@@ -11,13 +12,12 @@ export const GRAMMAR_FILE = "schema/grammar.json";
 export const RECORD_SCHEMA_FILE = "schema/record.schema.json";
 
 /**
- * This function gives one part of an id from a name. The part is in lower case. A hyphen goes before each upper-case
- * letter that follows a lower-case letter or a digit. One hyphen replaces each run of other characters. For example,
- * `greatCircleKm` gives `great-circle-km`, and `@mark1russell7/text` gives `mark1russell7-text`.
+ * This function gives one part of an id from a name: the name in kebab case. An id has only characters of ASCII, so each
+ * other character separates two words. For example, `greatCircleKm` gives `great-circle-km`, `HTMLParser` gives
+ * `html-parser`, and `@mark1russell7/text` gives `mark1russell7-text`.
  */
 export function idPart(name: string): string {
-  const words = name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
-  return words.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return kebabCase(name.replace(/[^ -~]+/gu, " "));
 }
 
 /** This function gives an id from a kind and the parts of a name. Each part goes through `idPart`. */

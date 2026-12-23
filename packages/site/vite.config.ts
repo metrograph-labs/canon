@@ -1,16 +1,18 @@
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { lastGoodRunsAt, pagesUrlOf, type RunsRead, RUNS_REPOSITORY, siteRuns } from "@canon/gates";
-import { type Ontology, readOntology } from "@mark1russell7/canon-ontology";
+import { buildTargetIndex, closedTargetsOf, type Ontology, readOntology } from "@mark1russell7/canon-ontology";
 import type { GlobeStill } from "@mark1russell7/visuals/globe-still";
 import { defineConfig, type Plugin } from "vite";
 import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
-import { readSky } from "./scripts/sky-data.ts";
+import { type SiteData, siteDataOf } from "./scripts/site-data.ts";
+import { countedTargets } from "./scripts/points-data.ts";
+import { skyOf } from "./scripts/sky-data.ts";
 import { EMPTY_SKY } from "./src/globe-data.ts";
-import { canonOf } from "./src/model.ts";
+import { type Canon, canonOf } from "./src/model.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
-import { buildScene } from "./src/scene.ts";
-import type { Scene } from "./src/stack.ts";
+import { type BuiltScene, buildScene } from "./src/scene.ts";
+import { TARGETS_FOLDER } from "./src/site-files.ts";
 import { STILL_THEMES, stillCss, stillFile, stillOf } from "./src/still.ts";
 
 // The Pages workflow sets SITE_BASE to "/canon". A local build uses the root.
@@ -58,14 +60,14 @@ function runsFile(): Plugin {
 /** The module of the scene of the 3D map. The page imports it, so the scene is in the code of the page. */
 const MAP_MODULE = "virtual:canon-map";
 
-/** The module of the targets of the target kinds (roadmap C110). `data.ts` imports it. */
-const KINDS_MODULE = "virtual:canon-kinds";
+/** The module of the counts of the records (roadmap C122). `site-data.ts` imports it. */
+const SUMMARY_MODULE = "virtual:canon-summary";
 
 /** The module of the sky of the globe: the cups of the closed targets and the comets of the runs (roadmap C113). */
 const SKY_MODULE = "virtual:canon-sky";
 
 /** The ids of the virtual modules of the plugin `mapScene`. */
-const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, KINDS_MODULE, SKY_MODULE]);
+const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, SUMMARY_MODULE, SKY_MODULE]);
 
 /**
  * This plugin gives the scene of the 3D map to the home page, and writes the four stills of its globe into the build (roadmap C69, C124). It
@@ -74,16 +76,20 @@ const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, KINDS_MODULE, SKY_MODU
  * The kernel page shows the still under the word (roadmap C102). The plugin puts the CSS of the still into
  * the kernel page: the picture and the aspect ratio for each width and each theme. The dev server serves the stills.
  *
- * The plugin also derives the targets of each target kind (roadmap C110). A target of a kind has no file, so the scene
- * and the module `virtual:canon-kinds` get the targets from the plugin.
+ * The plugin also derives the targets of each target kind (roadmap C110). A target of a kind has no file in the ontology.
  *
- * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads it from GitHub. The dev server
- * and the tests read nothing from GitHub, so their sky is empty.
+ * The records and the rows of the targets go into data files, which a page reads on demand (roadmap C122). The module
+ * `virtual:canon-summary` has only their counts. The build also writes the target index for a reader with no clone.
+ *
+ * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads its runs from GitHub. The dev
+ * server and the tests read nothing from GitHub, so their sky is empty.
  */
 function mapScene(): Plugin {
   let ontology: Ontology | undefined;
   let kinds: KindData | undefined;
-  let scene: Scene | undefined;
+  let model: Canon | undefined;
+  let scene: BuiltScene | undefined;
+  let data: SiteData | undefined;
   let stills: Map<string, GlobeStill> | undefined;
   let base = "/";
   let build = false;
@@ -95,10 +101,17 @@ function mapScene(): Plugin {
     kinds ??= kindDataOf(ontologyOf());
     return kinds;
   };
-  const recordsOf = (): ReturnType<typeof siteRecordsOf> => siteRecordsOf(ontologyOf(), kindsOf());
-  const sceneOf = (): Scene => {
-    scene ??= buildScene(recordsOf());
+  const modelOf = (): Canon => {
+    model ??= canonOf(siteRecordsOf(ontologyOf(), kindsOf()));
+    return model;
+  };
+  const sceneOf = (): BuiltScene => {
+    scene ??= buildScene(modelOf());
     return scene;
+  };
+  const dataOf = (): SiteData => {
+    data ??= siteDataOf(modelOf(), sceneOf(), kindsOf().kinds);
+    return data;
   };
   // The four stills by the names of their files: wide and tall, light and dark.
   const stillsOf = (): Map<string, GlobeStill> => {
@@ -116,6 +129,12 @@ function mapScene(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
+        const file = dataOf().files.get(/\/(data\/[\w/.-]+\.json)$/.exec(request.url ?? "")?.[1] ?? "");
+        if (file !== undefined) {
+          response.setHeader("Content-Type", "application/json");
+          response.end(file);
+          return;
+        }
         const name = /\/map\/(still[\w-]*\.svg)$/.exec(request.url ?? "")?.[1];
         const still = name === undefined ? undefined : stillsOf().get(name);
         if (still === undefined) {
@@ -128,15 +147,13 @@ function mapScene(): Plugin {
     },
     resolveId: (id) => (MODULES.has(id) ? `\0${id}` : undefined),
     async load(id) {
-      if (id === `\0${MAP_MODULE}`) return `export const scene = ${JSON.stringify(sceneOf())};`;
+      if (id === `\0${MAP_MODULE}`) return `export const scene = ${JSON.stringify(dataOf().scene)};`;
       if (id === `\0${SKY_MODULE}`) {
-        const sky = build ? await readSky(process.env, { canon: canonOf(recordsOf()), scene: sceneOf(), kinds: kindsOf().kinds, runs: await runsOnce() }) : EMPTY_SKY;
-        if (sky.note !== undefined) this.warn(sky.note);
+        const closed = countedTargets(closedTargetsOf(ontologyOf().records.map((loaded) => loaded.record)), kindsOf().kinds);
+        const sky = build ? skyOf({ closed, scene: sceneOf(), runs: await runsOnce() }) : EMPTY_SKY;
         return `export const sky = ${JSON.stringify(sky)};`;
       }
-      if (id !== `\0${KINDS_MODULE}`) return undefined;
-      const { targets, kinds: pointKinds } = kindsOf();
-      return `export const targets = ${JSON.stringify(targets)};\nexport const kinds = ${JSON.stringify(pointKinds)};`;
+      return id === `\0${SUMMARY_MODULE}` ? `export const summary = ${JSON.stringify(dataOf().summary)};` : undefined;
     },
     transformIndexHtml(_html, context) {
       // Only the kernel shows the still. In the dev server, the path of the kernel can also be `/`.
@@ -145,6 +162,8 @@ function mapScene(): Plugin {
     },
     generateBundle() {
       for (const [name, still] of stillsOf()) this.emitFile({ type: "asset", fileName: `map/${name}`, source: still.svg });
+      for (const [fileName, source] of dataOf().files) this.emitFile({ type: "asset", fileName, source });
+      for (const [name, source] of buildTargetIndex(ontologyOf())) this.emitFile({ type: "asset", fileName: `${TARGETS_FOLDER}/${name}`, source });
     },
   };
 }

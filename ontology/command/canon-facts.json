@@ -1,0 +1,22 @@
+{
+  "id": "command.canon-facts",
+  "kind": "command",
+  "attrs": {
+    "summary": "This command shows each fact set with the count of its rows and its source.",
+    "argv": [
+      "pnpm",
+      "canon",
+      "facts"
+    ],
+    "memoryMiB": 384,
+    "cpus": 2,
+    "limitSeconds": 120,
+    "network": false
+  },
+  "edges": [
+    {
+      "type": "depends-on",
+      "to": "command.install"
+    }
+  ]
+}

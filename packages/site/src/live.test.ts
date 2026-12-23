@@ -15,12 +15,12 @@ const NUMBERS: LiveNumbers = {
 const STORED: StoredRead = { at: NOW - 5 * MINUTE, numbers: NUMBERS };
 
 describe("tilesOf", () => {
-  it("gives the five numbers, each with the search of GitHub that gives it", () => {
-    const tiles = tilesOf(NUMBERS, "o/r");
+  it("gives the five numbers, each with the page of GitHub that gives it, and the count of the ledger", () => {
+    const tiles = tilesOf(NUMBERS, 1_234, "o/r");
     expect(tiles.map((tile) => [tile.key, tile.value, tile.label])).toEqual([
       ["open", "20", "open targets"],
       ["claimed", "2", "claimed"],
-      ["done", "3", "done"],
+      ["done", "1,234", "done"],
       ["outside", "7", "pull requests from outside"],
       ["agents", "2", "agents"],
     ]);
@@ -28,22 +28,27 @@ describe("tilesOf", () => {
     const query = (index: number): string => new URL(tiles[index]?.url ?? "").searchParams.get("q") ?? "";
     expect(query(0)).toBe("is:issue label:target is:open no:assignee");
     expect(query(1)).toBe("is:issue label:target is:open assignee:*");
-    expect(query(2)).toBe("is:issue label:target is:closed reason:completed");
+    expect(tiles[2]?.url).toBe("https://github.com/o/r/tree/main/ontology/closed");
     expect(query(3)).toBe("is:pr -author:mark1russell7 -author:app/renovate");
     expect(query(4)).toBe("is:pr author:ann author:bea");
     expect(tiles[0]?.url.startsWith("https://github.com/o/r/issues?q=")).toBe(true);
   });
 
   it("marks each count of a list that is not complete as a lower bound", () => {
-    const tiles = tilesOf({ ...NUMBERS, board: { ...NUMBERS.board, open: 1000 }, complete: false });
+    const tiles = tilesOf({ ...NUMBERS, board: { ...NUMBERS.board, open: 1000 }, complete: false }, 3);
     expect(tiles[0]?.value).toBe("1,000+");
-    expect(tiles.every((tile) => tile.value.endsWith("+"))).toBe(true);
+    // The ledger is a complete count, also when the list of the board is not
+    expect(tiles.filter((tile) => !tile.value.endsWith("+")).map((tile) => tile.key)).toEqual(["done"]);
+  });
+
+  it("shows a dash and not a zero while the map has no ledger", () => {
+    expect(tilesOf(NUMBERS, 0, "o/r")[2]).toMatchObject({ value: "–", url: "https://github.com/o/r" });
   });
 
   it("names one agent in the singular, and links no agent to the board", () => {
-    expect(tilesOf({ ...NUMBERS, agents: ["ann"] })[4]?.label).toBe("agent");
-    expect(tilesOf({ ...NUMBERS, outside: { ...NUMBERS.outside, open: 0, merged: 1, closed: 0 } })[3]?.label).toBe("pull request from outside");
-    expect(new URL(tilesOf({ ...NUMBERS, agents: [] })[4]?.url ?? "").searchParams.get("q")).toBe("is:issue label:target");
+    expect(tilesOf({ ...NUMBERS, agents: ["ann"] }, 3)[4]?.label).toBe("agent");
+    expect(tilesOf({ ...NUMBERS, outside: { ...NUMBERS.outside, open: 0, merged: 1, closed: 0 } }, 3)[3]?.label).toBe("pull request from outside");
+    expect(new URL(tilesOf({ ...NUMBERS, agents: [] }, 3)[4]?.url ?? "").searchParams.get("q")).toBe("is:issue label:target");
   });
 });
 
@@ -102,7 +107,6 @@ describe("stateWords", () => {
     expect(stateWords({ kind: "reading", stored: STORED }, NOW)).toBe("Read from GitHub 5 min ago. Reading again.");
     expect(stateWords({ kind: "refused" }, NOW)).toBe("GitHub did not answer the read. The board is on GitHub.");
     expect(stateWords({ kind: "refused", stored: STORED }, NOW)).toBe("GitHub did not answer the read. These numbers are from 5 min ago.");
-    expect(stateWords({ kind: "refused" }, NOW, "The search of GitHub gives the points.")).toBe("GitHub did not answer the read. The search of GitHub gives the points.");
     expect(stateWords({ kind: "read", stored: { at: NOW - 5 * MINUTE } }, NOW)).toBe("Read from GitHub 5 min ago.");
   });
 

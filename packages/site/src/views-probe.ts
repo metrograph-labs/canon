@@ -87,7 +87,9 @@ if (list) {
   check("the link of the agent view opens the list of the open targets in the panel", Boolean(board), title());
   check("the address names the list", named() === "targets", location.search);
 } else check("the agent view links to the list of the open targets", false);
-const record = document.querySelector<HTMLButtonElement>("aside.panel .row button.copy")?.dataset["id"] ?? "";
+/** The list loads the records of its first rows after its title, so the probe waits for the first row. */
+const record = (await until(() => document.querySelector<HTMLButtonElement>("aside.panel .row button.copy")?.dataset["id"], 8_000)) ?? "";
+check("the list shows its first row", record !== "", record);
 
 const theme = $("aside.panel .views button.theme");
 if (theme) {

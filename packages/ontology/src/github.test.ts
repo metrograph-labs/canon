@@ -1,6 +1,6 @@
 import type { RestAnswer, RestClient, RestRequest } from "@procedures/gh";
 import { describe, expect, it } from "vitest";
-import { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, IssueApiError, issueOfItem } from "./github.ts";
+import { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf } from "./github.ts";
 
 /** A fake REST client: it answers by `METHOD path`, and records each request. */
 function fakeClient(routes: Readonly<Record<string, (request: RestRequest) => RestAnswer>>): Pick<RestClient, "request"> & { readonly sent: RestRequest[] } {
@@ -149,5 +149,33 @@ describe("githubCloseSearch", () => {
     await expect(githubCloseSearch(fakeClient({}), signal)("target.kind.a.b.")).rejects.toBeInstanceOf(IssueApiError);
     await expect(githubCloseSearch(search({ total_count: 1, incomplete_results: true, items: [hit] }), signal)("target.kind.a.b.")).rejects.toThrow(/not complete/);
     await expect(githubCloseSearch(search({ total_count: 1001, incomplete_results: false, items: [hit] }), signal)("target.kind.a.b.")).rejects.toThrow(/1001 results/);
+  });
+});
+
+describe("githubPullSearch", () => {
+  const hit = { repository_url: "https://api.github.com/repos/acme/rigor", user: { login: "octocat", type: "User" }, author_association: "NONE", pull_request: { merged_at: "2026-12-03T10:00:00Z" }, html_url: "https://github.com/acme/rigor/pull/4", body: "Target: target.find-copy.x" };
+
+  it("reads the merged pull requests of the accounts, and leaves out an item that is not merged", async () => {
+    const client = fakeClient({ "GET /search/issues": () => ok({ total_count: 2, items: [hit, { ...hit, pull_request: { merged_at: null } }] }) });
+    expect(await githubPullSearch(client, signal, ["acme", "other"])("2026-12-01T09:00:00Z", "2026-12-22T07:00:00Z")).toEqual([
+      { repository: "acme/rigor", author: "octocat", bot: false, association: "NONE", mergedAt: "2026-12-03T10:00:00Z", url: "https://github.com/acme/rigor/pull/4", body: "Target: target.find-copy.x" },
+    ]);
+    expect(client.sent[0]?.query?.["q"]).toBe('"Target: target." in:body is:pr is:merged is:public merged:2026-12-01..2026-12-22 user:acme user:other');
+  });
+
+  it("splits a time with more results than the search gives, and throws for one such day", async () => {
+    const answer = (request: RestRequest): RestAnswer => {
+      const [, from = "", to = ""] = /merged:(\S+)\.\.(\S+)/u.exec(String(request.query?.["q"])) ?? [];
+      return ok(from === to ? { total_count: 1, items: [{ ...hit, html_url: `https://github.com/acme/rigor/pull/${from.slice(-1)}` }] } : { total_count: 1001, items: [] });
+    };
+    const pulls = await githubPullSearch(fakeClient({ "GET /search/issues": answer }), signal, [])("2026-12-01", "2026-12-04");
+    expect(pulls.map((pull) => pull.url.slice(-1))).toEqual(["1", "2", "3", "4"]);
+    const full = fakeClient({ "GET /search/issues": () => ok({ total_count: 1001, items: [] }) });
+    await expect(githubPullSearch(full, signal, [])("2026-12-01", "2026-12-02")).rejects.toThrow(/2026-12-01 gives 1001 results/);
+  });
+
+  it("marks a bot, and reads no pull request from an item with no author", () => {
+    expect(mergedPullOf({ ...hit, user: { login: "helper", type: "Bot" } })?.bot).toBe(true);
+    expect(mergedPullOf({ ...hit, user: null })).toBeUndefined();
   });
 });

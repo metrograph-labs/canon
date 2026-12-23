@@ -21,8 +21,8 @@ export const ROADMAP_FILE = "docs/ROADMAP.md";
 /** The branch prefixes of the maintenance tools and of the daily import. Only a branch of this repository gets this exception. */
 export const EXEMPT_BRANCH_PREFIXES: readonly string[] = ["release-train/", "import/"];
 
-/** The folders that only the daily import writes: the trials of the target kinds and the counts. */
-export const MACHINE_FOLDERS: readonly string[] = ["ontology/trial/", "ontology/count/"];
+/** The folders that only the daily import writes: the trials of the target kinds, the counts and the ledger of the closed targets. */
+export const MACHINE_FOLDERS: readonly string[] = ["ontology/trial/", "ontology/count/", "ontology/closed/"];
 
 /** The most paths that a problem of the machine folders names. */
 const PATHS_SHOWN = 3;

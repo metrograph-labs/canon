@@ -14,6 +14,7 @@ import {
   keyedToRelations,
   otherProse,
   pageFacts,
+  pageLine,
   RUNG_FORMAT,
   RUNG_KIND_ID,
   type RungLine,
@@ -154,6 +155,12 @@ describe("startFiles", () => {
 });
 
 describe("the lines and the table", () => {
+  it("shows the reason of a step that the driver skipped, and a measured round wins over it", () => {
+    const line = { format: RUNG_FORMAT, rung: 1_000_000, step: "site build" } as const;
+    expect(rungTable([{ ...line, round: 1, skipped: "the time budget of the rung is used" }])).toContain("| site build | skipped: the time budget of the rung is used |");
+    expect(rungTable([{ ...line, round: 1, exit: 0, wallMs: 2000 }, { ...line, round: 2, skipped: "no time" }])).toContain("| site build | 2.00 s |");
+  });
+
   const line = (rung: number, step: string, round: number, more: Partial<RungLine> = {}): RungLine => ({ format: RUNG_FORMAT, rung, step, round, ...more });
 
   it("reads a line of the format, and skips bad JSON and other formats", () => {
@@ -187,6 +194,16 @@ describe("the lines and the table", () => {
     expect(table).not.toContain("workMs");
   });
 
+  it("gives a line with a fault for a page with no round, and the table shows the fault", () => {
+    const fault = pageLine(100_000, ["", " "], "the scene did not open");
+    expect(fault).toEqual({ format: RUNG_FORMAT, rung: 100_000, step: "page", round: 1, fault: "the scene did not open" });
+    const good = pageLine(10_000, [JSON.stringify({ round: 1, openToSceneMs: 2000 })]);
+    expect(good).toEqual({ format: RUNG_FORMAT, rung: 10_000, step: "page", round: 0, facts: { rounds: 1, openToSceneMs: 2000, errorRounds: 0 } });
+    const table = rungTable([good, fault]);
+    expect(table).toContain("| page |  | fault in 1 rounds: the scene did not open |  |");
+    expect(table).toContain("| page: openToSceneMs | 2.00 s |  |  |");
+  });
+
   it("gives a text for no lines", () => {
     expect(rungTable([])).toBe("No rung has a line.");
   });
@@ -198,6 +215,33 @@ describe("the lines and the table", () => {
       { round: 3, firstPaintMs: 1000, openToSceneMs: 3000, kernelBytes: 10, sceneBytes: 20 },
     ];
     expect(pageFacts(rounds)).toEqual({ rounds: 3, firstPaintMs: 1000, openToSceneMs: 3000, kernelBytes: 10, sceneBytes: 20, errorRounds: 1 });
+  });
+});
+
+describe("the target query at 10,000 targets", () => {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+
+  // The gate compares two sizes on the same computer, so a slow computer does not change the result. A scan of all
+  // relations at each read of a relation gives an exponent of 2.2 here, and the index gives 1.1.
+  it("grows almost linearly from 1,000 targets to 10,000", { timeout: 120_000 }, () => {
+    const real = readOntology(root);
+    const records = real.records.map((loaded) => loaded.record);
+    const keyedTo = keyedToRelations(real.grammar);
+    const withKind = { ...real, records: [...real.records, ...rungKindRecords().map((record) => ({ path: pathOfId(record.id), record }))] };
+    const perCopy = targetsOfOneCopy(withKind, "test", keyedTo);
+    const base = targetsOf(withKind).length;
+    const [small, large] = [1_000, 10_000].map((goal) => {
+      const copies = [...copyRecords(records, rungPlan(goal, base, perCopy).copies, "test", keyedTo)];
+      const grown = { ...withKind, records: [...withKind.records, ...copies.map((record) => ({ path: pathOfId(record.id), record }))] };
+      const rounds = Array.from({ length: 3 }, () => {
+        const start = performance.now();
+        const targets = targetsOf(grown).length;
+        return { targets, ms: performance.now() - start };
+      });
+      return { targets: rounds[0]?.targets ?? 0, ms: Math.min(...rounds.map((round) => round.ms)) };
+    });
+    expect(large?.targets).toBeGreaterThan(9_000);
+    expect(growthExponent(small?.targets ?? 0, small?.ms ?? 0, large?.targets ?? 0, large?.ms ?? 0)).toBeLessThan(1.6);
   });
 });
 

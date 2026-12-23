@@ -68,12 +68,12 @@ function openView(name: (typeof VIEWS)[number]): void {
   void import("./scene-panel.ts").then((panel) => panel.openView(name));
 }
 
-/** This value is true after the first import of the records. */
+/** This value is true after the first link to a record. */
 let records = false;
 
 /**
  * This function shows the record of the hash of the address in the panel (roadmap C104). The tools of canon and the proof
- * boards send such links. The records are a large file, so the kernel imports them only for an address with a hash. An
+ * boards send such links. The kernel imports the view of a record only for an address with a hash. An
  * empty hash after a record, from the back press of the browser, closes the view of the record.
  */
 function showRecord(linked: string): void {
