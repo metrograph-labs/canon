@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "eb4164e5ce319068130ec5d183f047762f02a727",
+    "commit": "af394fa652dd3b65085c3d03cacb520049803d60",
     "places": [
       {
         "file": "packages/core/scripts/levels.ts",
@@ -21,7 +21,7 @@
       },
       {
         "file": "packages/core/scripts/queue.ts",
-        "line": 491,
+        "line": 493,
         "name": "bootstrap"
       },
       {

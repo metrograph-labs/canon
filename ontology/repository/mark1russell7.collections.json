@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Pure collections and graphs for TypeScript.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -32,7 +32,8 @@
           "exists": true,
           "necessary": true,
           "files": [
-            "packages/collections/package.json"
+            "packages/collections/package.json",
+            "packages/site/package.json"
           ],
           "checks": [
             "Build and pack / *",

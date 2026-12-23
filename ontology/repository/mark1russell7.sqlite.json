@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T09:43:13Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -34,24 +34,28 @@
             "Build and pack / *",
             "CI / *",
             "CI OK",
-            "Crash suite (node ${{ matrix.node }})",
             "Git tag and GitHub release / *",
-            "Power cut (LazyFS)",
             "Publish to npm",
             "Version pull request / *",
-            "changes",
             "ci / *",
-            "crash / *",
             "oldest-node / *"
           ]
         },
         "speed": {
-          "exists": false,
+          "exists": true,
+          "necessary": true,
           "files": [
+            ".github/workflows/gates.yml",
+            ".github/workflows/scale.yml",
+            ".github/workflows/trace-cost.yml",
             "packages/sqlite/package.json"
           ],
-          "missing": [
-            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+          "checks": [
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Scale OK' }}",
+            "Scale OK",
+            "Trace cost OK",
+            "scale / *",
+            "trace / *"
           ]
         },
         "rigs": {

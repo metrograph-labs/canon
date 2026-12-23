@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.lag.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "a0c2607c03711ddfd7ff257c790a229ff761e599",
+    "commit": "86fc7891787b3056c7dedc4a518782047fdf357b",
     "places": [
       {
         "file": "packages/site/src/lib/format.ts",
