@@ -1,4 +1,4 @@
-// The gate of the bytes and the times of the home page (roadmap C80). A run of the timing job gives one line of JSON for
+// The gate of the bytes and the times of the home page (roadmap C80, C123). A run of the timing job gives one line of JSON for
 // each round. The gate keeps the medians of older runs of one stable page as data, and it takes each limit from them.
 // The page sends the same bytes in each round, so a byte limit is a plain comparison. A time has noise, so its verdict
 // comes from the two arms of the run: the odd rounds and the even rounds measure the same build.
@@ -17,25 +17,39 @@ export const TIMING_RUNS = 5;
 export const TIMING_ROUNDS = 12;
 
 /** The names of the measures of a round. */
-export const TIMING_KEYS = ["firstPaintMs", "openToSceneMs", "kernelBytes", "sceneBytes"] as const;
+export const TIMING_KEYS = ["firstPaintMs", "openToSceneMs", "kernelBytes", "sceneBytes", "orreryFrameMs"] as const;
 
 /** The name of one measure of a round. */
 export type TimingKey = (typeof TIMING_KEYS)[number];
+
+/** The time between two pictures of a screen with 60 pictures in each second, in ms. */
+export const FRAME_BUDGET_MS = 16.7;
 
 /** One measure of the page, with its budget from the design study. */
 export interface TimingMeasure {
   readonly title: string;
   readonly unit: "ms" | "bytes";
+  /** The count of the digits after the point in a limit and in the report. Without it, the numbers are whole. */
+  readonly digits?: number;
   /** The fixed limit of the design study. It holds when each run of the data is within it. The first screen has no byte budget. */
   readonly budget?: number;
+  /**
+   * True for a measure that is newer than the oldest runs of the limits, so a run can have no value of it. Its budget is
+   * its limit until `TIMING_RUNS` runs have a value.
+   */
+  readonly young?: boolean;
 }
 
-/** The measures of the page. The budgets are 1.0 s for the first paint, 2.5 s for the 3D view and 160 kB for the 3D code. */
+/**
+ * The measures of the page. The budgets are 1.0 s for the first paint, 2.5 s for the 3D view and 160 kB for the 3D code.
+ * The main thread has 16.7 ms for each frame of the orrery (roadmap C123): with more work, the picture cannot be smooth.
+ */
 export const TIMING_MEASURES: Readonly<Record<TimingKey, TimingMeasure>> = {
   firstPaintMs: { title: "First paint", unit: "ms", budget: 1_000 },
   openToSceneMs: { title: "Live scene", unit: "ms", budget: 2_500 },
   kernelBytes: { title: "Bytes of the first screen", unit: "bytes" },
   sceneBytes: { title: "Bytes of the idle import", unit: "bytes", budget: 160_000 },
+  orreryFrameMs: { title: "Main thread for one frame of the orrery", unit: "ms", digits: 1, budget: FRAME_BUDGET_MS, young: true },
 };
 
 /**
@@ -43,6 +57,12 @@ export const TIMING_MEASURES: Readonly<Record<TimingKey, TimingMeasure>> = {
  * runs is almost 0. Without this room, each new line of the site fails the gate.
  */
 export const BYTE_ROOM = 0.05;
+
+/**
+ * The largest difference between the two arms of a young measure with too few runs, as a part of its budget. A run with
+ * more noise cannot decide.
+ */
+export const YOUNG_NOISE = 0.25;
 
 /** One round of a run: one load of the page in a new browser context. */
 export interface TimingRound extends Readonly<Record<TimingKey, number>> {
@@ -58,8 +78,9 @@ export interface TimingValue {
   readonly difference: number;
 }
 
-/** One run of the timing job that gives a part of the limits. */
-export interface TimingRun extends Readonly<Record<TimingKey, TimingValue>> {
+/** One run of the timing job that gives a part of the limits. An old run has no value of the young measure. */
+export interface TimingRun extends Readonly<Record<Exclude<TimingKey, "orreryFrameMs">, TimingValue>> {
+  readonly orreryFrameMs?: TimingValue;
   /** The id of the run in GitHub Actions. */
   readonly run: string;
 }
@@ -69,12 +90,14 @@ export interface TimingLimit {
   readonly key: TimingKey;
   /** The limit of the gate. */
   readonly limit: number;
-  /** The worst median of the runs. */
+  /** The worst median of the runs, or 0 when no run has the measure. */
   readonly worst: number;
   /** The largest difference between the two arms that lets a time have a verdict. */
   readonly maxDifference: number;
   /** True when each run is within the budget of the study, so the budget is a limit too. */
   readonly budgetHeld: boolean;
+  /** The count of the runs with a value of the measure. */
+  readonly runs: number;
 }
 
 /** The verdict of one measure. */
@@ -107,14 +130,13 @@ export function parseRuns(text: string, name: string): TimingRun[] {
     const at = `${name}: run ${index + 1}`;
     const run = isRecord(entry) ? textOf(entry, "run") : undefined;
     if (!isRecord(entry) || run === undefined) throw new Error(`${at} has no id.`);
-    return {
-      run,
-      ...eachKey((key) => {
-        const value = entry[key];
-        if (!isRecord(value)) throw new Error(`${at} has no ${key}.`);
-        return { median: finite(value, "median", `${at}, ${key}`), difference: finite(value, "difference", `${at}, ${key}`) };
-      }),
-    };
+    const { orreryFrameMs, ...values } = eachKey((key): TimingValue | undefined => {
+      const value = entry[key];
+      if (value === undefined && TIMING_MEASURES[key].young === true) return undefined;
+      if (!isRecord(value)) throw new Error(`${at} has no ${key}.`);
+      return { median: finite(value, "median", `${at}, ${key}`), difference: finite(value, "difference", `${at}, ${key}`) };
+    });
+    return { run, ...(values as Record<Exclude<TimingKey, "orreryFrameMs">, TimingValue>), ...(orreryFrameMs === undefined ? {} : { orreryFrameMs }) };
   });
 }
 
@@ -141,19 +163,24 @@ export function timingRunOf(run: string, rounds: readonly TimingRound[]): Timing
 /**
  * This function gives the limit of each measure from the runs. The limit is the worst median plus the spread of the
  * medians. A byte limit has room of at least `BYTE_ROOM`. A budget that each run holds is an upper bound of the limit.
+ * A young measure with fewer than `TIMING_RUNS` values has its budget as its limit.
  */
 export function timingLimits(runs: readonly TimingRun[]): TimingLimit[] {
   return TIMING_KEYS.map((key): TimingLimit => {
-    const { unit, budget } = TIMING_MEASURES[key];
-    const values = runs.map((run) => run[key].median);
+    const { unit, digits = 0, budget, young } = TIMING_MEASURES[key];
+    const found = runs.flatMap((run) => run[key] ?? []);
+    const values = found.map((value) => value.median);
+    if (young === true && budget !== undefined && values.length < TIMING_RUNS) {
+      return { key, limit: budget, worst: Math.max(0, ...values), maxDifference: budget * YOUNG_NOISE, budgetHeld: true, runs: values.length };
+    }
     const { limit, worst } = runLimit(values, {
       minimum: TIMING_RUNS,
-      digits: 0,
+      digits,
       ...(unit === "bytes" ? { bound: Math.max(...values) * (1 + BYTE_ROOM) } : {}),
     });
     const budgetHeld = budget !== undefined && worst <= budget;
-    const noise = runLimit(runs.map((run) => run[key].difference), { minimum: TIMING_RUNS, digits: 0, spread: "worse-half" });
-    return { key, limit: budgetHeld ? Math.min(limit, budget) : limit, worst, maxDifference: noise.limit, budgetHeld };
+    const noise = runLimit(found.map((value) => value.difference), { minimum: TIMING_RUNS, digits, spread: "worse-half" });
+    return { key, limit: budgetHeld ? Math.min(limit, budget) : limit, worst, maxDifference: noise.limit, budgetHeld, runs: values.length };
   });
 }
 
@@ -190,9 +217,11 @@ export function timingFails(verdicts: readonly TimingVerdict[]): boolean {
 
 /** This function gives the report of the gate as Markdown. */
 export function timingReport(verdicts: readonly TimingVerdict[], runs: number): string {
-  const amount = (value: number, key: TimingKey): string => `${Math.round(value)} ${TIMING_MEASURES[key].unit}`;
+  const amount = (value: number, key: TimingKey): string => `${value.toFixed(TIMING_MEASURES[key].digits ?? 0)} ${TIMING_MEASURES[key].unit}`;
+  const few = verdicts.filter((verdict) => verdict.runs < TIMING_RUNS);
   return [
     `The limits come from ${runs} runs of the timing job: the worst median plus the spread.`,
+    ...few.map((verdict) => `\n${TIMING_MEASURES[verdict.key].title}: ${verdict.runs} of the ${TIMING_RUNS} necessary runs have a value, so the budget is the limit.`),
     "",
     "| Measure | Median | Limit | Budget of the study | Verdict | Reason |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -216,6 +245,7 @@ function eachKey<T>(valueOf: (key: TimingKey) => T): Record<TimingKey, T> {
     openToSceneMs: valueOf("openToSceneMs"),
     kernelBytes: valueOf("kernelBytes"),
     sceneBytes: valueOf("sceneBytes"),
+    orreryFrameMs: valueOf("orreryFrameMs"),
   };
 }
 

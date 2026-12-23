@@ -9,7 +9,8 @@
  * - The first paint: the first contentful paint of the kernel.
  * - The time to the live scene: the first frame of the live map, or the still when the browser has no WebGL 2.
  *
- * It also gives the bytes before the idle import and the bytes after it. The run writes one JSON line for each round and
+ * It also gives the bytes before the idle import and the bytes after it. Then it shows the orrery with the key O, and gives
+ * the time of the main thread for one frame of it, with the same CPU slowdown (roadmap C123). The run writes one JSON line for each round and
  * a table of the medians. It is also a gate (roadmap C80): it ends with 1 when a measure is above its limit. The file
  * `home-timing.json` has the runs that give the limits. The entry `packages/gates/src/timing-main.ts` changes these runs.
  *
@@ -29,7 +30,7 @@ import type { AddressInfo } from "node:net";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
-import { parseRounds, parseRuns, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingVerdicts } from "@canon/gates";
+import { FRAME_BUDGET_MS, parseRounds, parseRuns, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingVerdicts } from "@canon/gates";
 import { median } from "@mark1russell7/rigor-statistics";
 import { createPrinter } from "@mark1russell7/text/print";
 
@@ -98,6 +99,8 @@ interface Measure {
 /** One round of the run. */
 interface Round extends Measure {
   readonly round: number;
+  /** The time of the main thread for one frame of the orrery. It is 0 when the page keeps the still. */
+  readonly orreryFrameMs: number;
   readonly errors: readonly string[];
 }
 
@@ -153,6 +156,41 @@ const MEASURE = `(() => {
   };
 })()`;
 
+/** The frames of the orrery that a round measures, after `WARM_MS`, so the start of the view is not in the measure. */
+const FRAMES = 90;
+const WARM_MS = 1_000;
+
+/** This page expression is ready after `FRAMES` frames of the browser. */
+const WAIT_FRAMES = `new Promise((done) => {
+  let left = ${FRAMES};
+  const next = () => (left-- > 0 ? requestAnimationFrame(next) : done(true));
+  requestAnimationFrame(next);
+})`;
+
+/** This function gives the time of all tasks of the main thread of a page up to now, in ms. */
+async function taskMs(cdp: Session): Promise<number> {
+  const { metrics } = (await cdp.send("Performance.getMetrics")) as { readonly metrics: readonly { readonly name: string; readonly value: number }[] };
+  const task = metrics.find(({ name }) => name === "TaskDuration");
+  if (task === undefined) throw new Error("The browser gives no TaskDuration, so the frame of the orrery has no measure.");
+  return task.value * 1_000;
+}
+
+/**
+ * This function shows the orrery with the key O and gives the time of the main thread for one frame of it. The orrery
+ * moves at each frame, so each frame places each planet and each moon and draws them. The time of the software WebGL of
+ * the runner is in a different process, so it is not in this measure.
+ */
+async function orreryFrame(page: Page, cdp: Session): Promise<number> {
+  await page.focus(".kernel .live canvas");
+  await page.keyboard.press("o");
+  await page.waitForFunction(`document.querySelector(".kernel .live")?.getAttribute("data-view") === "orrery"`, undefined, { timeout: 10_000 });
+  await page.waitForTimeout(WARM_MS);
+  await cdp.send("Performance.enable");
+  const before = await taskMs(cdp);
+  await page.evaluate(WAIT_FRAMES);
+  return Math.round(((await taskMs(cdp)) - before) * 100 / FRAMES) / 100;
+}
+
 /** This function keeps the console errors of a page. */
 function errorsOf(page: Page): string[] {
   const errors: string[] = [];
@@ -179,8 +217,9 @@ async function round(browser: Browser, origin: string, index: number): Promise<R
   await page.goto(`${origin}/`, { waitUntil: "load" });
   await page.waitForFunction(SCENE_STARTED, undefined, { timeout: 60_000 });
   const measure = await page.evaluate<Measure>(MEASURE);
+  const orreryFrameMs = measure.mode === "live" ? await orreryFrame(page, cdp) : 0;
   await context.close();
-  return { round: index, ...measure, errors };
+  return { round: index, ...measure, orreryFrameMs, errors };
 }
 
 /**
@@ -226,6 +265,7 @@ function summary(rounds: readonly Round[], browser: string): string {
     "| --- | --- | --- | --- |",
     `| First paint of the kernel | ${PREDICTED.firstPaintMs} ms | ${Math.round(paint)} ms | ${rounds.map((r) => r.firstPaintMs).join(", ")} |`,
     `| The live scene | ${PREDICTED.openToSceneMs} ms | ${Math.round(scene)} ms | ${rounds.map((r) => r.openToSceneMs).join(", ")} |`,
+    `| The main thread for one frame of the orrery | ${FRAME_BUDGET_MS} ms or less | ${median(rounds.map((r) => r.orreryFrameMs)).toFixed(1)} ms | ${rounds.map((r) => r.orreryFrameMs.toFixed(1)).join(", ")} |`,
     "",
     `The mode of the scene: ${modes}. The first screen sent ${median(rounds.map((r) => r.kernelBytes))} bytes, and the idle import sent ${median(rounds.map((r) => r.sceneBytes))} bytes (medians, with gzip). Console errors: ${errors}.`,
     "",
