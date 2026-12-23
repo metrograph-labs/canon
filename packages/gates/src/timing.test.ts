@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { BYTE_ROOM, parseRounds, parseRuns, runsText, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingRunOf, timingVerdicts, type TimingRound, type TimingVerdict } from "./timing.ts";
+import { BYTE_ROOM, FRAME_BUDGET_MS, parseRounds, parseRuns, runsText, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingRunOf, timingVerdicts, type TimingRound, type TimingVerdict } from "./timing.ts";
 
 const DATA = fileURLToPath(new URL("../../site/scripts/home-timing.json", import.meta.url));
 const MAIN = fileURLToPath(new URL("./timing-main.ts", import.meta.url));
@@ -17,7 +17,7 @@ function page(change: Partial<TimingRound> = {}, count = TIMING_ROUNDS): TimingR
   return Array.from({ length: count }, (_, index) => {
     const noise = [0, 4, -4, 8, -8, 2][index % 6] ?? 0;
     const paint = (change.firstPaintMs ?? 376) + noise;
-    return { mode: "live", kernelBytes: 17_240, sceneBytes: 206_760, ...change, round: index + 1, firstPaintMs: paint, openToSceneMs: (change.openToSceneMs ?? 3_300) + noise * 5 };
+    return { mode: "live", kernelBytes: 17_240, sceneBytes: 206_760, ...change, round: index + 1, firstPaintMs: paint, openToSceneMs: (change.openToSceneMs ?? 3_300) + noise * 5, orreryFrameMs: (change.orreryFrameMs ?? 4) + noise / 20 };
   });
 }
 const outcomes = (verdicts: readonly TimingVerdict[]): Record<string, string> => Object.fromEntries(verdicts.map(({ key, outcome }) => [key, outcome]));
@@ -45,12 +45,22 @@ describe("the limits of the home page", () => {
   it("need 5 runs", () => {
     expect(() => timingLimits(runs.slice(0, 4))).toThrow(/5/);
   });
+
+  it("are the budget of a frame until 5 runs have the time of a frame of the orrery, and then they come from the runs (roadmap C123)", () => {
+    const frame = (count: number) => timingLimits(runs.slice(0, 5).map((run, index) => {
+      const { orreryFrameMs: _old, ...rest } = run;
+      return index < count ? { ...rest, orreryFrameMs: { median: 4 + index / 10, difference: 0.2 } } : rest;
+    })).find(({ key }) => key === "orreryFrameMs");
+    expect(frame(0)).toEqual({ key: "orreryFrameMs", limit: FRAME_BUDGET_MS, worst: 0, maxDifference: FRAME_BUDGET_MS / 4, budgetHeld: true, runs: 0 });
+    expect(frame(4)).toMatchObject({ limit: FRAME_BUDGET_MS, worst: 4.3, runs: 4 });
+    expect(frame(5)).toMatchObject({ limit: 4.8, worst: 4.4, budgetHeld: true, runs: 5 });
+  });
 });
 
 describe("the verdict of a run", () => {
   it("passes for the page of today", () => {
     const verdicts = timingVerdicts(page(), limits);
-    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "within", openToSceneMs: "within", kernelBytes: "within", sceneBytes: "within" });
+    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "within", openToSceneMs: "within", kernelBytes: "within", sceneBytes: "within", orreryFrameMs: "within" });
     expect(timingFails(verdicts)).toBe(false);
   });
 
@@ -59,6 +69,7 @@ describe("the verdict of a run", () => {
     ["openToSceneMs", { openToSceneMs: 6_858 }],
     ["kernelBytes", { kernelBytes: 19_000 }],
     ["sceneBytes", { sceneBytes: 230_000 }],
+    ["orreryFrameMs", { orreryFrameMs: 20 }],
   ] as const)("fails for a page with a larger %s, and only for this measure", (key, change) => {
     const verdicts = timingVerdicts(page(change), limits);
     expect(verdicts.filter(({ outcome }) => outcome !== "within").map((verdict) => [verdict.key, verdict.outcome])).toEqual([[key, "beyond"]]);
@@ -85,13 +96,14 @@ describe("the verdict of a run", () => {
 
   it("does not decide on a time with 7 rounds, and it still holds the bytes", () => {
     const verdicts = timingVerdicts(page({ kernelBytes: 19_000 }, 7), limits);
-    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "cannot decide", openToSceneMs: "cannot decide", kernelBytes: "beyond", sceneBytes: "within" });
+    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "cannot decide", openToSceneMs: "cannot decide", kernelBytes: "beyond", sceneBytes: "within", orreryFrameMs: "cannot decide" });
   });
 
   it("tells in the report which budget is only a goal", () => {
     const report = timingReport(timingVerdicts(page(), limits), runs.length);
     expect(report).toContain("| First paint | 377 ms | 408 ms | 1000 ms | within |");
     expect(report).toContain("2500 ms (a goal: the runs are above it)");
+    expect(report).toMatch(/\| Main thread for one frame of the orrery \| 4\.\d ms \| \d+(\.\d)? ms \| 16\.7 ms \| within \|/);
   });
 });
 
@@ -103,7 +115,9 @@ describe("the files of the gate", () => {
 
   it("refuse a wrong format, a wrong number and an empty run", () => {
     expect(() => parseRuns('{"format":"canon-home-timing/0","runs":[]}', "a.json")).toThrow("a.json: the file does not have the format canon-home-timing/1.");
-    expect(() => parseRounds('{"round":1,"mode":"live","firstPaintMs":-1,"openToSceneMs":1,"kernelBytes":1,"sceneBytes":1}', "a.jsonl")).toThrow("a.jsonl:1: the field firstPaintMs");
+    expect(() => parseRounds('{"round":1,"mode":"live","firstPaintMs":-1,"openToSceneMs":1,"kernelBytes":1,"sceneBytes":1,"orreryFrameMs":1}', "a.jsonl")).toThrow("a.jsonl:1: the field firstPaintMs");
+    expect(() => parseRounds('{"round":1,"mode":"live","firstPaintMs":1,"openToSceneMs":1,"kernelBytes":1,"sceneBytes":1}', "a.jsonl")).toThrow("a.jsonl:1: the field orreryFrameMs");
+    expect(() => parseRuns('{"format":"canon-home-timing/1","runs":[{"run":"1"}]}', "a.json")).toThrow("a.json: run 1 has no firstPaintMs.");
     expect(() => parseRounds("\n", "a.jsonl")).toThrow("a.jsonl: the file has no round.");
   });
 

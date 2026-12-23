@@ -9,7 +9,7 @@ const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
 const root = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as {
-  sitePages: { screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
+  sitePages: { textLayout?: string; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
 };
 
 /**
@@ -201,6 +201,13 @@ function viewsOf(source: string): string[] {
   const pairs = [...list.matchAll(/\[\s*"(\w+)",/g)].map((match) => match[1] ?? "");
   return pairs.length > 0 ? pairs : [...list.matchAll(/"(\w+)"/g)].map((match) => match[1] ?? "");
 }
+
+describe("the texts of the pages", () => {
+  it("fail the site check when a text is cut or a placeholder does not fit, and no probe has a measure of its own (roadmap C76)", () => {
+    expect(root.sitePages.textLayout).toBe("fail");
+    for (const name of ["targets-probe", "views-probe", "kernel-probe"]) expect(readFileSync(new URL(`./${name}.ts`, import.meta.url), "utf8"), name).not.toMatch(/placeholder|measureText/);
+  });
+});
 
 describe("the views of the strip of the panel", () => {
   const panel = readFileSync(new URL("./scene-panel.ts", import.meta.url), "utf8");

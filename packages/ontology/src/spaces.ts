@@ -120,7 +120,7 @@ export function spaceOf(record: EntityRecord): Space | undefined {
 }
 
 /** This function gives the live spaces of the ontology, by id. */
-export function spacesOf(ontology: Ontology): ReadonlyMap<string, Space> {
+export function spacesOf(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space> {
   const spaces = new Map<string, Space>();
   for (const { record } of ontology.records) {
     const space = isLive(record) ? spaceOf(record) : undefined;
@@ -149,7 +149,7 @@ export function commonGuards(lists: readonly (readonly Guard[])[]): readonly Gua
 }
 
 /** This function gives the live vets of the ontology. It leaves out a vet with no exact version. */
-export function vetsOf(ontology: Ontology): readonly Vet[] {
+export function vetsOf(ontology: Pick<Ontology, "records">): readonly Vet[] {
   const vets: Vet[] = [];
   for (const { record } of ontology.records) {
     if (record.kind !== "vet" || !isLive(record)) continue;
@@ -200,7 +200,7 @@ export function dependencyVerdict(
 }
 
 /** This function gives the space of each repository that has one, by the id of the repository. */
-export function spaceOfRepositories(ontology: Ontology): ReadonlyMap<string, Space> {
+export function spaceOfRepositories(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space> {
   const spaces = spacesOf(ontology);
   const found = new Map<string, Space>();
   for (const edge of edgesOf(ontology)) {
@@ -239,7 +239,7 @@ export interface ImportPolicy {
  * lockfile cannot show that its version is the installed one. The guard `pull-request` is in each vet: the record of the
  * vet goes through a pull request of canon.
  */
-export function importPolicyOf(ontology: Ontology, repository: string): ImportPolicy | undefined {
+export function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined {
   const members = spaceOfRepositories(ontology);
   const self = ontology.records.find(({ record }) => record.kind === "repository" && slugOf(record) === repository.toLowerCase());
   const own = self === undefined ? undefined : members.get(self.record.id);
@@ -265,6 +265,25 @@ export function importPolicyOf(ontology: Ontology, repository: string): ImportPo
       }),
     ),
   };
+}
+
+/**
+ * This function gives the import policy of each repository in a space, by its name `owner/name` in lower case. A policy
+ * names only the packages that its repository cannot import without a vet, and their vets. `boundaries` makes no rule
+ * for the other packages. So a new package of an equal space changes no policy, and no file in a home.
+ */
+export function importPoliciesOf(ontology: Pick<Ontology, "records">): Readonly<Record<string, ImportPolicy>> {
+  const slugs = ontology.records.filter(({ record }) => record.kind === "repository").map(({ record }) => slugOf(record)).sort();
+  const policies: Record<string, ImportPolicy> = {};
+  for (const slug of slugs) {
+    const policy = importPolicyOf(ontology, slug);
+    if (policy === undefined) continue;
+    const guardsOf = (space: string | null): readonly Guard[] => (space === null ? [] : (policy.guards[space] ?? []));
+    const own = guardsOf(policy.space);
+    const packages = Object.fromEntries(Object.entries(policy.packages).filter(([, space]) => !isAtLeastAsStrict({ guards: guardsOf(space) }, { guards: own })));
+    policies[slug] = { ...policy, packages, vets: policy.vets.filter((vet) => Object.hasOwn(packages, vet.package)) };
+  }
+  return policies;
 }
 
 /** This function gives the name `owner/name` of a repository record in lower case, because GitHub ignores the case. */

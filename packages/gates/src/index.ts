@@ -75,6 +75,7 @@ export {
   type SpanStatus,
 } from "./runs.ts";
 export {
+  FRAME_BUDGET_MS,
   parseRounds,
   parseRuns,
   timingFails,

@@ -2,6 +2,7 @@
 # opens it in Chromium with the throttle of a mid phone: 150 ms of latency for each request, 1.6 Mbit/s and a CPU
 # slowdown of 4. Each round opens the home page in a new context. The summary gives the median of the first paint and
 # of the time to the live scene, against the predictions. The artifact map-timing keeps one JSON line for each round.
+# Each round then shows the orrery and gives the time of the main thread for one of its frames (roadmap C123).
 # The artifact home-shots keeps the shots of the live home page at 400 and 1280 px, in light and dark.
 #
 # The job is also a gate (roadmap C80). It fails when a measure is above its limit, and the limits come from the runs in
