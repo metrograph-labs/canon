@@ -1,5 +1,18 @@
 # @mark1russell7/canon-ontology
 
+## 0.9.2
+
+### Patch Changes
+
+- 0fc2469: The ontology has the kind `closed`: a ledger of the targets that a merged pull request closed. Each record has the target, its size, the pull request, its author and the commit of the change. `closedTargetsOf` reads the ledger, `newClosedTargets` finds the targets that it does not have, and `githubPullSearch` reads the merged pull requests that name a target. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+- 0fc2469: A target kind can read a fact set: a record with rows of facts from outside the ontology, with its source and the hash of its rows. The new command `canon facts` shows and writes the sets, and `canon kinds --draft` prints the record of a kind that reads one. `factSetRecord`, `readFactRows` and `factSubjectsOf` give the same in code. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+- 0fc2469: The ids use `kebabCase` of `@mark1russell7/text`. A run of capital letters before a small letter ends one letter earlier, so `HTMLParser` gives `html-parser` and not `htmlparser`. No id of canon changes. The level is PATCH: the exports do not change.
+- 300a12a: The new function `importPoliciesOf` gives the import policy of each home, with only the packages that the home cannot import without a vet. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+- 0fc2469: The target query reads each relation from an index that it builds one time. A read of 10,000 targets takes 0.3 s and not 24 s, and its result does not change. The level is PATCH: the public API does not change.
+- 0fc2469: The package comes from a build with newer versions of the build tools. Its API does not change.
+- 0fc2469: The new command `canon outside` shows the use of canon by people who are not of the team: the stars, the pull requests, the agents, the closed targets and the homes. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+- 0fc2469: The new command `canon index` builds an index of the targets as files with content hashes, and `canon index --check` builds it again and compares it. `buildTargetIndex`, `readTargetIndex` and `targetIndexDrift` give the same in code. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+
 ## 0.9.1
 
 ### Patch Changes
