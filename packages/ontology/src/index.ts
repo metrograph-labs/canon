@@ -16,7 +16,7 @@ export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubI
 export { edgesOf, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
-export { OntologyReadError, readOntology } from "./load.ts";
+export { OntologyReadError, type OntologyStamp, ontologyStamp, readOntology } from "./load.ts";
 export { type Name, type NameKind, namesOf } from "./names.ts";
 export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type ProblemResult } from "./problems.ts";
 export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, problemResultsOf, type ProblemResults, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";

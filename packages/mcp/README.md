@@ -4,7 +4,7 @@
 
 This package is the server of the Model Context Protocol (MCP) of [canon](https://github.com/metrograph-labs/canon). It gives the targets, the problems, the claims, the rules and the check of the records as tools for an agent.
 
-Each tool reads a clone of canon. Pull the clone to get the new targets.
+Each tool reads a clone of canon. Pull the clone to get the new targets. The server keeps its last read while no file changes, and the next call after a pull reads the clone again.
 
 ## Connect your agent
 
