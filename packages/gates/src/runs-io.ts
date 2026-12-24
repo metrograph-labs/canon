@@ -2,15 +2,22 @@
 // The logic is in `runs.ts`.
 import { appendFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { setTimeout as pause } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
 import type { TracesExport } from "@mark1russell7/otel-ts/otlp";
 import { arrayOf, booleanOf, numberOf, textOf } from "@mark1russell7/optional/read";
-import { createRestClient } from "@procedures/gh";
-import { type ExportEffects, readRuns, type RunsClient, type RunsRead, RUNS_REPOSITORY } from "./runs.ts";
+import { createRestClient, RestRateError } from "@procedures/gh";
+import { type ExportEffects, readRuns, type RunsClient, type RunsRead, RunsReadError, RUNS_REPOSITORY } from "./runs.ts";
 import { type CallCountSink, GraphqlFloorError, type MeteredClient, meteredClient, type MeterOptions } from "./runs-meter.ts";
 
 /** The longest time of the read of the site, in milliseconds. */
 export const SITE_READ_MS = 60_000;
+
+/** The most tries of the read of the site, when a try gets no answer of GitHub. */
+export const SITE_READ_TRIES = 3;
+
+/** The wait before the next try of the read of the site, in milliseconds. */
+export const SITE_READ_WAIT_MS = 5_000;
 
 /** The longest time of one request to the store, in milliseconds. */
 export const STORE_REQUEST_MS = 10_000;
@@ -69,6 +76,11 @@ export function lastGoodRunsAt(url: string, fetcher: typeof fetch = fetch): Last
   };
 }
 
+/** This function tells if GitHub gave an answer that refuses the read, or if the floor of the meter held it. */
+function isRefusal(error: unknown): boolean {
+  return error instanceof RunsReadError || error instanceof GraphqlFloorError || error instanceof RestRateError;
+}
+
 /**
  * This function gives the runs for a build of the site. With no `GITHUB_TOKEN`, or when GitHub refuses the read, it
  * gives no runs and a note. Thus a failed read does not stop the build, and the page tells why it has no runs.
@@ -77,13 +89,24 @@ export function lastGoodRunsAt(url: string, fetcher: typeof fetch = fetch): Last
  * read from `lastGood` when it has one. That read keeps its own time, so the page tells how old the runs are. The site
  * check does not fail because the budget of the other sessions is low. `clientOf` gives the client from the token. Tests
  * replace it.
+ *
+ * A try with no answer of GitHub (a failed connection or a wrong address of the host) gets a new try after `wait`, up to
+ * `SITE_READ_TRIES` tries. A refusal of GitHub gets no new try. The limit `SITE_READ_MS` holds for all tries together.
  */
-export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" })): Promise<RunsRead> {
+export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" }), wait: (ms: number) => Promise<unknown> = pause): Promise<RunsRead> {
   const token = env["GITHUB_TOKEN"] ?? "";
   if (token === "") return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: "The build had no token of GitHub, so it read no runs." };
   try {
     // The build has no count file. The meter still stops the read under the floor, and the page tells it.
-    return await readRuns(clientOf(token), RUNS_REPOSITORY, { signal: AbortSignal.timeout(SITE_READ_MS), now });
+    const signal = AbortSignal.timeout(SITE_READ_MS);
+    for (let tries = 1; ; tries += 1) {
+      try {
+        return await readRuns(clientOf(token), RUNS_REPOSITORY, { signal, now });
+      } catch (error) {
+        if (tries >= SITE_READ_TRIES || signal.aborted || isRefusal(error)) throw error;
+        await wait(SITE_READ_WAIT_MS);
+      }
+    }
   } catch (error) {
     if (error instanceof GraphqlFloorError && lastGood !== undefined) {
       const kept = await lastGood();
