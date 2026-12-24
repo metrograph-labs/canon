@@ -4,7 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { type BoardIssue, CLAIM_HOURS, type IssueApi, issueText } from "./board.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
-import { smallOntology } from "./small-ontology.fixture.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import type { Size, TargetRecord } from "./targets.ts";
 
 const HOUR = 3_600_000;

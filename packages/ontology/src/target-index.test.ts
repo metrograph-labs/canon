@@ -6,7 +6,7 @@ import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it } from "vitest";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
-import { smallOntology } from "./small-ontology.fixture.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { buildTargetIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, type TargetIndexFiles } from "./target-index.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";

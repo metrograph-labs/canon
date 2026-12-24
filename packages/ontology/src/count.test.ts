@@ -7,7 +7,7 @@ import { type CliOptions, findRoot, runCli } from "./cli.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS } from "./count.ts";
 import { ONTOLOGY_FOLDER, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { smallOntology } from "./small-ontology.fixture.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
 import { kindStatesOf, type TrialState } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";

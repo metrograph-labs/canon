@@ -3,10 +3,10 @@
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { FACT_SET_KIND, factHashOf, type FactRow, readFactRows } from "./fact-sets.ts";
-import { GRAMMAR_FILE, ONTOLOGY_FOLDER, RECORD_SCHEMA_FILE } from "./ids.ts";
-import type { EntityRecord } from "./types.ts";
-import { recordText } from "./write.ts";
+import { FACT_SET_KIND, factHashOf, type FactRow, readFactRows } from "../fact-sets.ts";
+import { GRAMMAR_FILE, ONTOLOGY_FOLDER, RECORD_SCHEMA_FILE } from "../ids.ts";
+import type { EntityRecord } from "../types.ts";
+import { recordText } from "../write.ts";
 
 /** The most rows of a fact set in the copy. */
 export const FIXTURE_ROWS = 40;

@@ -7,7 +7,7 @@ import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
-import { smallOntology } from "./small-ontology.fixture.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { targetsOf } from "./targets.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";

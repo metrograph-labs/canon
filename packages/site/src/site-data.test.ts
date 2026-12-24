@@ -97,11 +97,14 @@ describe("the row files of the site", () => {
   });
 
   it("go into a new folder when a row changes, so a page of an older build does not show the wrong target", () => {
-    const [first, ...rest] = built.rows;
+    const small = grown(0);
+    const scene = buildScene(small);
+    const [first, ...rest] = scene.rows;
     if (first === undefined) throw new Error("The map has no open target.");
-    const changed = siteDataOf(canon, { ...built, rows: [{ ...first, attrs: { ...first.attrs, title: "Another title" } }, ...rest] }, kinds.kinds);
-    expect(changed.scene.rows).not.toBe(data.scene.rows);
-    expect(siteDataOf(canon, built, kinds.kinds).scene.rows).toBe(data.scene.rows);
+    const before = siteDataOf(small, scene, kinds.kinds);
+    const changed = siteDataOf(small, { ...scene, rows: [{ ...first, attrs: { ...first.attrs, title: "Another title" } }, ...rest] }, kinds.kinds);
+    expect(changed.scene.rows).not.toBe(before.scene.rows);
+    expect(siteDataOf(small, scene, kinds.kinds).scene.rows).toBe(before.scene.rows);
   });
 });
 
