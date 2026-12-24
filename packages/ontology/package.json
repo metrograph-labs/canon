@@ -29,6 +29,7 @@
     "./targets": "./src/targets.ts",
     "./live": "./src/live.ts",
     "./count": "./src/count.ts",
+    "./fixtures": "./src/fixtures/small-ontology.ts",
     "./package.json": "./package.json"
   },
   "files": [

@@ -1,23 +1,21 @@
-// The tests of the six tools, through a client of the MCP SDK on an in-memory transport, over the clone of this
-// repository.
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+// The tests of the six tools, through a client of the MCP SDK on an in-memory transport, over a small copy of the records
+// of this repository. Each test makes its own server, so each test reads the records again. The copy has few rows in each
+// fact set, so the time of a test does not grow with the daily reads.
+import { readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import {
   type BoardIssue,
   findRoot,
-  GRAMMAR_FILE,
   type IssueApi,
   issueText,
-  pathOfId,
-  RECORD_SCHEMA_FILE,
   readOntology,
   targetId,
   targetsOf,
 } from "@mark1russell7/canon-ontology";
+import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "@mark1russell7/canon-ontology/fixtures";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { HELP, optionsOf, UsageError } from "./options.ts";
 import { createMcpServer } from "./server.ts";
 import type { CanonToolOptions } from "./tools.ts";
@@ -25,7 +23,9 @@ import { sectionsOf } from "./tools.ts";
 import { VERSION } from "./version.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
-const targets = targetsOf(readOntology(root));
+const small = smallOntology(root, "canon-server");
+afterAll(() => rmSync(small, { recursive: true, force: true }));
+const targets = targetsOf(readOntology(small));
 const claimable = targets.find((target) => target.attrs.claimable);
 
 /** A fake API of the issues: it records each comment. */
@@ -52,7 +52,7 @@ afterEach(async () => {
 
 /** This function connects a client to a new server with the options. */
 async function connect(options: Partial<CanonToolOptions> = {}): Promise<Client> {
-  const server = createMcpServer({ root, ...options });
+  const server = createMcpServer({ root: small, ...options });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
   await server.connect(serverSide);
   const client = new Client({ name: "test", version: "0" });
@@ -104,29 +104,10 @@ describe("the MCP server of canon", () => {
   });
 
   it("gives the proposer of the target of a proposal", async () => {
-    const fixture = mkdtempSync(join(tmpdir(), "canon-proposal-"));
+    const fixture = proposalOntology(root, "canon-proposal");
     closers.push(() => Promise.resolve(rmSync(fixture, { recursive: true, force: true })));
-    for (const file of [GRAMMAR_FILE, RECORD_SCHEMA_FILE]) {
-      mkdirSync(dirname(join(fixture, file)), { recursive: true });
-      copyFileSync(join(root, file), join(fixture, file));
-    }
-    const id = "proposal.octocat.weighted-quantile";
-    const record = {
-      id,
-      kind: "proposal",
-      attrs: {
-        title: "A weighted quantile",
-        home: "metrograph-labs/canon",
-        size: "S",
-        acceptance: { text: "The ontology has a weighted quantile.", checks: ["A test compares it with repeated values."] },
-        why: "Two repositories calculate a weighted median.",
-        proposer: "Octocat",
-      },
-    };
-    mkdirSync(dirname(join(fixture, pathOfId(id))), { recursive: true });
-    writeFileSync(join(fixture, pathOfId(id)), JSON.stringify(record));
     const client = await connect({ root: fixture });
-    const { target } = (await call(client, "get_target", { id: targetId("proposed", id) })) as { target: Record<string, unknown> };
+    const { target } = (await call(client, "get_target", { id: targetId("proposed", FIXTURE_PROPOSAL.id) })) as { target: Record<string, unknown> };
     expect(target).toMatchObject({ gap: "proposed", claimable: true, proposer: "Octocat", after: [] });
   });
 
@@ -196,7 +177,8 @@ describe("the MCP server of canon", () => {
   });
 
   it("gives the rules of AGENTS.md, and one section of them", async () => {
-    const client = await connect();
+    // The rules come from the clone, and the tool reads no record
+    const client = await connect({ root });
     const whole = (await call(client, "rules")) as { text: string; sections: string[] };
     expect(whole.text).toBe(readFileSync(join(root, "AGENTS.md"), "utf8"));
     expect(whole.sections.length).toBeGreaterThan(3);
@@ -205,7 +187,7 @@ describe("the MCP server of canon", () => {
     expect((await client.callTool({ name: "rules", arguments: { section: "no such heading" } })).isError).toBe(true);
   });
 
-  it("checks the records of the clone", async () => {
+  it("checks the records", async () => {
     const client = await connect();
     const answer = await call(client, "check");
     expect(answer).toMatchObject({ ok: true, count: 0, problems: [] });

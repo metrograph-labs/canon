@@ -1,9 +1,10 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import {
@@ -28,6 +29,9 @@ import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
 const base = readOntology(root);
+// The commands read a copy with few rows in each fact set. No space comes from a fact set.
+const small = smallOntology(root, "canon-spaces");
+afterAll(() => rmSync(small, { recursive: true, force: true }));
 
 function ontologyOf(...records: readonly EntityRecord[]): Ontology {
   return { ...base, records: records.map((record) => ({ path: pathOfId(record.id), record })) };
@@ -330,10 +334,10 @@ describe("the spaces of the repository", () => {
   it("shows the spaces and the trust of each result in the command line", async () => {
     let out = "";
     const sink = { write: (text: string) => (out += text) };
-    expect(await runCli(["spaces"], createPrinter({ out: sink, err: sink }), root)).toBe(0);
+    expect(await runCli(["spaces"], createPrinter({ out: sink, err: sink }), small)).toBe(0);
     expect(out).toContain(CORE_SPACE_ID);
     out = "";
-    expect(await runCli(["spaces", "--json"], createPrinter({ out: sink, err: sink }), root)).toBe(0);
+    expect(await runCli(["spaces", "--json"], createPrinter({ out: sink, err: sink }), small)).toBe(0);
     const json = JSON.parse(out) as { readonly spaces: readonly { readonly id: string; readonly repositories: readonly string[] }[]; readonly trust: readonly unknown[] };
     expect(json.spaces[0]?.repositories.length).toBe(spaceOfRepositories(base).size);
     expect(json.trust).toEqual(resultTrustOf(base));
@@ -343,13 +347,13 @@ describe("the spaces of the repository", () => {
     let out = "";
     const sink = { write: (text: string) => (out += text) };
     const printer = createPrinter({ out: sink, err: sink });
-    expect(await runCli(["spaces", "--policy", "mark1russell7/collections"], printer, root)).toBe(0);
+    expect(await runCli(["spaces", "--policy", "mark1russell7/collections"], printer, small)).toBe(0);
     const policy = JSON.parse(out) as { readonly space: string; readonly packages: Readonly<Record<string, string | null>> };
     expect(policy.space).toBe(CORE_SPACE_ID);
     expect(policy.packages["@mark1russell7/collections"]).toBe(CORE_SPACE_ID);
     out = "";
-    expect(await runCli(["spaces", "--policy", "nobody/none"], printer, root)).toBe(2);
+    expect(await runCli(["spaces", "--policy", "nobody/none"], printer, small)).toBe(2);
     expect(out).toContain("nobody/none is in no space of canon");
-    expect(await runCli(["spaces", "--policy"], printer, root)).toBe(2);
+    expect(await runCli(["spaces", "--policy"], printer, small)).toBe(2);
   });
 });

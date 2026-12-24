@@ -18,7 +18,10 @@ const root = findRoot(import.meta.dirname) ?? ".";
  */
 const ROADMAP_ID = / \((?:[A-Z]{1,3}-?[0-9]{1,4}|[0-9]{1,2}-[0-9]{1,2})\)|\bPlanned as item [A-Z]+[0-9]+\b|\bthe program [A-Z]+[0-9]+ of\b/;
 const ontology = readOntology(root);
-// A copy with few rows in each fact set, for a test of a command and not of the data.
+/** The time limit of a gate of the data. It reads each row of the repository, so its time grows with the daily reads. */
+const WHOLE_MS = 20_000;
+// A copy with few rows in each fact set, for a test of a command and not of the data. The tests of the data read each row
+// one time, and the tests of the commands do not read them again.
 const small = smallOntology(root, "canon-data");
 afterAll(() => rmSync(small, { recursive: true, force: true }));
 
@@ -30,20 +33,20 @@ function textsOf(value: unknown): readonly string[] {
   return [];
 }
 
-/** This function runs the command line on the repository, and gives the exit code and the output. */
+/** This function runs the command line on the small copy, and gives the exit code and the output. */
 async function run(...args: readonly string[]): Promise<{ readonly code: number; readonly out: string }> {
   let out = "";
   const sink = { write: (text: string) => (out += text) };
-  const code = await runCli(args, createPrinter({ out: sink, err: sink }), root);
+  const code = await runCli(args, createPrinter({ out: sink, err: sink }), small);
   return { code, out };
 }
 
 describe("the data of the repository", () => {
-  it("has records that agree with the grammar", () => {
+  it("has records that agree with the grammar", { timeout: WHOLE_MS }, () => {
     expect(checkOntology(ontology)).toEqual([]);
   });
 
-  it("has the target files that the target query gives", () => {
+  it("has the target files that the target query gives", { timeout: WHOLE_MS }, () => {
     const files = ontology.records.filter(({ record }) => record.kind === "target").map(({ record }) => record);
     const byId = (a: { readonly id: string }, b: { readonly id: string }): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
     // A target of a target kind has no file: `canon targets --write` leaves it out.
@@ -68,8 +71,11 @@ describe("the data of the repository", () => {
 });
 
 describe("runCli", () => {
-  it("passes the check and the target gate of the repository", async () => {
-    expect((await run("check")).code).toBe(0);
+  it("passes the check of the records", async () => {
+    expect(await run("check")).toMatchObject({ code: 0 });
+  });
+
+  it("passes the target gate", async () => {
     expect(await run("targets", "--check")).toMatchObject({ code: 0 });
   });
 
@@ -81,7 +87,7 @@ describe("runCli", () => {
   });
 
   it("gives the targets as JSON", async () => {
-    const { code, out } = await run("targets", "--json", "--root", small);
+    const { code, out } = await run("targets", "--json");
     expect(code).toBe(0);
     expect(JSON.parse(out)).toEqual(JSON.parse(JSON.stringify(targetsOf(readOntology(small)))));
   });
