@@ -1,13 +1,13 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { type CliOptions, findRoot, runCli } from "./cli.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS } from "./count.ts";
-import { GRAMMAR_FILE, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
+import { ONTOLOGY_FOLDER, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { smallOntology } from "./small-ontology.fixture.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
 import { kindStatesOf, type TrialState } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
@@ -142,7 +142,8 @@ describe("the count record", () => {
 });
 
 describe("runCli count", () => {
-  const root = findRoot(import.meta.dirname) ?? ".";
+  const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-count");
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
 
   async function run(args: readonly string[], options: CliOptions = {}, cwd = root): Promise<{ code: number; out: string }> {
     let out = "";
@@ -170,12 +171,7 @@ describe("runCli count", () => {
   });
 
   describe("--write", () => {
-    const copy = mkdtempSync(join(tmpdir(), "canon-count-"));
-    for (const file of [GRAMMAR_FILE, RECORD_SCHEMA_FILE]) {
-      mkdirSync(dirname(join(copy, file)), { recursive: true });
-      cpSync(join(root, file), join(copy, file));
-    }
-    cpSync(join(root, ONTOLOGY_FOLDER), join(copy, ONTOLOGY_FOLDER), { recursive: true });
+    const copy = smallOntology(root, "canon-count-write");
     // The daily import adds a count record each day. The tests write their own counts, so the copy keeps no real count.
     rmSync(join(copy, ONTOLOGY_FOLDER, "count"), { recursive: true, force: true });
     afterAll(() => rmSync(copy, { recursive: true, force: true }));
