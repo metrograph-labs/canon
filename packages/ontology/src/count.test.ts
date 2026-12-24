@@ -179,19 +179,21 @@ describe("runCli count", () => {
     const commit = "b".repeat(40);
     const file = (date: string): string => join(copy, pathOfId(`count.${date}`));
 
-    it("writes the count of the day when the latest count differs, and then no file while the counts stay the same", async () => {
+    it("writes the count of the day when the latest count differs", async () => {
       const old = countRecord({ total: 0, claimable: 0, byGap: {}, bySize: {}, byKind: [] }, { date: "2026-12-01" });
       mkdirSync(dirname(file("2026-12-01")), { recursive: true });
       writeFileSync(file("2026-12-01"), recordText(old));
 
       const first = await run(["count", "--write", "--commit", commit, "--root", copy], day("2026-12-04"));
-      const ontology = readOntology(copy);
-      const counts = countTargets(targetsOf(ontology), statesOf(ontology));
+      const written = readOntology(copy);
+      const counts = countTargets(targetsOf(written), statesOf(written));
       expect(first.code).toBe(0);
       expect(first.out).toContain(`write ${pathOfId("count.2026-12-04")}`);
       expect(readFileSync(file("2026-12-04"), "utf8")).toBe(recordText(countRecord(counts, { date: "2026-12-04", baseCommit: commit })));
-      expect(checkOntology(readOntology(copy))).toEqual([]);
+      expect(checkOntology(written)).toEqual([]);
+    });
 
+    it("writes no file while the counts stay the same", async () => {
       const next = await run(["count", "--write", "--root", copy], day("2026-12-05"));
       expect(next.code).toBe(0);
       expect(next.out).toContain("The counts agree with count.2026-12-04, so the command writes no file.");

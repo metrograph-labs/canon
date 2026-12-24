@@ -1,6 +1,7 @@
+import { rmSync } from "node:fs";
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import {
   applyBoard,
   type BoardIssue,
@@ -16,6 +17,7 @@ import {
   targetOfIssue,
 } from "./board.ts";
 import { findRoot, runCli } from "./cli.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { readOntology } from "./load.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 
@@ -234,7 +236,8 @@ describe("applyBoard", () => {
 });
 
 describe("runCli board and claim", () => {
-  const root = findRoot(import.meta.dirname) ?? ".";
+  const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-board");
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
   const claimable = targetsOf(readOntology(root)).filter((record) => record.attrs.claimable);
   const first = claimable[0];
   if (first === undefined) throw new Error("The repository has no claimable target.");
