@@ -46,7 +46,7 @@ After the fix, the query reads each relation from a map that it builds one time.
 
 The real records had 5,975 targets on that day, most of them rows of fact sets. Thus the rungs of 1,000 and 3,000 targets were not possible with all of the rows. The driver keeps the first 40 rows of each fact set, and it then adds the copies. The gate refuses a rung that is more than 25% away from its goal.
 
-The build of the site had a third cause at 10,087 targets. The import policies read all records again for each repository. On one shared computer, that was 23 s of a build of 27 s. The policies come from one read of the records at this time, and the same build takes 4 s there. The next run of the rungs gives the measure of CI.
+The build of the site had a third cause at 10,087 targets. The import policies read all records again for each repository. On one shared computer, that was 23 s of a build of 27 s. The policies come from one read of the records at this time, and the same build takes 4 s there. In CI, the next run of that day took 12.2 s and 717 MiB at 10,087 targets.
 
 The rung of 100,000 targets has no new measure yet. On a shared computer, the query needs 3 s to 8 s there. That number is not a measure of CI.
 
