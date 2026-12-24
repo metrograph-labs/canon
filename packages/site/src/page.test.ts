@@ -9,7 +9,7 @@ const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
 const root = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as {
-  sitePages: { textLayout?: string; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
+  sitePages: { textLayout?: string; slowPhone?: { rounds: number; marks: string[] }; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
 };
 
 /**
@@ -108,7 +108,18 @@ describe("the home page", () => {
     expect(home).toContain('<p id="copy-status" class="status" role="status"></p>');
     const probe = readFileSync(new URL("./kernel-probe.ts", import.meta.url), "utf8");
     expect(probe).toContain(`const PROMPT = "${PROMPT}";`);
-    expect(site["site-check-probe"]).toContain("/=packages/site/src/kernel-probe.ts");
+    expect(site["site-check-probe"].split(",")[0]).toBe("packages/site/src/kernel-probe.ts");
+  });
+
+  it("is the page that the site check measures as a slow phone, up to the mark of its live scene (roadmap C92)", () => {
+    // The pass for a slow phone measures the first page of the site check.
+    expect(site["site-check-pages"].split(",")[0]).toBe("/");
+    const phone = root.sitePages.slowPhone;
+    // The pass takes the median of its rounds, so the count is odd.
+    expect((phone?.rounds ?? 0) % 2).toBe(1);
+    expect(phone?.marks).toEqual(["canon-3d-live"]);
+    const scene = readFileSync(new URL("./home-scene.ts", import.meta.url), "utf8");
+    for (const mark of phone?.marks ?? []) expect(scene).toContain(`performance.mark("${mark}")`);
   });
 
   it("has one link: the still of the map, which opens the list of all open targets (roadmap C102, C104)", () => {
@@ -187,9 +198,9 @@ describe("the list of the open targets", () => {
     expect(targets).not.toContain("<script type=\"module\"");
   });
 
-  it("is the first page of the site check, with its probe, and the probe has the instruction of the model", () => {
-    expect(site["site-check-pages"].split(",")[0]).toBe("/?targets");
-    expect(site["site-check-probe"].split(",")[0]?.trim()).toBe("packages/site/src/targets-probe.ts");
+  it("is a page of the site check, with its probe, and the probe has the instruction of the model", () => {
+    expect(site["site-check-pages"].split(",")).toContain("/?targets");
+    expect(site["site-check-probe"].split(",").map((item) => item.trim())).toContain("/?targets=packages/site/src/targets-probe.ts");
     const probe = readFileSync(new URL("./targets-probe.ts", import.meta.url), "utf8");
     expect(probe).toContain(`const PROMPT_START = "Read ${AGENTS_PAGE} and close the target ";`);
   });

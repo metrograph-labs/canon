@@ -7,7 +7,7 @@ import { type CliOptions, findRoot, runCli } from "./cli.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS } from "./count.ts";
 import { ONTOLOGY_FOLDER, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
-import { smallOntology } from "./fixtures/small-ontology.ts";
+import { readSmallOntology, smallOntology } from "./fixtures/small-ontology.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
 import { kindStatesOf, type TrialState } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
@@ -75,8 +75,8 @@ describe("countTargets", () => {
     expect(countTargets([])).toEqual({ total: 0, claimable: 0, byGap: {}, bySize: {}, byKind: [] });
   });
 
-  it("agrees with the targets of the repository: the groups add up to the totals", () => {
-    const targets = targetsOf(readOntology(findRoot(import.meta.dirname) ?? "."));
+  it("agrees with the targets of the records: the groups add up to the totals", () => {
+    const targets = targetsOf(readSmallOntology(findRoot(import.meta.dirname) ?? "."));
     const counts = countTargets(targets);
     const groups = Object.values(counts.byGap);
     expect(counts.total).toBe(targets.length);

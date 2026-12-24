@@ -107,6 +107,22 @@ describe("costLaws", () => {
     expect(costLaws(lines, [...RUNGS, 30_000]).problems).toEqual(["The rung 30,000 has no line.", "page: a fault at 10,000 targets: the site has no build."]);
   });
 
+  it("fails for a rung that is not near its goal, and for goals with no law", () => {
+    // The three goals of a pull request on 2026-12-24. The real records had 5,975 targets, so the first two rungs had one size.
+    const counts = new Map([[1000, 5975], [3000, 5975], [10_000, 10_001]]);
+    const lines = RUNGS.flatMap((rung): readonly RungLine[] => {
+      const targets = counts.get(rung) ?? 0;
+      return [{ format: RUNG_FORMAT, rung, step: "sizes", round: 0, facts: { targets } }, { format: RUNG_FORMAT, rung, step: "check", round: 1, exit: 0, wallMs: targets / 10 }];
+    });
+    expect(costLaws(lines, RUNGS).problems).toEqual([
+      "The rung 1,000 has 5,975 targets. The most difference is 25%.",
+      "The rung 3,000 has 5,975 targets. The most difference is 25%.",
+      "No measure has a law, so the gate compared nothing. 2 rungs have a value, and a law needs 3.",
+    ]);
+    // A run of one or two rungs has no law by its plan, so it is no problem.
+    expect(costLaws(lines, [10_000]).problems).toEqual([]);
+  });
+
   it("reads a fault of a rung over the gated counts as a measure", () => {
     const lines: readonly RungLine[] = [...linesOf("read", RUNGS, 2, (targets) => targets), { format: RUNG_FORMAT, rung: 1_000_000, step: "site build", round: 1, fault: "exit 134" }];
     expect(costLaws(lines).problems).toEqual([]);

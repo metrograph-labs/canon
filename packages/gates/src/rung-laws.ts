@@ -30,6 +30,9 @@ export const COMPUTER_FACTOR = 2;
  */
 export const MOST_GATED = 100_000;
 
+/** The most difference between the count of targets of a rung and its goal, as a part of the goal. One copy is less than 10% of the smallest rung. */
+export const MOST_OFF_GOAL = 0.25;
+
 /**
  * This function gives the highest growth that the gate accepts for a measure from `from` to `to` targets. A time gets
  * more: the growth that `COMPUTER_FACTOR` alone makes over the rungs. A memory peak and a size do not change with the
@@ -226,9 +229,11 @@ export interface CostLaws {
 }
 
 /**
- * This function fits the law of each measure and starts the gate. The gate has three problems:
+ * This function fits the law of each measure and starts the gate. The gate has five problems:
  *
  * - a rung of `goals` has no line, so a run that stopped does not pass,
+ * - the count of targets of a rung is not near its goal, because two rungs of one size give no law,
+ * - no measure has a law with `LEAST_RUNGS` goals or more, so a gate that compares nothing does not pass,
  * - a step has a fault at `MOST_GATED` targets or fewer,
  * - the growth of a law is more than the limit of `mostGrowth`. With an interval, its low end is more than the limit.
  *
@@ -238,6 +243,11 @@ export function costLaws(lines: readonly RungLine[], goals: readonly number[] = 
   const laws: CostLaw[] = [];
   const without: { measure: string; reason: string }[] = [];
   const problems = goals.filter((goal) => !lines.some((line) => line.rung === goal)).map((goal) => `The rung ${goal.toLocaleString("en-US")} has no line.`);
+  for (const goal of goals) {
+    const targets = lines.find((line) => line.rung === goal && line.facts?.["targets"] !== undefined)?.facts?.["targets"];
+    if (targets === undefined || Math.abs(targets / goal - 1) <= MOST_OFF_GOAL) continue;
+    problems.push(`The rung ${goal.toLocaleString("en-US")} has ${targets.toLocaleString("en-US")} targets. The most difference is ${String(MOST_OFF_GOAL * 100)}%.`);
+  }
   for (const measure of costMeasures(lines)) {
     for (const fault of measure.faults.filter(({ targets }) => targets < MOST_GATED * 1.1)) problems.push(`${measure.id}: a fault at ${fault.targets.toLocaleString("en-US")} targets: ${fault.reason}.`);
     const law = costLaw(measure, runs);
@@ -250,6 +260,7 @@ export function costLaws(lines: readonly RungLine[], goals: readonly number[] = 
     const limit = mostGrowth(measure.unit, law.value.from, law.value.to);
     if (least > limit) problems.push(`${measure.id}: the cost grows with the power ${least.toFixed(2)} of the targets or more. The limit is ${limit.toFixed(2)}.`);
   }
+  if (laws.length === 0 && goals.length >= LEAST_RUNGS) problems.push(`No measure has a law, so the gate compared nothing. ${without[0]?.reason ?? "No rung has a line"}.`);
   return { laws, without, problems };
 }
 

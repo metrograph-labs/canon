@@ -233,21 +233,22 @@ export interface ImportPolicy {
   readonly vets: readonly ImportVet[];
 }
 
-/**
- * This function gives the import policy of the repository `owner/name`, or `undefined` when it is in no space. It names
- * the npm packages of the ontology that are not planned. A vet with no `integrity` is not in the policy, because a
- * lockfile cannot show that its version is the installed one. The guard `pull-request` is in each vet: the record of the
- * vet goes through a pull request of canon.
- */
-export function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined {
+/** The facts of the ontology that each import policy needs. One read of the records gives them for all repositories. */
+interface PolicyFacts {
+  /** The space of each repository in a space, by the name `owner/name` in lower case. */
+  readonly spaces: ReadonlyMap<string, Space>;
+  readonly policy: Omit<ImportPolicy, "space">;
+}
+
+/** This function gives the facts of the import policies. It reads the records a fixed number of times, for any count of repositories. */
+function policyFactsOf(ontology: Pick<Ontology, "records">): PolicyFacts {
   const members = spaceOfRepositories(ontology);
-  const self = ontology.records.find(({ record }) => record.kind === "repository" && slugOf(record) === repository.toLowerCase());
-  const own = self === undefined ? undefined : members.get(self.record.id);
-  if (own === undefined) return undefined;
   const homes = new Map(edgesOf(ontology).filter((edge) => edge.type === "part-of" && isLive(edge)).map((edge) => [edge.from, edge.to]));
+  const repositories = new Map<string, string>();
   const packages: [name: string, space: string | null][] = [];
   const nameOf = new Map<string, string>();
   for (const { record } of ontology.records) {
+    if (record.kind === "repository" && !repositories.has(slugOf(record))) repositories.set(slugOf(record), record.id);
     const { name, registry, state } = record.attrs;
     if (record.kind !== "package" || !isLive(record) || registry !== "npm" || state === "planned" || typeof name !== "string") continue;
     nameOf.set(record.id, name);
@@ -255,35 +256,55 @@ export function importPolicyOf(ontology: Pick<Ontology, "records">, repository: 
   }
   const byName = <T>([a]: readonly [string, T], [b]: readonly [string, T]): number => (a < b ? -1 : a > b ? 1 : 0);
   return {
-    space: own.id,
-    guards: Object.fromEntries([...spacesOf(ontology).values()].map((space): [string, readonly Guard[]] => [space.id, space.guards]).sort(byName)),
-    packages: Object.fromEntries(packages.sort(byName)),
-    vets: vetsOf(ontology).flatMap(({ packages: about, version, integrity, guards }) =>
-      integrity === undefined ? [] : about.flatMap((id) => {
-        const name = nameOf.get(id);
-        return name === undefined ? [] : [{ package: name, version, integrity, guards: inOrder([...guards, "pull-request"]) }];
-      }),
-    ),
+    spaces: new Map([...repositories].flatMap(([slug, id]): [string, Space][] => {
+      const space = members.get(id);
+      return space === undefined ? [] : [[slug, space]];
+    })),
+    policy: {
+      guards: Object.fromEntries([...spacesOf(ontology).values()].map((space): [string, readonly Guard[]] => [space.id, space.guards]).sort(byName)),
+      packages: Object.fromEntries(packages.sort(byName)),
+      vets: vetsOf(ontology).flatMap(({ packages: about, version, integrity, guards }) =>
+        integrity === undefined ? [] : about.flatMap((id) => {
+          const name = nameOf.get(id);
+          return name === undefined ? [] : [{ package: name, version, integrity, guards: inOrder([...guards, "pull-request"]) }];
+        }),
+      ),
+    },
   };
+}
+
+/**
+ * This function gives the import policy of the repository `owner/name`, or `undefined` when it is in no space. It names
+ * the npm packages of the ontology that are not planned. A vet with no `integrity` is not in the policy, because a
+ * lockfile cannot show that its version is the installed one. The guard `pull-request` is in each vet: the record of the
+ * vet goes through a pull request of canon.
+ */
+export function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined {
+  const { spaces, policy } = policyFactsOf(ontology);
+  const own = spaces.get(repository.toLowerCase());
+  return own === undefined ? undefined : { space: own.id, ...policy };
 }
 
 /**
  * This function gives the import policy of each repository in a space, by its name `owner/name` in lower case. A policy
  * names only the packages that its repository cannot import without a vet, and their vets. `boundaries` makes no rule
  * for the other packages. So a new package of an equal space changes no policy, and no file in a home.
+ *
+ * All repositories of one space have the same policy, so the function makes one policy for each space. Its time grows
+ * with the count of the records, not with the count of the repositories times the count of the records.
  */
 export function importPoliciesOf(ontology: Pick<Ontology, "records">): Readonly<Record<string, ImportPolicy>> {
-  const slugs = ontology.records.filter(({ record }) => record.kind === "repository").map(({ record }) => slugOf(record)).sort();
-  const policies: Record<string, ImportPolicy> = {};
-  for (const slug of slugs) {
-    const policy = importPolicyOf(ontology, slug);
-    if (policy === undefined) continue;
-    const guardsOf = (space: string | null): readonly Guard[] => (space === null ? [] : (policy.guards[space] ?? []));
-    const own = guardsOf(policy.space);
-    const packages = Object.fromEntries(Object.entries(policy.packages).filter(([, space]) => !isAtLeastAsStrict({ guards: guardsOf(space) }, { guards: own })));
-    policies[slug] = { ...policy, packages, vets: policy.vets.filter((vet) => Object.hasOwn(packages, vet.package)) };
-  }
-  return policies;
+  const { spaces, policy } = policyFactsOf(ontology);
+  const ofSpace = new Map([...new Set(spaces.values())].map((own): [Space, ImportPolicy] => {
+    const packages = Object.fromEntries(
+      Object.entries(policy.packages).filter(([, space]) => !isAtLeastAsStrict({ guards: space === null ? [] : (policy.guards[space] ?? []) }, own)),
+    );
+    return [own, { space: own.id, guards: policy.guards, packages, vets: policy.vets.filter((vet) => Object.hasOwn(packages, vet.package)) }];
+  }));
+  return Object.fromEntries([...spaces].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([slug, own]) => {
+    const one = ofSpace.get(own);
+    return one === undefined ? [] : [[slug, one]];
+  }));
 }
 
 /** This function gives the name `owner/name` of a repository record in lower case, because GitHub ignores the case. */

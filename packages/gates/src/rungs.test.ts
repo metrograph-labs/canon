@@ -2,9 +2,10 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkOntology, type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
+import { checkOntology, type EntityRecord, FACT_SET_KIND, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
 import { random } from "@mark1russell7/rigor-generators";
 import { afterAll, describe, expect, it } from "vitest";
+import { MOST_OFF_GOAL } from "./rung-laws.ts";
 import {
   copyId,
   copyRecords,
@@ -17,6 +18,7 @@ import {
   pageLine,
   RUNG_FORMAT,
   RUNG_KIND_ID,
+  rungBase,
   type RungLine,
   rungKindRecords,
   rungLineOf,
@@ -218,15 +220,6 @@ describe("the lines and the table", () => {
   });
 });
 
-/** The most rows of a fact set in the base of the growth test. With all its rows, the ontology alone has almost 6,000 targets. */
-const GROWTH_ROWS = 40;
-
-/** This function keeps the first rows of a fact set, and gives each other record as it is. */
-function fewRows(record: EntityRecord): EntityRecord {
-  const rows = record.attrs["rows"];
-  return Array.isArray(rows) ? { ...record, attrs: { ...record.attrs, rows: rows.slice(0, GROWTH_ROWS) } } : record;
-}
-
 describe("the target query at 10,000 targets", () => {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
 
@@ -234,8 +227,7 @@ describe("the target query at 10,000 targets", () => {
   // relations at each read of a relation gives an exponent of 2.2 here, and the index gives 1.1. The base has less than
   // 1,000 targets, because two sizes that are near each other give no exponent.
   it("grows almost linearly from 1,000 targets to 10,000", { timeout: 120_000 }, () => {
-    const whole = readOntology(root);
-    const real = { ...whole, records: whole.records.map((loaded) => ({ ...loaded, record: fewRows(loaded.record) })) };
+    const real = rungBase(readOntology(root));
     const records = real.records.map((loaded) => loaded.record);
     const keyedTo = keyedToRelations(real.grammar);
     const withKind = { ...real, records: [...real.records, ...rungKindRecords().map((record) => ({ path: pathOfId(record.id), record }))] };
@@ -251,8 +243,9 @@ describe("the target query at 10,000 targets", () => {
       });
       return { targets: rounds[0]?.targets ?? 0, ms: Math.min(...rounds.map((round) => round.ms)) };
     });
-    expect(small?.targets).toBeLessThan(2_000);
-    expect(large?.targets).toBeGreaterThan(9_000);
+    // Each rung is near its goal, so the smallest rungs of the workflow do not have the same size.
+    expect(Math.abs((small?.targets ?? 0) / 1_000 - 1)).toBeLessThan(MOST_OFF_GOAL);
+    expect(Math.abs((large?.targets ?? 0) / 10_000 - 1)).toBeLessThan(MOST_OFF_GOAL);
     expect(growthExponent(small?.targets ?? 0, small?.ms ?? 0, large?.targets ?? 0, large?.ms ?? 0)).toBeLessThan(1.6);
   });
 });
@@ -262,11 +255,10 @@ describe("a rung of the real ontology", () => {
   const folder = mkdtempSync(join(tmpdir(), "rung-test-"));
   afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
-  // The test reads the real ontology three times: about 1.5 s of CPU, times the slow-computer factor 11.
   it("gives the planned count of targets with the kind of the rung, and the check finds no problem", { timeout: 30_000 }, () => {
     cpSync(join(root, "schema"), join(folder, "schema"), { recursive: true });
     cpSync(join(root, "ontology"), join(folder, "ontology"), { recursive: true });
-    const real = readOntology(folder);
+    const real = rungBase(readOntology(folder));
     const records = real.records.map((loaded) => loaded.record);
     const extra = rungKindRecords();
     expect(extra.map((record) => record.kind)).toEqual(["target-kind", "trial"]);
@@ -279,7 +271,7 @@ describe("a rung of the real ontology", () => {
       mkdirSync(dirname(path), { recursive: true });
       writeFileSync(path, recordText(record));
     };
-    for (const record of extra) write(record);
+    for (const record of [...records.filter((record) => record.kind === FACT_SET_KIND), ...extra]) write(record);
     for (const record of copyRecords(records, copies, "test", keyedToRelations(real.grammar))) write(record);
     const grown = readOntology(folder);
     expect(checkOntology(grown)).toEqual([]);

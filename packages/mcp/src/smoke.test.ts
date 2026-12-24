@@ -1,19 +1,23 @@
 // The tests of the smoke check: the read of a server through the SDK client, and each problem of a release that does not
 // agree with its source.
-import { findRoot } from "@mark1russell7/canon-ontology";
+import { rmSync } from "node:fs";
+import { findRoot, targetId } from "@mark1russell7/canon-ontology";
+import { FIXTURE_PROPOSAL, proposalOntology } from "@mark1russell7/canon-ontology/fixtures";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { createMcpServer } from "./server.ts";
 import { readServer, type ServerRead, smokeLine, smokeProblems } from "./smoke.ts";
 import { SERVER_NAME, VERSION } from "./version.ts";
 
-const root = findRoot(import.meta.dirname) ?? ".";
+// An ontology with one target: the test is of the read, not of the count of the targets.
+const one = proposalOntology(findRoot(import.meta.dirname) ?? ".", "canon-smoke");
+afterAll(() => rmSync(one, { recursive: true, force: true }));
 
 const source: ServerRead = { name: SERVER_NAME, version: VERSION, tools: ["check", "claim", "list_targets"], targets: 3, first: "a", firstRead: true };
 
 describe("the smoke check of a release", () => {
   it("reads the server of the source: its name, its version, its tools and its first target", async () => {
-    const server = createMcpServer({ root });
+    const server = createMcpServer({ root: one });
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     await server.connect(serverSide);
     try {
@@ -21,8 +25,7 @@ describe("the smoke check of a release", () => {
       expect(read).toMatchObject({ name: SERVER_NAME, version: VERSION, firstRead: true });
       expect(read.tools).toEqual([...read.tools].sort());
       expect(read.tools).toContain("list_targets");
-      expect(read.targets).toBeGreaterThan(0);
-      expect(typeof read.first).toBe("string");
+      expect(read).toMatchObject({ targets: 1, first: targetId("proposed", FIXTURE_PROPOSAL.id) });
       expect(smokeProblems(read, read, VERSION)).toEqual([]);
     } finally {
       await server.close();

@@ -1,6 +1,6 @@
 // The rungs of the ontology (roadmap C115). Seeded copies of the real records make an ontology of each size. The
 // table gives the measures of the read path at each size: the time and the memory peak of each step, and the sizes.
-import { type EntityRecord, type Grammar, type Ontology, pathOfId, programHashOf, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
+import { cutFactSet, type EntityRecord, type Grammar, type Ontology, pathOfId, programHashOf, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
 import { random, type Random } from "@mark1russell7/rigor-generators";
 import { median } from "@mark1russell7/rigor-statistics";
 
@@ -13,6 +13,17 @@ export const RUNG_FORMAT = "canon-rung/1";
  * A copy repeats each record of the other kinds, and the target query then gives the targets of each copy.
  */
 export const FIXED_KINDS: readonly string[] = ["area", "source", "command", "count", "closed", "target-kind", "proposal", "fact-set"];
+
+/**
+ * The most rows of a fact set in a rung. The rows of the real sets give thousands of targets, so with all of them the
+ * smallest rung is larger than its goal. Then two rungs have the same size, and no cost has a law.
+ */
+export const RUNG_ROWS = 40;
+
+/** This function gives the base of each rung: the ontology with the first rows of each fact set. */
+export function rungBase(ontology: Ontology): Ontology {
+  return { ...ontology, records: ontology.records.map((loaded) => ({ ...loaded, record: cutFactSet(loaded.record, RUNG_ROWS) })) };
+}
 
 /** A text of this length or more, with a space, is prose. A copy changes it into other words of the records. */
 export const PROSE_LENGTH = 30;

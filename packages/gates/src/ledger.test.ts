@@ -2,13 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyPlan, buildTargetIndex, checkOntology, closedIdOf, type MergedPull, type Ontology, pathOfId, readOntology, type TargetRecord, targetsOf } from "@mark1russell7/canon-ontology";
+import { applyPlan, buildTargetIndex, checkOntology, closedIdOf, type MergedPull, type Ontology, pathOfId, type TargetRecord, targetsOf } from "@mark1russell7/canon-ontology";
+import { readSmallOntology } from "@mark1russell7/canon-ontology/fixtures";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { mapOwnersOf, mapRepositoriesOf, planLedger } from "./ledger.ts";
 import type { Git } from "./target-history.ts";
 
-const root = fileURLToPath(new URL("../../../", import.meta.url));
-const live = readOntology(root);
+/** The map of this repository with few rows in each fact set. So the time of a test does not grow with the daily reads. */
+const live = readSmallOntology(fileURLToPath(new URL("../../../", import.meta.url)));
 /** The live map with no ledger. The daily import writes the live ledger, and each test makes its own. */
 const real: Ontology = { ...live, records: live.records.filter(({ record }) => record.kind !== "closed") };
 const change = { commit: "c".repeat(40), at: "2026-12-22T07:40:00.000Z" };

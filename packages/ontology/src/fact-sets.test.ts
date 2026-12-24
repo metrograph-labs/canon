@@ -8,7 +8,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
-import { FACT_ROW_LIMIT, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
+import { cutFactSet, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
 import { cloneFacts, cloneFactSet, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
@@ -337,6 +337,25 @@ describe("computationFacts", () => {
   });
 });
 
+describe("cutFactSet", () => {
+  const three = set(["a", "b", "c"].map((key) => row(key, { name: key })));
+
+  it("keeps the first rows with their hash, so the set has no problem", () => {
+    const cut = cutFactSet(three, 2);
+    expect((cut.attrs["rows"] as readonly FactRow[]).map(({ key }) => key)).toEqual(["a", "b"]);
+    expect(cut.attrs["sha256"]).not.toBe(three.attrs["sha256"]);
+    expect(factSetProblems(cut)).toEqual([]);
+    expect(cut.attrs["title"]).toBe("A thing");
+  });
+
+  it("gives a small set and a record of another kind as they are, and refuses a set with a bad row", () => {
+    expect(cutFactSet(three, 3)).toBe(three);
+    const other = { id: "area.a", kind: "area", attrs: { rows: [1, 2, 3] } };
+    expect(cutFactSet(other, 1)).toBe(other);
+    expect(() => cutFactSet({ ...three, attrs: { ...three.attrs, rows: [{ key: "A key" }] } }, 1)).toThrow("fact-set.things");
+  });
+});
+
 describe("the drafts of the kinds", () => {
   const atlas: Atlas = {
     repositories: ["rigor", "app", "site"].map((repo) => ({ repo, owner: "acme", commit: "a".repeat(40) })),
@@ -368,6 +387,28 @@ describe("the drafts of the kinds", () => {
     expect(checkOntology(ontologyOf([...records, canon, facts, kind]))).toEqual([]);
     const live = trialRecord({ kind: kind.id, programHash: programHashOf(kind), started: "2026-12-01", state: "live", reason: "The test gives the state.", samples: [] });
     expect(targetsOf(ontologyOf([...records, canon, facts, kind, live])).filter((target) => target.attrs.gap === "kind")).toHaveLength(rows.length);
+  });
+});
+
+describe("the kinds of the repository", () => {
+  const kinds = base.records.map(({ record }) => record).filter((record) => record.kind === "target-kind" && String(record.attrs["subject"]).startsWith(`${FACT_SET_KIND}.`));
+
+  it.each(Object.keys(KIND_DRAFTS))("the record of %s is its draft", (name) => {
+    const record = kinds.find(({ id }) => id.endsWith(`.${name}`));
+    expect(record).toEqual(kindRecordOf(name, String(record?.attrs["proposer"])));
+  });
+
+  it("gives one target for each row of each fact set, with the source and the hash of the rows", () => {
+    const { targets, failures } = kindTargetsOf(base, { ignoreTrials: true });
+    expect(failures).toEqual([]);
+    for (const kind of kinds) {
+      const facts = base.records.find(({ record }) => record.id === kind.attrs["subject"])?.record;
+      if (facts === undefined) throw new Error(`${kind.id} has no fact set.`);
+      expect(factSetProblems(facts)).toEqual([]);
+      const rows = readFactRows(facts);
+      const own = targets.filter((target) => target.id.startsWith(`target.kind.${kind.id.slice("target-kind.".length)}.`));
+      expect(new Set(own.map((target) => target.id)).size).toBe(rows.length);
+    }
   });
 });
 
