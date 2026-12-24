@@ -72,6 +72,9 @@ jobs:
             exit 1
           fi
           echo "list=[$(seq -s , 1 "$RUNS")]" >> "$GITHUB_OUTPUT"
+      - name: The reason of a pull request with no new limits
+        if: github.event_name == 'pull_request'
+        run: echo "The job write does not run for a pull request. It gives new limits only from the runs of main." >> "$GITHUB_STEP_SUMMARY"
       - id: changes
         uses: mark1russell7/template/.github/actions/changes@88d867839b2a903ee8c988bdb51044a843fb070b # main
         with:
@@ -293,7 +296,7 @@ jobs:
         run: |
           if [ -z "$(find "$MEASURES/runs" -name '*.jsonl' 2>/dev/null)" ] && [ -s "$MEASURES/lost.txt" ]; then
             echo "::warning::No lines to measure: the artifact store refused each download."
-            echo "No measures: the artifact store refused each download." >> "$GITHUB_STEP_SUMMARY"
+            echo "No measures: the artifact store refused each download. Thus the job write does not run." >> "$GITHUB_STEP_SUMMARY"
             echo '{}' > "$MEASURES/proposals.json"
             echo "lines=false" >> "$GITHUB_OUTPUT"
           elif [ -s "$MEASURES/lost.txt" ]; then

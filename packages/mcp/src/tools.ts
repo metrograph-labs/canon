@@ -1,5 +1,5 @@
-// The six tools of the MCP server: list_targets, get_target, get_problem, claim, rules and check. Each tool reads the
-// clone of canon at each call, so a pull of the clone shows at once.
+// The six tools of the MCP server: list_targets, get_target, get_problem, claim, rules and check. Each call
+// looks at the files of the clone of canon, so a pull of the clone shows at once.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -9,7 +9,6 @@ import {
   type IssueApi,
   ONTOLOGY_REPOSITORY,
   pathOfId,
-  readOntology,
   scopeOf,
   scopeText,
   SIZES,
@@ -17,11 +16,11 @@ import {
   targetId,
   type TargetRecord,
   targetOfIssue,
-  targetsOf,
 } from "@mark1russell7/canon-ontology";
 import type { AnyProcedure, Effects, ProcedureContext } from "@procedures/client";
 import { createProcedure } from "@procedures/client";
 import { z } from "zod";
+import { ontologySnapshot } from "./snapshot.ts";
 
 /** The file of the rules of an agent, in the root of the clone. */
 export const RULES_FILE = "AGENTS.md";
@@ -145,7 +144,8 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 export function canonTools(options: CanonToolOptions): AnyProcedure[] {
   const { root } = options;
   const repository = options.repository ?? ONTOLOGY_REPOSITORY;
-  const targets = (): readonly TargetRecord[] => targetsOf(readOntology(root));
+  const snapshot = ontologySnapshot(root);
+  const { targets } = snapshot;
   const listTargets = tool(
     "list_targets",
     {
@@ -253,7 +253,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async ({ id }) => {
-      const ontology = readOntology(root);
+      const ontology = snapshot.ontology();
       const read = findProblem(ontology, id);
       if (read === undefined) {
         throw new Error(`no problem of canon has the id or the Lean name "${id}": give the full name with its namespaces, for example Erdos242.erdos_242`);
@@ -261,7 +261,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       const { problem } = read;
       const text = (value: unknown): string => (typeof value === "string" ? value : "");
       const records = new Map(ontology.records.map(({ record }) => [record.id, record]));
-      const target = targetsOf(ontology).find((candidate) => candidate.id === targetId("compute-problem", problem.id));
+      const target = targets().find((candidate) => candidate.id === targetId("compute-problem", problem.id));
       const scope = scopeOf(problem);
       return {
         problem: {
@@ -380,7 +380,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async () => {
-      const ontology = readOntology(root);
+      const ontology = snapshot.ontology();
       const problems = checkOntology(ontology);
       return {
         ok: problems.length === 0,

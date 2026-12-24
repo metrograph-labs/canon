@@ -233,6 +233,7 @@ describe("the options of canon-mcp", () => {
   });
 
   it("gives a usage error for an unknown option and for a folder out of a clone", () => {
+    // test-ports: an unknown option of the parse, no bind
     expect(() => optionsOf(["--port", "1"], {}, root)).toThrow(UsageError);
     expect(() => optionsOf(["--root", "/"], {}, root)).toThrow(/not in a clone of canon/);
   });

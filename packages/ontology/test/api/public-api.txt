@@ -119,6 +119,7 @@ ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
 ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
 type Ontology: build/targets.chunk.d.mts#Ontology
 OntologyReadError: build/index.d.mts#OntologyReadError
+type OntologyStamp: build/index.d.mts#OntologyStamp
 PART_SIZES: build/index.d.mts#PART_SIZES
 PICK_SIZES: build/index.d.mts#PICK_SIZES
 PICK_TRIES: build/index.d.mts#PICK_TRIES
@@ -281,6 +282,7 @@ npmFactOf: build/index.d.mts#npmFactOf
 npmLatestUrl: build/index.d.mts#npmLatestUrl
 npmPackageId: build/index.d.mts#npmPackageId
 npmPurl: build/index.d.mts#npmPurl
+ontologyStamp: build/index.d.mts#ontologyStamp
 pathOfId: build/index.d.mts#pathOfId
 pickCandidates: build/index.d.mts#pickCandidates
 pickTarget: build/index.d.mts#pickTarget
@@ -1071,6 +1073,12 @@ export declare class OntologyReadError extends Error {
   constructor(path: string, message: string);
 }
 
+### build/index.d.mts#OntologyStamp
+interface OntologyStamp {
+  readonly text: string;
+  readonly changedMs: number;
+}
+
 ### build/index.d.mts#PART_SIZES
 export declare const PART_SIZES: readonly string[];
 
@@ -1521,6 +1529,9 @@ export declare function npmPackageId(name: string): string;
 
 ### build/index.d.mts#npmPurl
 export declare function npmPurl(name: string): string;
+
+### build/index.d.mts#ontologyStamp
+export declare function ontologyStamp(root: string): OntologyStamp;
 
 ### build/index.d.mts#pathOfId
 export declare function pathOfId(id: string): string;

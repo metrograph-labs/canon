@@ -1,13 +1,13 @@
 // The rows of the fact sets of canon. Each function reads plain data and gives rows: the clone classes of the
 // duplication atlas, the exported functions with no property test, and the ranges of a statement with no result. A set
 // has a row only for work that is open, so the work of a target removes its row.
-import { textOf } from "@mark1russell7/optional/read";
+import { arrayOf, readText, textOf } from "@mark1russell7/optional/read";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import { listOf } from "@mark1russell7/text/english";
 import { compareCodeUnits } from "@mark1russell7/text/order";
 import { type Atlas, ATLAS_SOURCE_ID, ownRepositories, repositoryFinder } from "./atlas.ts";
 import { CLONE_FLOOR, publicRepositoriesOf } from "./clones.ts";
-import type { FactRow, FactSetInput } from "./fact-sets.ts";
+import { FACT_KIND, type FactRow, type FactSetInput, factSetProblems, readFactRows } from "./fact-sets.ts";
 import { isLive } from "./grammar.ts";
 import { idPart, makeId, repositoryId } from "./ids.ts";
 import { readScope, type Scope, SCOPE_MODULUS_LIMIT } from "./scope.ts";
@@ -22,6 +22,12 @@ export const EXPORT_FACTS = "exports-without-property";
 
 /** The name of the set of the ranges of a statement that no result record settles. */
 export const COMPUTATION_FACTS = "computation-ranges";
+
+/** The title of the set of the clone classes. */
+const CLONE_TITLE = "A class of cloned code of the duplication atlas with open work";
+
+/** The kinds of the records that settle a class of cloned code with no home. */
+export const SETTLING_KINDS: readonly string[] = ["proposal", "finding"];
 
 /** The most places that the text of a row names. */
 const PLACES_SHOWN = 6;
@@ -53,12 +59,23 @@ function slugsOf(records: readonly EntityRecord[]): ReadonlyMap<string, string> 
 }
 
 /**
+ * This function gives the key of each row of the clone classes that a live record settles. A proposal settles a class
+ * with no home when it names the home of its code. A finding settles it when it tells why the copies stay.
+ */
+export function settledClones(records: readonly EntityRecord[]): ReadonlySet<string> {
+  const start = `${FACT_KIND}.${CLONE_FACTS}.`;
+  const named = records.filter((record) => SETTLING_KINDS.includes(record.kind) && isLive(record)).flatMap((record) => arrayOf(record.attrs, "settles", readText) ?? []);
+  return new Set(named.filter((id) => id.startsWith(start)).map((id) => id.slice(start.length)));
+}
+
+/**
  * This function gives the rows of the clone classes with `floor` or more copied syntax nodes.
  *
  * - A class with an area gives one row for each repository that has a copy outside the home. Its pull request goes to
  *   that repository. A pair of a repository and an area with a candidate record or a relation `holds-copy` gives no
  *   row. The target query has a target for that pair.
- * - A class with no area and copies in two or more repositories gives one row. Its work is the choice of a home.
+ * - A class with no area and copies in two or more repositories gives one row. Its work is the choice of a home. A
+ *   class that a proposal or a finding of `records` settles gives no row.
  */
 export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor: number = CLONE_FLOOR): readonly FactRow[] {
   const find = repositoryFinder(atlas, publicRepositoriesOf(records));
@@ -112,12 +129,27 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
       });
     }
   }
-  return uniqueRows(rows);
+  const settled = settledClones(records);
+  // The keys are unique before the filter, so a settled row does not change the key of another row.
+  return uniqueRows(rows).filter((row) => !settled.has(row.key));
+}
+
+/**
+ * This function gives the fact set of the clone classes with no row that a proposal or a finding of `records` settles.
+ * It reads no atlas, so the set keeps the time of the last read. The text is the reason when the rows are not valid.
+ */
+export function unsettledCloneSet(set: EntityRecord, records: readonly EntityRecord[]): FactSetInput | string {
+  const [problem] = factSetProblems(set);
+  if (problem !== undefined) return problem;
+  const rows = readFactRows(set);
+  if (typeof rows === "string") return rows;
+  const settled = settledClones(records);
+  return { name: CLONE_FACTS, title: CLONE_TITLE, sources: [ATLAS_SOURCE_ID], rows: rows.filter((row) => !settled.has(row.key)), observedAt: set.envelope?.observed_at };
 }
 
 /** This function gives the fact set of the clone classes. */
 export function cloneFactSet(atlas: Atlas, records: readonly EntityRecord[], observedAt?: string): FactSetInput {
-  return { name: CLONE_FACTS, title: "A class of cloned code of the duplication atlas with open work", sources: [ATLAS_SOURCE_ID], rows: cloneFacts(atlas, records), observedAt };
+  return { name: CLONE_FACTS, title: CLONE_TITLE, sources: [ATLAS_SOURCE_ID], rows: cloneFacts(atlas, records), observedAt };
 }
 
 /** The source of the exported functions: the clones of the home repositories. */

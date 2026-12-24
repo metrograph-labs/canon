@@ -1804,8 +1804,11 @@
         },
         "claim": {
           "type": "string",
-          "const": "holds-copy",
-          "description": "The relation kind of the claim that the read examined. The relations about of the finding give the ends of the claim."
+          "enum": [
+            "holds-copy",
+            "one-home"
+          ],
+          "description": "The claim that the read examined. holds-copy: a repository has a copy of the code of an area. one-home: the copies of a class of cloned code with no home go to one home. The relations about of the finding give the ends of the claim."
         },
         "result": {
           "type": "string",
@@ -1833,6 +1836,16 @@
             "minLength": 1
           },
           "description": "Each step of the read that a person can do again: a search with its result, or a file with what it holds."
+        },
+        "settles": {
+          "uniqueItems": true,
+          "description": "The rows of fact-set.clone-classes whose copies stay. A finding with this attribute refutes the claim one-home, and the set has no such row at its next write.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^fact\\.clone-classes\\.no-home\\.[a-z0-9][a-z0-9-]*$"
+          }
         }
       },
       "required": [
@@ -2244,6 +2257,16 @@
           "type": "string",
           "pattern": "^https:\\/\\/github\\.com\\/[^/\\s]+\\/[^/\\s]+\\/pull\\/[1-9][0-9]*$",
           "description": "The merged pull request of the home that does the work. A proposal with this attribute gives no target."
+        },
+        "settles": {
+          "uniqueItems": true,
+          "description": "The rows of fact-set.clone-classes whose code goes to the home of the proposal. The set has no such row at its next write, and the target of the proposal has the work.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^fact\\.clone-classes\\.no-home\\.[a-z0-9][a-z0-9-]*$"
+          }
         }
       },
       "required": [

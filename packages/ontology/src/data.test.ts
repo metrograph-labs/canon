@@ -41,7 +41,8 @@ describe("the data of the repository", () => {
   it("has the target files that the target query gives", () => {
     const files = ontology.records.filter(({ record }) => record.kind === "target").map(({ record }) => record);
     const byId = (a: { readonly id: string }, b: { readonly id: string }): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-    expect([...files].sort(byId)).toEqual([...targetsOf(ontology)].sort(byId));
+    // A target of a target kind has no file: `canon targets --write` leaves it out.
+    expect([...files].sort(byId)).toEqual(targetsOf(ontology).filter((target) => target.attrs.gap !== "kind").sort(byId));
   });
 
   it("has a result record of the necessary scope for each claim: a solved or disproved problem and each solves relation", () => {

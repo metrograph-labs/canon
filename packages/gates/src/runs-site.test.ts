@@ -1,9 +1,9 @@
 // The read of the runs for a build of the site: when GitHub has fewer than 1,000 GraphQL calls left, the build keeps the
 // runs of the last good read, so the site check does not fail for that reason.
-import type { RestAnswer, RestClientState, RestRequest } from "@procedures/gh";
+import { type RestAnswer, type RestClientState, RestRateError, type RestRequest } from "@procedures/gh";
 import { describe, expect, it } from "vitest";
-import { type RunsRead, RUNS_REPOSITORY } from "./runs.ts";
-import { type LastGoodRuns, lastGoodRunsAt, pagesUrlOf, siteRuns } from "./runs-io.ts";
+import { type RunsRead, RunsReadError, RUNS_REPOSITORY } from "./runs.ts";
+import { type LastGoodRuns, lastGoodRunsAt, pagesUrlOf, SITE_READ_TRIES, SITE_READ_WAIT_MS, siteRuns } from "./runs-io.ts";
 import { GRAPHQL_FLOOR, type MeterableClient, meteredClient } from "./runs-meter.ts";
 
 const NOW = Date.parse("2026-12-22T05:00:00Z");
@@ -47,6 +47,14 @@ function fakeClient(remaining: number): MeterableClient & { readonly requests: R
   };
 }
 
+/** This function gives a client whose requests all fail with the error of `errorOf`. */
+function clientThatFails(errorOf: () => Error): MeterableClient {
+  return {
+    request: () => Promise.reject(errorOf()),
+    state: () => ({ sent: 0, notModified: 0, rateRefusals: 0, cacheEntries: 0, remaining: null, blockedForMs: 0 }),
+  };
+}
+
 describe("siteRuns under the floor", () => {
   it("gives the last good read when GitHub has fewer than 1,000 calls, and makes no GraphQL call", async () => {
     const client = fakeClient(GRAPHQL_FLOOR - 1);
@@ -66,16 +74,49 @@ describe("siteRuns under the floor", () => {
     }
   });
 
-  it("does not use the last good read for a failure that is not the floor", async () => {
+  it("gives the last good read when no try got an answer of GitHub", async () => {
+    let made = 0;
     let asked = 0;
-    const failing: MeterableClient = {
-      request: () => Promise.reject(new Error("The network failed.")),
-      state: () => ({ sent: 0, notModified: 0, rateRefusals: 0, cacheEntries: 0, remaining: null, blockedForMs: 0 }),
-    };
-    const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), () => failing);
-    expect(asked).toBe(0);
-    expect(read.runs).toEqual([]);
-    expect(read.note).toMatch(/^The read of the runs failed: /u);
+    const make = () => (made += 1, clientThatFails(() => new Error("127.0.0.2 is a loopback address")));
+    const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), make, async () => undefined);
+    expect(made).toBe(SITE_READ_TRIES);
+    expect(asked).toBe(1);
+    expect(read).toEqual(GOOD);
+  });
+
+  it("does not use the last good read for a refusal of GitHub", async () => {
+    for (const refusal of [new RunsReadError("GitHub refused the read."), new RestRateError("The wait is too long.", 60_000)]) {
+      let asked = 0;
+      const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), () => clientThatFails(() => refusal), async () => undefined);
+      expect(asked).toBe(0);
+      expect(read.runs).toEqual([]);
+      expect(read.note).toMatch(/^The read of the runs failed: /u);
+    }
+  });
+
+  it("tries again when GitHub gave no answer, and stops after the last try", async () => {
+    let made = 0;
+    const waits: number[] = [];
+    const read = await siteRuns(ENV, () => NOW, undefined, () => (made += 1, clientThatFails(() => new Error("127.0.0.2 is a loopback address"))), async (ms) => void waits.push(ms));
+    expect(made).toBe(SITE_READ_TRIES);
+    expect(waits).toEqual([SITE_READ_WAIT_MS, SITE_READ_WAIT_MS]);
+    expect(read.note).toBe("The read of the runs failed: 127.0.0.2 is a loopback address");
+  });
+
+  it("gives the read of a later try", async () => {
+    let made = 0;
+    const make = () => (made += 1, clientThatFails(() => (made === 1 ? new Error("The network failed.") : new RunsReadError("The second try got an answer."))));
+    const read = await siteRuns(ENV, () => NOW, undefined, make, async () => undefined);
+    expect(made).toBe(2);
+    expect(read.note).toBe("The read of the runs failed: The second try got an answer.");
+  });
+
+  it("does not try again after a refusal of GitHub", async () => {
+    for (const refusal of [new RunsReadError("GitHub refused the read."), new RestRateError("The wait is too long.", 60_000)]) {
+      let made = 0;
+      await siteRuns(ENV, () => NOW, undefined, () => (made += 1, clientThatFails(() => refusal)), async () => undefined);
+      expect(made).toBe(1);
+    }
   });
 
   it("keeps the note of a build with no token", async () => {

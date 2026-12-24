@@ -16,21 +16,34 @@ const canon = canonOf(records);
 const built = buildScene(canon);
 const data = siteDataOf(canon, built, kinds.kinds);
 
+/** The parsed record files of each site. A test reads each record, and one file holds many records. */
+const parsed = new WeakMap<SiteData, Map<string, RecordFile>>();
+
 /** This function finds the record of a link in the files of `site`, and counts the files that it reads. */
 async function find(site: SiteData, linked: string): Promise<{ readonly entry: RecordEntry | undefined; readonly files: number }> {
   const paths = new Set<string>();
+  const read = parsed.get(site) ?? new Map<string, RecordFile>();
+  parsed.set(site, read);
   const entry = await findRecord(linked, site.summary.recordFiles, (path) => {
     paths.add(path);
     const text = site.files.get(path);
-    return text === undefined ? Promise.reject(new Error(`no file ${path}`)) : Promise.resolve(JSON.parse(text) as RecordFile);
+    if (text === undefined) return Promise.reject(new Error(`no file ${path}`));
+    const file = read.get(path) ?? (JSON.parse(text) as RecordFile);
+    read.set(path, file);
+    return Promise.resolve(file);
   });
   return { entry, files: paths.size };
 }
 
-/** This function gives the model with `copies` more copies of each target. */
+/** The limit of the targets that the test of the growth copies. A target kind gives the map thousands of targets, and the test needs only a mix. */
+const GROWTH_BASE = 100;
+
+/** This function gives the model with at most `GROWTH_BASE` targets of the map, in even steps, and with `copies` more copies of each one. */
 function grown(copies: number): Canon {
-  const more = canon.targets.flatMap((target) => Array.from({ length: copies }, (_, n): TargetRecord => ({ ...target, id: `${target.id}-c${String(n)}` })));
-  return canonOf([...records, ...more]);
+  const step = Math.max(1, Math.ceil(canon.targets.length / GROWTH_BASE));
+  const kept = canon.targets.filter((_, at) => at % step === 0);
+  const more = kept.flatMap((target) => Array.from({ length: copies }, (_, n): TargetRecord => ({ ...target, id: `${target.id}-c${String(n)}` })));
+  return canonOf([...records.filter((record) => record.kind !== "target"), ...kept, ...more]);
 }
 
 describe("the file of the spaces", () => {
@@ -94,11 +107,11 @@ describe("the row files of the site", () => {
 
 describe("the data in the scripts of the site", () => {
   it("does not grow with the targets: a map with 20 times the targets adds only digits (roadmap C122)", () => {
-    const model = grown(19);
-    const more = siteDataOf(model, buildScene(model), kinds.kinds);
-    expect(more.summary.targets.total).toBe(20 * data.summary.targets.total);
+    const [one, more] = [grown(0), grown(19)].map((model) => siteDataOf(model, buildScene(model), kinds.kinds)) as [SiteData, SiteData];
+    expect(one.summary.targets.total).toBeGreaterThan(0);
+    expect(more.summary.targets.total).toBe(20 * one.summary.targets.total);
     const sizeOf = (site: SiteData): number => JSON.stringify(site.scene).length + JSON.stringify(site.summary).length;
-    expect(sizeOf(more) - sizeOf(data)).toBeLessThan(500);
+    expect(sizeOf(more) - sizeOf(one)).toBeLessThan(500);
     // The files that a page reads for one record or one part of the rows also keep their size.
     const largest = (site: SiteData, folder: string): number => Math.max(...[...site.files].filter(([path]) => path.startsWith(folder)).map(([, text]) => text.length));
     expect(largest(more, "data/rows/")).toBeLessThan(ROWS_PER_FILE * 400);
