@@ -1,5 +1,12 @@
 # @mark1russell7/canon-ontology
 
+## 0.9.3
+
+### Patch Changes
+
+- 0b82ffa: The MCP server reads the records one time while no file of the clone changes. Before, each call of a tool read all of the records again. A pull of the clone or an edit of a record shows at the next call, as before. The ontology package has the new function `ontologyStamp`, which gives the state of the files with no read of their contents. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+- 0b82ffa: A proposal or a finding closes the target of a clone class with no home: its attribute `settles` has the id of the row. `canon facts --write` and the daily import then leave the row out of `fact-set.clone-classes`. A finding has the new claim `one-home` for copies that stay. `canon kinds --draft` reads no record, so `canon kinds --draft <name> --proposer <login> > ontology/target-kind/<file>` works while the file is empty. The level is PATCH: before 1.0.0, a new feature raises PATCH.
+
 ## 0.9.2
 
 ### Patch Changes
