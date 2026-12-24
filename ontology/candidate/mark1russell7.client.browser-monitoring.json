@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.browser-monitoring",
   "kind": "candidate",
   "attrs": {
-    "commit": "92e9dd38743ae2f1e53e503d525b71dc1bdb22c5",
+    "commit": "a5900cbafe2d0d37026182eb4f53b0affe1b8973",
     "places": [
       {
         "file": "packages/client/src/tracing/traceparent.ts",

@@ -1,0 +1,17 @@
+{
+  "id": "closed.find-copy.mark1russell7.algebra.statistics",
+  "kind": "closed",
+  "attrs": {
+    "target": "target.find-copy.mark1russell7.algebra.statistics",
+    "title": "Find the code of Statistics in mark1russell7/algebra",
+    "size": "S",
+    "gap": "find-copy",
+    "home": "metrograph-labs/canon",
+    "pr": "https://github.com/metrograph-labs/canon/pull/46",
+    "author": "mark1russell7",
+    "association": "CONTRIBUTOR",
+    "merged": "2026-12-03T12:29:27Z",
+    "left": "2026-12-03T12:29:26.000Z",
+    "commit": "b868f7ec6eee9aba7aa3a7c7e1da56994109dafa"
+  }
+}

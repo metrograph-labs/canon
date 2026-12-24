@@ -1,0 +1,17 @@
+{
+  "id": "closed.move-copy.metrograph-labs.canon.id-part",
+  "kind": "closed",
+  "attrs": {
+    "target": "target.move-copy.metrograph-labs.canon.id-part",
+    "title": "Replace idPart in metrograph-labs/canon with the code of the home of plain text helpers",
+    "size": "XS",
+    "gap": "move-copy",
+    "home": "metrograph-labs/canon",
+    "pr": "https://github.com/metrograph-labs/canon/pull/241",
+    "author": "mark1russell7",
+    "association": "CONTRIBUTOR",
+    "merged": "2026-12-23T10:08:51Z",
+    "left": "2026-12-23T10:08:51.000Z",
+    "commit": "0fc2469b3d3da199d3fd1721dc6c7005077b4b7a"
+  }
+}

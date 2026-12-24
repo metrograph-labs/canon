@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "af394fa652dd3b65085c3d03cacb520049803d60",
+    "commit": "28250a811ff31f952adbadc40c9d926fca3a0090",
     "places": [
       {
         "file": "packages/core/scripts/levels.ts",
@@ -16,7 +16,7 @@
       },
       {
         "file": "packages/core/scripts/promotion.ts",
-        "line": 118,
+        "line": 139,
         "name": "bootstrap"
       },
       {
@@ -36,7 +36,7 @@
       },
       {
         "file": "packages/core/src/bench/measures/lanes.ts",
-        "line": 381,
+        "line": 383,
         "name": "variance"
       },
       {
@@ -46,17 +46,17 @@
       },
       {
         "file": "packages/core/src/bench/measures/stats.ts",
-        "line": 58,
+        "line": 61,
         "name": "kendallTau"
       },
       {
         "file": "packages/core/src/bench/screen/gap.ts",
-        "line": 155,
+        "line": 168,
         "name": "bootstrapMedian"
       },
       {
         "file": "packages/core/src/bench/screen/screen.ts",
-        "line": 221,
+        "line": 228,
         "name": "median"
       }
     ]

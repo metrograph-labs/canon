@@ -1,0 +1,17 @@
+{
+  "id": "closed.find-copy.mark1russell7.geo.optional",
+  "kind": "closed",
+  "attrs": {
+    "target": "target.find-copy.mark1russell7.geo.optional",
+    "title": "Find the code of Optional values and results in mark1russell7/geo",
+    "size": "XS",
+    "gap": "find-copy",
+    "home": "metrograph-labs/canon",
+    "pr": "https://github.com/metrograph-labs/canon/pull/61",
+    "author": "markservicemailbox-droid",
+    "association": "CONTRIBUTOR",
+    "merged": "2026-12-03T15:40:06Z",
+    "left": "2026-12-03T15:40:05.000Z",
+    "commit": "62a76a38b3ab3a92189f1c5c8307e39f3ac90844"
+  }
+}

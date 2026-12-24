@@ -3,14 +3,14 @@
   "kind": "count",
   "attrs": {
     "date": "2026-12-23",
-    "base_commit": "c7134669df466aa6757eef802bb26769ebe238ec",
-    "total": 244,
-    "claimable": 165,
+    "base_commit": "d751960e15cac81361395ab30b34507b9c2a6e98",
+    "total": 240,
+    "claimable": 162,
     "by_gap": [
       {
         "gap": "build-function",
-        "total": 8,
-        "claimable": 8
+        "total": 7,
+        "claimable": 7
       },
       {
         "gap": "compute-problem",
@@ -44,7 +44,7 @@
       },
       {
         "gap": "move-copy",
-        "total": 28,
+        "total": 27,
         "claimable": 23
       },
       {
@@ -54,25 +54,25 @@
       },
       {
         "gap": "test-gate",
-        "total": 81,
-        "claimable": 45
+        "total": 79,
+        "claimable": 43
       }
     ],
     "by_size": [
       {
         "size": "XS",
-        "total": 40,
-        "claimable": 35
+        "total": 42,
+        "claimable": 37
       },
       {
         "size": "S",
-        "total": 83,
-        "claimable": 62
+        "total": 82,
+        "claimable": 59
       },
       {
         "size": "M",
-        "total": 108,
-        "claimable": 62
+        "total": 103,
+        "claimable": 60
       },
       {
         "size": "L",

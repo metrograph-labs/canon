@@ -2,11 +2,11 @@
   "id": "candidate.metrograph-labs.canon.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "7e15eb6ae604597eec4126e264072d85e190407b",
+    "commit": "d751960e15cac81361395ab30b34507b9c2a6e98",
     "places": [
       {
         "file": "packages/gates/src/timing.ts",
-        "line": 135,
+        "line": 157,
         "name": "median"
       }
     ]

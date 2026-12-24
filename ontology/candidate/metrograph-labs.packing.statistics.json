@@ -2,37 +2,22 @@
   "id": "candidate.metrograph-labs.packing.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "555b64d98235836859cef8b311ebb311e5eb6f44",
+    "commit": "67a65dfefaf580017bfed1f29c45684ada21e519",
     "places": [
       {
-        "file": "packages/packing/bench/cells.ts",
-        "line": 241,
-        "name": "medianOf"
-      },
-      {
         "file": "packages/packing/bench/coverage.ts",
-        "line": 307,
-        "name": "medianOf"
-      },
-      {
-        "file": "packages/packing/bench/coverage.ts",
-        "line": 429,
+        "line": 423,
         "name": "wilson"
       },
       {
         "file": "packages/packing/bench/coverage.ts",
-        "line": 725,
+        "line": 707,
         "name": "median"
       },
       {
         "file": "packages/packing/bench/input-features.ts",
         "line": 49,
         "name": "variance"
-      },
-      {
-        "file": "packages/packing/bench/portfolio.ts",
-        "line": 291,
-        "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/profile.ts",
@@ -48,26 +33,6 @@
         "file": "packages/packing/bench/run.ts",
         "line": 450,
         "name": "median"
-      },
-      {
-        "file": "packages/packing/bench/run.ts",
-        "line": 1178,
-        "name": "medianOf"
-      },
-      {
-        "file": "packages/packing/bench/sample-space.ts",
-        "line": 1317,
-        "name": "medianOf"
-      },
-      {
-        "file": "packages/packing/bench/screen.ts",
-        "line": 309,
-        "name": "medianOf"
-      },
-      {
-        "file": "packages/packing/bench/snapshot.ts",
-        "line": 129,
-        "name": "medianOf"
       },
       {
         "file": "packages/packing/bench/time-gate.ts",

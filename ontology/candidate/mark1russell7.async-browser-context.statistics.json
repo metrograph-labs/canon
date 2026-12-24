@@ -2,16 +2,11 @@
   "id": "candidate.mark1russell7.async-browser-context.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "bec8b3bf76d6c127a2814b4f43644e503a6e4676",
+    "commit": "2d766572b5d48d5387332c8f0d67a8bd75b66649",
     "places": [
       {
         "file": "bench/browsers.ts",
         "line": 177,
-        "name": "median"
-      },
-      {
-        "file": "bench/run.ts",
-        "line": 128,
         "name": "median"
       }
     ]

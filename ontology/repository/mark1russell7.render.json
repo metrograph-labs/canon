@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A reactive expression engine for TypeScript whose interface renders its own expressions: ordered epochs, classes as data, and a live editor.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-23T15:27:32Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -16,12 +16,15 @@
       ],
       "gates": {
         "mutation": {
-          "exists": false,
+          "exists": true,
+          "necessary": false,
           "files": [
+            ".github/workflows/mutation.yml",
             "mutation.json"
           ],
-          "missing": [
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "checks": [
+            "Mutation OK",
+            "mutation / *"
           ]
         },
         "property": {
@@ -44,12 +47,14 @@
           ]
         },
         "speed": {
-          "exists": false,
+          "exists": true,
+          "necessary": false,
           "files": [
+            ".github/workflows/page-loader-speed.yml",
             "packages/page/package.json"
           ],
-          "missing": [
-            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+          "checks": [
+            "Page loader speed OK"
           ]
         },
         "rigs": {

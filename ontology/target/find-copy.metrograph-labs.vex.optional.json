@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.metrograph-labs.vex, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.metrograph-labs.vex.optional: `packages/compiler/bench/gate-reads.ts:53` numberOf, `packages/compiler/src/module.ts:5304` textOf, `packages/compiler/src/scope-key.ts:89` numberOf, `packages/core/src/codec.ts:30` isRecord, `packages/core/src/codec.ts:32` isPlainRecord and 6 more places.",
+        "The read examines each place of candidate.metrograph-labs.vex.optional: `packages/compiler/bench/gate-reads.ts:53` numberOf, `packages/compiler/src/scope-key.ts:89` numberOf, `packages/core/src/codec.ts:30` isRecord, `packages/core/src/codec.ts:32` isPlainRecord, `packages/formula/src/chain.ts:132` fieldOf and 5 more places.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.vex and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 11 functions with the names of optional values and results in metrograph-labs/vex at the commit 3a7478e79884. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 10 functions with the names of optional values and results in metrograph-labs/vex at the commit 69d57c26b6f1. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

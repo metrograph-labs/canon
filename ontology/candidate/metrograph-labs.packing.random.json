@@ -2,13 +2,8 @@
   "id": "candidate.metrograph-labs.packing.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "555b64d98235836859cef8b311ebb311e5eb6f44",
+    "commit": "67a65dfefaf580017bfed1f29c45684ada21e519",
     "places": [
-      {
-        "file": "packages/packing/bench/coverage.ts",
-        "line": 442,
-        "name": "mulberry32"
-      },
       {
         "file": "packages/packing/src/layout-input.ts",
         "line": 82,

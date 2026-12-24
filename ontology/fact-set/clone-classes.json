@@ -1,0 +1,500 @@
+{
+  "id": "fact-set.clone-classes",
+  "kind": "fact-set",
+  "attrs": {
+    "title": "A class of cloned code of the duplication atlas with open work",
+    "sha256": "3eeb743a3194cbb8e73e68ba7909dcaa84f78015ecb0a64f7ee64d8482bce30e",
+    "rows": [
+      {
+        "key": "no-home.a-function-with-no-name-8127009c",
+        "facts": {
+          "name": "a function with no name",
+          "nodes": 43,
+          "copies": 9,
+          "places": "a function with no name at `packages/site/src/components/AttributeDiagram.tsx:48` of mark1russell7/coeval, a function with no name at `packages/site/src/components/ContextDiagram.tsx:99` of mark1russell7/coeval, a function with no name at `packages/site/src/components/EffectsDiagram.tsx:201` of mark1russell7/coeval, a function with no name at `packages/site/src/components/LadderDiagram.tsx:95` of mark1russell7/coeval, a function with no name at `packages/site/src/components/Playground.tsx:174` of mark1russell7/coeval, a function with no name at `packages/site/src/components/SyntaxKitDiagram.tsx:104` of mark1russell7/coeval and 3 more",
+          "homed": false,
+          "repositories": "mark1russell7/coeval and mark1russell7/crawler"
+        }
+      },
+      {
+        "key": "no-home.a-function-with-no-name-96296126",
+        "facts": {
+          "name": "a function with no name",
+          "nodes": 43,
+          "copies": 7,
+          "places": "a function with no name at `packages/site/src/components/SwapDiagram.tsx:48` of mark1russell7/coeval, a function with no name at `packages/site/src/components/AcceptQueue.tsx:154` of metrograph-labs/systems, a function with no name at `packages/site/src/components/EgressQueue.tsx:411` of metrograph-labs/systems, a function with no name at `packages/site/src/components/MemoryGrowth.tsx:374` of metrograph-labs/systems, a function with no name at `packages/site/src/components/PortRange.tsx:129` of metrograph-labs/systems, a function with no name at `packages/site/src/components/RequestPath.tsx:144` of metrograph-labs/systems and 1 more",
+          "homed": false,
+          "repositories": "mark1russell7/coeval and metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "no-home.annotate-diff-e3c25368",
+        "facts": {
+          "name": "annotateDiff",
+          "nodes": 329,
+          "copies": 2,
+          "places": "`annotateDiff` at `scripts/ai-review/codex-review.ts:198` of metrograph-labs/highways and `annotateDiff` at `scripts/ai-review/codex-review.ts:198` of metrograph-labs/layout-contract",
+          "homed": false,
+          "repositories": "metrograph-labs/highways and metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "no-home.build-post-4715ca73",
+        "facts": {
+          "name": "buildPost",
+          "nodes": 163,
+          "copies": 3,
+          "places": "`buildPost` at `scripts/ai-review/codex-review.ts:423` of metrograph-labs/highways, `buildPost` at `scripts/ai-review/codex-review.ts:423` of metrograph-labs/layout-contract and `buildPost` at `scripts/ai-review/codex-review.mjs:296` of metrograph-labs/packing",
+          "homed": false,
+          "repositories": "metrograph-labs/highways, metrograph-labs/layout-contract and metrograph-labs/packing"
+        }
+      },
+      {
+        "key": "no-home.check-0e9f26fd",
+        "facts": {
+          "name": "check",
+          "nodes": 200,
+          "copies": 2,
+          "places": "`check` at `tools/ste-lint/src/rules/modal-verb.ts:52` of mark1russell7/AsyncBrowserContext and `check` at `src/rules/modal-verb.ts:52` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.check-4e66cebd",
+        "facts": {
+          "name": "check",
+          "nodes": 219,
+          "copies": 2,
+          "places": "`check` at `tools/ste-lint/src/rules/ing-verb.ts:29` of mark1russell7/AsyncBrowserContext and `check` at `src/rules/ing-verb.ts:29` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.check-e5d3c54f",
+        "facts": {
+          "name": "check",
+          "nodes": 228,
+          "copies": 2,
+          "places": "`check` at `tools/ste-lint/src/rules/unknown-word.ts:19` of mark1russell7/AsyncBrowserContext and `check` at `src/rules/unknown-word.ts:19` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.check-fc3c2c4f",
+        "facts": {
+          "name": "check",
+          "nodes": 246,
+          "copies": 2,
+          "places": "`check` at `tools/ste-lint/src/rules/latin-abbreviation.ts:25` of mark1russell7/AsyncBrowserContext and `check` at `src/rules/latin-abbreviation.ts:25` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.closure-of-0ae84910",
+        "facts": {
+          "name": "closureOf",
+          "nodes": 466,
+          "copies": 2,
+          "places": "`closureOf` at `packages/sqlite/bench/gate-walk.ts:190` of mark1russell7/sqlite and `closureOf` at `scripts/gate-walk.ts:190` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.count-words-33a62407",
+        "facts": {
+          "name": "countWords",
+          "nodes": 234,
+          "copies": 2,
+          "places": "`countWords` at `tools/ste-lint/src/text/sentences.ts:133` of mark1russell7/AsyncBrowserContext and `countWords` at `src/text/sentences.ts:110` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.cut-c37f7b21",
+        "facts": {
+          "name": "cut",
+          "nodes": 119,
+          "copies": 4,
+          "places": "`cut` at `bench/gate-walk.ts:265` of mark1russell7/otel-ts, `cut` at `packages/sqlite/bench/gate-walk.ts:285` of mark1russell7/sqlite, `cut` at `packages/testkit/src/gate-plan.ts:279` of metrograph-labs/alerts and `cut` at `scripts/gate-walk.ts:285` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite, metrograph-labs/alerts and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.deadlock-step-aaf07bce",
+        "facts": {
+          "name": "deadlockStep",
+          "nodes": 215,
+          "copies": 2,
+          "places": "`deadlockStep` at `packages/core/src/lease-tree.ts:199` of mark1russell7/headroom and `deadlockStep` at `packages/scheduler/src/lease-tree.ts:199` of mark1russell7/scheduler",
+          "homed": false,
+          "repositories": "mark1russell7/headroom and mark1russell7/scheduler"
+        }
+      },
+      {
+        "key": "no-home.draw-of-5e30753a",
+        "facts": {
+          "name": "drawOf",
+          "nodes": 244,
+          "copies": 2,
+          "places": "`drawOf` at `packages/core/src/lease-tree.ts:88` of mark1russell7/headroom and `drawOf` at `packages/scheduler/src/lease-tree.ts:88` of mark1russell7/scheduler",
+          "homed": false,
+          "repositories": "mark1russell7/headroom and mark1russell7/scheduler"
+        }
+      },
+      {
+        "key": "no-home.entry-of-8fb150a8",
+        "facts": {
+          "name": "entryOf",
+          "nodes": 109,
+          "copies": 3,
+          "places": "`entryOf` at `bench/gate-walk.ts:150` of mark1russell7/otel-ts, `entryOf` at `packages/sqlite/bench/gate-walk.ts:165` of mark1russell7/sqlite and `entryOf` at `scripts/gate-walk.ts:165` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.find-passives-8bfd3694",
+        "facts": {
+          "name": "findPassives",
+          "nodes": 324,
+          "copies": 2,
+          "places": "`findPassives` at `tools/ste-lint/src/text/grammar.ts:264` of mark1russell7/AsyncBrowserContext and `findPassives` at `src/text/grammar.ts:264` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.format-text-65522abf",
+        "facts": {
+          "name": "formatText",
+          "nodes": 364,
+          "copies": 2,
+          "places": "`formatText` at `tools/ste-lint/src/format.ts:41` of mark1russell7/AsyncBrowserContext and `formatText` at `src/format.ts:41` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.format-usage-a0166bc0",
+        "facts": {
+          "name": "formatUsage",
+          "nodes": 100,
+          "copies": 3,
+          "places": "`formatUsage` at `scripts/ai-review/codex-review.ts:328` of metrograph-labs/highways, `formatUsage` at `scripts/ai-review/codex-review.ts:328` of metrograph-labs/layout-contract and `formatUsage` at `scripts/ai-review/codex-review.mjs:215` of metrograph-labs/packing",
+          "homed": false,
+          "repositories": "metrograph-labs/highways, metrograph-labs/layout-contract and metrograph-labs/packing"
+        }
+      },
+      {
+        "key": "no-home.held-nodes-55af15f3",
+        "facts": {
+          "name": "heldNodes",
+          "nodes": 223,
+          "copies": 2,
+          "places": "`heldNodes` at `packages/core/src/lease-tree.ts:128` of mark1russell7/headroom and `heldNodes` at `packages/scheduler/src/lease-tree.ts:128` of mark1russell7/scheduler",
+          "homed": false,
+          "repositories": "mark1russell7/headroom and mark1russell7/scheduler"
+        }
+      },
+      {
+        "key": "no-home.inputs-of-b9c3ad21",
+        "facts": {
+          "name": "inputsOf",
+          "nodes": 223,
+          "copies": 2,
+          "places": "`inputsOf` at `packages/sqlite/bench/gate-walk.ts:260` of mark1russell7/sqlite and `inputsOf` at `scripts/gate-walk.ts:260` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.instruments-of-0caffc6e",
+        "facts": {
+          "name": "instrumentsOf",
+          "nodes": 70,
+          "copies": 5,
+          "places": "`instrumentsOf` at `packages/board/src/catalog-telemetry.ts:151` of mark1russell7/board, `instrumentsOf` at `packages/cartography/src/catalog-telemetry.ts:116` of mark1russell7/cartography, `instrumentsOf` at `packages/workflow-github/src/catalog/telemetry.ts:125` of mark1russell7/coeval, `instrumentsOf` at `packages/room-view/src/catalog/telemetry.ts:118` of mark1russell7/room-view and `instrumentsOf` at `packages/visuals/src/charts/telemetry.ts:118` of mark1russell7/visuals",
+          "homed": false,
+          "repositories": "mark1russell7/board, mark1russell7/cartography, mark1russell7/coeval, mark1russell7/room-view and mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "no-home.is-instruction-ba4059a9",
+        "facts": {
+          "name": "isInstruction",
+          "nodes": 353,
+          "copies": 2,
+          "places": "`isInstruction` at `tools/ste-lint/src/text/grammar.ts:115` of mark1russell7/AsyncBrowserContext and `isInstruction` at `src/text/grammar.ts:115` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.is-verb-use-a0239fb4",
+        "facts": {
+          "name": "isVerbUse",
+          "nodes": 440,
+          "copies": 2,
+          "places": "`isVerbUse` at `tools/ste-lint/src/text/grammar.ts:162` of mark1russell7/AsyncBrowserContext and `isVerbUse` at `src/text/grammar.ts:162` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.layers-of-762372c2",
+        "facts": {
+          "name": "layersOf",
+          "nodes": 432,
+          "copies": 2,
+          "places": "`layersOf` at `packages/ireko/src/core/strategies/layers.ts:171` of metrograph-labs/ireko and `layersOf` at `packages/pilots/src/ireko-layers.ts:70` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "metrograph-labs/ireko and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.lemmas-fdf65401",
+        "facts": {
+          "name": "lemmas",
+          "nodes": 248,
+          "copies": 2,
+          "places": "`lemmas` at `tools/ste-lint/src/text/grammar.ts:33` of mark1russell7/AsyncBrowserContext and `lemmas` at `src/text/grammar.ts:33` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.lock-reason-bac240cf",
+        "facts": {
+          "name": "lockReason",
+          "nodes": 106,
+          "copies": 3,
+          "places": "`lockReason` at `bench/gate-walk.ts:277` of mark1russell7/otel-ts, `lockReason` at `packages/sqlite/bench/gate-walk.ts:297` of mark1russell7/sqlite and `lockReason` at `scripts/gate-walk.ts:297` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.main-db1c717b",
+        "facts": {
+          "name": "main",
+          "nodes": 236,
+          "copies": 3,
+          "places": "`main` at `bench/gate-plan.ts:60` of mark1russell7/otel-ts, `main` at `packages/sqlite/bench/gate-plan.ts:64` of mark1russell7/sqlite and `main` at `scripts/gate-plan.ts:70` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.members-of-a0352a91",
+        "facts": {
+          "name": "membersOf",
+          "nodes": 212,
+          "copies": 3,
+          "places": "`membersOf` at `bench/gate-walk.ts:107` of mark1russell7/otel-ts, `membersOf` at `packages/sqlite/bench/gate-walk.ts:115` of mark1russell7/sqlite and `membersOf` at `scripts/gate-walk.ts:115` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.merge-word-list-92c370e3",
+        "facts": {
+          "name": "mergeWordList",
+          "nodes": 293,
+          "copies": 2,
+          "places": "`mergeWordList` at `tools/ste-lint/src/config.ts:197` of mark1russell7/AsyncBrowserContext and `mergeWordList` at `src/config-core.ts:198` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.parse-args-9970bb82",
+        "facts": {
+          "name": "parseArgs",
+          "nodes": 258,
+          "copies": 2,
+          "places": "`parseArgs` at `tools/ste-lint/src/run-cli.ts:72` of mark1russell7/AsyncBrowserContext and `parseArgs` at `src/run-cli.ts:69` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.parse-entry-11a28d47",
+        "facts": {
+          "name": "parseEntry",
+          "nodes": 202,
+          "copies": 2,
+          "places": "`parseEntry` at `tools/ste-lint/src/dictionary.ts:141` of mark1russell7/AsyncBrowserContext and `parseEntry` at `src/dictionary-core.ts:139` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.parse-into-f777620b",
+        "facts": {
+          "name": "parseInto",
+          "nodes": 544,
+          "copies": 2,
+          "places": "`parseInto` at `tools/ste-lint/src/source/blocks.ts:99` of mark1russell7/AsyncBrowserContext and `parseInto` at `src/source/blocks.ts:93` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.parse-list-item-027115c3",
+        "facts": {
+          "name": "parseListItem",
+          "nodes": 268,
+          "copies": 2,
+          "places": "`parseListItem` at `tools/ste-lint/src/source/blocks.ts:319` of mark1russell7/AsyncBrowserContext and `parseListItem` at `src/source/blocks.ts:313` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.parse-response-489f060b",
+        "facts": {
+          "name": "parseResponse",
+          "nodes": 317,
+          "copies": 2,
+          "places": "`parseResponse` at `scripts/ai-review/codex-review.ts:343` of metrograph-labs/highways and `parseResponse` at `scripts/ai-review/codex-review.ts:343` of metrograph-labs/layout-contract",
+          "homed": false,
+          "repositories": "metrograph-labs/highways and metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "no-home.plan-of-843871b6",
+        "facts": {
+          "name": "planOf",
+          "nodes": 167,
+          "copies": 3,
+          "places": "`planOf` at `bench/gate-walk.ts:322` of mark1russell7/otel-ts, `planOf` at `packages/sqlite/bench/gate-walk.ts:344` of mark1russell7/sqlite and `planOf` at `scripts/gate-walk.ts:344` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.programs-of-f0c0711f",
+        "facts": {
+          "name": "programsOf",
+          "nodes": 218,
+          "copies": 3,
+          "places": "`programsOf` at `bench/gate-walk.ts:223` of mark1russell7/otel-ts, `programsOf` at `packages/sqlite/bench/gate-walk.ts:240` of mark1russell7/sqlite and `programsOf` at `scripts/gate-walk.ts:240` of metrograph-labs/vex",
+          "homed": false,
+          "repositories": "mark1russell7/otel-ts, mark1russell7/sqlite and metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "no-home.run-post-2ada78e9",
+        "facts": {
+          "name": "runPost",
+          "nodes": 252,
+          "copies": 2,
+          "places": "`runPost` at `scripts/ai-review/codex-review.ts:538` of metrograph-labs/highways and `runPost` at `scripts/ai-review/codex-review.ts:538` of metrograph-labs/layout-contract",
+          "homed": false,
+          "repositories": "metrograph-labs/highways and metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "no-home.run-review-fb340e53",
+        "facts": {
+          "name": "runReview",
+          "nodes": 300,
+          "copies": 2,
+          "places": "`runReview` at `scripts/ai-review/codex-review.ts:471` of metrograph-labs/highways and `runReview` at `scripts/ai-review/codex-review.ts:471` of metrograph-labs/layout-contract",
+          "homed": false,
+          "repositories": "metrograph-labs/highways and metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "no-home.sample-curve-d11af843",
+        "facts": {
+          "name": "sampleCurve",
+          "nodes": 399,
+          "copies": 2,
+          "places": "`sampleCurve` at `packages/core/src/curves/sample.ts:12` of metrograph-labs/highways and `samplePath` at `packages/layout-contract/src/path.ts:83` of metrograph-labs/layout-contract",
+          "homed": false,
+          "repositories": "metrograph-labs/highways and metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "no-home.scan-quote-aacc8819",
+        "facts": {
+          "name": "scanQuote",
+          "nodes": 285,
+          "copies": 2,
+          "places": "`scanQuote` at `tools/ste-lint/src/source/inline.ts:414` of mark1russell7/AsyncBrowserContext and `scanQuote` at `src/source/inline.ts:398` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.split-cells-445d7856",
+        "facts": {
+          "name": "splitCells",
+          "nodes": 236,
+          "copies": 2,
+          "places": "`splitCells` at `tools/ste-lint/src/source/blocks.ts:479` of mark1russell7/AsyncBrowserContext and `splitCells` at `src/source/blocks.ts:467` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.split-sections-75be3544",
+        "facts": {
+          "name": "splitSections",
+          "nodes": 240,
+          "copies": 2,
+          "places": "`splitSections` at `tools/ste-lint/src/source/tsdoc.ts:165` of mark1russell7/AsyncBrowserContext and `splitSections` at `src/source/tsdoc.ts:72` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.tokenize-e31ca7db",
+        "facts": {
+          "name": "tokenize",
+          "nodes": 270,
+          "copies": 2,
+          "places": "`tokenize` at `tools/ste-lint/src/text/tokens.ts:33` of mark1russell7/AsyncBrowserContext and `tokenize` at `src/text/tokens.ts:33` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.validate-config-7b0e93ba",
+        "facts": {
+          "name": "validateConfig",
+          "nodes": 462,
+          "copies": 2,
+          "places": "`validateConfig` at `tools/ste-lint/src/config.ts:116` of mark1russell7/AsyncBrowserContext and `validateConfig` at `src/config-core.ts:117` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      },
+      {
+        "key": "no-home.validate-word-list-entry-ba2ab754",
+        "facts": {
+          "name": "validateWordListEntry",
+          "nodes": 306,
+          "copies": 2,
+          "places": "`validateWordListEntry` at `tools/ste-lint/src/config.ts:169` of mark1russell7/AsyncBrowserContext and `validateWordListEntry` at `src/config-core.ts:170` of mark1russell7/ste-lint",
+          "homed": false,
+          "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
+        }
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ],
+    "observed_at": "2026-12-23T15:27:33Z"
+  }
+}

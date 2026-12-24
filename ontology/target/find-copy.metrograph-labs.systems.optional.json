@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 13 functions with the names of optional values and results in metrograph-labs/systems at the commit 6259c0be1bf3. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 13 functions with the names of optional values and results in metrograph-labs/systems at the commit 702f82344592. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

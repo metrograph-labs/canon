@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.rigor.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "711a29000e7fea738d039749bc33a640b2f66063",
+    "commit": "cdab908a46026f9a7a61e4261eda7e262e47a8e4",
     "places": [
       {
         "file": "packages/bench/src/gate-line-cli.ts",
-        "line": 92,
+        "line": 99,
         "name": "isRecord"
       },
       {
@@ -21,7 +21,7 @@
       },
       {
         "file": "packages/mutation/src/lane.ts",
-        "line": 134,
+        "line": 145,
         "name": "isRecord"
       },
       {
