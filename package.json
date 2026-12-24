@@ -23,6 +23,12 @@
   "sitePages": {
     "bareErrors": "fail",
     "textLayout": "fail",
+    "slowPhone": {
+      "rounds": 3,
+      "marks": [
+        "canon-3d-live"
+      ]
+    },
     "screenBudget": {
       "/": {
         "words": 1,

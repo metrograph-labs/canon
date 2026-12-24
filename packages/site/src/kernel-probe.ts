@@ -10,7 +10,7 @@
  * - The still has the theme of the page and the shape of the screen, also when the visitor chose a theme. The page loads
  *   that still first, and no still of the other theme.
  * - The first screen loads no 3D code: the code files before the idle import have less than 24 kB in all. The 3D code has more
- *   than 140 kB with gzip.
+ *   than 140 kB with gzip. The code files of the idle import have less than 760 kB before gzip (roadmap C92).
  * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
  *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
  *   panel. The keys F, T and O show the flat map, the globe and the orrery (roadmap C113, C123). With no WebGL 2, the still stays.
@@ -127,6 +127,11 @@ const mode = document.body.dataset["mode"];
 check("the page starts the live scene, or keeps the still with no WebGL 2", mode === "live" || mode === "still", mode ?? "no mode in 20 s");
 const scene = resources().filter((file) => !file.name.endsWith(".svg") && file.startTime >= importAt);
 check("the idle import loads the 3D code", importAt < Number.POSITIVE_INFINITY && sizeOf(scene) > 100_000, `${sizeOf(scene)} bytes in ${scene.length} files after the import`);
+
+// The limit of the idle import is on the size of the code before gzip, so it holds with or with no gzip. The code had 719 kB
+// on 2026-12-24. The data files of the map grow with the ontology, so they do not count.
+const sceneCode = scene.filter((file) => /\.(?:js|css)$/.test(new URL(file.name).pathname)).reduce((sum, file) => sum + file.decodedBodySize, 0);
+check("the code of the idle import is less than 760 kB before gzip", sceneCode < 760_000, `${sceneCode} bytes`);
 
 const canvas = $(".kernel .map .live canvas");
 if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {
