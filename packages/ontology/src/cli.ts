@@ -11,7 +11,7 @@ import { checkOntology } from "./check.ts";
 import { CLONE_FLOOR, cloneGroups, cloneReport } from "./clones.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, type TargetCounts } from "./count.ts";
 import { ENGINE_FOLDER, ENGINE_GENERATE_OPTIONS, engineRegistry, loadIntoEngine } from "./engine.ts";
-import { cloneFactSet, computationFactSet, EXPORT_FACTS, EXPORT_FILES, EXPORT_SOURCE, exportFacts, exportFactSet, homeSlugsOf } from "./fact-sources.ts";
+import { CLONE_FACTS, cloneFactSet, computationFactSet, EXPORT_FACTS, EXPORT_FILES, EXPORT_SOURCE, exportFacts, exportFactSet, homeSlugsOf, SETTLING_KINDS, unsettledCloneSet } from "./fact-sources.ts";
 import { FACT_SET_KIND, type FactRow, factSetProblems, type FactSetInput, nextFactSet, readFactRows } from "./fact-sets.ts";
 import { readHomeFacts } from "./facts.ts";
 import { isLive } from "./grammar.ts";
@@ -62,7 +62,7 @@ Commands:
   facts              Show each fact set: its rows, its hash and its source.
   facts --homes      Show each home repository that exists, one owner/name on each line.
   facts --write [--exports <folder>]
-                     Write the ranges with no result again. With a folder of clones at <folder>/<owner>/<name>, also write the
+                     Write the ranges with no result again, and remove each clone class that a proposal or a finding settles. With a folder of clones at <folder>/<owner>/<name>, also write the
                      exported functions with no property test.
   kinds              Show each target kind with its state, the count of its targets, and each record where its program fails.
                      Exit code 1 when a program fails.
@@ -399,6 +399,12 @@ function facts(printer: Printer, root: string, ontology: Ontology, args: readonl
     return problems.length === 0 ? 0 : 1;
   }
   const next: EntityRecord[] = [factRecord(ontology, computationFactSet(records, observedAt(options)))];
+  const clones = records.find((record) => record.id === `${FACT_SET_KIND}.${CLONE_FACTS}`);
+  if (clones !== undefined) {
+    const input = unsettledCloneSet(clones, records);
+    if (typeof input === "string") printer.warn(`The clone classes stay. ${input}`);
+    else next.push(factRecord(ontology, input));
+  }
   if (args.includes("--exports")) {
     const folder = valueOf(args, "--exports");
     if (folder === undefined || folder === "" || folder.startsWith("--")) {
@@ -542,7 +548,8 @@ async function importHomes(printer: Printer, root: string, ontology: Ontology, o
   const sources = atlas === undefined ? IMPORT_SOURCE_IDS : [...IMPORT_SOURCE_IDS, ATLAS_SOURCE_ID];
   // The set of the clone classes comes from the same read of the atlas as the candidates.
   const all = [...homes, ...(atlas?.records ?? [])];
-  const clones = facts.atlas !== undefined && "atlas" in facts.atlas ? [factRecord(ontology, cloneFactSet(facts.atlas.atlas, all, observedAt(options)))] : [];
+  const settling = ontology.records.map(({ record }) => record).filter((record) => SETTLING_KINDS.includes(record.kind));
+  const clones = facts.atlas !== undefined && "atlas" in facts.atlas ? [factRecord(ontology, cloneFactSet(facts.atlas.atlas, [...all, ...settling], observedAt(options)))] : [];
   const records = [...all, ...clones];
   const plan = planWrite(root, records, ontology.records, (record) => fromSources(record, sources));
   applyPlan(root, plan);
@@ -721,6 +728,8 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     printer.line(USAGE);
     return command === undefined ? 2 : 0;
   }
+  // A draft reads no record. The shell makes the file of `kinds --draft ... > <file>` first, and an empty record stops the read.
+  if (command === "kinds" && flags.has("--draft")) return kindDraft(printer, flagList);
   const root = rootArg ?? findRoot(cwd);
   if (root === undefined) {
     printer.status("fail", `No ${GRAMMAR_FILE} in ${cwd} or a parent folder. In an old clone of canon, start git pull or clone again. Else, give --root <folder>.`);
@@ -734,7 +743,6 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     if (command === "count") return count(printer, root, ontology, flagList, options);
     if (command === "outside") return await outside(printer, ontology, flags, options);
     if (command === "index") return targetIndex(printer, ontology, flagList);
-    if (command === "kinds" && flags.has("--draft")) return kindDraft(printer, flagList);
     if (command === "kinds") return kinds(printer, ontology);
     if (command === "facts") return facts(printer, root, ontology, flagList, options);
     if (command === "trials") return await trials(printer, root, ontology, flagList, options);

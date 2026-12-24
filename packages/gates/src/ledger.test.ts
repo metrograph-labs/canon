@@ -8,7 +8,9 @@ import { mapOwnersOf, mapRepositoriesOf, planLedger } from "./ledger.ts";
 import type { Git } from "./target-history.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const real = readOntology(root);
+const live = readOntology(root);
+/** The live map with no ledger. The daily import writes the live ledger, and each test makes its own. */
+const real: Ontology = { ...live, records: live.records.filter(({ record }) => record.kind !== "closed") };
 const change = { commit: "c".repeat(40), at: "2026-12-22T07:40:00.000Z" };
 const home = mapRepositoriesOf(real)[0] ?? "";
 
@@ -37,8 +39,17 @@ function folder(): string {
   return path;
 }
 
+/** The map with the record that a plan writes for the closed target. */
+const withRecordOf = (plan: { readonly write: ReadonlyMap<string, string> }): Ontology => {
+  const path = pathOfId(closedIdOf(gone.id));
+  return { ...real, records: [...real.records, { path, record: JSON.parse(plan.write.get(path) ?? "") as TargetRecord }] };
+};
+
+/** What the check finds in the live map with no new record. The check of a full map is slow, so one run serves the file. */
+const accepted = checkOntology(real);
+
 describe("planLedger", () => {
-  it("writes one record that the check of the ontology accepts, and does not write it again", async () => {
+  it("writes one record, and does not write it again", async () => {
     const into = folder();
     const times: string[] = [];
     const search = (from: string, to: string): Promise<readonly MergedPull[]> => {
@@ -51,13 +62,16 @@ describe("planLedger", () => {
     expect([...plan.write.keys()]).toEqual(["ontology/closed/find-copy.gone.json"]);
     expect(plan.remove).toEqual([]);
     applyPlan(into, plan);
-    const path = pathOfId(closedIdOf(gone.id));
-    const next: Ontology = { ...real, records: [...real.records, { path, record: JSON.parse(plan.write.get(path) ?? "") as TargetRecord }] };
-    expect(checkOntology(next)).toEqual(checkOntology(real));
-    const again = await planLedger(into, { ontology: next, git, search, change });
+    const again = await planLedger(into, { ontology: withRecordOf(plan), git, search, change });
     expect(again.closed).toEqual([]);
     expect(again.plan.write.size).toBe(0);
     expect(again.plan.remove).toEqual([]);
+  });
+
+  it("writes a record that the check of the ontology accepts", async () => {
+    const search = (): Promise<readonly MergedPull[]> => Promise.resolve([pull(gone.id)]);
+    const { plan } = await planLedger(folder(), { ontology: real, git, search, change });
+    expect(checkOntology(withRecordOf(plan))).toEqual(accepted);
   });
 
   it("finds a target with no file in the index of an earlier map", async () => {

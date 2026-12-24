@@ -95,6 +95,8 @@ The driver has a time budget. A step with a fault does not start again in the ne
 
 The laws of the rungs to 10,000 targets show the MCP tools as the first stop, with approximately 33 GiB of memory. The build of the site needs approximately 23 GiB there. No run of 1,000,000 targets measured these two costs.
 
+Those rungs measured a server that read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once. No rung measured the server with this change. The next run of the rungs gives its new law.
+
 ## The index
 
 | File | Contents |

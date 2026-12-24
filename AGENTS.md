@@ -543,11 +543,42 @@ Give the id of the set as the subject, for example `fact-set.computation-ranges`
 | `fact-set.exports-without-property` | An exported function of a home that no property test names. | The daily import, from the API reports and the test files of each home. |
 | `fact-set.computation-ranges` | A range of an open statement that no result record settles. | `pnpm canon facts --write`. |
 
-- `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records.
+- `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records. It also removes each clone class that a record settles.
 - `pnpm canon kinds --draft computation-ranges --proposer octocat` prints the record of a kind for one of these sets. Put your login in the place of `octocat`. The other names are `clone-classes` and `property-tests`.
 - Do not change the rows of a set by hand. The check refuses a set whose hash does not agree with its rows.
 - Merge the fact set before the kind that reads it. The gate evaluates a kind over the records of the base branch.
 - The op `concat` joins two texts and ignores each other argument. Put one `concat` in another for more parts.
+
+#### Close a target of a clone class with no home
+
+The copies of such a class are in two or more repositories, and no area of the map of homes covers them. The work is a decision. Make one record with the attribute `settles`, which has the id of the row:
+
+- **The code gets a home.** Add a record of kind `proposal` whose `home` is the repository that gets the code. The home is not canon. Section 6 tells how to write a proposal.
+- **The copies stay.** Add a record of kind `finding` with the claim `one-home` and the result `refuted`. Its `summary` tells why the copies stay.
+
+This is a record of copies that stay. Its file is `ontology/finding/acme.tools.annotate-diff.json`:
+
+```json
+{
+  "id": "finding.acme.tools.annotate-diff",
+  "kind": "finding",
+  "attrs": {
+    "claim": "one-home",
+    "result": "refuted",
+    "commit": "4f2a0c9d1e7b3a5f8c6d2e0b9a7f5c3e1d8b6a40",
+    "summary": "A generator writes the function into each repository, so the generator is its one place.",
+    "checks": ["The first line of each file names the generator and its version."],
+    "settles": ["fact.clone-classes.no-home.annotate-diff-e3c25368"]
+  },
+  "envelope": {
+    "observed_at": "2026-12-03T12:07:41Z",
+    "attribution": "A read of acme/tools at 4f2a0c9"
+  },
+  "edges": [{ "type": "about", "to": "repository.acme.tools" }]
+}
+```
+
+Then start `pnpm canon facts --write`. It removes the row of the class, and that closes the target. The next import also keeps the row out. The row comes back when the first copy of the class moves to another file, because its id then changes.
 
 ### The trial of a kind
 
