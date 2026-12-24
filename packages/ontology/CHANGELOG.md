@@ -1,5 +1,12 @@
 # @mark1russell7/canon-ontology
 
+## 0.9.4
+
+### Patch Changes
+
+- c800f84: The function `cutFactSet` gives a fact set with its first rows and their hash. A test or a measure uses it to make a small ontology.
+- c800f84: The function `importPoliciesOf` reads the records a fixed number of times. Before, it read all records again for each repository. The policies are the same.
+
 ## 0.9.3
 
 ### Patch Changes
