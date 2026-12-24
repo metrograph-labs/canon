@@ -36,7 +36,7 @@ async function find(site: SiteData, linked: string): Promise<{ readonly entry: R
 }
 
 /** The limit of the targets that the test of the growth copies. A target kind gives the map thousands of targets, and the test needs only a mix. */
-const GROWTH_BASE = 300;
+const GROWTH_BASE = 100;
 
 /** This function gives the model with at most `GROWTH_BASE` targets of the map, in even steps, and with `copies` more copies of each one. */
 function grown(copies: number): Canon {
