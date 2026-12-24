@@ -218,6 +218,7 @@ compareTargets: build/targets.chunk.d.mts#compareTargets
 conventionsVersion: build/index.d.mts#conventionsVersion
 countRecord: build/count.chunk.d.mts#countRecord
 countTargets: build/count.chunk.d.mts#countTargets
+cutFactSet: build/index.d.mts#cutFactSet
 decideClaim: build/index.d.mts#decideClaim
 decideTrial: build/count.chunk.d.mts#decideTrial
 dependencyVerdict: build/index.d.mts#dependencyVerdict
@@ -1361,6 +1362,9 @@ export declare function commonGuards(lists: readonly (readonly Guard[])[]): read
 
 ### build/index.d.mts#conventionsVersion
 export declare function conventionsVersion(): string;
+
+### build/index.d.mts#cutFactSet
+export declare function cutFactSet(record: EntityRecord, limit: number): EntityRecord;
 
 ### build/index.d.mts#decideClaim
 export declare function decideClaim(input: ClaimInput): ClaimDecision;

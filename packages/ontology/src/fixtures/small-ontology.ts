@@ -6,7 +6,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { FACT_SET_KIND, factHashOf, type FactRow, readFactRows } from "../fact-sets.ts";
+import { cutFactSet, FACT_SET_KIND } from "../fact-sets.ts";
 import { GRAMMAR_FILE, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE } from "../ids.ts";
 import { readOntology } from "../load.ts";
 import type { EntityRecord, Ontology } from "../types.ts";
@@ -33,11 +33,7 @@ export function smallOntology(root: string, name: string): string {
   mkdirSync(join(copy, ONTOLOGY_FOLDER, FACT_SET_KIND), { recursive: true });
   for (const file of readdirSync(facts)) {
     const record = JSON.parse(readFileSync(join(facts, file), "utf8")) as EntityRecord;
-    const read = readFactRows(record);
-    if (typeof read === "string") throw new Error(`${file}: ${read}`);
-    const rows: readonly FactRow[] = read.slice(0, FIXTURE_ROWS);
-    const small = { ...record, attrs: { ...record.attrs, rows: (record.attrs["rows"] as readonly unknown[]).slice(0, FIXTURE_ROWS), sha256: factHashOf(rows) } };
-    writeFileSync(join(copy, ONTOLOGY_FOLDER, FACT_SET_KIND, file), recordText(small as EntityRecord));
+    writeFileSync(join(copy, ONTOLOGY_FOLDER, FACT_SET_KIND, file), recordText(cutFactSet(record, FIXTURE_ROWS)));
   }
   return copy;
 }

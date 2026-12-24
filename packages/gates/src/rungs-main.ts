@@ -1,5 +1,6 @@
 // The rungs of the ontology (roadmap C115): the workflow `rungs.yml` starts this file in CI, never on a shared computer.
-// - grow: it adds seeded copies of the real records to the ontology of a clone, for a goal count of targets.
+// - grow: it keeps the first rows of each fact set of a clone, and it adds seeded copies of the other records, for a goal
+//   count of targets.
 // - measure: it starts each step of the read path in a fresh process, some steps in rounds, and writes one line each.
 //   A step with no time in the budget of the rung, or with too little disk, does not start. Its line has the reason.
 // - page: it gives the line of the page from the lines of the timing run of the site.
@@ -22,7 +23,7 @@ import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fr
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
 import { limitText, skipReason, STANDARD_RUNNER } from "./rung-limits.ts";
-import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
+import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, rungBase, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
   "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
@@ -149,10 +150,11 @@ function folderSize(folder: string): { readonly files: number; readonly bytes: n
   return { files, bytes, disk };
 }
 
-/** The command `grow`: the copies of the real records, and the target kind of the rung. */
+/** The command `grow`: the cut of the fact sets, the copies of the real records, and the target kind of the rung. */
 async function grow(root: string, goal: number, seed: string, out: string, kind: boolean): Promise<void> {
   const start = performance.now();
-  const ontology = readOntology(root);
+  const whole = readOntology(root);
+  const ontology = rungBase(whole);
   const records = ontology.records.map((loaded) => loaded.record);
   const extra: readonly EntityRecord[] = kind ? rungKindRecords() : [];
   const keyedTo = keyedToRelations(ontology.grammar);
@@ -171,6 +173,7 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
     writeFileSync(path, recordText(record));
     written += 1;
   };
+  for (const [index, { record }] of ontology.records.entries()) if (record !== whole.records[index]?.record) write(record);
   for (const record of extra) write(record);
   for (const record of copyRecords(records, plan.copies, seed, keyedTo)) write(record);
   const commit = (await git(root, ["rev-parse", "HEAD"])).trim();

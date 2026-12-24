@@ -95,6 +95,19 @@ export function readFactRows(record: EntityRecord): readonly FactRow[] | string 
   return read;
 }
 
+/**
+ * This function gives a fact set with its first `limit` rows and their hash, for a test or a measure that needs a small
+ * ontology. It gives each other record as it is. A set with a bad row gives an error.
+ */
+export function cutFactSet(record: EntityRecord, limit: number): EntityRecord {
+  if (record.kind !== FACT_SET_KIND) return record;
+  const rows = readFactRows(record);
+  if (typeof rows === "string") throw new Error(`${record.id}: ${rows}`);
+  if (rows.length <= limit) return record;
+  const kept = rows.slice(0, limit);
+  return { ...record, attrs: { ...record.attrs, sha256: factHashOf(kept), rows: kept } };
+}
+
 /** This function gives each problem of the record of a fact set: its id, its source, its rows and its hash. */
 export function factSetProblems(record: EntityRecord): readonly string[] {
   const problems: string[] = [];
