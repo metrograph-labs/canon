@@ -74,16 +74,24 @@ describe("siteRuns under the floor", () => {
     }
   });
 
-  it("does not use the last good read for a failure that is not the floor", async () => {
+  it("gives the last good read when no try got an answer of GitHub", async () => {
+    let made = 0;
     let asked = 0;
-    const failing: MeterableClient = {
-      request: () => Promise.reject(new Error("The network failed.")),
-      state: () => ({ sent: 0, notModified: 0, rateRefusals: 0, cacheEntries: 0, remaining: null, blockedForMs: 0 }),
-    };
-    const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), () => failing, async () => undefined);
-    expect(asked).toBe(0);
-    expect(read.runs).toEqual([]);
-    expect(read.note).toMatch(/^The read of the runs failed: /u);
+    const make = () => (made += 1, clientThatFails(() => new Error("127.0.0.2 is a loopback address")));
+    const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), make, async () => undefined);
+    expect(made).toBe(SITE_READ_TRIES);
+    expect(asked).toBe(1);
+    expect(read).toEqual(GOOD);
+  });
+
+  it("does not use the last good read for a refusal of GitHub", async () => {
+    for (const refusal of [new RunsReadError("GitHub refused the read."), new RestRateError("The wait is too long.", 60_000)]) {
+      let asked = 0;
+      const read = await siteRuns(ENV, () => NOW, async () => (asked += 1, GOOD), () => clientThatFails(() => refusal), async () => undefined);
+      expect(asked).toBe(0);
+      expect(read.runs).toEqual([]);
+      expect(read.note).toMatch(/^The read of the runs failed: /u);
+    }
   });
 
   it("tries again when GitHub gave no answer, and stops after the last try", async () => {

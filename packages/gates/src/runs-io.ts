@@ -91,7 +91,8 @@ function isRefusal(error: unknown): boolean {
  * replace it.
  *
  * A try with no answer of GitHub (a failed connection or a wrong address of the host) gets a new try after `wait`, up to
- * `SITE_READ_TRIES` tries. A refusal of GitHub gets no new try. The limit `SITE_READ_MS` holds for all tries together.
+ * `SITE_READ_TRIES` tries. The limit `SITE_READ_MS` holds for all tries together. When no try got an answer, the build
+ * also gives the read from `lastGood`. A refusal of GitHub gets no new try and no old read, because the owner must see it.
  */
 export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" }), wait: (ms: number) => Promise<unknown> = pause): Promise<RunsRead> {
   const token = env["GITHUB_TOKEN"] ?? "";
@@ -108,7 +109,7 @@ export async function siteRuns(env: Readonly<Record<string, string | undefined>>
       }
     }
   } catch (error) {
-    if (error instanceof GraphqlFloorError && lastGood !== undefined) {
+    if ((error instanceof GraphqlFloorError || !isRefusal(error)) && lastGood !== undefined) {
       const kept = await lastGood();
       if (kept !== undefined) return kept;
     }
