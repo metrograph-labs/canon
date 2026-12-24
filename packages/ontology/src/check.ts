@@ -307,6 +307,26 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
   }
 }
 
+/**
+ * This function examines the records that settle a class of cloned code with no home. A proposal names a home of the
+ * map, not canon: a proposal with the home canon moves the choice and does not make it. A finding refutes the claim
+ * `one-home`, and only a finding about that claim has the attribute `settles`.
+ */
+function checkSettles(ontology: Ontology, problems: Problem[]): void {
+  for (const { path, record } of ontology.records) {
+    if (!isLive(record)) continue;
+    const settles = record.attrs["settles"] !== undefined;
+    const claim = textOf(record.attrs, "claim");
+    if (record.kind === "proposal" && settles && textOf(record.attrs, "home")?.toLowerCase() === ONTOLOGY_REPOSITORY) {
+      problems.push({ path, message: `The proposal settles a class of cloned code, so its home is the repository that gets the code, not ${ONTOLOGY_REPOSITORY}.` });
+    }
+    if (record.kind !== "finding" || (!settles && claim !== "one-home")) continue;
+    if (claim !== "one-home" || !settles || record.attrs["result"] !== "refuted") {
+      problems.push({ path, message: "A finding with the claim one-home has the result refuted and the attribute settles, and no other finding has settles. For a class with a home, add a proposal." });
+    }
+  }
+}
+
 /** This function examines the fact sets: each has a source, rows in order and the hash of its rows. */
 function checkFactSets(ontology: Ontology, problems: Problem[]): void {
   for (const { path, record } of ontology.records) {
@@ -343,6 +363,7 @@ function checkCertificates(ontology: Ontology, problems: Problem[]): void {
  * - The parts of each split together have each check of the large target.
  * - Each target kind has an id with its proposer, a subject and a valid program.
  * - Each fact set has a source, rows in the order of their keys, and the hash of its rows.
+ * - Each record that settles a class of cloned code names its home, or tells why the copies stay.
  * - Each repository of a space agrees with the rules of the space, and a vet covers each dependency on a less strict space.
  * - A result with a certificate has a check command, and its certificate is a release file of the repository of its code.
  */
@@ -415,6 +436,7 @@ export function checkOntology(ontology: Ontology): readonly Problem[] {
   checkProposals(ontology, problems);
   checkKinds(ontology, problems);
   checkFactSets(ontology, problems);
+  checkSettles(ontology, problems);
   for (const { id, message } of spaceProblems(ontology)) problems.push({ path: paths.get(id) ?? pathOfId(id), message });
   checkCertificates(ontology, problems);
   return problems.sort((a, b) => (a.path === b.path ? 0 : a.path < b.path ? -1 : 1));

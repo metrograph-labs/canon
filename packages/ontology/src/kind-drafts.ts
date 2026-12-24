@@ -17,10 +17,11 @@ export interface KindDraft {
 const fact = (name: string): Expr => ref(["attrs", name]);
 
 /**
- * This function joins texts and the values of facts. A part that starts with `@` is the name of a fact. The op
+ * This function joins texts and the values of facts. A part that starts with `@` is the name of a fact, and a part that
+ * is an expression keeps its value. The op
  * `concat` joins two texts and ignores each other argument, so each part has a `concat` of its own.
  */
-const text = (...parts: readonly string[]): Expr => parts.map((part) => (part.startsWith("@") ? fact(part.slice(1)) : lit(part))).reduce((left, right) => app("concat", left, right));
+const text = (...parts: readonly (string | Expr)[]): Expr => parts.map((part) => (typeof part !== "string" ? part : part.startsWith("@") ? fact(part.slice(1)) : lit(part))).reduce((left, right) => app("concat", left, right));
 
 /** This function gives an expression for the size of a move: S for a small class, else M. */
 const sizeOfNodes: Expr = app("if", app("lt", fact("nodes"), lit(400)), lit("S"), lit("M"));
@@ -45,8 +46,11 @@ const cloneProgram: Expr = app(
     home: lit(ONTOLOGY_REPOSITORY),
     size: lit("S"),
     acceptance: rec({
-      text: text("The cloned code has one home or a reason to stay: ", "@places", "."),
-      checks: lit(["A proposal record names the home that gets the function, or a finding tells why the copies stay.", "`pnpm canon check` passes."]),
+      text: text("The cloned code has one home or a reason to stay: ", "@places", ". The attribute `settles` of the new record has the id `", ref(["id"]), "`."),
+      checks: lit([
+        "A proposal record names the home that gets the function, or a finding tells why the copies stay.",
+        "`pnpm canon facts --write` removes the row of the class, and `pnpm canon check` passes.",
+      ]),
     }),
     why: text("The duplication atlas finds this code in ", "@repositories", ", and no area of the map of homes covers it."),
   }),

@@ -5,14 +5,15 @@ import { app, lit, rec, ref, serialize } from "@mark1russell7/vex";
 import { type Random, random } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { ATLAS_SOURCE_ID, type Atlas } from "./atlas.ts";
+import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
-import { FACT_ROW_LIMIT, type FactRow, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
-import { cloneFacts, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf } from "./fact-sources.ts";
+import { FACT_ROW_LIMIT, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
+import { cloneFacts, cloneFactSet, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { readOntology } from "./load.ts";
+import type { UrlFetch } from "./polite.ts";
 import type { Scope } from "./scope.ts";
 import { kindTargetsOf, targetsOf } from "./targets.ts";
 import { programHashOf, trialRecord } from "./trials.ts";
@@ -62,6 +63,16 @@ function openKind(subject: string): EntityRecord {
   );
   if (!program.ok) throw new Error("no text");
   return { id: "target-kind.octocat.things", kind: "target-kind", attrs: { title: "Each thing", subject, why: "Things are open.", proposer: "Octocat", program: program.value } };
+}
+
+/** A proposal that moves the code of the classes `settles` to `home`. */
+function proposalOf(settles: readonly string[], home = "acme/rigor"): EntityRecord {
+  return { id: "proposal.octocat.one-median", kind: "proposal", attrs: { title: "Build one median", home, size: "S", acceptance: { text: "The home has the median.", checks: ["A test."] }, why: "Two copies.", proposer: "octocat", settles } };
+}
+
+/** A finding that tells why the copies of the classes `settles` stay. */
+function findingOf(settles: readonly string[]): EntityRecord {
+  return { id: "finding.acme.app.median", kind: "finding", attrs: { claim: "one-home", result: "refuted", commit: "a".repeat(40), summary: "A generator writes each copy.", checks: ["The first line names the generator."], settles }, edges: [{ type: "about", to: "repository.acme.app" }] };
 }
 
 describe("the record of a fact set", () => {
@@ -169,6 +180,53 @@ describe("cloneFacts", () => {
   it("keeps the key of a row when the line of a function changes", () => {
     const keys = (line: number): readonly string[] => cloneFacts(atlas([], member("app", "median", line), member("site")), records).map((item) => item.key);
     expect(keys(1)).toEqual(keys(77));
+  });
+
+  it("gives no row for a class with no home that a live proposal or finding settles", () => {
+    const two: Atlas = { ...atlas([]), classes: [{ nodes: 300, areas: [], members: [member("app"), member("site")] }, { nodes: 300, areas: [], members: [member("app", "sum", 5), member("site", "sum", 5)] }] };
+    const [first, second] = cloneFacts(two, records);
+    const settled = [`fact.clone-classes.${first?.key ?? ""}`];
+    expect(first?.key).toMatch(/^no-home\./u);
+    for (const record of [proposalOf(settled), findingOf(settled)]) {
+      expect(cloneFacts(two, [...records, record]).map((item) => item.key), record.kind).toEqual([second?.key]);
+      expect(cloneFacts(two, [...records, { ...record, envelope: { retired_from: ATLAS_SOURCE_ID } }]), `retired ${record.kind}`).toHaveLength(2);
+    }
+    // A record of another kind with the same attribute settles nothing.
+    expect(settledClones([{ ...proposalOf(settled), kind: "function" }]).size).toBe(0);
+  });
+
+  it("removes a settled row from the written set with no read of the atlas, and keeps the time of the last read", () => {
+    const old = factSetRecord({ ...cloneFactSet(atlas([], member("app"), member("site")), records, "2026-12-20T00:00:00Z") });
+    const key = (readFactRows(old) as readonly FactRow[])[0]?.key ?? "";
+    const next = unsettledCloneSet(old, [...records, findingOf([`fact.clone-classes.${key}`])]);
+    expect(next).toMatchObject({ rows: [], observedAt: "2026-12-20T00:00:00Z" });
+    expect(nextFactSet(old, unsettledCloneSet(old, records) as FactSetInput)).toBe(old);
+    expect(unsettledCloneSet({ ...old, attrs: { ...old.attrs, sha256: "0".repeat(64) } }, records)).toContain("The rows have the hash");
+  });
+});
+
+describe("the check of a record that settles a class", () => {
+  const id = ["fact.clone-classes.no-home.median-12345678"];
+  const messages = (...more: readonly EntityRecord[]): readonly string[] => checkOntology(ontologyOf([...records, ...more])).map((problem) => problem.message);
+
+  it("passes a proposal with a home of the map, and a finding that refutes the claim one-home", () => {
+    expect(messages(proposalOf(id), findingOf(id))).toEqual([]);
+  });
+
+  it("refuses the home canon, a row of another set, and a class with a home", () => {
+    const canon = repository("metrograph-labs", "canon");
+    expect(messages(canon, proposalOf(id, "metrograph-labs/canon")).join()).toContain("its home is the repository that gets the code");
+    expect(messages(proposalOf(["fact.computation-ranges.a"])).join()).toContain("must match pattern");
+    expect(messages(proposalOf(["fact.clone-classes.homed.median-12345678.acme.app"])).join()).toContain("must match pattern");
+  });
+
+  it("refuses a finding whose claim, result and settles do not agree", () => {
+    for (const change of [{ result: "confirmed" }, { claim: "holds-copy" }]) {
+      const finding = findingOf(id);
+      expect(messages({ ...finding, attrs: { ...finding.attrs, ...change } }).join(), JSON.stringify(change)).toContain("the claim one-home has the result refuted");
+    }
+    const { settles: _settles, ...rest } = findingOf(id).attrs;
+    expect(messages({ ...findingOf(id), attrs: rest }).join()).toContain("the claim one-home has the result refuted");
   });
 });
 
@@ -314,6 +372,22 @@ describe("the drafts of the kinds", () => {
 });
 
 describe("the command facts", () => {
+  /** A fetch of the import: one owner with the repositories `one` and `two`, an atlas with one class in the two, and no answer for each other URL. */
+  const fetch: UrlFetch = (urls) => {
+    const names = ["one", "two"];
+    const copy = (repo: string): object => ({ repo, file: "src/a.ts", line: 1, name: "median", test: false });
+    const texts = (url: string): string | undefined => {
+      const page = /^https:\/\/api\.github\.com\/users\/([^/]+)\/repos.*page=1$/u.exec(url);
+      if (page !== null) return JSON.stringify(page[1] === "mark1russell7" ? names.map((name) => ({ name, owner: { login: page[1] }, html_url: `https://github.com/mark1russell7/${name}`, private: false, default_branch: "main" })) : []);
+      if (url !== ATLAS_URL) return undefined;
+      return JSON.stringify({ schema: ATLAS_SCHEMA, repos: names.map((repo) => ({ repo, owner: "mark1russell7", commit: "a".repeat(40) })), homed: [], classes: [{ nodes: 300, homes: [], members: names.map(copy) }] });
+    };
+    return new Map(urls.map((url) => {
+      const text = texts(url);
+      return [url, text === undefined ? { error: "HTTP 404" } : { text }];
+    }));
+  };
+
   /** This function gives a folder with the schemas and the records, and a function that runs the command line there. */
   function workspace(own: readonly EntityRecord[]): { readonly root: string; readonly run: (...args: readonly string[]) => Promise<{ readonly code: number; readonly out: string }> } {
     const root = mkdtempSync(join(tmpdir(), "canon-facts-"));
@@ -331,7 +405,7 @@ describe("the command facts", () => {
       run: async (...args) => {
         let out = "";
         const sink = { write: (part: string) => (out += part) };
-        const code = await runCli([...args, "--root", root], createPrinter({ out: sink, err: sink }), root, { now: () => Date.UTC(2026, 11, 22) });
+        const code = await runCli([...args, "--root", root], createPrinter({ out: sink, err: sink }), root, { now: () => Date.UTC(2026, 11, 22), fetch });
         return { code, out };
       },
     };
@@ -363,5 +437,41 @@ describe("the command facts", () => {
     expect((await run("kinds", "--draft", "nothing", "--proposer", "octocat")).out).toContain("clone-classes, property-tests, computation-ranges");
     const draft = await run("kinds", "--draft", "property-tests", "--proposer", "Octocat");
     expect((JSON.parse(draft.out) as EntityRecord).id).toBe("target-kind.octocat.property-tests");
+  });
+
+  it("gives a draft while its file is empty, as the redirect of a shell makes it", async () => {
+    const { root, run } = workspace(records);
+    mkdirSync(join(root, "ontology/target-kind"), { recursive: true });
+    writeFileSync(join(root, "ontology/target-kind/octocat.property-tests.json"), "");
+    expect((await run("check")).code).not.toBe(0);
+    const draft = await run("kinds", "--draft", "property-tests", "--proposer", "octocat");
+    expect((JSON.parse(draft.out) as EntityRecord).kind).toBe("target-kind");
+  });
+
+  it("keeps a settled class out of the set at the next import", async () => {
+    const { root, run } = workspace([]);
+    const keys = (): readonly string[] => {
+      const file = JSON.parse(readFileSync(join(root, "ontology/fact-set/clone-classes.json"), "utf8")) as EntityRecord;
+      return (file.attrs["rows"] as readonly FactRow[]).map((item) => item.key);
+    };
+    expect((await run("import")).code).toBe(0);
+    const [key] = keys();
+    expect(key).toMatch(/^no-home\.median-/u);
+    const finding = findingOf([`fact.clone-classes.${key ?? ""}`]);
+    mkdirSync(join(root, "ontology/finding"), { recursive: true });
+    writeFileSync(join(root, pathOfId(finding.id)), JSON.stringify(finding));
+    expect((await run("import")).code).toBe(0);
+    expect(keys()).toEqual([]);
+  });
+
+  it("removes the row of a class when the pull request adds its proposal, so its target closes", async () => {
+    const clones = factSetRecord({ name: "clone-classes", title: "Classes", sources: [ATLAS_SOURCE_ID], rows: [row("no-home.median-12345678", { name: "median" }), row("no-home.sum-12345678", { name: "sum" })] });
+    const conjectures = base.records.find(({ record }) => record.id === "source.formal-conjectures")?.record;
+    const { root, run } = workspace([...records, ...(conjectures === undefined ? [] : [conjectures]), clones, proposalOf(["fact.clone-classes.no-home.median-12345678"])]);
+    const write = await run("facts", "--write");
+    expect(write.out).toContain("fact-set.clone-classes has 1 rows.");
+    const file = JSON.parse(readFileSync(join(root, "ontology/fact-set/clone-classes.json"), "utf8")) as EntityRecord;
+    expect((file.attrs["rows"] as readonly FactRow[]).map((item) => item.key)).toEqual(["no-home.sum-12345678"]);
+    expect((await run("facts", "--write")).out).not.toContain("write ontology");
   });
 });
