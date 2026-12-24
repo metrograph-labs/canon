@@ -29,20 +29,24 @@ The first rungs started before the query had an index of its relations. Each tim
 
 Two causes gave almost all of the cost. The query read all relations to find the relations of one record. The site put each record in its scripts.
 
-After the fix, the query reads each relation from a map that it builds one time. The site keeps its records in data files. These are the measures of one CI run on 2026-12-22 with the two changes. A second run took up to two times as long:
+After the fix, the query reads each relation from a map that it builds one time. The site keeps its records in data files. These are the measures of one CI run on 2026-12-24 with the two changes:
 
-| Measure | 1,002 targets | 3,015 targets | 9,969 targets |
+| Measure | 937 targets | 2,950 targets | 10,087 targets |
 | --- | --- | --- | --- |
-| `canon targets --json` | 0.48 s, 216 MiB | 0.81 s, 255 MiB | 1.19 s, 376 MiB |
-| `canon check` | 0.54 s, 210 MiB | 0.83 s, 226 MiB | 1.09 s, 290 MiB |
-| `canon index` | 0.52 s, 219 MiB | 0.87 s, 254 MiB | 1.29 s, 364 MiB |
-| The tools of the MCP server | 0.63 s, 218 MiB | 1.24 s, 285 MiB | 2.15 s, 518 MiB |
-| `git clone --depth 1` | 0.14 s | 0.40 s | 0.70 s |
-| The JSON of the records | 2.9 MiB | 8.6 MiB | 28.2 MiB |
-| The build of the site | 8.7 s, 481 MiB | 9.5 s, 546 MiB | 10.6 s, 696 MiB |
-| All files of the site | 6.2 MiB | 15.6 MiB | 48.2 MiB |
+| `canon targets --json` | 0.82 s, 207 MiB | 0.68 s, 248 MiB | 1.51 s, 381 MiB |
+| `canon check` | 0.92 s, 211 MiB | 0.72 s, 226 MiB | 1.37 s, 291 MiB |
+| `canon index` | 0.87 s, 218 MiB | 0.77 s, 253 MiB | 1.70 s, 365 MiB |
+| The tools of the MCP server | 1.01 s, 217 MiB | 0.84 s, 243 MiB | 1.98 s, 354 MiB |
+| `git clone --depth 1` | 0.17 s | 0.26 s | 1.17 s |
+| The JSON of the records | 2.3 MiB | 8.0 MiB | 28.3 MiB |
+| The build of the site | 9.3 s, 483 MiB | 12.4 s, 891 MiB | 68.4 s, 1,118 MiB |
+| All files of the site | 5.7 MiB | 15.2 MiB | 48.7 MiB |
 | The largest file of the site | 0.7 MiB | 0.7 MiB | 0.8 MiB |
-| The page, from its open to its scene | 3.0 s | 3.8 s | 4.8 s |
+| The page, from its open to its scene | 4.0 s | 3.8 s | 5.3 s |
+
+The real records had 5,975 targets on that day, most of them rows of fact sets. Thus the rungs of 1,000 and 3,000 targets were not possible with all of the rows. The driver keeps the first 40 rows of each fact set, and it then adds the copies. The gate refuses a rung that is more than 25% away from its goal.
+
+The build of the site had a third cause at 10,087 targets. The import policies read all records again for each repository. On one shared computer, that was 23 s of a build of 27 s. The policies come from one read of the records at this time, and the same build takes 4 s there. The next run of the rungs gives the measure of CI.
 
 The rung of 100,000 targets has no new measure yet. On a shared computer, the query needs 3 s to 8 s there. That number is not a measure of CI.
 
@@ -85,7 +89,9 @@ Each rung has its own computer of CI. Two runs of the same `git add` took 1.1 s 
 
 A law gives a cost at a count that no run measured. The table marks that cost, because no measure confirms it.
 
-On 2026-12-22 the largest growth of a size was 1.03, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.32, for `git add` in a run with a slow computer.
+On 2026-12-24 the largest growth of a size was 1.04, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.06, for `git gc`.
+
+The laws of the times are weak in that run. The computer of the smallest rung was slower than the computer of the second rung. Thus the best form of many times is a constant, with an error of 39% to 71% at an unseen rung. The law of the site build had an error of 215%, and the gate accepted its growth. The table of the measures and a profile showed the slow part of the build. The laws of the memory peaks and of the sizes have small errors, because they do not change with the speed of a computer.
 
 ### The rung of 1,000,000 targets
 
@@ -93,9 +99,9 @@ The laws also tell which step stops first at 1,000,000 targets. They compare eac
 
 The driver has a time budget. A step with a fault does not start again in the next round. A step with no time or no disk left gives a line with its reason. Thus a rung of 1,000,000 targets gives a line for each step.
 
-The laws of the rungs to 10,000 targets show the MCP tools as the first stop, with approximately 33 GiB of memory. The build of the site needs approximately 23 GiB there. No run of 1,000,000 targets measured these two costs.
+The laws of the run of 2026-12-24 show `canon targets --json` as the first stop, with approximately 18.5 GiB of memory. The MCP tools need approximately 15 GiB there, and `canon index --check` needs 18 GiB. The disk is also a limit: the law of `git clone` gives 22 GiB. No run of 1,000,000 targets measured these costs.
 
-Those rungs measured a server that read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once. No rung measured the server with this change. The next run of the rungs gives its new law.
+An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 
 ## The index
 

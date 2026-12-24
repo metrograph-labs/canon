@@ -304,6 +304,17 @@ describe("importPoliciesOf", () => {
     expect(importPoliciesOf(ontologyOf(...withVet, npmPackage("more", "repository.acme.Code")))).toEqual(policies);
   });
 
+  it("reads the records a fixed number of times, for any count of repositories", () => {
+    const readsFor = (count: number): number => {
+      const ontology = ontologyOf(...records, ...Array.from({ length: count }, (_, at) => repository("acme", `more-${String(at)}`, "strict")));
+      let reads = 0;
+      const counted = { get records() { reads += 1; return ontology.records; } };
+      expect(Object.keys(importPoliciesOf(counted))).toHaveLength(count + 2);
+      return reads;
+    };
+    expect(readsFor(40)).toBe(readsFor(1));
+  });
+
   it("gives each home of canon its policy, with a reason for each package that it names", () => {
     const policies = importPoliciesOf(base);
     expect(Object.keys(policies)).toHaveLength(spaceOfRepositories(base).size);
