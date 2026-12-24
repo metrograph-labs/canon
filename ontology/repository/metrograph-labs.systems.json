@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-23T15:27:32Z",
+      "read_at": "2026-12-24T15:22:09Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -50,6 +50,7 @@
           "checks": [
             "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shadow OK' }}",
             "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shares OK' }}",
+            "${{ github.event_name == 'workflow_dispatch' && inputs.only != '' && 'Kind part' || 'Kind OK' }}",
             "Build, pack and test / *",
             "CI / *",
             "CI OK",
@@ -58,7 +59,6 @@
             "Fabric OK",
             "Git tag and GitHub release / *",
             "HTTP OK",
-            "Kind OK",
             "Load OK",
             "Process OK",
             "Publish to npm",

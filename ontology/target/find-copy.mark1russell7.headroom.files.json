@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 2 functions with the names of paths and files on Node.js in mark1russell7/headroom at the commit d17248d96005. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 2 functions with the names of paths and files on Node.js in mark1russell7/headroom at the commit 6838ae10a345. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

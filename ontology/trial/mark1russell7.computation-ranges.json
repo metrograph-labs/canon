@@ -1,0 +1,48 @@
+{
+  "id": "trial.mark1russell7.computation-ranges",
+  "kind": "trial",
+  "attrs": {
+    "target_kind": "target-kind.mark1russell7.computation-ranges",
+    "program_hash": "a75788e4dcc15fb37bc7b624b6f1fe2cfe9af15053c20e54ba28bbdbe0ab2572",
+    "started": "2026-12-24",
+    "state": "trial",
+    "reason": "0 of 5 samples closed, and 5 are open.",
+    "samples": [
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.erdos-problems-242.erdos-242.n-390000001-400000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-grimm.grimm-conjecture.n-300000001-310000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-grimm.grimm-conjecture.n-120000001-130000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-69923.conjecture.n-251-300",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-69923.conjecture.n-1851-1900",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      }
+    ]
+  }
+}

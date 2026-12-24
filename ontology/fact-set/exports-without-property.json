@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "7dd26d1fb5870beb26f8caaae134ae1128dde33d7b69e9c169cdb3c8b3e99157",
+    "sha256": "d7bd5219f01333439eda66352d9a5153c1d95ac87364d30a211a15121d49474e",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -3921,6 +3921,15 @@
         }
       },
       {
+        "key": "mark1russell7-api-report.warns-until",
+        "facts": {
+          "name": "warnsUntil",
+          "package": "@mark1russell7/api-report",
+          "entry": "@mark1russell7/api-report",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-backup.assert-blob-id",
         "facts": {
           "name": "assertBlobId",
@@ -3939,24 +3948,6 @@
         }
       },
       {
-        "key": "mark1russell7-backup.blob-id-of",
-        "facts": {
-          "name": "blobIdOf",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.blob-store",
-        "facts": {
-          "name": "blobStore",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
         "key": "mark1russell7-backup.chunk-ids",
         "facts": {
           "name": "chunkIds",
@@ -3969,15 +3960,6 @@
         "key": "mark1russell7-backup.fixed-chunks",
         "facts": {
           "name": "fixedChunks",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.folder-bytes",
-        "facts": {
-          "name": "folderBytes",
           "package": "@mark1russell7/backup",
           "entry": "@mark1russell7/backup",
           "repository": "mark1russell7/backup"
@@ -4020,27 +4002,9 @@
         }
       },
       {
-        "key": "mark1russell7-backup.list-snapshots",
-        "facts": {
-          "name": "listSnapshots",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
         "key": "mark1russell7-backup.manifest-bytes",
         "facts": {
           "name": "manifestBytes",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.memory-bytes",
-        "facts": {
-          "name": "memoryBytes",
           "package": "@mark1russell7/backup",
           "entry": "@mark1russell7/backup",
           "repository": "mark1russell7/backup"
@@ -4074,27 +4038,9 @@
         }
       },
       {
-        "key": "mark1russell7-backup.put-chunks",
-        "facts": {
-          "name": "putChunks",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
         "key": "mark1russell7-backup.read-chunks",
         "facts": {
           "name": "readChunks",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.read-manifest",
-        "facts": {
-          "name": "readManifest",
           "package": "@mark1russell7/backup",
           "entry": "@mark1russell7/backup",
           "repository": "mark1russell7/backup"
@@ -4146,18 +4092,9 @@
         }
       },
       {
-        "key": "mark1russell7-backup.seal-codec",
+        "key": "mark1russell7-backup.snapshot-bytes",
         "facts": {
-          "name": "sealCodec",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.snapshot-folder",
-        "facts": {
-          "name": "snapshotFolder",
+          "name": "snapshotBytes",
           "package": "@mark1russell7/backup",
           "entry": "@mark1russell7/backup",
           "repository": "mark1russell7/backup"
@@ -4167,15 +4104,6 @@
         "key": "mark1russell7-backup.snapshot-name",
         "facts": {
           "name": "snapshotName",
-          "package": "@mark1russell7/backup",
-          "entry": "@mark1russell7/backup",
-          "repository": "mark1russell7/backup"
-        }
-      },
-      {
-        "key": "mark1russell7-backup.verify-manifest",
-        "facts": {
-          "name": "verifyManifest",
           "package": "@mark1russell7/backup",
           "entry": "@mark1russell7/backup",
           "repository": "mark1russell7/backup"
@@ -4248,6 +4176,24 @@
         "key": "mark1russell7-board.file-problems",
         "facts": {
           "name": "fileProblems",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.ghost-add",
+        "facts": {
+          "name": "ghostAdd",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.ghost-rect",
+        "facts": {
+          "name": "ghostRect",
           "package": "@mark1russell7/board",
           "entry": "@mark1russell7/board",
           "repository": "mark1russell7/board"
@@ -4383,15 +4329,6 @@
         "key": "mark1russell7-boundaries.declared-dependencies",
         "facts": {
           "name": "declaredDependencies",
-          "package": "@mark1russell7/boundaries",
-          "entry": "@mark1russell7/boundaries",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-boundaries.default-options",
-        "facts": {
-          "name": "defaultOptions",
           "package": "@mark1russell7/boundaries",
           "entry": "@mark1russell7/boundaries",
           "repository": "mark1russell7/template"
@@ -6486,15 +6423,6 @@
         }
       },
       {
-        "key": "mark1russell7-conventions.default-options",
-        "facts": {
-          "name": "defaultOptions",
-          "package": "@mark1russell7/conventions",
-          "entry": "@mark1russell7/conventions",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
         "key": "mark1russell7-conventions.dependency-only",
         "facts": {
           "name": "dependencyOnly",
@@ -6567,6 +6495,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.import-closure",
+        "facts": {
+          "name": "importClosure",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/import-closure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.is-console-source",
         "facts": {
           "name": "isConsoleSource",
@@ -6585,11 +6522,29 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.join-results",
+        "facts": {
+          "name": "joinResults",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.key-line",
         "facts": {
           "name": "keyLine",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.known-passes",
+        "facts": {
+          "name": "knownPasses",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
           "repository": "mark1russell7/template"
         }
       },
@@ -6747,6 +6702,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.new-hot-spots",
+        "facts": {
+          "name": "newHotSpots",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/hot-spots",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.npm-drift",
         "facts": {
           "name": "npmDrift",
@@ -6873,6 +6837,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.page-shows",
+        "facts": {
+          "name": "pageShows",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.parents-to-read",
         "facts": {
           "name": "parentsToRead",
@@ -6945,6 +6918,24 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.prune-results",
+        "facts": {
+          "name": "pruneResults",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.pull-commits-of",
+        "facts": {
+          "name": "pullCommitsOf",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/hot-spots",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.pull-request-change",
         "facts": {
           "name": "pullRequestChange",
@@ -6959,6 +6950,15 @@
           "name": "pullRequestSkip",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.rank-hot-spots",
+        "facts": {
+          "name": "rankHotSpots",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/hot-spots",
           "repository": "mark1russell7/template"
         }
       },
@@ -7004,6 +7004,15 @@
           "name": "readOverlay",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.read-results",
+        "facts": {
+          "name": "readResults",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
           "repository": "mark1russell7/template"
         }
       },
@@ -7098,6 +7107,51 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.resolve-import",
+        "facts": {
+          "name": "resolveImport",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/import-closure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.result-shadow",
+        "facts": {
+          "name": "resultShadow",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.result-shadow-summary",
+        "facts": {
+          "name": "resultShadowSummary",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.results-of-run",
+        "facts": {
+          "name": "resultsOfRun",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.results-text",
+        "facts": {
+          "name": "resultsText",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.retired-file",
         "facts": {
           "name": "retiredFile",
@@ -7110,15 +7164,6 @@
         "key": "mark1russell7-conventions.root-scripts",
         "facts": {
           "name": "rootScripts",
-          "package": "@mark1russell7/conventions",
-          "entry": "@mark1russell7/conventions",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-conventions.run-git-show",
-        "facts": {
-          "name": "runGitShow",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
           "repository": "mark1russell7/template"
@@ -7319,6 +7364,15 @@
           "name": "toolJobs",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.work-tree-reader",
+        "facts": {
+          "name": "workTreeReader",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/import-closure",
           "repository": "mark1russell7/template"
         }
       },
@@ -9303,6 +9357,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.best-responses",
+        "facts": {
+          "name": "bestResponses",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.biarc",
         "facts": {
           "name": "biarc",
@@ -9351,6 +9414,15 @@
         "key": "mark1russell7-highways.board-gaps",
         "facts": {
           "name": "boardGaps",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.board-on-grid",
+        "facts": {
+          "name": "boardOnGrid",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -10590,6 +10662,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.displace-room",
+        "facts": {
+          "name": "displaceRoom",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.dist",
         "facts": {
           "name": "dist",
@@ -11580,6 +11661,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.glide-curve",
+        "facts": {
+          "name": "glideCurve",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.global-order-plan",
         "facts": {
           "name": "globalOrderPlan",
@@ -11679,6 +11769,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.group-potential",
+        "facts": {
+          "name": "groupPotential",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.group-run",
         "facts": {
           "name": "groupRun",
@@ -11763,6 +11862,15 @@
         "key": "mark1russell7-highways.guard-measure",
         "facts": {
           "name": "guardMeasure",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.gusset-room",
+        "facts": {
+          "name": "gussetRoom",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -12093,6 +12201,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.incumbent-groups",
+        "facts": {
+          "name": "incumbentGroups",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.inflate",
         "facts": {
           "name": "inflate",
@@ -12267,6 +12384,15 @@
         "key": "mark1russell7-highways.json-safe",
         "facts": {
           "name": "jsonSafe",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.junction-crossings",
+        "facts": {
+          "name": "junctionCrossings",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -13509,6 +13635,15 @@
         "key": "mark1russell7-highways.open-lanes",
         "facts": {
           "name": "openLanes",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.optical-curve",
+        "facts": {
+          "name": "opticalCurve",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -14910,6 +15045,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.seam-room",
+        "facts": {
+          "name": "seamRoom",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.seams-router",
         "facts": {
           "name": "seamsRouter",
@@ -15558,6 +15702,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.squeeze-room",
+        "facts": {
+          "name": "squeezeRoom",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.stable-id-plan",
         "facts": {
           "name": "stableIdPlan",
@@ -16155,6 +16308,15 @@
         "key": "mark1russell7-highways.with-bends",
         "facts": {
           "name": "withBends",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.with-board-grid",
+        "facts": {
+          "name": "withBoardGrid",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -16971,6 +17133,15 @@
         }
       },
       {
+        "key": "mark1russell7-layout-contract.is-cost-order",
+        "facts": {
+          "name": "isCostOrder",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
         "key": "mark1russell7-layout-contract.is-shape-kind",
         "facts": {
           "name": "isShapeKind",
@@ -17217,6 +17388,15 @@
         "key": "mark1russell7-layout-contract.procrustes-of",
         "facts": {
           "name": "procrustesOf",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.read-unit",
+        "facts": {
+          "name": "readUnit",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -18515,15 +18695,6 @@
           "name": "iperf3Availability",
           "package": "@mark1russell7/netdiag",
           "entry": "@mark1russell7/netdiag/tools",
-          "repository": "metrograph-labs/netdiag"
-        }
-      },
-      {
-        "key": "mark1russell7-netdiag.is-layer",
-        "facts": {
-          "name": "isLayer",
-          "package": "@mark1russell7/netdiag",
-          "entry": "@mark1russell7/netdiag",
           "repository": "metrograph-labs/netdiag"
         }
       },
@@ -24846,15 +25017,6 @@
         }
       },
       {
-        "key": "mark1russell7-rigor-chaos.schedule",
-        "facts": {
-          "name": "schedule",
-          "package": "@mark1russell7/rigor-chaos",
-          "entry": "@mark1russell7/rigor-chaos",
-          "repository": "mark1russell7/rigor"
-        }
-      },
-      {
         "key": "mark1russell7-rigor-chaos.schedule-held",
         "facts": {
           "name": "scheduleHeld",
@@ -25710,15 +25872,6 @@
         }
       },
       {
-        "key": "mark1russell7-rigor-statistics.bootstrap-strata",
-        "facts": {
-          "name": "bootstrapStrata",
-          "package": "@mark1russell7/rigor-statistics",
-          "entry": "@mark1russell7/rigor-statistics",
-          "repository": "mark1russell7/rigor"
-        }
-      },
-      {
         "key": "mark1russell7-rigor-statistics.bootstrap-two",
         "facts": {
           "name": "bootstrapTwo",
@@ -26439,15 +26592,6 @@
         }
       },
       {
-        "key": "mark1russell7-rigor-testkit.markdown-examples",
-        "facts": {
-          "name": "markdownExamples",
-          "package": "@mark1russell7/rigor-testkit",
-          "entry": "@mark1russell7/rigor-testkit",
-          "repository": "mark1russell7/rigor"
-        }
-      },
-      {
         "key": "mark1russell7-rigor-testkit.parse-progress",
         "facts": {
           "name": "parseProgress",
@@ -26489,6 +26633,15 @@
           "name": "pinProblemText",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/outcome-pins",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.plan-sequencer",
+        "facts": {
+          "name": "planSequencer",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/test-plan/vitest",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -27186,6 +27339,24 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.axis-ratios",
+        "facts": {
+          "name": "axisRatios",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/bench-chart",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.bench-chart-html",
+        "facts": {
+          "name": "benchChartHtml",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/bench-chart",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.breadcrumbs",
         "facts": {
           "name": "breadcrumbs",
@@ -27270,6 +27441,15 @@
         "key": "mark1russell7-site-pages.changelog-versions",
         "facts": {
           "name": "changelogVersions",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.check-against-base",
+        "facts": {
+          "name": "checkAgainstBase",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
           "repository": "mark1russell7/template"
@@ -27443,15 +27623,6 @@
           "name": "defaultImageAlt",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-site-pages.examples",
-        "facts": {
-          "name": "examples",
-          "package": "@mark1russell7/site-pages",
-          "entry": "@mark1russell7/site-pages/demo",
           "repository": "mark1russell7/template"
         }
       },
@@ -27978,6 +28149,24 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.no-script-problems",
+        "facts": {
+          "name": "noScriptProblems",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.no-script-text",
+        "facts": {
+          "name": "noScriptText",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.node-text",
         "facts": {
           "name": "nodeText",
@@ -28280,6 +28469,15 @@
           "name": "probeScript",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.ratio-text",
+        "facts": {
+          "name": "ratioText",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/bench-chart",
           "repository": "mark1russell7/template"
         }
       },
@@ -29036,15 +29234,6 @@
           "name": "utcDay",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-site-pages.verdict",
-        "facts": {
-          "name": "verdict",
-          "package": "@mark1russell7/site-pages",
-          "entry": "@mark1russell7/site-pages/demo",
           "repository": "mark1russell7/template"
         }
       },
@@ -30933,6 +31122,15 @@
         "key": "mark1russell7-stack-setup.vote-profiles",
         "facts": {
           "name": "voteProfiles",
+          "package": "@mark1russell7/stack-setup",
+          "entry": "@mark1russell7/stack-setup",
+          "repository": "mark1russell7/system-stack"
+        }
+      },
+      {
+        "key": "mark1russell7-stack-setup.winget-server-faults",
+        "facts": {
+          "name": "wingetServerFaults",
           "package": "@mark1russell7/stack-setup",
           "entry": "@mark1russell7/stack-setup",
           "repository": "mark1russell7/system-stack"
@@ -33099,6 +33297,15 @@
         }
       },
       {
+        "key": "mark1russell7-typeset.shaping-budget",
+        "facts": {
+          "name": "shapingBudget",
+          "package": "@mark1russell7/typeset",
+          "entry": "@mark1russell7/typeset/fonts/inspect",
+          "repository": "metrograph-labs/typeset"
+        }
+      },
+      {
         "key": "mark1russell7-typeset.shaping-risks",
         "facts": {
           "name": "shapingRisks",
@@ -33306,6 +33513,15 @@
         }
       },
       {
+        "key": "mark1russell7-vex.compile-expr",
+        "facts": {
+          "name": "compileExpr",
+          "package": "@mark1russell7/vex",
+          "entry": "@mark1russell7/vex",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
         "key": "mark1russell7-vex.deps",
         "facts": {
           "name": "deps",
@@ -33327,6 +33543,24 @@
         "key": "mark1russell7-vex.error-at",
         "facts": {
           "name": "errorAt",
+          "package": "@mark1russell7/vex",
+          "entry": "@mark1russell7/vex",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "mark1russell7-vex.evaluate-expr",
+        "facts": {
+          "name": "evaluateExpr",
+          "package": "@mark1russell7/vex",
+          "entry": "@mark1russell7/vex",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "mark1russell7-vex.explain-expr",
+        "facts": {
+          "name": "explainExpr",
           "package": "@mark1russell7/vex",
           "entry": "@mark1russell7/vex",
           "repository": "metrograph-labs/vex"
@@ -34404,6 +34638,15 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.navigate-canvas",
+        "facts": {
+          "name": "navigateCanvas",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/graph",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.paint-picture",
         "facts": {
           "name": "paintPicture",
@@ -34998,6 +35241,24 @@
         }
       },
       {
+        "key": "mark1russell7-workflow-runner.is-release",
+        "facts": {
+          "name": "isRelease",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.lease-of",
+        "facts": {
+          "name": "leaseOf",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
         "key": "mark1russell7-workflow-runner.retention-plan",
         "facts": {
           "name": "retentionPlan",
@@ -35039,6 +35300,15 @@
           "name": "scheduleEvent",
           "package": "@mark1russell7/workflow-runner",
           "entry": "@mark1russell7/workflow-runner/service",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.wait-end-of",
+        "facts": {
+          "name": "waitEndOf",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner",
           "repository": "mark1russell7/coeval"
         }
       },
@@ -35736,9 +36006,18 @@
         }
       },
       {
-        "key": "procedures-apps.app-change-text",
+        "key": "procedures-apps.anchored",
         "facts": {
-          "name": "appChangeText",
+          "name": "anchored",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.app-change-pointer",
+        "facts": {
+          "name": "appChangePointer",
           "package": "@procedures/apps",
           "entry": "@procedures/apps/changes",
           "repository": "mark1russell7/client"
@@ -35817,11 +36096,47 @@
         }
       },
       {
+        "key": "procedures-apps.create-app-engine",
+        "facts": {
+          "name": "createAppEngine",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.engine-procedures",
+        "facts": {
+          "name": "engineProcedures",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-apps.inverse-of-change",
         "facts": {
           "name": "inverseOfChange",
           "package": "@procedures/apps",
           "entry": "@procedures/apps/changes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.manifest-of-role",
+        "facts": {
+          "name": "manifestOfRole",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.open-facts",
+        "facts": {
+          "name": "openFacts",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
           "repository": "mark1russell7/client"
         }
       },
@@ -35844,11 +36159,29 @@
         }
       },
       {
+        "key": "procedures-apps.role-view-of",
+        "facts": {
+          "name": "roleViewOf",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/engine",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-apps.served-families",
         "facts": {
           "name": "servedFamilies",
           "package": "@procedures/apps",
           "entry": "@procedures/apps",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.with-app-table",
+        "facts": {
+          "name": "withAppTable",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps/datastore",
           "repository": "mark1russell7/client"
         }
       },
@@ -35976,6 +36309,15 @@
           "package": "@procedures/archive",
           "entry": "@procedures/archive",
           "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-backup.backup-procedures",
+        "facts": {
+          "name": "backupProcedures",
+          "package": "@procedures/backup",
+          "entry": "@procedures/backup",
+          "repository": "mark1russell7/backup"
         }
       },
       {
@@ -36204,15 +36546,6 @@
         }
       },
       {
-        "key": "procedures-chaos.register-chaos-procedures",
-        "facts": {
-          "name": "registerChaosProcedures",
-          "package": "@procedures/chaos",
-          "entry": "@procedures/chaos",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-claude-cli.cancel-turn",
         "facts": {
           "name": "cancelTurn",
@@ -36423,15 +36756,6 @@
         "key": "procedures-cli-kit.field-type-of",
         "facts": {
           "name": "fieldTypeOf",
-          "package": "@procedures/cli-kit",
-          "entry": "@procedures/cli-kit",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-cli-kit.fields-of",
-        "facts": {
-          "name": "fieldsOf",
           "package": "@procedures/cli-kit",
           "entry": "@procedures/cli-kit",
           "repository": "mark1russell7/client"
@@ -36699,18 +37023,18 @@
         }
       },
       {
-        "key": "procedures-client.check-browser-request",
+        "key": "procedures-client.capture-call",
         "facts": {
-          "name": "checkBrowserRequest",
+          "name": "captureCall",
           "package": "@procedures/client",
-          "entry": "@procedures/client",
+          "entry": "@procedures/client/testing",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-client.check-effects",
+        "key": "procedures-client.check-browser-request",
         "facts": {
-          "name": "checkEffects",
+          "name": "checkBrowserRequest",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -37689,15 +38013,6 @@
         }
       },
       {
-        "key": "procedures-client.is-open-world",
-        "facts": {
-          "name": "isOpenWorld",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.is-patch-operations",
         "facts": {
           "name": "isPatchOperations",
@@ -37752,15 +38067,6 @@
         }
       },
       {
-        "key": "procedures-client.is-standard-schema",
-        "facts": {
-          "name": "isStandardSchema",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.is-unbounded-stream",
         "facts": {
           "name": "isUnboundedStream",
@@ -37782,15 +38088,6 @@
         "key": "procedures-client.is-w3c-ids",
         "facts": {
           "name": "isW3cIds",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.json-schema-of",
-        "facts": {
-          "name": "jsonSchemaOf",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -37865,15 +38162,6 @@
           "name": "mapChannel",
           "package": "@procedures/client",
           "entry": "@procedures/client/events",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.mark-data-driven",
-        "facts": {
-          "name": "markDataDriven",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
           "repository": "mark1russell7/client"
         }
       },
@@ -37995,15 +38283,6 @@
         }
       },
       {
-        "key": "procedures-client.name-of-key",
-        "facts": {
-          "name": "nameOfKey",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.names-of-scope",
         "facts": {
           "name": "namesOfScope",
@@ -38018,15 +38297,6 @@
           "name": "narrowDeadline",
           "package": "@procedures/client",
           "entry": "@procedures/client/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.narrow-within",
-        "facts": {
-          "name": "narrowWithin",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
           "repository": "mark1russell7/client"
         }
       },
@@ -38169,15 +38439,6 @@
         "key": "procedures-client.peer-module",
         "facts": {
           "name": "peerModule",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.permits-effects",
-        "facts": {
-          "name": "permitsEffects",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -38508,15 +38769,6 @@
         }
       },
       {
-        "key": "procedures-client.to-json",
-        "facts": {
-          "name": "toJson",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.to-ms",
         "facts": {
           "name": "toMs",
@@ -38547,15 +38799,6 @@
         "key": "procedures-client.tool-hint-override-refusal",
         "facts": {
           "name": "toolHintOverrideRefusal",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.tool-hints",
-        "facts": {
-          "name": "toolHints",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -38646,15 +38889,6 @@
         "key": "procedures-client.validate-procedure",
         "facts": {
           "name": "validateProcedure",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.validate-schema",
-        "facts": {
-          "name": "validateSchema",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -38832,15 +39066,6 @@
         }
       },
       {
-        "key": "procedures-collections.contract-version-of",
-        "facts": {
-          "name": "contractVersionOf",
-          "package": "@procedures/collections",
-          "entry": "@procedures/collections/testing",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-collections.copy-as-patch",
         "facts": {
           "name": "copyAsPatch",
@@ -38927,6 +39152,15 @@
           "name": "valuesEqual",
           "package": "@procedures/collections",
           "entry": "@procedures/collections",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-compiler.api-operation-effects",
+        "facts": {
+          "name": "apiOperationEffects",
+          "package": "@procedures/compiler",
+          "entry": "@procedures/compiler",
           "repository": "mark1russell7/client"
         }
       },
@@ -39273,15 +39507,6 @@
         }
       },
       {
-        "key": "procedures-compiler.shape-of",
-        "facts": {
-          "name": "shapeOf",
-          "package": "@procedures/compiler",
-          "entry": "@procedures/compiler",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-compiler.sort-diagnostics",
         "facts": {
           "name": "sortDiagnostics",
@@ -39345,15 +39570,6 @@
         }
       },
       {
-        "key": "procedures-compiler.types-of",
-        "facts": {
-          "name": "typesOf",
-          "package": "@procedures/compiler",
-          "entry": "@procedures/compiler/wraps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-compiler.unknown-name",
         "facts": {
           "name": "unknownName",
@@ -39368,15 +39584,6 @@
           "name": "unwrappedProblems",
           "package": "@procedures/compiler",
           "entry": "@procedures/compiler/wraps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-compiler.with-definitions",
-        "facts": {
-          "name": "withDefinitions",
-          "package": "@procedures/compiler",
-          "entry": "@procedures/compiler",
           "repository": "mark1russell7/client"
         }
       },
@@ -39498,11 +39705,20 @@
         }
       },
       {
-        "key": "procedures-datastore.adapter-contract",
+        "key": "procedures-datastore.capability-table",
         "facts": {
-          "name": "adapterContract",
+          "name": "capabilityTable",
           "package": "@procedures/datastore",
           "entry": "@procedures/datastore/testing",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.catalog-hash",
+        "facts": {
+          "name": "catalogHash",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/contract",
           "repository": "mark1russell7/client"
         }
       },
@@ -39516,11 +39732,74 @@
         }
       },
       {
+        "key": "procedures-datastore.checked-names",
+        "facts": {
+          "name": "checkedNames",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/blob",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.column-type-of-sql",
+        "facts": {
+          "name": "columnTypeOfSql",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/import",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.compile-sql",
+        "facts": {
+          "name": "compileSql",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.container-tables",
+        "facts": {
+          "name": "containerTables",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/contract",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-datastore.decode-row",
         "facts": {
           "name": "decodeRow",
           "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/sqlite",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.definition-needs",
+        "facts": {
+          "name": "definitionNeeds",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/contract",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.definition-plan",
+        "facts": {
+          "name": "definitionPlan",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.differential-case",
+        "facts": {
+          "name": "differentialCase",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/testing",
           "repository": "mark1russell7/client"
         }
       },
@@ -39529,25 +39808,52 @@
         "facts": {
           "name": "encodeRow",
           "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/sqlite",
+          "entry": "@procedures/datastore/sql",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-datastore.explain-query",
+        "key": "procedures-datastore.feature-records",
         "facts": {
-          "name": "explainQuery",
+          "name": "featureRecords",
           "package": "@procedures/datastore",
           "entry": "@procedures/datastore/contract",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-datastore.is-datastore-refusal",
+        "key": "procedures-datastore.finish-documents",
         "facts": {
-          "name": "isDatastoreRefusal",
+          "name": "finishDocuments",
           "package": "@procedures/datastore",
           "entry": "@procedures/datastore/contract",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.graphql-capabilities",
+        "facts": {
+          "name": "graphqlCapabilities",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/graphql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.holds-type",
+        "facts": {
+          "name": "holdsType",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/import",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.join-types",
+        "facts": {
+          "name": "joinTypes",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/import",
           "repository": "mark1russell7/client"
         }
       },
@@ -39570,29 +39876,155 @@
         }
       },
       {
-        "key": "procedures-datastore.mongo-indexes",
+        "key": "procedures-datastore.mysql-adapter",
         "facts": {
-          "name": "mongoIndexes",
+          "name": "mysqlAdapter",
           "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/mongo",
+          "entry": "@procedures/datastore/mysql",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-datastore.read-catalog",
+        "key": "procedures-datastore.prepare-document-query",
         "facts": {
-          "name": "readCatalog",
+          "name": "prepareDocumentQuery",
           "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/catalog",
+          "entry": "@procedures/datastore/contract",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-datastore.sql-tables",
+        "key": "procedures-datastore.read-capability-table",
         "facts": {
-          "name": "sqlTables",
+          "name": "readCapabilityTable",
           "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/sqlite",
+          "entry": "@procedures/datastore/testing",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.read-create",
+        "facts": {
+          "name": "readCreate",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.read-key",
+        "facts": {
+          "name": "readKey",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.read-state",
+        "facts": {
+          "name": "readState",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.rows-difference",
+        "facts": {
+          "name": "rowsDifference",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/testing",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.run-differential",
+        "facts": {
+          "name": "runDifferential",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/testing",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.run-later",
+        "facts": {
+          "name": "runLater",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.run-now",
+        "facts": {
+          "name": "runNow",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.shown-differences",
+        "facts": {
+          "name": "shownDifferences",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/testing",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.sql-adapter",
+        "facts": {
+          "name": "sqlAdapter",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.sql-capabilities",
+        "facts": {
+          "name": "sqlCapabilities",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.sql-schema",
+        "facts": {
+          "name": "sqlSchema",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.store-feature",
+        "facts": {
+          "name": "storeFeature",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/contract",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.tokens-of",
+        "facts": {
+          "name": "tokensOf",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/sql",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.type-words",
+        "facts": {
+          "name": "typeWords",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/import",
           "repository": "mark1russell7/client"
         }
       },
@@ -39822,33 +40254,6 @@
         }
       },
       {
-        "key": "procedures-electrical.electrical-circuits",
-        "facts": {
-          "name": "electricalCircuits",
-          "package": "@procedures/electrical",
-          "entry": "@procedures/electrical",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-electrical.register-electrical-procedures",
-        "facts": {
-          "name": "registerElectricalProcedures",
-          "package": "@procedures/electrical",
-          "entry": "@procedures/electrical",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-env.create-env-module",
-        "facts": {
-          "name": "createEnvModule",
-          "package": "@procedures/env",
-          "entry": "@procedures/env",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-env.env-check",
         "facts": {
           "name": "envCheck",
@@ -39894,54 +40299,18 @@
         }
       },
       {
-        "key": "procedures-etcdctl.create-etcdctl-procedures",
-        "facts": {
-          "name": "createEtcdctlProcedures",
-          "package": "@procedures/etcdctl",
-          "entry": "@procedures/etcdctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-etcdctl.get-args",
-        "facts": {
-          "name": "getArgs",
-          "package": "@procedures/etcdctl",
-          "entry": "@procedures/etcdctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-etcdctl.global-args",
-        "facts": {
-          "name": "globalArgs",
-          "package": "@procedures/etcdctl",
-          "entry": "@procedures/etcdctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-etcdctl.put-args",
-        "facts": {
-          "name": "putArgs",
-          "package": "@procedures/etcdctl",
-          "entry": "@procedures/etcdctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-etcdctl.revision-of",
-        "facts": {
-          "name": "revisionOf",
-          "package": "@procedures/etcdctl",
-          "entry": "@procedures/etcdctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-eventlog.backend-problems",
         "facts": {
           "name": "backendProblems",
+          "package": "@procedures/eventlog",
+          "entry": "@procedures/eventlog",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-eventlog.broker-support",
+        "facts": {
+          "name": "brokerSupport",
           "package": "@procedures/eventlog",
           "entry": "@procedures/eventlog",
           "repository": "mark1russell7/client"
@@ -39980,6 +40349,15 @@
           "name": "followEvents",
           "package": "@procedures/eventlog",
           "entry": "@procedures/eventlog",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-eventlog.open-event-backend",
+        "facts": {
+          "name": "openEventBackend",
+          "package": "@procedures/eventlog",
+          "entry": "@procedures/eventlog/brokers",
           "repository": "mark1russell7/client"
         }
       },
@@ -40056,83 +40434,11 @@
         }
       },
       {
-        "key": "procedures-eventlog.sweep-loop",
-        "facts": {
-          "name": "sweepLoop",
-          "package": "@procedures/eventlog",
-          "entry": "@procedures/eventlog",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-exif.read-head",
         "facts": {
           "name": "readHead",
           "package": "@procedures/exif",
           "entry": "@procedures/exif",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.convert-args",
-        "facts": {
-          "name": "convertArgs",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.create-ffmpeg-procedures",
-        "facts": {
-          "name": "createFfmpegProcedures",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.parse-probe",
-        "facts": {
-          "name": "parseProbe",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.parse-version-line",
-        "facts": {
-          "name": "parseVersionLine",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.probe-args",
-        "facts": {
-          "name": "probeArgs",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ffmpeg.rate-of",
-        "facts": {
-          "name": "rateOf",
-          "package": "@procedures/ffmpeg",
-          "entry": "@procedures/ffmpeg",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-files.register-files-procedures",
-        "facts": {
-          "name": "registerFilesProcedures",
-          "package": "@procedures/files",
-          "entry": "@procedures/files",
           "repository": "mark1russell7/client"
         }
       },
@@ -40329,15 +40635,6 @@
         "key": "procedures-fs.root-rules-of",
         "facts": {
           "name": "rootRulesOf",
-          "package": "@procedures/fs",
-          "entry": "@procedures/fs",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-fs.stat",
-        "facts": {
-          "name": "stat",
           "package": "@procedures/fs",
           "entry": "@procedures/fs",
           "repository": "mark1russell7/client"
@@ -41199,6 +41496,15 @@
         }
       },
       {
+        "key": "procedures-gh.create-graphql-meter",
+        "facts": {
+          "name": "createGraphqlMeter",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/graphql-meter",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.create-installation-token",
         "facts": {
           "name": "createInstallationToken",
@@ -41874,6 +42180,24 @@
         }
       },
       {
+        "key": "procedures-git.git-join-check",
+        "facts": {
+          "name": "gitJoinCheck",
+          "package": "@procedures/git",
+          "entry": "@procedures/git",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-git.git-join-make",
+        "facts": {
+          "name": "gitJoinMake",
+          "package": "@procedures/git",
+          "entry": "@procedures/git",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-git.git-log",
         "facts": {
           "name": "gitLog",
@@ -42297,15 +42621,6 @@
         }
       },
       {
-        "key": "procedures-http.create-http-module",
-        "facts": {
-          "name": "createHttpModule",
-          "package": "@procedures/http",
-          "entry": "@procedures/http",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-http.http-json",
         "facts": {
           "name": "httpJson",
@@ -42468,15 +42783,6 @@
         }
       },
       {
-        "key": "procedures-ics.local-time",
-        "facts": {
-          "name": "localTime",
-          "package": "@procedures/ics",
-          "entry": "@procedures/ics",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-ics.shift-day",
         "facts": {
           "name": "shiftDay",
@@ -42633,15 +42939,6 @@
         "key": "procedures-json.escape-token",
         "facts": {
           "name": "escapeToken",
-          "package": "@procedures/json",
-          "entry": "@procedures/json",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-json.format-pointer",
-        "facts": {
-          "name": "formatPointer",
           "package": "@procedures/json",
           "entry": "@procedures/json",
           "repository": "mark1russell7/client"
@@ -42882,6 +43179,15 @@
         }
       },
       {
+        "key": "procedures-llm.embed-prefix",
+        "facts": {
+          "name": "embedPrefix",
+          "package": "@procedures/llm",
+          "entry": "@procedures/llm",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-llm.has-file-store",
         "facts": {
           "name": "hasFileStore",
@@ -43026,123 +43332,6 @@
         }
       },
       {
-        "key": "procedures-mark.execute-args",
-        "facts": {
-          "name": "executeArgs",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.generate-help",
-        "facts": {
-          "name": "generateHelp",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.get-lockfile-dir",
-        "facts": {
-          "name": "getLockfileDir",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.get-lockfile-path",
-        "facts": {
-          "name": "getLockfilePath",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.get-log-path",
-        "facts": {
-          "name": "getLogPath",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.init-cli",
-        "facts": {
-          "name": "initCli",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.is-server-alive",
-        "facts": {
-          "name": "isServerAlive",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.parse-from-schema",
-        "facts": {
-          "name": "parseFromSchema",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.read-lockfile",
-        "facts": {
-          "name": "readLockfile",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.remove-lockfile",
-        "facts": {
-          "name": "removeLockfile",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.rotate-log-file",
-        "facts": {
-          "name": "rotateLogFile",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mark.write-lockfile",
-        "facts": {
-          "name": "writeLockfile",
-          "package": "@procedures/mark",
-          "entry": "@procedures/mark",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-market.register-market-procedures",
-        "facts": {
-          "name": "registerMarketProcedures",
-          "package": "@procedures/market",
-          "entry": "@procedures/market",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-mcp-dev-tools.create-dev-tools-host",
         "facts": {
           "name": "createDevToolsHost",
@@ -43155,15 +43344,6 @@
         "key": "procedures-mcp-dev-tools.load-bundles",
         "facts": {
           "name": "loadBundles",
-          "package": "@procedures/mcp-dev-tools",
-          "entry": "@procedures/mcp-dev-tools",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp-dev-tools.load-config",
-        "facts": {
-          "name": "loadConfig",
           "package": "@procedures/mcp-dev-tools",
           "entry": "@procedures/mcp-dev-tools",
           "repository": "mark1russell7/client"
@@ -43200,15 +43380,6 @@
         "key": "procedures-mcp-dev-tools.read-discovery",
         "facts": {
           "name": "readDiscovery",
-          "package": "@procedures/mcp-dev-tools",
-          "entry": "@procedures/mcp-dev-tools",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp-dev-tools.run-dev-tools-server",
-        "facts": {
-          "name": "runDevToolsServer",
           "package": "@procedures/mcp-dev-tools",
           "entry": "@procedures/mcp-dev-tools",
           "repository": "mark1russell7/client"
@@ -43287,6 +43458,33 @@
         }
       },
       {
+        "key": "procedures-mcp-server.is-module-file",
+        "facts": {
+          "name": "isModuleFile",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.load-bundle-module",
+        "facts": {
+          "name": "loadBundleModule",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.load-module-file",
+        "facts": {
+          "name": "loadModuleFile",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-mcp-server.mcp-expose-rule",
         "facts": {
           "name": "mcpExposeRule",
@@ -43326,6 +43524,42 @@
         "key": "procedures-mcp-server.merge-surfaces",
         "facts": {
           "name": "mergeSurfaces",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.module-file-url",
+        "facts": {
+          "name": "moduleFileUrl",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.namespaces-of",
+        "facts": {
+          "name": "namespacesOf",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.parse-listing",
+        "facts": {
+          "name": "parseListing",
+          "package": "@procedures/mcp-server",
+          "entry": "@procedures/mcp-server",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-mcp-server.parse-timeout",
+        "facts": {
+          "name": "parseTimeout",
           "package": "@procedures/mcp-server",
           "entry": "@procedures/mcp-server",
           "repository": "mark1russell7/client"
@@ -43404,51 +43638,6 @@
         }
       },
       {
-        "key": "procedures-mcp.create-tool-map",
-        "facts": {
-          "name": "createToolMap",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.decode-path",
-        "facts": {
-          "name": "decodePath",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.effects-sentence",
-        "facts": {
-          "name": "effectsSentence",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.encode-path",
-        "facts": {
-          "name": "encodePath",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.find-tool-by-path",
-        "facts": {
-          "name": "findToolByPath",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-mcp.get-mcp-context",
         "facts": {
           "name": "getMcpContext",
@@ -43476,81 +43665,9 @@
         }
       },
       {
-        "key": "procedures-mcp.is-valid-path",
-        "facts": {
-          "name": "isValidPath",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.is-valid-path-segment",
-        "facts": {
-          "name": "isValidPathSegment",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.procedure-to-mcp-tool",
-        "facts": {
-          "name": "procedureToMcpTool",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.procedures-to-mcp-tools",
-        "facts": {
-          "name": "proceduresToMcpTools",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-mcp.sanitize-path",
         "facts": {
           "name": "sanitizePath",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.sanitize-path-segment",
-        "facts": {
-          "name": "sanitizePathSegment",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.task-support-of",
-        "facts": {
-          "name": "taskSupportOf",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.to-tool-definition",
-        "facts": {
-          "name": "toToolDefinition",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mcp.tool-description",
-        "facts": {
-          "name": "toolDescription",
           "package": "@procedures/mcp",
           "entry": "@procedures/mcp",
           "repository": "mark1russell7/client"
@@ -43575,15 +43692,6 @@
         }
       },
       {
-        "key": "procedures-mcp.with-untrusted-fields",
-        "facts": {
-          "name": "withUntrustedFields",
-          "package": "@procedures/mcp",
-          "entry": "@procedures/mcp",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-mcp.zod-to-json-schema",
         "facts": {
           "name": "zodToJsonSchema",
@@ -43596,15 +43704,6 @@
         "key": "procedures-media.assert-media-document",
         "facts": {
           "name": "assertMediaDocument",
-          "package": "@procedures/media",
-          "entry": "@procedures/media",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-media.create-owner-token",
-        "facts": {
-          "name": "createOwnerToken",
           "package": "@procedures/media",
           "entry": "@procedures/media",
           "repository": "mark1russell7/client"
@@ -43710,20 +43809,20 @@
         }
       },
       {
-        "key": "procedures-media.register-media-procedures",
+        "key": "procedures-media.read-media-ref-text",
         "facts": {
-          "name": "registerMediaProcedures",
+          "name": "readMediaRefText",
           "package": "@procedures/media",
           "entry": "@procedures/media",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-media.upload-media",
+        "key": "procedures-media.register-media-procedures",
         "facts": {
-          "name": "uploadMedia",
+          "name": "registerMediaProcedures",
           "package": "@procedures/media",
-          "entry": "@procedures/media/upload",
+          "entry": "@procedures/media",
           "repository": "mark1russell7/client"
         }
       },
@@ -43776,15 +43875,6 @@
         "key": "procedures-mongo.decode-stored-document",
         "facts": {
           "name": "decodeStoredDocument",
-          "package": "@procedures/mongo",
-          "entry": "@procedures/mongo",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mongo.disconnect",
-        "facts": {
-          "name": "disconnect",
           "package": "@procedures/mongo",
           "entry": "@procedures/mongo",
           "repository": "mark1russell7/client"
@@ -43875,15 +43965,6 @@
         "key": "procedures-mongo.selector-prefilter",
         "facts": {
           "name": "selectorPrefilter",
-          "package": "@procedures/mongo",
-          "entry": "@procedures/mongo",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-mongo.set-default-connection",
-        "facts": {
-          "name": "setDefaultConnection",
           "package": "@procedures/mongo",
           "entry": "@procedures/mongo",
           "repository": "mark1russell7/client"
@@ -44118,6 +44199,51 @@
         "key": "procedures-notify.extract-twilio-serverless-version",
         "facts": {
           "name": "extractTwilioServerlessVersion",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.extract-twilio-sync-map",
+        "facts": {
+          "name": "extractTwilioSyncMap",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.extract-twilio-sync-map-items",
+        "facts": {
+          "name": "extractTwilioSyncMapItems",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.extract-twilio-sync-map-made",
+        "facts": {
+          "name": "extractTwilioSyncMapMade",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.extract-twilio-sync-service",
+        "facts": {
+          "name": "extractTwilioSyncService",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.extract-twilio-sync-services",
+        "facts": {
+          "name": "extractTwilioSyncServices",
           "package": "@procedures/notify",
           "entry": "@procedures/notify",
           "repository": "mark1russell7/client"
@@ -44448,6 +44574,60 @@
         }
       },
       {
+        "key": "procedures-notify.twilio-sync-map-fetch-request",
+        "facts": {
+          "name": "twilioSyncMapFetchRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.twilio-sync-map-item-list-request",
+        "facts": {
+          "name": "twilioSyncMapItemListRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.twilio-sync-map-request",
+        "facts": {
+          "name": "twilioSyncMapRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.twilio-sync-next-page-request",
+        "facts": {
+          "name": "twilioSyncNextPageRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.twilio-sync-service-list-request",
+        "facts": {
+          "name": "twilioSyncServiceListRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.twilio-sync-service-request",
+        "facts": {
+          "name": "twilioSyncServiceRequest",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-notify.twilio-text-state",
         "facts": {
           "name": "twilioTextState",
@@ -44754,15 +44934,6 @@
         }
       },
       {
-        "key": "procedures-ocr.create-ocr-module",
-        "facts": {
-          "name": "createOcrModule",
-          "package": "@procedures/ocr",
-          "entry": "@procedures/ocr",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-ocr.create-ocr-procedures",
         "facts": {
           "name": "createOcrProcedures",
@@ -44979,29 +45150,11 @@
         }
       },
       {
-        "key": "procedures-optional-schema.register-optional-schema-procedures",
-        "facts": {
-          "name": "registerOptionalSchemaProcedures",
-          "package": "@procedures/optional-schema",
-          "entry": "@procedures/optional-schema",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-optional.register-optional-procedures",
         "facts": {
           "name": "registerOptionalProcedures",
           "package": "@procedures/optional",
           "entry": "@procedures/optional",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-package-id.register-package-id-procedures",
-        "facts": {
-          "name": "registerPackageIdProcedures",
-          "package": "@procedures/package-id",
-          "entry": "@procedures/package-id",
           "repository": "mark1russell7/client"
         }
       },
@@ -45123,24 +45276,6 @@
         }
       },
       {
-        "key": "procedures-peer.create-peer",
-        "facts": {
-          "name": "createPeer",
-          "package": "@procedures/peer",
-          "entry": "@procedures/peer",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-peer.disconnect",
-        "facts": {
-          "name": "disconnect",
-          "package": "@procedures/peer",
-          "entry": "@procedures/peer",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-peer.expose-rule",
         "facts": {
           "name": "exposeRule",
@@ -45207,15 +45342,6 @@
         "key": "procedures-peer.get-connection",
         "facts": {
           "name": "getConnection",
-          "package": "@procedures/peer",
-          "entry": "@procedures/peer",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-peer.get-connection-ids",
-        "facts": {
-          "name": "getConnectionIds",
           "package": "@procedures/peer",
           "entry": "@procedures/peer",
           "repository": "mark1russell7/client"
@@ -45582,33 +45708,6 @@
         }
       },
       {
-        "key": "procedures-proxy.register-proxy-procedures",
-        "facts": {
-          "name": "registerProxyProcedures",
-          "package": "@procedures/proxy",
-          "entry": "@procedures/proxy",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ps.create-ps-procedures",
-        "facts": {
-          "name": "createPsProcedures",
-          "package": "@procedures/ps",
-          "entry": "@procedures/ps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ps.ps-args",
-        "facts": {
-          "name": "psArgs",
-          "package": "@procedures/ps",
-          "entry": "@procedures/ps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-quantity.register-quantity-procedures",
         "facts": {
           "name": "registerQuantityProcedures",
@@ -45623,15 +45722,6 @@
           "name": "registerRationalProcedures",
           "package": "@procedures/rational",
           "entry": "@procedures/rational",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-restic.create-restic-module",
-        "facts": {
-          "name": "createResticModule",
-          "package": "@procedures/restic",
-          "entry": "@procedures/restic",
           "repository": "mark1russell7/client"
         }
       },
@@ -45681,51 +45771,6 @@
         }
       },
       {
-        "key": "procedures-room-view.check-room-file",
-        "facts": {
-          "name": "checkRoomFile",
-          "package": "@procedures/room-view",
-          "entry": "@procedures/room-view",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-room-view.read-room-file",
-        "facts": {
-          "name": "readRoomFile",
-          "package": "@procedures/room-view",
-          "entry": "@procedures/room-view",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-room-view.register-room-add-on",
-        "facts": {
-          "name": "registerRoomAddOn",
-          "package": "@procedures/room-view",
-          "entry": "@procedures/room-view",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-room-view.register-room-view-procedures",
-        "facts": {
-          "name": "registerRoomViewProcedures",
-          "package": "@procedures/room-view",
-          "entry": "@procedures/room-view",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-room-view.registered-room-add-ons",
-        "facts": {
-          "name": "registeredRoomAddOns",
-          "package": "@procedures/room-view",
-          "entry": "@procedures/room-view",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-rtc.apply-event",
         "facts": {
           "name": "applyEvent",
@@ -45749,15 +45794,6 @@
           "name": "createRtcModule",
           "package": "@procedures/rtc",
           "entry": "@procedures/rtc/relay",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-rtc.decode-body",
-        "facts": {
-          "name": "decodeBody",
-          "package": "@procedures/rtc",
-          "entry": "@procedures/rtc",
           "repository": "mark1russell7/client"
         }
       },
@@ -45843,9 +45879,27 @@
         }
       },
       {
+        "key": "procedures-rtc.on-connection-state",
+        "facts": {
+          "name": "onConnectionState",
+          "package": "@procedures/rtc",
+          "entry": "@procedures/rtc",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-rtc.on-description",
         "facts": {
           "name": "onDescription",
+          "package": "@procedures/rtc",
+          "entry": "@procedures/rtc",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-rtc.on-remote-offer",
+        "facts": {
+          "name": "onRemoteOffer",
           "package": "@procedures/rtc",
           "entry": "@procedures/rtc",
           "repository": "mark1russell7/client"
@@ -45864,6 +45918,15 @@
         "key": "procedures-rtc.remote-answer-set",
         "facts": {
           "name": "remoteAnswerSet",
+          "package": "@procedures/rtc",
+          "entry": "@procedures/rtc",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-rtc.restart-due",
+        "facts": {
+          "name": "restartDue",
           "package": "@procedures/rtc",
           "entry": "@procedures/rtc",
           "repository": "mark1russell7/client"
@@ -45891,15 +45954,6 @@
         "key": "procedures-s3.create-s3-client",
         "facts": {
           "name": "createS3Client",
-          "package": "@procedures/s3",
-          "entry": "@procedures/s3",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-s3.get-s3-client",
-        "facts": {
-          "name": "getS3Client",
           "package": "@procedures/s3",
           "entry": "@procedures/s3",
           "repository": "mark1russell7/client"
@@ -46053,15 +46107,6 @@
         "key": "procedures-schedule.check-time-zone",
         "facts": {
           "name": "checkTimeZone",
-          "package": "@procedures/schedule",
-          "entry": "@procedures/schedule",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-schedule.create-schedule-module",
-        "facts": {
-          "name": "createScheduleModule",
           "package": "@procedures/schedule",
           "entry": "@procedures/schedule",
           "repository": "mark1russell7/client"
@@ -46230,15 +46275,6 @@
         }
       },
       {
-        "key": "procedures-server.parse-config",
-        "facts": {
-          "name": "parseConfig",
-          "package": "@procedures/server",
-          "entry": "@procedures/server",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-server.parse-topic-patterns",
         "facts": {
           "name": "parseTopicPatterns",
@@ -46271,24 +46307,6 @@
           "name": "spawnMarkServer",
           "package": "@procedures/server",
           "entry": "@procedures/server",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-server.start-server",
-        "facts": {
-          "name": "startServer",
-          "package": "@procedures/server",
-          "entry": "@procedures/server",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-service.register-service-procedures",
-        "facts": {
-          "name": "registerServiceProcedures",
-          "package": "@procedures/service",
-          "entry": "@procedures/service",
           "repository": "mark1russell7/client"
         }
       },
@@ -46860,6 +46878,15 @@
         }
       },
       {
+        "key": "procedures-sink.sink-trace-shape",
+        "facts": {
+          "name": "sinkTraceShape",
+          "package": "@procedures/sink",
+          "entry": "@procedures/sink",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-sink.sink-trace-shape-ratchet",
         "facts": {
           "name": "sinkTraceShapeRatchet",
@@ -46908,15 +46935,6 @@
         "key": "procedures-sink.window-of",
         "facts": {
           "name": "windowOf",
-          "package": "@procedures/sink",
-          "entry": "@procedures/sink",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-sink.window-problems",
-        "facts": {
-          "name": "windowProblems",
           "package": "@procedures/sink",
           "entry": "@procedures/sink",
           "repository": "mark1russell7/client"
@@ -46986,15 +47004,6 @@
         }
       },
       {
-        "key": "procedures-speech.create-speech-module",
-        "facts": {
-          "name": "createSpeechModule",
-          "package": "@procedures/speech",
-          "entry": "@procedures/speech",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-speech.create-speech-procedures",
         "facts": {
           "name": "createSpeechProcedures",
@@ -47007,6 +47016,24 @@
         "key": "procedures-speech.create-speech-runner",
         "facts": {
           "name": "createSpeechRunner",
+          "package": "@procedures/speech",
+          "entry": "@procedures/speech",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-speech.find-model",
+        "facts": {
+          "name": "findModel",
+          "package": "@procedures/speech",
+          "entry": "@procedures/speech",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-speech.find-speech-engine",
+        "facts": {
+          "name": "findSpeechEngine",
           "package": "@procedures/speech",
           "entry": "@procedures/speech",
           "repository": "mark1russell7/client"
@@ -47214,15 +47241,6 @@
         "key": "procedures-splay.find-in-descriptor",
         "facts": {
           "name": "findInDescriptor",
-          "package": "@procedures/splay",
-          "entry": "@procedures/splay",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-splay.fragment",
-        "facts": {
-          "name": "fragment",
           "package": "@procedures/splay",
           "entry": "@procedures/splay",
           "repository": "mark1russell7/client"
@@ -47445,29 +47463,11 @@
         }
       },
       {
-        "key": "procedures-stack-setup.register-stack-setup-procedures",
-        "facts": {
-          "name": "registerStackSetupProcedures",
-          "package": "@procedures/stack-setup",
-          "entry": "@procedures/stack-setup",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-statistics.register-statistics-procedures",
         "facts": {
           "name": "registerStatisticsProcedures",
           "package": "@procedures/statistics",
           "entry": "@procedures/statistics",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-store.attach-program-store",
-        "facts": {
-          "name": "attachProgramStore",
-          "package": "@procedures/store",
-          "entry": "@procedures/store",
           "repository": "mark1russell7/client"
         }
       },
@@ -47670,51 +47670,6 @@
         }
       },
       {
-        "key": "procedures-strategy-search.register-strategy-search-procedures",
-        "facts": {
-          "name": "registerStrategySearchProcedures",
-          "package": "@procedures/strategy-search",
-          "entry": "@procedures/strategy-search",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-strategy-space.register-strategy-space-procedures",
-        "facts": {
-          "name": "registerStrategySpaceProcedures",
-          "package": "@procedures/strategy-space",
-          "entry": "@procedures/strategy-space",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-systemctl.create-systemctl-procedures",
-        "facts": {
-          "name": "createSystemctlProcedures",
-          "package": "@procedures/systemctl",
-          "entry": "@procedures/systemctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-systemctl.parse-show",
-        "facts": {
-          "name": "parseShow",
-          "package": "@procedures/systemctl",
-          "entry": "@procedures/systemctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-systemctl.parse-state-word",
-        "facts": {
-          "name": "parseStateWord",
-          "package": "@procedures/systemctl",
-          "entry": "@procedures/systemctl",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-systems.binding-of",
         "facts": {
           "name": "bindingOf",
@@ -47733,15 +47688,6 @@
         }
       },
       {
-        "key": "procedures-tailscale.create-tailscale-module",
-        "facts": {
-          "name": "createTailscaleModule",
-          "package": "@procedures/tailscale",
-          "entry": "@procedures/tailscale",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-tailscale.create-tailscale-procedures",
         "facts": {
           "name": "createTailscaleProcedures",
@@ -47756,15 +47702,6 @@
           "name": "tailscaleExecutable",
           "package": "@procedures/tailscale",
           "entry": "@procedures/tailscale",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-testkit.register-testkit-procedures",
-        "facts": {
-          "name": "registerTestkitProcedures",
-          "package": "@procedures/testkit",
-          "entry": "@procedures/testkit",
           "repository": "mark1russell7/client"
         }
       },
@@ -47792,24 +47729,6 @@
           "name": "textSearch",
           "package": "@procedures/text",
           "entry": "@procedures/text",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-vex-domains-quantity.register-vex-domains-quantity-procedures",
-        "facts": {
-          "name": "registerVexDomainsQuantityProcedures",
-          "package": "@procedures/vex-domains-quantity",
-          "entry": "@procedures/vex-domains-quantity",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-vex-domains.register-vex-domains-procedures",
-        "facts": {
-          "name": "registerVexDomainsProcedures",
-          "package": "@procedures/vex-domains",
-          "entry": "@procedures/vex-domains",
           "repository": "mark1russell7/client"
         }
       },
@@ -47895,15 +47814,6 @@
         }
       },
       {
-        "key": "procedures-weather.create-weather-module",
-        "facts": {
-          "name": "createWeatherModule",
-          "package": "@procedures/weather",
-          "entry": "@procedures/weather",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-weather.create-weather-procedures",
         "facts": {
           "name": "createWeatherProcedures",
@@ -47972,6 +47882,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2026-12-23T15:27:34Z"
+    "observed_at": "2026-12-24T15:22:11Z"
   }
 }

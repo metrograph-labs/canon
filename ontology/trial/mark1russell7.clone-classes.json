@@ -1,0 +1,48 @@
+{
+  "id": "trial.mark1russell7.clone-classes",
+  "kind": "trial",
+  "attrs": {
+    "target_kind": "target-kind.mark1russell7.clone-classes",
+    "program_hash": "d053b88349135a54af461c2144db79b4b230278875a16aeb54289cd10add1694",
+    "started": "2026-12-24",
+    "state": "trial",
+    "reason": "0 of 5 samples closed, and 5 are open.",
+    "samples": [
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.scan-quote-aacc8819",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.main-db1c717b",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.inputs-of-b9c3ad21",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.annotate-diff-e3c25368",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.check-fc3c2c4f",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      }
+    ]
+  }
+}

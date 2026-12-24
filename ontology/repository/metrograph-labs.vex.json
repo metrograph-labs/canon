@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-24T15:22:09Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -32,6 +32,7 @@
             "packages/mcp/package.json",
             "packages/pilots/package.json",
             "packages/sheet-app/package.json",
+            "packages/sheet/package.json",
             "packages/site/package.json",
             "packages/testkit/package.json",
             "tools/mutation/package.json"

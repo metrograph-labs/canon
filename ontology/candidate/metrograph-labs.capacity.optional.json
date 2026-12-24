@@ -2,16 +2,16 @@
   "id": "candidate.metrograph-labs.capacity.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "b16302e9d963a18bc845496464099c410232b088",
+    "commit": "c86963b2b35cce1852662278caf4fdd5999490ec",
     "places": [
       {
         "file": "packages/capacity/src/program.ts",
-        "line": 96,
+        "line": 106,
         "name": "recordOf"
       },
       {
         "file": "packages/capacity/src/program.ts",
-        "line": 102,
+        "line": 112,
         "name": "recordOf"
       },
       {
@@ -21,7 +21,7 @@
       },
       {
         "file": "packages/lab/src/record.ts",
-        "line": 368,
+        "line": 411,
         "name": "recordOf"
       }
     ]

@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/template",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-24T15:22:09Z",
       "branch": "main",
       "necessary_checks": [
         "Actions OK",
@@ -31,7 +31,7 @@
             "packages/site-pages/package.json"
           ],
           "checks": [
-            "Actions OK",
+            "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Actions OK' }}",
             "Build and pack / *",
             "CI / *",
             "CI OK",

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.runner-gate-test.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "f3b836f31047ce7ec269aaf42edfba0967bf1c9a",
+    "commit": "67d5c4ef3fea4ec37a5459136e6d1dd99402adcd",
     "places": [
       {
         "file": "scripts/host-lib.ts",

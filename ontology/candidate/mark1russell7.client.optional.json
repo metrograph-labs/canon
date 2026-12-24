@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "a5900cbafe2d0d37026182eb4f53b0affe1b8973",
+    "commit": "e91e14282deeccc547751823fa4ba6479856aa62",
     "places": [
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
@@ -13,36 +13,6 @@
         "file": "packages/client-git/src/procedures/git/files.ts",
         "line": 38,
         "name": "textOf"
-      },
-      {
-        "file": "packages/client-mcp/src/transport/search-listing.ts",
-        "line": 87,
-        "name": "isRecord"
-      },
-      {
-        "file": "packages/client-mongo/src/procedures/documents.bulk.ts",
-        "line": 55,
-        "name": "isPlainObject"
-      },
-      {
-        "file": "packages/client-mongo/src/procedures/documents.explain.ts",
-        "line": 48,
-        "name": "isPlainObject"
-      },
-      {
-        "file": "packages/client-mongo/src/procedures/target.ts",
-        "line": 30,
-        "name": "isPlainObject"
-      },
-      {
-        "file": "packages/client-mongo/src/procedures/watch.ts",
-        "line": 53,
-        "name": "isPlainObject"
-      },
-      {
-        "file": "packages/client-mongo/src/storage/document-storage.ts",
-        "line": 769,
-        "name": "isPlainObject"
       },
       {
         "file": "packages/client-store/src/indexeddb/document-storage.ts",
@@ -60,34 +30,14 @@
         "name": "recordOf"
       },
       {
-        "file": "packages/client/src/adapters/http/server/batch.ts",
-        "line": 111,
-        "name": "isRecord"
-      },
-      {
-        "file": "packages/client/src/adapters/websocket/shared/frame.ts",
-        "line": 20,
-        "name": "isRecord"
-      },
-      {
         "file": "packages/client/src/adapters/websocket/shared/rpc.ts",
-        "line": 128,
+        "line": 129,
         "name": "textOf"
       },
       {
-        "file": "packages/client/src/client/context.ts",
-        "line": 184,
-        "name": "isPlainObject"
-      },
-      {
         "file": "packages/client/src/procedures/core/array.ts",
-        "line": 20,
+        "line": 21,
         "name": "fieldOf"
-      },
-      {
-        "file": "packages/client/src/procedures/narrowing.ts",
-        "line": 88,
-        "name": "isRecord"
       },
       {
         "file": "packages/client/src/procedures/ref.ts",
@@ -95,13 +45,18 @@
         "name": "isPlainObject"
       },
       {
-        "file": "packages/compiler/src/api.ts",
-        "line": 205,
-        "name": "isRecord"
+        "file": "packages/datastore/src/redis/kinds.ts",
+        "line": 40,
+        "name": "textOf"
+      },
+      {
+        "file": "packages/datastore/src/redis/kinds.ts",
+        "line": 80,
+        "name": "textOf"
       },
       {
         "file": "packages/geo/src/image.ts",
-        "line": 104,
+        "line": 100,
         "name": "numberOf"
       },
       {
@@ -126,18 +81,13 @@
       },
       {
         "file": "packages/llm/src/anthropic.ts",
-        "line": 155,
+        "line": 161,
         "name": "textOf"
       },
       {
         "file": "packages/llm/src/events.ts",
         "line": 62,
         "name": "recordOf"
-      },
-      {
-        "file": "packages/llm/src/schema.ts",
-        "line": 36,
-        "name": "isRecord"
       },
       {
         "file": "packages/npm/src/measures/registry.ts",
@@ -156,7 +106,7 @@
       },
       {
         "file": "packages/site/src/lib/program.ts",
-        "line": 29,
+        "line": 32,
         "name": "isPlainObject"
       },
       {

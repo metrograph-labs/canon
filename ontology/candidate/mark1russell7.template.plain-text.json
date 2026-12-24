@@ -2,13 +2,8 @@
   "id": "candidate.mark1russell7.template.plain-text",
   "kind": "candidate",
   "attrs": {
-    "commit": "a2a880b353b5c334a6994277e181c8742141eb3a",
+    "commit": "643ec5a3bb9191606d8edfb08a44b42acb49f75f",
     "places": [
-      {
-        "file": "packages/cli/src/commands/package/add.ts",
-        "line": 341,
-        "name": "escapeHtml"
-      },
       {
         "file": "packages/site-pages/src/render/html.ts",
         "line": 13,

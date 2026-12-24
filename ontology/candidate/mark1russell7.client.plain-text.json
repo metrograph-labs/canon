@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.plain-text",
   "kind": "candidate",
   "attrs": {
-    "commit": "a5900cbafe2d0d37026182eb4f53b0affe1b8973",
+    "commit": "e91e14282deeccc547751823fa4ba6479856aa62",
     "places": [
       {
         "file": "packages/client-server/src/manifest/typescript.ts",
@@ -15,33 +15,8 @@
         "name": "camelCase"
       },
       {
-        "file": "packages/media/src/base64.ts",
-        "line": 20,
-        "name": "encodeBase64"
-      },
-      {
-        "file": "packages/media/src/base64.ts",
-        "line": 29,
-        "name": "decodeBase64"
-      },
-      {
-        "file": "packages/media/src/web.ts",
-        "line": 20,
-        "name": "toBase64"
-      },
-      {
-        "file": "packages/media/src/web.ts",
-        "line": 25,
-        "name": "fromBase64"
-      },
-      {
         "file": "packages/notify/src/webhook.ts",
-        "line": 278,
-        "name": "toBase64"
-      },
-      {
-        "file": "packages/notify/src/webhook.ts",
-        "line": 285,
+        "line": 279,
         "name": "fromBase64"
       }
     ]

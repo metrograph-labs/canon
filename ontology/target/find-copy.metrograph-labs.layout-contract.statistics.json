@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.metrograph-labs.layout-contract, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.metrograph-labs.layout-contract.statistics: `packages/joint/scripts/sweep.ts:757` brier, `packages/joint/src/analysis.ts:703` bootstrap and `packages/joint/src/joint-measures.ts:187` spearman.",
+        "The read examines each place of candidate.metrograph-labs.layout-contract.statistics: `packages/joint/scripts/sweep.ts:766` brier, `packages/joint/src/analysis.ts:703` bootstrap and `packages/joint/src/joint-measures.ts:187` spearman.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.metrograph-labs.layout-contract and area.statistics.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 3 functions with the names of statistics in metrograph-labs/layout-contract at the commit 58633396f1ae. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 3 functions with the names of statistics in metrograph-labs/layout-contract at the commit 22bc5ad07d72. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

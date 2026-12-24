@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.layout-contract.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "58633396f1ae5bb520a53828a7e6c0acb7cea2eb",
+    "commit": "22bc5ad07d72318643028795e5887b8c14f211cc",
     "places": [
       {
         "file": "packages/joint/src/runner.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/joint/src/space.ts",
-        "line": 221,
+        "line": 224,
         "name": "numberOf"
       },
       {
