@@ -8,7 +8,9 @@ import { mapOwnersOf, mapRepositoriesOf, planLedger } from "./ledger.ts";
 import type { Git } from "./target-history.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const real = readOntology(root);
+const live = readOntology(root);
+/** The live map with no ledger. The daily import writes the live ledger, and each test makes its own. */
+const real: Ontology = { ...live, records: live.records.filter(({ record }) => record.kind !== "closed") };
 const change = { commit: "c".repeat(40), at: "2026-12-22T07:40:00.000Z" };
 const home = mapRepositoriesOf(real)[0] ?? "";
 

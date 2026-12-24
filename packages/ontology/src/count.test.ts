@@ -9,7 +9,8 @@ import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GO
 import { GRAMMAR_FILE, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
-import type { EntityRecord } from "./types.ts";
+import { kindStatesOf, type TrialState } from "./trials.ts";
+import type { EntityRecord, Ontology } from "./types.ts";
 import { recordText } from "./write.ts";
 
 function target(name: string, gap: Gap, size: Size, claimable: boolean): TargetRecord {
@@ -18,6 +19,11 @@ function target(name: string, gap: Gap, size: Size, claimable: boolean): TargetR
     kind: "target",
     attrs: { title: name, gap, home: "metrograph-labs/canon", size, claimable, acceptance: { text: "It is done.", checks: ["The check passes."] }, why: "The map tells it." },
   };
+}
+
+/** This function gives the state of each target kind of the map, as the command does. */
+function statesOf(ontology: Ontology): ReadonlyMap<string, TrialState> {
+  return kindStatesOf(ontology.records.map(({ record }) => record));
 }
 
 describe("countTargets", () => {
@@ -148,7 +154,8 @@ describe("runCli count", () => {
   it("gives the count as JSON, equal to countTargets of the target query", async () => {
     const { code, out } = await run(["count", "--json"]);
     expect(code).toBe(0);
-    expect(JSON.parse(out)).toEqual(countTargets(targetsOf(readOntology(root))));
+    const ontology = readOntology(root);
+    expect(JSON.parse(out)).toEqual(countTargets(targetsOf(ontology), statesOf(ontology)));
   });
 
   it("shows a table by gap and the next goal", async () => {
@@ -182,7 +189,8 @@ describe("runCli count", () => {
       writeFileSync(file("2026-12-01"), recordText(old));
 
       const first = await run(["count", "--write", "--commit", commit, "--root", copy], day("2026-12-04"));
-      const counts = countTargets(targetsOf(readOntology(copy)));
+      const ontology = readOntology(copy);
+      const counts = countTargets(targetsOf(ontology), statesOf(ontology));
       expect(first.code).toBe(0);
       expect(first.out).toContain(`write ${pathOfId("count.2026-12-04")}`);
       expect(readFileSync(file("2026-12-04"), "utf8")).toBe(recordText(countRecord(counts, { date: "2026-12-04", baseCommit: commit })));
