@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.crawler.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "0c4c631e4b20db45216a772c28df97d481e458b6",
+    "commit": "f42cd66ec6188faf35bc9a51deb8a5c2956c4d4c",
     "places": [
       {
         "file": "packages/polite-crawler/src/record.ts",

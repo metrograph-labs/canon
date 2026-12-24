@@ -2,8 +2,13 @@
   "id": "candidate.mark1russell7.client.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "a5900cbafe2d0d37026182eb4f53b0affe1b8973",
+    "commit": "e91e14282deeccc547751823fa4ba6479856aa62",
     "places": [
+      {
+        "file": "packages/client-mongo/bench/slow-report.ts",
+        "line": 49,
+        "name": "median"
+      },
       {
         "file": "packages/client-mongo/bench/tenant-report.ts",
         "line": 72,

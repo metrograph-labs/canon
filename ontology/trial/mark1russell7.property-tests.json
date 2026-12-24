@@ -1,0 +1,48 @@
+{
+  "id": "trial.mark1russell7.property-tests",
+  "kind": "trial",
+  "attrs": {
+    "target_kind": "target-kind.mark1russell7.property-tests",
+    "program_hash": "a340d491db21c3832a79f9d36aef048dd51715e8611acc2ef16cee6493d82f21",
+    "started": "2026-12-24",
+    "state": "trial",
+    "reason": "0 of 5 samples closed, and 5 are open.",
+    "samples": [
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-collections.execute-dag-sequential",
+        "home": "mark1russell7/collections",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-ste-lint.summarize",
+        "home": "mark1russell7/ste-lint",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-collections.reducing-with",
+        "home": "mark1russell7/collections",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.polite-crawler.pinned-file",
+        "home": "mark1russell7/crawler",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-capacity.in-service-expected",
+        "home": "metrograph-labs/capacity",
+        "drawn": "2026-12-24",
+        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      }
+    ]
+  }
+}

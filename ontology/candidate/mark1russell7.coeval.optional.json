@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.coeval.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d3c6a3eaa8edd56b9318dd917d00468e5d95e565",
+    "commit": "10001261a5970169ce35791972b14af23216250c",
     "places": [
       {
         "file": "packages/core/src/doc.ts",

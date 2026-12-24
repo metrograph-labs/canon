@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.visuals.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "4e79cd89d3556649b403e557f8c3197834b3d526",
+    "commit": "6a3653cae0445fbf672ba56ed3141b61b633ab20",
     "places": [
       {
         "file": "packages/visuals/src/charts/dag-view.ts",
