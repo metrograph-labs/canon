@@ -1,13 +1,13 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { type CliOptions, findRoot, runCli } from "./cli.ts";
 import { countRecord, countTargets, latestCount, nextGoal, sameCounts, SUPPLY_GOALS } from "./count.ts";
-import { GRAMMAR_FILE, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
+import { ONTOLOGY_FOLDER, pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { type Gap, type Size, type TargetRecord, targetsOf } from "./targets.ts";
 import { kindStatesOf, type TrialState } from "./trials.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
@@ -142,7 +142,8 @@ describe("the count record", () => {
 });
 
 describe("runCli count", () => {
-  const root = findRoot(import.meta.dirname) ?? ".";
+  const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-count");
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
 
   async function run(args: readonly string[], options: CliOptions = {}, cwd = root): Promise<{ code: number; out: string }> {
     let out = "";
@@ -170,12 +171,7 @@ describe("runCli count", () => {
   });
 
   describe("--write", () => {
-    const copy = mkdtempSync(join(tmpdir(), "canon-count-"));
-    for (const file of [GRAMMAR_FILE, RECORD_SCHEMA_FILE]) {
-      mkdirSync(dirname(join(copy, file)), { recursive: true });
-      cpSync(join(root, file), join(copy, file));
-    }
-    cpSync(join(root, ONTOLOGY_FOLDER), join(copy, ONTOLOGY_FOLDER), { recursive: true });
+    const copy = smallOntology(root, "canon-count-write");
     // The daily import adds a count record each day. The tests write their own counts, so the copy keeps no real count.
     rmSync(join(copy, ONTOLOGY_FOLDER, "count"), { recursive: true, force: true });
     afterAll(() => rmSync(copy, { recursive: true, force: true }));
@@ -183,19 +179,21 @@ describe("runCli count", () => {
     const commit = "b".repeat(40);
     const file = (date: string): string => join(copy, pathOfId(`count.${date}`));
 
-    it("writes the count of the day when the latest count differs, and then no file while the counts stay the same", async () => {
+    it("writes the count of the day when the latest count differs", async () => {
       const old = countRecord({ total: 0, claimable: 0, byGap: {}, bySize: {}, byKind: [] }, { date: "2026-12-01" });
       mkdirSync(dirname(file("2026-12-01")), { recursive: true });
       writeFileSync(file("2026-12-01"), recordText(old));
 
       const first = await run(["count", "--write", "--commit", commit, "--root", copy], day("2026-12-04"));
-      const ontology = readOntology(copy);
-      const counts = countTargets(targetsOf(ontology), statesOf(ontology));
+      const written = readOntology(copy);
+      const counts = countTargets(targetsOf(written), statesOf(written));
       expect(first.code).toBe(0);
       expect(first.out).toContain(`write ${pathOfId("count.2026-12-04")}`);
       expect(readFileSync(file("2026-12-04"), "utf8")).toBe(recordText(countRecord(counts, { date: "2026-12-04", baseCommit: commit })));
-      expect(checkOntology(readOntology(copy))).toEqual([]);
+      expect(checkOntology(written)).toEqual([]);
+    });
 
+    it("writes no file while the counts stay the same", async () => {
       const next = await run(["count", "--write", "--root", copy], day("2026-12-05"));
       expect(next.code).toBe(0);
       expect(next.out).toContain("The counts agree with count.2026-12-04, so the command writes no file.");

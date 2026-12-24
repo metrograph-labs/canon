@@ -1,8 +1,10 @@
+import { rmSync } from "node:fs";
 import { createPrinter } from "@mark1russell7/text/print";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { type BoardIssue, CLAIM_HOURS, type IssueApi, issueText } from "./board.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import type { Size, TargetRecord } from "./targets.ts";
 
 const HOUR = 3_600_000;
@@ -94,7 +96,8 @@ describe("pickTarget", () => {
 });
 
 describe("runCli targets --pick", () => {
-  const root = findRoot(import.meta.dirname) ?? ".";
+  const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-pick");
+  afterAll(() => rmSync(root, { recursive: true, force: true }));
 
   /** A fake API of the issues: it has no issue, and it tells that no pull request is open. */
   const api: IssueApi = {

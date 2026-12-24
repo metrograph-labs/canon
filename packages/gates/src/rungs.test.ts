@@ -218,13 +218,24 @@ describe("the lines and the table", () => {
   });
 });
 
+/** The most rows of a fact set in the base of the growth test. With all its rows, the ontology alone has almost 6,000 targets. */
+const GROWTH_ROWS = 40;
+
+/** This function keeps the first rows of a fact set, and gives each other record as it is. */
+function fewRows(record: EntityRecord): EntityRecord {
+  const rows = record.attrs["rows"];
+  return Array.isArray(rows) ? { ...record, attrs: { ...record.attrs, rows: rows.slice(0, GROWTH_ROWS) } } : record;
+}
+
 describe("the target query at 10,000 targets", () => {
   const root = fileURLToPath(new URL("../../../", import.meta.url));
 
   // The gate compares two sizes on the same computer, so a slow computer does not change the result. A scan of all
-  // relations at each read of a relation gives an exponent of 2.2 here, and the index gives 1.1.
+  // relations at each read of a relation gives an exponent of 2.2 here, and the index gives 1.1. The base has less than
+  // 1,000 targets, because two sizes that are near each other give no exponent.
   it("grows almost linearly from 1,000 targets to 10,000", { timeout: 120_000 }, () => {
-    const real = readOntology(root);
+    const whole = readOntology(root);
+    const real = { ...whole, records: whole.records.map((loaded) => ({ ...loaded, record: fewRows(loaded.record) })) };
     const records = real.records.map((loaded) => loaded.record);
     const keyedTo = keyedToRelations(real.grammar);
     const withKind = { ...real, records: [...real.records, ...rungKindRecords().map((record) => ({ path: pathOfId(record.id), record }))] };
@@ -240,6 +251,7 @@ describe("the target query at 10,000 targets", () => {
       });
       return { targets: rounds[0]?.targets ?? 0, ms: Math.min(...rounds.map((round) => round.ms)) };
     });
+    expect(small?.targets).toBeLessThan(2_000);
     expect(large?.targets).toBeGreaterThan(9_000);
     expect(growthExponent(small?.targets ?? 0, small?.ms ?? 0, large?.targets ?? 0, large?.ms ?? 0)).toBeLessThan(1.6);
   });

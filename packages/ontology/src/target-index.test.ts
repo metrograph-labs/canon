@@ -6,11 +6,13 @@ import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it } from "vitest";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { buildTargetIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, type TargetIndexFiles } from "./target-index.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";
 
-const root = findRoot(import.meta.dirname) ?? ".";
+const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-target-index");
+afterAll(() => rmSync(root, { recursive: true, force: true }));
 const ontology = readOntology(root);
 const targets = targetsOf(ontology);
 // Small chunks, so a read crosses the ends of many chunks.

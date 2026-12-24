@@ -54,10 +54,17 @@ describe("the file of the spaces", () => {
   });
 });
 
+/** The most targets that the test of the record files reads. The kinds give thousands of targets, and one function makes the row of each of them. */
+const DETAIL_TARGETS = 1_000;
+
 describe("the record files of the site", () => {
   it("give the details of each record, and the text of the row of each target, from one file", async () => {
+    // Each kind of record is in the test with all its records, and the targets are in it in even steps.
     const targets = new Map(canon.targets.map((target) => [target.id, target]));
+    const step = Math.max(1, Math.ceil(canon.targets.length / DETAIL_TARGETS));
+    const skipped = new Set(canon.targets.filter((_, at) => at % step !== 0).map((target) => target.id));
     for (const id of canon.byId.keys()) {
+      if (skipped.has(id)) continue;
       const { entry, files } = await find(data, id);
       expect(entry?.detail, id).toEqual(JSON.parse(JSON.stringify(detailOf(canon, id))));
       const target = targets.get(id);
@@ -97,11 +104,14 @@ describe("the row files of the site", () => {
   });
 
   it("go into a new folder when a row changes, so a page of an older build does not show the wrong target", () => {
-    const [first, ...rest] = built.rows;
+    const small = grown(0);
+    const scene = buildScene(small);
+    const [first, ...rest] = scene.rows;
     if (first === undefined) throw new Error("The map has no open target.");
-    const changed = siteDataOf(canon, { ...built, rows: [{ ...first, attrs: { ...first.attrs, title: "Another title" } }, ...rest] }, kinds.kinds);
-    expect(changed.scene.rows).not.toBe(data.scene.rows);
-    expect(siteDataOf(canon, built, kinds.kinds).scene.rows).toBe(data.scene.rows);
+    const before = siteDataOf(small, scene, kinds.kinds);
+    const changed = siteDataOf(small, { ...scene, rows: [{ ...first, attrs: { ...first.attrs, title: "Another title" } }, ...rest] }, kinds.kinds);
+    expect(changed.scene.rows).not.toBe(before.scene.rows);
+    expect(siteDataOf(small, scene, kinds.kinds).scene.rows).toBe(before.scene.rows);
   });
 });
 
@@ -123,7 +133,7 @@ describe("the data in the scripts of the site", () => {
       closedRecord({ target: `target.find-copy.${name}`, title: name, size: "S", gap: "find-copy", home: "acme/rigor", pr: `https://github.com/acme/rigor/pull/${String(at)}`, author: "octocat", association: "NONE", mergedAt: "2026-12-09T10:00:00Z", left: { commit: "a".repeat(40), at: "2026-12-10T10:00:00Z" } }),
     );
     // The ledger of the repository is not in the count of the test
-    const model = canonOf([...records.filter((record) => record.kind !== "closed"), ...ledger]);
+    const model = canonOf([...[...grown(0).byId.values()].filter((record) => record.kind !== "closed"), ...ledger]);
     const site = siteDataOf(model, buildScene(model), kinds.kinds);
     const points = JSON.parse(site.files.get(POINTS_FILE) ?? "") as Points;
     expect(points).toMatchObject({ people: [{ login: "octocat", points: 2 }], closed: 2, team: 0 });

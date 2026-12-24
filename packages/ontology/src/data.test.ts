@@ -1,11 +1,13 @@
 // The gates of the data of the repository: the records agree with the grammar, the target files agree with the target
 // query, each claim has a result record, and no text names an item of a roadmap. CI starts these tests on each pull request.
+import { rmSync } from "node:fs";
 import { createPrinter } from "@mark1russell7/text/print";
-import { describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
 import { claimFails, resultClaimsOf } from "./results.ts";
+import { smallOntology } from "./fixtures/small-ontology.ts";
 import { targetsOf } from "./targets.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -16,6 +18,9 @@ const root = findRoot(import.meta.dirname) ?? ".";
  */
 const ROADMAP_ID = / \((?:[A-Z]{1,3}-?[0-9]{1,4}|[0-9]{1,2}-[0-9]{1,2})\)|\bPlanned as item [A-Z]+[0-9]+\b|\bthe program [A-Z]+[0-9]+ of\b/;
 const ontology = readOntology(root);
+// A copy with few rows in each fact set, for a test of a command and not of the data.
+const small = smallOntology(root, "canon-data");
+afterAll(() => rmSync(small, { recursive: true, force: true }));
 
 /** This function gives each text of a value, at any depth. */
 function textsOf(value: unknown): readonly string[] {
@@ -76,9 +81,9 @@ describe("runCli", () => {
   });
 
   it("gives the targets as JSON", async () => {
-    const { code, out } = await run("targets", "--json");
+    const { code, out } = await run("targets", "--json", "--root", small);
     expect(code).toBe(0);
-    expect(JSON.parse(out)).toEqual(JSON.parse(JSON.stringify(targetsOf(ontology))));
+    expect(JSON.parse(out)).toEqual(JSON.parse(JSON.stringify(targetsOf(readOntology(small)))));
   });
 
   it("gives the help with exit code 0, and exit code 2 for no command or an unknown command", async () => {
