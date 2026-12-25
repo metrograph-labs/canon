@@ -57,7 +57,7 @@ jobs:
         name: Choose the checkout of the gate
         run: |
           if [ -f base/packages/gates/src/verify-main.ts ]; then echo "dir=base" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
-      - uses: mark1russell7/template/.github/actions/setup-pnpm@88d867839b2a903ee8c988bdb51044a843fb070b # main
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           package-json-file: ${{ steps.gate.outputs.dir }}/package.json
       # The runtime node-26 of a result record
@@ -70,7 +70,7 @@ jobs:
         run: echo "Node.js $(node --version) runs the result records." | tee -a "$GITHUB_STEP_SUMMARY"
       # The install takes only the dependencies of the gate
       - name: Install the gate
-        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           working-directory: ${{ steps.gate.outputs.dir }}
           args: --frozen-lockfile --filter "@canon/gates..."
@@ -118,7 +118,7 @@ jobs:
           if [ -f "$DIR/packages/gates/fixtures/self-check-env.json" ]; then echo "dir=$DIR" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
       - name: Install the gate of the head for the environment self-check
         if: steps.env-gate.outputs.dir != steps.gate.outputs.dir
-        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           working-directory: ${{ steps.env-gate.outputs.dir }}
           args: --frozen-lockfile --filter "@canon/gates..."
@@ -139,7 +139,7 @@ jobs:
           if [ -f "$DIR/packages/gates/src/record-time-main.ts" ]; then echo "dir=$DIR" >> "$GITHUB_OUTPUT"; else echo "dir=data" >> "$GITHUB_OUTPUT"; fi
       - name: Install the gate of the head for the time gate
         if: github.event_name == 'pull_request' && steps.time-gate.outputs.dir != steps.gate.outputs.dir
-        uses: mark1russell7/template/.github/actions/pnpm-install@88d867839b2a903ee8c988bdb51044a843fb070b # main
+        uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
         with:
           working-directory: ${{ steps.time-gate.outputs.dir }}
           args: --frozen-lockfile --filter "@canon/gates..."
