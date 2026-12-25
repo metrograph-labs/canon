@@ -207,7 +207,8 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
   const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
   await step(rung, "targets --write", 1, [STEP, root, "cli", "targets", "--write"]);
-  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid"];
+  // A commit of many files starts a `git gc` in the background, and the measured `git gc` then fails on its lock
+  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
   await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
   await step(rung, "git commit", 1, ["git", ...author, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
   await step(rung, "git gc", 1, ["git", "gc", "-q"], { report: false });
