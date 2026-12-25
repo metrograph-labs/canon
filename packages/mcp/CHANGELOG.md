@@ -1,5 +1,22 @@
 # @mark1russell7/canon-mcp
 
+## 0.1.19
+
+### Patch Changes
+
+- 30bcf08: The reads of the targets hold less memory for a large ontology.
+  
+  - `canon targets --json` writes groups of 500 targets. The bytes stay the same. V8 refuses one text of approximately 370,000 targets.
+  - `readOntology` has the option `derivedTargets`. With `false`, it leaves out the targets that the query wrote. The function `isDerivedTarget` tells which records these are.
+  - `targetIndexFiles` gives the files of the target index one at a time. `targetIndexDrift` accepts them, and it accepts a reader of one file.
+  - The text of `ontologyStamp` is a hash, so it does not grow with the count of files.
+  
+  The level is PATCH: new exports and a new optional parameter before 1.0.0.
+- 30bcf08: The packages use the 0.75 versions of the `@procedures` packages. Their API does not change. The level is PATCH: a dependency update with no change of the public API.
+- Updated dependencies [30bcf08]
+- Updated dependencies [30bcf08]
+  - @mark1russell7/canon-ontology@0.9.5
+
 ## 0.1.18
 
 ### Patch Changes
