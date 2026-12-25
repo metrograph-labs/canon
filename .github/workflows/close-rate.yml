@@ -1,0 +1,49 @@
+# The limits of a trial against the measured share of the targets that close (roadmap C116). The run reads the history of
+# main and the merged pull requests, and it changes nothing. It fails when the limits of today do not agree with the
+# share. The summary then has the limits that agree, and a person sets them. Before a target is 30 days old, there is no
+# share to compare, and the run passes.
+name: Close rate
+
+on:
+  schedule:
+    - cron: "39 4 * * 1"
+  # A person starts a run by hand from the Actions tab
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions: {}
+
+concurrency:
+  group: close-rate
+  cancel-in-progress: false
+
+jobs:
+  close-rate:
+    name: The limits of a trial
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The measure reads each version of the targets on main
+          fetch-depth: 0
+      - uses: mark1russell7/template/.github/actions/setup-pnpm@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: mark1russell7/template/.github/actions/pnpm-install@c528052bed3c3abf4f7e9fe39cf212b6ca3946f9 # main
+        with:
+          args: --frozen-lockfile --filter "@canon/gates..."
+      - name: Compare the limits with the share
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          node packages/gates/src/close-rate-main.ts --ref origin/main --check | tee -a "$GITHUB_STEP_SUMMARY"

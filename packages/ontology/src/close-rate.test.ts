@@ -1,7 +1,7 @@
 import { mulberry32 } from "@mark1russell7/rigor-generators";
 import { wilson } from "@mark1russell7/rigor-statistics";
 import { describe, expect, it } from "vitest";
-import { closeRateOf, RATE_MOST, targetSpansOf, type TargetSpan, trialLimitsOf } from "./close-rate.ts";
+import { closeRateOf, limitsRead, RATE_MOST, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSpan, trialChances, trialLimitsOf } from "./close-rate.ts";
 import { decideTrial, TRIAL_LIMITS, type TrialSample } from "./trials.ts";
 
 const DAY = 86_400_000;
@@ -109,5 +109,57 @@ describe("trialLimitsOf", () => {
   it("shows that the limits of today refuse a kind that closes at 1 in 10", () => {
     const samples = Array.from({ length: TRIAL_LIMITS.most }, (_, i): TrialSample => ({ target: String(i), home: "a/b", drawn: "2026-12-01", commit: "c", outcome: i % 10 === 0 ? "closed" : "time" }));
     expect(decideTrial(samples).state).toBe("refused");
+  });
+});
+
+describe("limitsRead", () => {
+  const window = (share: number, low: number, high: number) => ({ days: 30, share, low, high });
+
+  it("gives no read with no share of the window, so nobody changes the limits too early", () => {
+    expect(limitsRead(TRIAL_LIMITS, undefined)).toBe("no read");
+  });
+
+  it("agrees with the limits that come from the same share, for each share that has limits", () => {
+    let read = 0;
+    for (let share = 0.05; share <= 1; share += 0.05) {
+      const limits = trialLimitsOf(share);
+      if (limits === undefined) continue;
+      read += 1;
+      expect(limitsRead(limits, window(share, share, share)), String(share)).toBe("agree");
+    }
+    expect(read).toBeGreaterThan(10);
+  });
+
+  it("finds the limits of today too strict for a small share, and in agreement with a share near 0.85", () => {
+    expect(limitsRead(TRIAL_LIMITS, window(0.146, 0.12, 0.18))).toBe("disagree");
+    expect(limitsRead(TRIAL_LIMITS, window(0.6, 0.4, 0.85))).toBe("agree");
+  });
+
+  it("finds limits that let a poor kind go live", () => {
+    // One close of 20 is enough at this floor, so a kind at a quarter of the share also goes live
+    const loose = { most: 20, floor: 0.001 };
+    expect(trialChances(loose, 0.5).closes).toBe(1);
+    expect(limitsRead(loose, window(0.5, 0.4, 0.6))).toBe("disagree");
+    expect(trialChances({ most: 2, floor: 0.9 }, 1)).toEqual({ closes: undefined, live: 0, wrong: 0 });
+  });
+
+  it("gives the same answer as a scan of the interval, for seeded limits and intervals", () => {
+    const next = mulberry32(116);
+    const seen = new Set<string>();
+    for (let index = 0; index < 60; index += 1) {
+      const limits = { most: 1 + Math.floor(next() * 40), floor: next() * 0.7 };
+      const low = next();
+      const high = low + (1 - low) * next();
+      let found = false;
+      for (let step = 0; step <= 200; step += 1) {
+        const { live, wrong } = trialChances(limits, low + ((high - low) * step) / 200);
+        if (live >= RATE_POWER && wrong <= RATE_WRONG) found = true;
+      }
+      const read = limitsRead(limits, window(low, low, high));
+      // The scan can miss a range that is smaller than its step, and it never finds a share that the function does not
+      if (found) expect(read).toBe("agree");
+      seen.add(read);
+    }
+    expect([...seen].sort()).toEqual(["agree", "disagree"]);
   });
 });

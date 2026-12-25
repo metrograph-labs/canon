@@ -1,9 +1,10 @@
 // The entry of the measured rate of closes (roadmap C116). It reads the claimable targets of each version of main from
 // git, and the merged pull requests that name a target from GitHub. It shows the share of the targets that close, and
-// the limits of a trial that agree with that share. It changes no file.
-// Usage: node packages/gates/src/close-rate-main.ts [--ref <ref>] [--days <n>] [--json]
+// the limits of a trial that agree with that share. It changes no file. With --check, it exits with 1 when the limits of
+// today do not agree with the share of the window. A window with no read is not a fault.
+// Usage: node packages/gates/src/close-rate-main.ts [--ref <ref>] [--days <n>] [--json] [--check]
 // With no GITHUB_TOKEN, each target that leaves the list counts as closed.
-import { closeRateOf, type CloseShare, findRoot, GAPS, githubCloseSearch, targetSpansOf, TRIAL_DAYS, TRIAL_LIMITS, trialLimitsOf } from "@mark1russell7/canon-ontology";
+import { closeRateOf, type CloseShare, findRoot, GAPS, githubCloseSearch, limitsRead, targetSpansOf, TRIAL_DAYS, TRIAL_LIMITS, trialLimitsOf } from "@mark1russell7/canon-ontology";
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
@@ -41,8 +42,10 @@ async function main(): Promise<void> {
   const rate = closeRateOf(spans, { now: Date.now(), days, ...(named === undefined ? {} : { isClose: (target: string) => named.has(target) }) });
   if (rate === undefined) throw new Error("The history of main has no claimable target.");
   const limits = rate.window === undefined ? undefined : trialLimitsOf(rate.window.share, days);
+  const read = limitsRead(TRIAL_LIMITS, rate.window);
+  if (process.argv.includes("--check") && read === "disagree") process.exitCode = 1;
   if (process.argv.includes("--json")) {
-    printer.json({ close: named === undefined ? "left the list" : "a merged pull request names it", ...rate, limits: limits ?? null, now: TRIAL_LIMITS });
+    printer.json({ close: named === undefined ? "left the list" : "a merged pull request names it", ...rate, limits: limits ?? null, now: TRIAL_LIMITS, read });
     return;
   }
   printer.line(`${String(rate.closed)} of ${String(rate.targets)} claimable targets closed. A close is a target that ${named === undefined ? "left the list, because GITHUB_TOKEN is not set" : "left the list and that a merged pull request names"}.`);
@@ -53,7 +56,7 @@ async function main(): Promise<void> {
   }
   printer.line(`The share of the window: ${shareText(rate.window)}.`);
   const text = (one: typeof TRIAL_LIMITS): string => `${String(one.wave)} open samples, ${String(one.most)} samples in all, ${String(one.days)} days, the floor ${String(one.floor)}`;
-  printer.line(`The limits of today: ${text(TRIAL_LIMITS)}.`);
+  printer.line(`The limits of today: ${text(TRIAL_LIMITS)}. They ${read} with the share.`);
   printer.line(limits === undefined ? "No trial of a permitted size can decide at this share." : `The limits that agree with the share: ${text(limits)}.`);
 }
 

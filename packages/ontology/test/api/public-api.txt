@@ -187,6 +187,7 @@ type TargetSpan: build/index.d.mts#TargetSpan
 type TestGates: build/targets.chunk.d.mts#TestGates
 type Tree: build/index.d.mts#Tree
 type Trial: build/count.chunk.d.mts#Trial
+type TrialChances: build/index.d.mts#TrialChances
 type TrialDecision: build/count.chunk.d.mts#TrialDecision
 type TrialInput: build/count.chunk.d.mts#TrialInput
 type TrialLimits: build/count.chunk.d.mts#TrialLimits
@@ -279,6 +280,7 @@ laneVerdict: build/index.d.mts#laneVerdict
 laneVerdicts: build/index.d.mts#laneVerdicts
 latestCount: build/count.chunk.d.mts#latestCount
 leanKey: build/targets.chunk.d.mts#leanKey
+limitsRead: build/index.d.mts#limitsRead
 lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
@@ -348,6 +350,7 @@ textsOf: build/index.d.mts#textsOf
 timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
+trialChances: build/index.d.mts#trialChances
 trialIdOf: build/count.chunk.d.mts#trialIdOf
 trialLimitsOf: build/index.d.mts#trialLimitsOf
 trialRecord: build/count.chunk.d.mts#trialRecord
@@ -1313,6 +1316,13 @@ interface Tree {
   readonly files: ReadonlyMap<string, string>;
 }
 
+### build/index.d.mts#TrialChances
+interface TrialChances {
+  readonly closes: number | undefined;
+  readonly live: number;
+  readonly wrong: number;
+}
+
 ### build/index.d.mts#USAGE
 export declare const USAGE: string;
 
@@ -1550,6 +1560,9 @@ export declare function laneVerdict(space: Pick<Space, "id" | "merge" | "guards"
 ### build/index.d.mts#laneVerdicts
 export declare function laneVerdicts(ontology: Pick<Ontology, "records">, change: LaneChange): readonly LaneVerdict[];
 
+### build/index.d.mts#limitsRead
+export declare function limitsRead(limits: Pick<TrialLimits, "most" | "floor">, window: CloseShare | undefined): "agree" | "disagree" | "no read";
+
 ### build/index.d.mts#lineageOf
 export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
 
@@ -1725,6 +1738,9 @@ export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
 
 ### build/index.d.mts#treeUrl
 export declare function treeUrl(repository: GateRepository): string;
+
+### build/index.d.mts#trialChances
+export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">, share: number): TrialChances;
 
 ### build/index.d.mts#trialLimitsOf
 export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;

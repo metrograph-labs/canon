@@ -129,3 +129,44 @@ export function trialLimitsOf(share: number, days: number = TRIAL_DAYS): TrialLi
   }
   return undefined;
 }
+
+/** The chances of a trial at one share of closes. */
+export interface TrialChances {
+  /** The count of closes that takes a kind live when the trial has all of its samples, or undefined when no count does. */
+  readonly closes: number | undefined;
+  /** The chance that a kind with the share goes live. */
+  readonly live: number;
+  /** The chance that a poor kind goes live. A poor kind closes at `RATE_POOR` of the share. */
+  readonly wrong: number;
+}
+
+/** This function gives the chances of a trial with the limits `limits` for a kind whose samples close at `share`. */
+export function trialChances(limits: Pick<TrialLimits, "most" | "floor">, share: number): TrialChances {
+  let closes = 1;
+  while (closes <= limits.most && wilson(closes, limits.most).low < limits.floor) closes += 1;
+  if (closes > limits.most) return { closes: undefined, live: 0, wrong: 0 };
+  return { closes, live: binomialTest(closes, limits.most, share, "greater"), wrong: binomialTest(closes, limits.most, share * RATE_POOR, "greater") };
+}
+
+/** The steps of the search of `limitsRead`. Each step halves the interval of the share. */
+const RATE_STEPS = 40;
+
+/**
+ * This function tells if the limits of a trial agree with a measured share. They agree when they decide at one share
+ * or more of the 95% interval. There, a kind goes live with a chance of `RATE_POWER` or more. A poor kind goes live
+ * with a chance of `RATE_WRONG` or less. A share with no read gives `no read`.
+ */
+export function limitsRead(limits: Pick<TrialLimits, "most" | "floor">, window: CloseShare | undefined): "agree" | "disagree" | "no read" {
+  if (window === undefined) return "no read";
+  if (trialChances(limits, window.high).live < RATE_POWER) return "disagree";
+  // Both chances grow with the share. So the smallest share with enough power has the least chance of a wrong kind.
+  let low = window.low;
+  let high = window.high;
+  if (trialChances(limits, low).live >= RATE_POWER) high = low;
+  for (let step = 0; step < RATE_STEPS && low < high; step += 1) {
+    const middle = (low + high) / 2;
+    if (trialChances(limits, middle).live >= RATE_POWER) high = middle;
+    else low = middle;
+  }
+  return trialChances(limits, high).wrong <= RATE_WRONG ? "agree" : "disagree";
+}

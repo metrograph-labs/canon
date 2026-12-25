@@ -16,8 +16,8 @@ on:
       - "packages/gates/src/rung*.ts"
       - ".github/workflows/rungs.yml"
   schedule:
-    - cron: "27 3 2 * *"
-    - cron: "27 3 16 1,4,7,10 *"
+    - cron: "24 3 2 * *"
+    - cron: "24 3 16 1,4,7,10 *"
   workflow_dispatch:
     inputs:
       rungs:
@@ -79,8 +79,8 @@ jobs:
           elif [ "$EVENT" = "schedule" ]; then
             SEED=rungs-1 KIND=true
             case "$SCHEDULE" in
-              "27 3 2 * *") RUNGS="1000 10000 30000 100000" ROUNDS=3 PAGE_ROUNDS=3 ;;
-              "27 3 16 1,4,7,10 *") RUNGS="10000 100000 1000000" ROUNDS=1 PAGE_ROUNDS=1 ;;
+              "24 3 2 * *") RUNGS="1000 10000 30000 100000" ROUNDS=3 PAGE_ROUNDS=3 ;;
+              "24 3 16 1,4,7,10 *") RUNGS="10000 100000 1000000" ROUNDS=1 PAGE_ROUNDS=1 ;;
               *)
                 echo "::error::No set of rungs has the schedule $SCHEDULE."
                 exit 1
