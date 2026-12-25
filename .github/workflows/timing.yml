@@ -7,7 +7,8 @@
 #
 # The job is also a gate (roadmap C80). It fails when a measure is above its limit, and the limits come from the runs in
 # packages/site/scripts/home-timing.json. The verdict of a time needs 12 rounds, 6 in each arm. The site check of
-# site-pages has no throttled timing pass, so canon has this job. It ends when the site check has the pass (roadmap C92).
+# site-pages has a pass for a slow phone, and canon uses it also (roadmap C92). This job stays for the three things that
+# the pass does not do: it compares two arms, it holds the limits of home-timing.json, and it times the orrery.
 name: Timing
 
 on:
