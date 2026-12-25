@@ -92,7 +92,7 @@
     "@mark1russell7/text": "^0.0.41",
     "@mark1russell7/vex": "^0.20.3",
     "@mark1russell7/vex-domains": "^0.20.3",
-    "@procedures/gh": "^0.70.1",
+    "@procedures/gh": "^0.75.1",
     "ajv": "^8.20.0",
     "ajv-formats": "^3.0.1",
     "polite-crawler": "^0.8.1",

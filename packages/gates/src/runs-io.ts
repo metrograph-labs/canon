@@ -1,14 +1,12 @@
 // The effects of the runs (roadmap C19): the client of GitHub, the read for the site, and the store of an export.
 // The logic is in `runs.ts`.
-import { appendFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { errorMessage } from "@mark1russell7/text";
 import type { TracesExport } from "@mark1russell7/otel-ts/otlp";
 import { arrayOf, booleanOf, numberOf, textOf } from "@mark1russell7/optional/read";
 import { createRestClient, RestRateError } from "@procedures/gh";
+import { createGraphqlMeter, GraphqlFloorError, type GraphqlMeter, type GraphqlMeterOptions } from "@procedures/gh/graphql-meter";
 import { type ExportEffects, readRuns, type RunsClient, type RunsRead, RunsReadError, RUNS_REPOSITORY } from "./runs.ts";
-import { type CallCountSink, GraphqlFloorError, type MeteredClient, meteredClient, type MeterOptions } from "./runs-meter.ts";
 
 /** The longest time of the read of the site, in milliseconds. */
 export const SITE_READ_MS = 60_000;
@@ -27,23 +25,18 @@ export function githubClient(token: string, userAgent: string): RunsClient {
   return createRestClient({ token, userAgent });
 }
 
-/**
- * This function gives a client of the runs with a meter. The GraphQL calls count under the caller name `by`.
- * A budget under the floor stops the next call. The user agent of the requests is `by` too.
- */
-export function meteredGithubClient(token: string, options: MeterOptions): MeteredClient {
-  return meteredClient(createRestClient({ token, userAgent: options.by }), options);
-}
+/** A client of the runs with the counts of its meter. */
+export type MeteredClient = RunsClient & Pick<GraphqlMeter, "stats" | "flush">;
 
 /**
- * This function gives a count sink that appends each record as one JSON line to the file `path`. It makes the folder of the
- * file first. The format is the one that the count file of `@procedures/gh/conditional-get` has.
+ * This function gives a client of the runs with the GraphQL meter of `@procedures/gh`. The GraphQL calls count under the
+ * caller name `by`. A budget under the floor stops the next call. The user agent of the requests is `by` too.
+ * The option `transport` sends the exchanges. Tests replace it.
  */
-export function fileCountSink(path: string): CallCountSink {
-  return async (record) => {
-    await mkdir(dirname(path), { recursive: true });
-    await appendFile(path, `${JSON.stringify(record)}\n`);
-  };
+export function meteredGithubClient(token: string, options: GraphqlMeterOptions): MeteredClient {
+  const meter = createGraphqlMeter(options);
+  const client = createRestClient({ token, userAgent: options.by, transport: meter.transport });
+  return { request: client.request, stats: meter.stats, flush: meter.flush };
 }
 
 /** This function gives the last good read of the runs, or `undefined` when there is none. It does not throw. */

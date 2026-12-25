@@ -1,10 +1,10 @@
 // The read of the runs for a build of the site: when GitHub has fewer than 1,000 GraphQL calls left, the build keeps the
 // runs of the last good read, so the site check does not fail for that reason.
-import { type RestAnswer, type RestClientState, RestRateError, type RestRequest } from "@procedures/gh";
+import { RestRateError, type RestTransport } from "@procedures/gh";
+import { GRAPHQL_FLOOR } from "@procedures/gh/graphql-meter";
 import { describe, expect, it } from "vitest";
-import { type RunsRead, RunsReadError, RUNS_REPOSITORY } from "./runs.ts";
-import { type LastGoodRuns, lastGoodRunsAt, pagesUrlOf, SITE_READ_TRIES, SITE_READ_WAIT_MS, siteRuns } from "./runs-io.ts";
-import { GRAPHQL_FLOOR, type MeterableClient, meteredClient } from "./runs-meter.ts";
+import { type RunsClient, type RunsRead, RunsReadError, RUNS_REPOSITORY } from "./runs.ts";
+import { type LastGoodRuns, lastGoodRunsAt, meteredGithubClient, pagesUrlOf, SITE_READ_TRIES, SITE_READ_WAIT_MS, siteRuns } from "./runs-io.ts";
 
 const NOW = Date.parse("2026-12-22T05:00:00Z");
 const OLD = Date.parse("2026-12-20T05:00:00Z");
@@ -33,39 +33,33 @@ const RUN: RunsRead["runs"][number] = {
 /** The read of the last good build. */
 const GOOD: RunsRead = { repository: RUNS_REPOSITORY, readAt: OLD, runs: [RUN], complete: true };
 
-/** This function gives a fake client with `remaining` GraphQL calls left. It records each request. */
-function fakeClient(remaining: number): MeterableClient & { readonly requests: RestRequest[] } {
-  const requests: RestRequest[] = [];
-  return {
-    requests,
-    async request(request): Promise<RestAnswer> {
-      requests.push(request);
-      if (request.path === "/rate_limit") return { status: 200, body: { resources: { graphql: { remaining, limit: 5000, reset: RESET } } }, cached: false };
-      throw new Error("The fake has no other answer.");
-    },
-    state: (): RestClientState => ({ sent: requests.length, notModified: 0, rateRefusals: 0, cacheEntries: 0, remaining, blockedForMs: 0 }),
+/** This function gives a metered client of GitHub with `remaining` GraphQL calls left. It records the path of each exchange. */
+function clientWith(remaining: number, sent: string[] = []): RunsClient {
+  const transport: RestTransport = (exchange) => {
+    const path = new URL(exchange.url).pathname;
+    sent.push(path);
+    if (path !== "/rate_limit") return Promise.reject(new Error("The fake has no other answer."));
+    return Promise.resolve({ status: 200, headers: {}, body: { resources: { graphql: { remaining, limit: 5000, reset: RESET } } } });
   };
+  return meteredGithubClient(ENV.GITHUB_TOKEN, { by: "canon-site", now: () => NOW, transport });
 }
 
 /** This function gives a client whose requests all fail with the error of `errorOf`. */
-function clientThatFails(errorOf: () => Error): MeterableClient {
-  return {
-    request: () => Promise.reject(errorOf()),
-    state: () => ({ sent: 0, notModified: 0, rateRefusals: 0, cacheEntries: 0, remaining: null, blockedForMs: 0 }),
-  };
+function clientThatFails(errorOf: () => Error): RunsClient {
+  return { request: () => Promise.reject(errorOf()) };
 }
 
 describe("siteRuns under the floor", () => {
   it("gives the last good read when GitHub has fewer than 1,000 calls, and makes no GraphQL call", async () => {
-    const client = fakeClient(GRAPHQL_FLOOR - 1);
-    const read = await siteRuns(ENV, () => NOW, async () => GOOD, () => meteredClient(client, { by: "canon-site", now: () => NOW }));
+    const sent: string[] = [];
+    const read = await siteRuns(ENV, () => NOW, async () => GOOD, () => clientWith(GRAPHQL_FLOOR - 1, sent));
     expect(read).toEqual(GOOD);
     expect(read.note).toBeUndefined();
-    expect(client.requests.map((request) => request.path)).toEqual(["/rate_limit"]);
+    expect(sent).toEqual(["/rate_limit"]);
   });
 
   it("gives no runs and a note when the floor holds and there is no last good read", async () => {
-    const make = () => meteredClient(fakeClient(10), { by: "canon-site", now: () => NOW });
+    const make = () => clientWith(10);
     for (const lastGood of [undefined, (async () => undefined) satisfies LastGoodRuns]) {
       const read = await siteRuns(ENV, () => NOW, lastGood, make);
       expect(read.runs).toEqual([]);
