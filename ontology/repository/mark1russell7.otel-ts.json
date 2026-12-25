@@ -7,13 +7,17 @@
     "url": "https://github.com/mark1russell7/otel-ts",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Measure memory OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,

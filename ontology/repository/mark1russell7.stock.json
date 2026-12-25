@@ -8,12 +8,16 @@
     "exists": true,
     "description": "Stock with due dates: lots of items, due rules as data, first expiring first out, rotation dates and an append-only log.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,

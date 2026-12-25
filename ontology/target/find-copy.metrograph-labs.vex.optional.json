@@ -18,7 +18,7 @@
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 10 functions with the names of optional values and results in metrograph-labs/vex at the commit 5c45eea31e8b. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 10 functions with the names of optional values and results in metrograph-labs/vex at the commit b5edf76693dc. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

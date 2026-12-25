@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "d7bd5219f01333439eda66352d9a5153c1d95ac87364d30a211a15121d49474e",
+    "sha256": "7827284ce4850b032321a1df0796f0d57f49636aecbb2947fff968dc864dec31",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -381,6 +381,24 @@
           "package": "ireko",
           "entry": "ireko/render",
           "repository": "metrograph-labs/ireko"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.ack-channels",
+        "facts": {
+          "name": "ackChannels",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.ack-press",
+        "facts": {
+          "name": "ackPress",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
         }
       },
       {
@@ -819,6 +837,15 @@
         "key": "mark1russell7-alerts.compare-region-codes",
         "facts": {
           "name": "compareRegionCodes",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.compare-routes",
+        "facts": {
+          "name": "compareRoutes",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1368,6 +1395,15 @@
         "key": "mark1russell7-alerts.group-holds",
         "facts": {
           "name": "groupHolds",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.group-starts",
+        "facts": {
+          "name": "groupStarts",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -2274,6 +2310,15 @@
         }
       },
       {
+        "key": "mark1russell7-alerts.persons-of-start",
+        "facts": {
+          "name": "personsOfStart",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
         "key": "mark1russell7-alerts.place-codes-with-containing",
         "facts": {
           "name": "placeCodesWithContaining",
@@ -2682,6 +2727,15 @@
         "key": "mark1russell7-alerts.resolve-opt-in",
         "facts": {
           "name": "resolveOptIn",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.router-of",
+        "facts": {
+          "name": "routerOf",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -3174,6 +3228,15 @@
         }
       },
       {
+        "key": "mark1russell7-alerts.takes-ack-press",
+        "facts": {
+          "name": "takesAckPress",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
         "key": "mark1russell7-alerts.threats",
         "facts": {
           "name": "threats",
@@ -3249,6 +3312,15 @@
         "key": "mark1russell7-alerts.use-stages",
         "facts": {
           "name": "useStages",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.use-token-notice-at",
+        "facts": {
+          "name": "useTokenNoticeAt",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -3381,9 +3453,27 @@
         }
       },
       {
+        "key": "mark1russell7-algebra.due-fire",
+        "facts": {
+          "name": "dueFire",
+          "package": "@mark1russell7/algebra",
+          "entry": "@mark1russell7/algebra/cron",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
         "key": "mark1russell7-algebra.fire-times",
         "facts": {
           "name": "fireTimes",
+          "package": "@mark1russell7/algebra",
+          "entry": "@mark1russell7/algebra/cron",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-algebra.first-fire",
+        "facts": {
+          "name": "firstFire",
           "package": "@mark1russell7/algebra",
           "entry": "@mark1russell7/algebra/cron",
           "repository": "metrograph-labs/systems"
@@ -3449,6 +3539,15 @@
           "name": "isFrameClock",
           "package": "@mark1russell7/algebra",
           "entry": "@mark1russell7/algebra/clock",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-algebra.last-fire",
+        "facts": {
+          "name": "lastFire",
+          "package": "@mark1russell7/algebra",
+          "entry": "@mark1russell7/algebra/cron",
           "repository": "metrograph-labs/systems"
         }
       },
@@ -4146,6 +4245,24 @@
         }
       },
       {
+        "key": "mark1russell7-board.border-point",
+        "facts": {
+          "name": "borderPoint",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/shapes",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.bounds-of",
+        "facts": {
+          "name": "boundsOf",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/shapes",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
         "key": "mark1russell7-board.change-text",
         "facts": {
           "name": "changeText",
@@ -4169,6 +4286,24 @@
           "name": "emptyBoard",
           "package": "@mark1russell7/board",
           "entry": "@mark1russell7/board",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.facts-on",
+        "facts": {
+          "name": "factsOn",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/facts",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.facts-problems",
+        "facts": {
+          "name": "factsProblems",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/facts",
           "repository": "mark1russell7/board"
         }
       },
@@ -4223,6 +4358,15 @@
           "name": "isShapeEnd",
           "package": "@mark1russell7/board",
           "entry": "@mark1russell7/board",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.layer-sets",
+        "facts": {
+          "name": "layerSets",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/shapes",
           "repository": "mark1russell7/board"
         }
       },
@@ -4290,6 +4434,15 @@
         }
       },
       {
+        "key": "mark1russell7-board.read-facts",
+        "facts": {
+          "name": "readFacts",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/facts",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
         "key": "mark1russell7-board.remove-shapes",
         "facts": {
           "name": "removeShapes",
@@ -4304,6 +4457,33 @@
           "name": "renderTelemetry",
           "package": "@mark1russell7/board",
           "entry": "@mark1russell7/board/catalog",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.same-facts",
+        "facts": {
+          "name": "sameFacts",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/facts",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.text-rect",
+        "facts": {
+          "name": "textRect",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/shapes",
+          "repository": "mark1russell7/board"
+        }
+      },
+      {
+        "key": "mark1russell7-board.visible-shapes",
+        "facts": {
+          "name": "visibleShapes",
+          "package": "@mark1russell7/board",
+          "entry": "@mark1russell7/board/shapes",
           "repository": "mark1russell7/board"
         }
       },
@@ -4965,6 +5145,15 @@
         }
       },
       {
+        "key": "mark1russell7-code-shape.contains-shape-key",
+        "facts": {
+          "name": "containsShapeKey",
+          "package": "@mark1russell7/code-shape",
+          "entry": "@mark1russell7/code-shape",
+          "repository": "metrograph-labs/codeatlas"
+        }
+      },
+      {
         "key": "mark1russell7-code-shape.functions-of",
         "facts": {
           "name": "functionsOf",
@@ -4983,9 +5172,27 @@
         }
       },
       {
+        "key": "mark1russell7-code-shape.shape-key",
+        "facts": {
+          "name": "shapeKey",
+          "package": "@mark1russell7/code-shape",
+          "entry": "@mark1russell7/code-shape",
+          "repository": "metrograph-labs/codeatlas"
+        }
+      },
+      {
         "key": "mark1russell7-code-shape.shape-tokens",
         "facts": {
           "name": "shapeTokens",
+          "package": "@mark1russell7/code-shape",
+          "entry": "@mark1russell7/code-shape",
+          "repository": "metrograph-labs/codeatlas"
+        }
+      },
+      {
+        "key": "mark1russell7-code-shape.window-hashes",
+        "facts": {
+          "name": "windowHashes",
           "package": "@mark1russell7/code-shape",
           "entry": "@mark1russell7/code-shape",
           "repository": "metrograph-labs/codeatlas"
@@ -5508,6 +5715,15 @@
         "key": "mark1russell7-coeval.is-envelope",
         "facts": {
           "name": "isEnvelope",
+          "package": "@mark1russell7/coeval",
+          "entry": "@mark1russell7/coeval",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-coeval.is-held",
+        "facts": {
+          "name": "isHeld",
           "package": "@mark1russell7/coeval",
           "entry": "@mark1russell7/coeval",
           "repository": "mark1russell7/coeval"
@@ -6315,6 +6531,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.added-lines-of-patch",
+        "facts": {
+          "name": "addedLinesOfPatch",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.address-readers",
         "facts": {
           "name": "addressReaders",
@@ -6347,6 +6572,15 @@
           "name": "barrelOf",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.browser-read-problems",
+        "facts": {
+          "name": "browserReadProblems",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
           "repository": "mark1russell7/template"
         }
       },
@@ -6405,6 +6639,24 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.code-breaks",
+        "facts": {
+          "name": "codeBreaks",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.code-candidate",
+        "facts": {
+          "name": "codeCandidate",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.code-packages",
         "facts": {
           "name": "codePackages",
@@ -6459,11 +6711,29 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.fixed-channel-lines",
+        "facts": {
+          "name": "fixedChannelLines",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.format-result",
         "facts": {
           "name": "formatResult",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.gate-of",
+        "facts": {
+          "name": "gateOf",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
           "repository": "mark1russell7/template"
         }
       },
@@ -6491,6 +6761,78 @@
           "name": "grantOf",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/permissions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.group-whole-reads",
+        "facts": {
+          "name": "groupWholeReads",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.held-timer-problems",
+        "facts": {
+          "name": "heldTimerProblems",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.hit-id",
+        "facts": {
+          "name": "hitId",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.hits-of-case",
+        "facts": {
+          "name": "hitsOfCase",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.home-as-tilde",
+        "facts": {
+          "name": "homeAsTilde",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.home-path-change-gate",
+        "facts": {
+          "name": "homePathChangeGate",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.home-path-gate",
+        "facts": {
+          "name": "homePathGate",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.homes-as-tilde",
+        "facts": {
+          "name": "homesAsTilde",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
           "repository": "mark1russell7/template"
         }
       },
@@ -6594,6 +6936,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.literals-of",
+        "facts": {
+          "name": "literalsOf",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.lockfile-change",
         "facts": {
           "name": "lockfileChange",
@@ -6666,11 +7017,38 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.missing-package-hint",
+        "facts": {
+          "name": "missingPackageHint",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/missing-package",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.missing-packages",
+        "facts": {
+          "name": "missingPackages",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/missing-package",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.module-message",
         "facts": {
           "name": "moduleMessage",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.modules-root",
+        "facts": {
+          "name": "modulesRoot",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/missing-package",
           "repository": "mark1russell7/template"
         }
       },
@@ -6837,6 +7215,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.page-reads",
+        "facts": {
+          "name": "pageReads",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.page-shows",
         "facts": {
           "name": "pageShows",
@@ -6860,6 +7247,15 @@
           "name": "parseAction",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.parse-reviews",
+        "facts": {
+          "name": "parseReviews",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
           "repository": "mark1russell7/template"
         }
       },
@@ -6914,6 +7310,24 @@
           "name": "planPnpmLock",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.poll-page-reads",
+        "facts": {
+          "name": "pollPageReads",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.program-start-problems",
+        "facts": {
+          "name": "programStartProblems",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
           "repository": "mark1russell7/template"
         }
       },
@@ -7017,6 +7431,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.read-sources",
+        "facts": {
+          "name": "readSources",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.read-traced",
         "facts": {
           "name": "readTraced",
@@ -7062,6 +7485,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.refused-argument-lines",
+        "facts": {
+          "name": "refusedArgumentLines",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.release-notes",
         "facts": {
           "name": "releaseNotes",
@@ -7094,6 +7526,15 @@
           "name": "reportFolders",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/workspace",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.report-text",
+        "facts": {
+          "name": "reportText",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
           "repository": "mark1russell7/template"
         }
       },
@@ -7197,6 +7638,24 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.script-breaks",
+        "facts": {
+          "name": "scriptBreaks",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.script-candidate",
+        "facts": {
+          "name": "scriptCandidate",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.security-bumps-rule",
         "facts": {
           "name": "securityBumpsRule",
@@ -7251,6 +7710,15 @@
         }
       },
       {
+        "key": "mark1russell7-conventions.shapes-for",
+        "facts": {
+          "name": "shapesFor",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/home-shape-measure",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-conventions.shapes-of-source",
         "facts": {
           "name": "shapesOfSource",
@@ -7301,6 +7769,24 @@
           "name": "specifiersOf",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.staged-script-breaks",
+        "facts": {
+          "name": "stagedScriptBreaks",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/commit-gate",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.starts-held-timer",
+        "facts": {
+          "name": "startsHeldTimer",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
           "repository": "mark1russell7/template"
         }
       },
@@ -7364,6 +7850,42 @@
           "name": "toolJobs",
           "package": "@mark1russell7/conventions",
           "entry": "@mark1russell7/conventions/select",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.use-form",
+        "facts": {
+          "name": "useForm",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.value-uses",
+        "facts": {
+          "name": "valueUses",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.whole-read-faults",
+        "facts": {
+          "name": "wholeReadFaults",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-conventions.whole-reads",
+        "facts": {
+          "name": "wholeReads",
+          "package": "@mark1russell7/conventions",
+          "entry": "@mark1russell7/conventions/source-scan",
           "repository": "mark1russell7/template"
         }
       },
@@ -7866,6 +8388,33 @@
         "key": "mark1russell7-files.matches-glob",
         "facts": {
           "name": "matchesGlob",
+          "package": "@mark1russell7/files",
+          "entry": "@mark1russell7/files",
+          "repository": "mark1russell7/files"
+        }
+      },
+      {
+        "key": "mark1russell7-files.name-key",
+        "facts": {
+          "name": "nameKey",
+          "package": "@mark1russell7/files",
+          "entry": "@mark1russell7/files",
+          "repository": "mark1russell7/files"
+        }
+      },
+      {
+        "key": "mark1russell7-files.path-key",
+        "facts": {
+          "name": "pathKey",
+          "package": "@mark1russell7/files",
+          "entry": "@mark1russell7/files",
+          "repository": "mark1russell7/files"
+        }
+      },
+      {
+        "key": "mark1russell7-files.path-keys",
+        "facts": {
+          "name": "pathKeys",
           "package": "@mark1russell7/files",
           "entry": "@mark1russell7/files",
           "repository": "mark1russell7/files"
@@ -9204,6 +9753,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.badge-room",
+        "facts": {
+          "name": "badgeRoom",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.balance",
         "facts": {
           "name": "balance",
@@ -9702,6 +10260,15 @@
         "key": "mark1russell7-highways.candidate-score",
         "facts": {
           "name": "candidateScore",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.cap-prices",
+        "facts": {
+          "name": "capPrices",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -10215,6 +10782,15 @@
         "key": "mark1russell7-highways.corridor-plan",
         "facts": {
           "name": "corridorPlan",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.corridor-price",
+        "facts": {
+          "name": "corridorPrice",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -11274,6 +11850,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.follow-levels",
+        "facts": {
+          "name": "followLevels",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.forget-link",
         "facts": {
           "name": "forgetLink",
@@ -11637,6 +12222,15 @@
         "key": "mark1russell7-highways.gap-width",
         "facts": {
           "name": "gapWidth",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.gate-levels",
+        "facts": {
+          "name": "gateLevels",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -12060,6 +12654,15 @@
         "key": "mark1russell7-highways.hobby-velocity",
         "facts": {
           "name": "hobbyVelocity",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.hold-level",
+        "facts": {
+          "name": "holdLevel",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -12552,6 +13155,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.lane-bound",
+        "facts": {
+          "name": "laneBound",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.lane-breaks",
         "facts": {
           "name": "laneBreaks",
@@ -12804,6 +13416,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.line-crossings",
+        "facts": {
+          "name": "lineCrossings",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.line-density",
         "facts": {
           "name": "lineDensity",
@@ -12957,6 +13578,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.market-room",
+        "facts": {
+          "name": "marketRoom",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.match-highways",
         "facts": {
           "name": "matchHighways",
@@ -12987,6 +13617,15 @@
         "key": "mark1russell7-highways.mean-line",
         "facts": {
           "name": "meanLine",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.measure-badges",
+        "facts": {
+          "name": "measureBadges",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -13059,6 +13698,15 @@
         "key": "mark1russell7-highways.measure-links",
         "facts": {
           "name": "measureLinks",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.measure-merges",
+        "facts": {
+          "name": "measureMerges",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -13320,6 +13968,24 @@
         "key": "mark1russell7-highways.monotone-share",
         "facts": {
           "name": "monotoneShare",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.morph-line",
+        "facts": {
+          "name": "morphLine",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.morph-share",
+        "facts": {
+          "name": "morphShare",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -13599,6 +14265,15 @@
         "key": "mark1russell7-highways.one-steiner",
         "facts": {
           "name": "oneSteiner",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.open-board",
+        "facts": {
+          "name": "openBoard",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -13968,6 +14643,15 @@
         "key": "mark1russell7-highways.pick-rungs",
         "facts": {
           "name": "pickRungs",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.place-badges",
+        "facts": {
+          "name": "placeBadges",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -14568,6 +15252,15 @@
         }
       },
       {
+        "key": "mark1russell7-highways.river-curve",
+        "facts": {
+          "name": "riverCurve",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.road-class-plan",
         "facts": {
           "name": "roadClassPlan",
@@ -14850,6 +15543,15 @@
         "key": "mark1russell7-highways.run-key",
         "facts": {
           "name": "runKey",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.run-market",
+        "facts": {
+          "name": "runMarket",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -15279,9 +15981,27 @@
         }
       },
       {
+        "key": "mark1russell7-highways.side-flips",
+        "facts": {
+          "name": "sideFlips",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
         "key": "mark1russell7-highways.side-toward",
         "facts": {
           "name": "sideToward",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.sides-of-links",
+        "facts": {
+          "name": "sidesOfLinks",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -15894,6 +16614,24 @@
         "key": "mark1russell7-highways.stretch-settings",
         "facts": {
           "name": "stretchSettings",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.stroke-gaps",
+        "facts": {
+          "name": "strokeGaps",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.stroke-lanes",
+        "facts": {
+          "name": "strokeLanes",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -16732,7 +17470,7 @@
         "facts": {
           "name": "balanceOf",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/drawing-measures",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -16822,7 +17560,7 @@
         "facts": {
           "name": "cellCenter",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -16831,7 +17569,7 @@
         "facts": {
           "name": "cellNear",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17119,7 +17857,7 @@
         "facts": {
           "name": "inSight",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17353,7 +18091,7 @@
         "facts": {
           "name": "polygonGrid",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17362,7 +18100,7 @@
         "facts": {
           "name": "polylineLength",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17470,7 +18208,7 @@
         "facts": {
           "name": "searchGrid",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17650,7 +18388,7 @@
         "facts": {
           "name": "straightenWalk",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -17776,7 +18514,7 @@
         "facts": {
           "name": "walkCells",
           "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract/grid-walk",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -19383,6 +20121,24 @@
         }
       },
       {
+        "key": "mark1russell7-otel-ts.create-page-context",
+        "facts": {
+          "name": "createPageContext",
+          "package": "@mark1russell7/otel-ts",
+          "entry": "@mark1russell7/otel-ts/page",
+          "repository": "mark1russell7/otel-ts"
+        }
+      },
+      {
+        "key": "mark1russell7-otel-ts.create-start-watch",
+        "facts": {
+          "name": "createStartWatch",
+          "package": "@mark1russell7/otel-ts",
+          "entry": "@mark1russell7/otel-ts/page",
+          "repository": "mark1russell7/otel-ts"
+        }
+      },
+      {
         "key": "mark1russell7-otel-ts.create-trace-echo",
         "facts": {
           "name": "createTraceEcho",
@@ -19581,6 +20337,24 @@
         }
       },
       {
+        "key": "mark1russell7-otel-ts.page-context-script",
+        "facts": {
+          "name": "pageContextScript",
+          "package": "@mark1russell7/otel-ts",
+          "entry": "@mark1russell7/otel-ts/page",
+          "repository": "mark1russell7/otel-ts"
+        }
+      },
+      {
+        "key": "mark1russell7-otel-ts.page-tracer",
+        "facts": {
+          "name": "pageTracer",
+          "package": "@mark1russell7/otel-ts",
+          "entry": "@mark1russell7/otel-ts/page",
+          "repository": "mark1russell7/otel-ts"
+        }
+      },
+      {
         "key": "mark1russell7-otel-ts.post-profiles",
         "facts": {
           "name": "postProfiles",
@@ -19667,6 +20441,15 @@
           "name": "startStubCollector",
           "package": "@mark1russell7/otel-ts",
           "entry": "@mark1russell7/otel-ts/node/testing",
+          "repository": "mark1russell7/otel-ts"
+        }
+      },
+      {
+        "key": "mark1russell7-otel-ts.start-watch-script",
+        "facts": {
+          "name": "startWatchScript",
+          "package": "@mark1russell7/otel-ts",
+          "entry": "@mark1russell7/otel-ts/page",
           "repository": "mark1russell7/otel-ts"
         }
       },
@@ -20880,15 +21663,6 @@
         "key": "mark1russell7-packing.match-places",
         "facts": {
           "name": "matchPlaces",
-          "package": "@mark1russell7/packing",
-          "entry": "@mark1russell7/packing",
-          "repository": "metrograph-labs/packing"
-        }
-      },
-      {
-        "key": "mark1russell7-packing.measure",
-        "facts": {
-          "name": "measure",
           "package": "@mark1russell7/packing",
           "entry": "@mark1russell7/packing",
           "repository": "metrograph-labs/packing"
@@ -22965,6 +23739,33 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.allocated-by",
+        "facts": {
+          "name": "allocatedBy",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/allocated",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.allocated-skip",
+        "facts": {
+          "name": "allocatedSkip",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/allocated",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.allocated-total",
+        "facts": {
+          "name": "allocatedTotal",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/allocated",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.arm-models",
         "facts": {
           "name": "armModels",
@@ -23289,9 +24090,36 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.cpu-facts-of-log",
+        "facts": {
+          "name": "cpuFactsOfLog",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.cpu-info-machine",
         "facts": {
           "name": "cpuInfoMachine",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.cpu-model-line",
+        "facts": {
+          "name": "cpuModelLine",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.cpu-model-of-log",
+        "facts": {
+          "name": "cpuModelOfLog",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
           "repository": "mark1russell7/rigor"
@@ -23366,6 +24194,33 @@
           "name": "evidenceGate",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.facts-that-differ",
+        "facts": {
+          "name": "factsThatDiffer",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.failure-collector",
+        "facts": {
+          "name": "failureCollector",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/test-failures",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.failure-reporter",
+        "facts": {
+          "name": "failureReporter",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/test-failures",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -23892,6 +24747,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.measured-rows",
+        "facts": {
+          "name": "measuredRows",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.memory-peak",
         "facts": {
           "name": "memoryPeak",
@@ -23946,6 +24810,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.model-speeds-text",
+        "facts": {
+          "name": "modelSpeedsText",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.model-table",
         "facts": {
           "name": "modelTable",
@@ -23969,6 +24842,15 @@
           "name": "moduleListGaps",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.node-failure-reporter",
+        "facts": {
+          "name": "nodeFailureReporter",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/test-failures",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -24252,6 +25134,24 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.profile-cost-lines",
+        "facts": {
+          "name": "profileCostLines",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/cpu-profile",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.profile-costs",
+        "facts": {
+          "name": "profileCosts",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/cpu-profile",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.promotion-line-text",
         "facts": {
           "name": "promotionLineText",
@@ -24266,6 +25166,42 @@
           "name": "promotionTest",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.ran-each",
+        "facts": {
+          "name": "ranEach",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/test-failures",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.ratio-read",
+        "facts": {
+          "name": "ratioRead",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.read-cpu-profile",
+        "facts": {
+          "name": "readCpuProfile",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/cpu-profile",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.read-failure-report",
+        "facts": {
+          "name": "readFailureReport",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/test-failures",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -24327,6 +25263,15 @@
         "key": "mark1russell7-rigor-bench.read-speed-evidence",
         "facts": {
           "name": "readSpeedEvidence",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.read-twice",
+        "facts": {
+          "name": "readTwice",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
           "repository": "mark1russell7/rigor"
@@ -24405,6 +25350,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.row-kind",
+        "facts": {
+          "name": "rowKind",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.run-cost",
         "facts": {
           "name": "runCost",
@@ -24444,6 +25398,15 @@
         "key": "mark1russell7-rigor-bench.same-result",
         "facts": {
           "name": "sameResult",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.second-rounds",
+        "facts": {
+          "name": "secondRounds",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
           "repository": "mark1russell7/rigor"
@@ -24525,6 +25488,24 @@
         "key": "mark1russell7-rigor-bench.speed-probe-work",
         "facts": {
           "name": "speedProbeWork",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.speeds-of-model",
+        "facts": {
+          "name": "speedsOfModel",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.speeds-of-models",
+        "facts": {
+          "name": "speedsOfModels",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
           "repository": "mark1russell7/rigor"
@@ -25548,6 +26529,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-mutation.runs-in-place",
+        "facts": {
+          "name": "runsInPlace",
+          "package": "@mark1russell7/rigor-mutation",
+          "entry": "@mark1russell7/rigor-mutation",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-mutation.score-report",
         "facts": {
           "name": "scoreReport",
@@ -25569,6 +26559,15 @@
         "key": "mark1russell7-rigor-mutation.selection-names",
         "facts": {
           "name": "selectionNames",
+          "package": "@mark1russell7/rigor-mutation",
+          "entry": "@mark1russell7/rigor-mutation",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-mutation.shared-worker-faults",
+        "facts": {
+          "name": "sharedWorkerFaults",
           "package": "@mark1russell7/rigor-mutation",
           "entry": "@mark1russell7/rigor-mutation",
           "repository": "mark1russell7/rigor"
@@ -25731,6 +26730,15 @@
         "key": "mark1russell7-rigor-proxy.read-web-socket-frame",
         "facts": {
           "name": "readWebSocketFrame",
+          "package": "@mark1russell7/rigor-proxy",
+          "entry": "@mark1russell7/rigor-proxy",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-proxy.reset-socket",
+        "facts": {
+          "name": "resetSocket",
           "package": "@mark1russell7/rigor-proxy",
           "entry": "@mark1russell7/rigor-proxy",
           "repository": "mark1russell7/rigor"
@@ -26016,6 +27024,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-statistics.label-precision",
+        "facts": {
+          "name": "labelPrecision",
+          "package": "@mark1russell7/rigor-statistics",
+          "entry": "@mark1russell7/rigor-statistics",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-statistics.leave-one-out-residuals",
         "facts": {
           "name": "leaveOneOutResiduals",
@@ -26088,18 +27105,18 @@
         }
       },
       {
-        "key": "mark1russell7-rigor-statistics.negative-binomial-interval",
+        "key": "mark1russell7-rigor-statistics.poisson-interval",
         "facts": {
-          "name": "negativeBinomialInterval",
+          "name": "poissonInterval",
           "package": "@mark1russell7/rigor-statistics",
           "entry": "@mark1russell7/rigor-statistics",
           "repository": "mark1russell7/rigor"
         }
       },
       {
-        "key": "mark1russell7-rigor-statistics.poisson-interval",
+        "key": "mark1russell7-rigor-statistics.precision-order",
         "facts": {
-          "name": "poissonInterval",
+          "name": "precisionOrder",
           "package": "@mark1russell7/rigor-statistics",
           "entry": "@mark1russell7/rigor-statistics",
           "repository": "mark1russell7/rigor"
@@ -26304,6 +27321,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-statistics.verdict-counts",
+        "facts": {
+          "name": "verdictCounts",
+          "package": "@mark1russell7/rigor-statistics",
+          "entry": "@mark1russell7/rigor-statistics",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-statistics.when-holds",
         "facts": {
           "name": "whenHolds",
@@ -26439,6 +27465,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-testkit.clock-shift-env",
+        "facts": {
+          "name": "clockShiftEnv",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/clock-shift",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-testkit.command-name",
         "facts": {
           "name": "commandName",
@@ -26453,6 +27488,15 @@
           "name": "compareDigests",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/behavior",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.count-flushes",
+        "facts": {
+          "name": "countFlushes",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/run-guards",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -26480,6 +27524,33 @@
           "name": "createFakeEventTarget",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/fakes",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.drop-export-settings",
+        "facts": {
+          "name": "dropExportSettings",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/run-guards",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.expect-screen-width",
+        "facts": {
+          "name": "expectScreenWidth",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/screen",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.faulted-program",
+        "facts": {
+          "name": "faultedProgram",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/program-faults",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -26543,6 +27614,15 @@
           "name": "judgeFault",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/flip",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.limited-try",
+        "facts": {
+          "name": "limitedTry",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/run-guards",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -26682,6 +27762,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-testkit.refuse-fetches",
+        "facts": {
+          "name": "refuseFetches",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/run-guards",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-testkit.relation-property-async",
         "facts": {
           "name": "relationPropertyAsync",
@@ -26718,11 +27807,56 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-testkit.screen-width-faults",
+        "facts": {
+          "name": "screenWidthFaults",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/screen",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.shift-clocks",
+        "facts": {
+          "name": "shiftClocks",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/clock-shift",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.shift-clocks-from-env",
+        "facts": {
+          "name": "shiftClocksFromEnv",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/clock-shift",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.shift-days-of",
+        "facts": {
+          "name": "shiftDaysOf",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/clock-shift",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-testkit.start-budget-break",
         "facts": {
           "name": "startBudgetBreak",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/process-starts",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.start-capture",
+        "facts": {
+          "name": "startCapture",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/otel-active",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -26739,6 +27873,15 @@
         "key": "mark1russell7-rigor-testkit.start-key",
         "facts": {
           "name": "startKey",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/process-starts",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.start-list-problems",
+        "facts": {
+          "name": "startListProblems",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/process-starts",
           "repository": "mark1russell7/rigor"
@@ -26853,6 +27996,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-testkit.trace-git-starts",
+        "facts": {
+          "name": "traceGitStarts",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/process-starts",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-testkit.trace-inputs",
         "facts": {
           "name": "traceInputs",
@@ -26871,11 +28023,29 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-testkit.watch-network",
+        "facts": {
+          "name": "watchNetwork",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/network-quiet",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-testkit.web-socket-accept",
         "facts": {
           "name": "webSocketAccept",
           "package": "@mark1russell7/rigor-testkit",
           "entry": "@mark1russell7/rigor-testkit/http",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-testkit.without-export-settings",
+        "facts": {
+          "name": "withoutExportSettings",
+          "package": "@mark1russell7/rigor-testkit",
+          "entry": "@mark1russell7/rigor-testkit/run-guards",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -27330,6 +28500,33 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.arguments-at",
+        "facts": {
+          "name": "argumentsAt",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.attributes-of",
+        "facts": {
+          "name": "attributesOf",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.awaited-imports",
+        "facts": {
+          "name": "awaitedImports",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.axis-choices",
         "facts": {
           "name": "axisChoices",
@@ -27344,6 +28541,15 @@
           "name": "axisRatios",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/bench-chart",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.bare-error-finds",
+        "facts": {
+          "name": "bareErrorFinds",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -27398,6 +28604,15 @@
           "name": "cachePrefix",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/offline",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.can-be-null",
+        "facts": {
+          "name": "canBeNull",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -27933,6 +29148,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.import-address",
+        "facts": {
+          "name": "importAddress",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.inline-markdown",
         "facts": {
           "name": "inlineMarkdown",
@@ -27965,6 +29189,15 @@
           "name": "isRawRequest",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/mdx",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.is-redirect",
+        "facts": {
+          "name": "isRedirect",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -28095,6 +29328,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.measure-width",
+        "facts": {
+          "name": "measureWidth",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.merge-releases",
         "facts": {
           "name": "mergeReleases",
@@ -28109,6 +29351,24 @@
           "name": "minorsBehind",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.module-keys",
+        "facts": {
+          "name": "moduleKeys",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.module-preloads",
+        "facts": {
+          "name": "modulePreloads",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -28212,6 +29472,33 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.null-inserts",
+        "facts": {
+          "name": "nullInserts",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.null-returners",
+        "facts": {
+          "name": "nullReturners",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.null-texts",
+        "facts": {
+          "name": "nullTexts",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.number-table",
         "facts": {
           "name": "numberTable",
@@ -28302,11 +29589,47 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.page-import-map",
+        "facts": {
+          "name": "pageImportMap",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.page-modules",
+        "facts": {
+          "name": "pageModules",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.page-scripts",
+        "facts": {
+          "name": "pageScripts",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.page-shell",
         "facts": {
           "name": "pageShell",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.page-tags",
+        "facts": {
+          "name": "pageTags",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -28496,6 +29819,15 @@
           "name": "readChangelogs",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.read-graph",
+        "facts": {
+          "name": "readGraph",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -28986,6 +30318,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.shows-bare-error",
+        "facts": {
+          "name": "showsBareError",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.site-address",
         "facts": {
           "name": "siteAddress",
@@ -29027,15 +30368,6 @@
           "name": "SiteLinkProvider",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/react",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-site-pages.site-offline",
-        "facts": {
-          "name": "siteOffline",
-          "package": "@mark1russell7/site-pages",
-          "entry": "@mark1russell7/site-pages/offline",
           "repository": "mark1russell7/template"
         }
       },
@@ -29085,6 +30417,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.static-imports",
+        "facts": {
+          "name": "staticImports",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.status-class-of",
         "facts": {
           "name": "statusClassOf",
@@ -29112,6 +30453,24 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.style-imports",
+        "facts": {
+          "name": "styleImports",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.style-sheets",
+        "facts": {
+          "name": "styleSheets",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.subscribe-handoff",
         "facts": {
           "name": "subscribeHandoff",
@@ -29126,6 +30485,15 @@
           "name": "Tab",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/react",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.take-start-hints",
+        "facts": {
+          "name": "takeStartHints",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -29171,6 +30539,15 @@
           "name": "tocExportNode",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/mdx",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.top-level",
+        "facts": {
+          "name": "topLevel",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -29265,6 +30642,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.visible-text",
+        "facts": {
+          "name": "visibleText",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.watch-offline",
         "facts": {
           "name": "watchOffline",
@@ -29288,6 +30674,24 @@
           "name": "whenReady",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/react",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.width-problems",
+        "facts": {
+          "name": "widthProblems",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "mark1russell7-site-pages.width-rules",
+        "facts": {
+          "name": "widthRules",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
           "repository": "mark1russell7/template"
         }
       },
@@ -29454,27 +30858,9 @@
         }
       },
       {
-        "key": "mark1russell7-sqlite.snapshot",
-        "facts": {
-          "name": "snapshot",
-          "package": "@mark1russell7/sqlite",
-          "entry": "@mark1russell7/sqlite",
-          "repository": "mark1russell7/sqlite"
-        }
-      },
-      {
         "key": "mark1russell7-sqlite.sql-js-connection",
         "facts": {
           "name": "sqlJsConnection",
-          "package": "@mark1russell7/sqlite",
-          "entry": "@mark1russell7/sqlite",
-          "repository": "mark1russell7/sqlite"
-        }
-      },
-      {
-        "key": "mark1russell7-sqlite.sqlite-fault",
-        "facts": {
-          "name": "sqliteFault",
           "package": "@mark1russell7/sqlite",
           "entry": "@mark1russell7/sqlite",
           "repository": "mark1russell7/sqlite"
@@ -30993,24 +32379,6 @@
         }
       },
       {
-        "key": "mark1russell7-stack-setup.router-faults",
-        "facts": {
-          "name": "routerFaults",
-          "package": "@mark1russell7/stack-setup",
-          "entry": "@mark1russell7/stack-setup",
-          "repository": "mark1russell7/system-stack"
-        }
-      },
-      {
-        "key": "mark1russell7-stack-setup.router-steps",
-        "facts": {
-          "name": "routerSteps",
-          "package": "@mark1russell7/stack-setup",
-          "entry": "@mark1russell7/stack-setup",
-          "repository": "mark1russell7/system-stack"
-        }
-      },
-      {
         "key": "mark1russell7-stack-setup.setup-add-on",
         "facts": {
           "name": "setupAddOn",
@@ -31593,15 +32961,6 @@
           "package": "@mark1russell7/stack-yields",
           "entry": "@mark1russell7/stack-yields",
           "repository": "mark1russell7/system-stack"
-        }
-      },
-      {
-        "key": "mark1russell7-ste-lint.base-config",
-        "facts": {
-          "name": "baseConfig",
-          "package": "@mark1russell7/ste-lint",
-          "entry": "@mark1russell7/ste-lint",
-          "repository": "mark1russell7/ste-lint"
         }
       },
       {
@@ -32532,6 +33891,15 @@
         }
       },
       {
+        "key": "mark1russell7-text.css-property-name",
+        "facts": {
+          "name": "cssPropertyName",
+          "package": "@mark1russell7/text",
+          "entry": "@mark1russell7/text/css",
+          "repository": "mark1russell7/text"
+        }
+      },
+      {
         "key": "mark1russell7-text.decode-references",
         "facts": {
           "name": "decodeReferences",
@@ -32901,15 +34269,6 @@
         }
       },
       {
-        "key": "mark1russell7-text.text-lines",
-        "facts": {
-          "name": "textLines",
-          "package": "@mark1russell7/text",
-          "entry": "@mark1russell7/text/lines",
-          "repository": "mark1russell7/text"
-        }
-      },
-      {
         "key": "mark1russell7-text.text-links",
         "facts": {
           "name": "textLinks",
@@ -33225,6 +34584,24 @@
         }
       },
       {
+        "key": "mark1russell7-typeset.measures-before-fonts",
+        "facts": {
+          "name": "measuresBeforeFonts",
+          "package": "@mark1russell7/typeset",
+          "entry": "@mark1russell7/typeset/web-fonts",
+          "repository": "metrograph-labs/typeset"
+        }
+      },
+      {
+        "key": "mark1russell7-typeset.on-web-fonts",
+        "facts": {
+          "name": "onWebFonts",
+          "package": "@mark1russell7/typeset",
+          "entry": "@mark1russell7/typeset/web-fonts",
+          "repository": "metrograph-labs/typeset"
+        }
+      },
+      {
         "key": "mark1russell7-typeset.paragraph-of",
         "facts": {
           "name": "paragraphOf",
@@ -33360,6 +34737,15 @@
         }
       },
       {
+        "key": "mark1russell7-typeset.wait-for-web-fonts",
+        "facts": {
+          "name": "waitForWebFonts",
+          "package": "@mark1russell7/typeset",
+          "entry": "@mark1russell7/typeset/web-fonts",
+          "repository": "metrograph-labs/typeset"
+        }
+      },
+      {
         "key": "mark1russell7-typeset.width-bound",
         "facts": {
           "name": "widthBound",
@@ -33401,15 +34787,6 @@
           "name": "createRuntime",
           "package": "@mark1russell7/vex-compiler",
           "entry": "@mark1russell7/vex-compiler",
-          "repository": "metrograph-labs/vex"
-        }
-      },
-      {
-        "key": "mark1russell7-vex-compiler.function-text",
-        "facts": {
-          "name": "functionText",
-          "package": "@mark1russell7/vex-compiler",
-          "entry": "@mark1russell7/vex-compiler/module",
           "repository": "metrograph-labs/vex"
         }
       },
@@ -33927,6 +35304,15 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.block-text",
+        "facts": {
+          "name": "blockText",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/work-graph",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.box-distance",
         "facts": {
           "name": "boxDistance",
@@ -34143,6 +35529,15 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.create-stage-waves",
+        "facts": {
+          "name": "createStageWaves",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/waves-stage",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.create-tokens",
         "facts": {
           "name": "createTokens",
@@ -34157,6 +35552,15 @@
           "name": "createTour",
           "package": "@mark1russell7/visuals",
           "entry": "@mark1russell7/visuals/tour",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.create-waves",
+        "facts": {
+          "name": "createWaves",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/charts",
           "repository": "mark1russell7/visuals"
         }
       },
@@ -34323,20 +35727,20 @@
         }
       },
       {
-        "key": "mark1russell7-visuals.index-picture",
-        "facts": {
-          "name": "indexPicture",
-          "package": "@mark1russell7/visuals",
-          "entry": "@mark1russell7/visuals/graph",
-          "repository": "mark1russell7/visuals"
-        }
-      },
-      {
         "key": "mark1russell7-visuals.is-click",
         "facts": {
           "name": "isClick",
           "package": "@mark1russell7/visuals",
           "entry": "@mark1russell7/visuals",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.is-dark-page",
+        "facts": {
+          "name": "isDarkPage",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/dom",
           "repository": "mark1russell7/visuals"
         }
       },
@@ -34557,15 +35961,6 @@
         }
       },
       {
-        "key": "mark1russell7-visuals.mount-graph",
-        "facts": {
-          "name": "mountGraph",
-          "package": "@mark1russell7/visuals",
-          "entry": "@mark1russell7/visuals/charts",
-          "repository": "mark1russell7/visuals"
-        }
-      },
-      {
         "key": "mark1russell7-visuals.mount-lens",
         "facts": {
           "name": "mountLens",
@@ -34629,11 +36024,29 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.mount-terrain",
+        "facts": {
+          "name": "mountTerrain",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/scenes/terrain",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.mount-timeline",
         "facts": {
           "name": "mountTimeline",
           "package": "@mark1russell7/visuals",
           "entry": "@mark1russell7/visuals/charts",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.mount-work-graph",
+        "facts": {
+          "name": "mountWorkGraph",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/scenes/work-graph",
           "repository": "mark1russell7/visuals"
         }
       },
@@ -34917,15 +36330,6 @@
         }
       },
       {
-        "key": "mark1russell7-visuals.stack-picture-contents",
-        "facts": {
-          "name": "stackPictureContents",
-          "package": "@mark1russell7/visuals",
-          "entry": "@mark1russell7/visuals/graph",
-          "repository": "mark1russell7/visuals"
-        }
-      },
-      {
         "key": "mark1russell7-visuals.stage-size",
         "facts": {
           "name": "stageSize",
@@ -34962,6 +36366,15 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.terrain-content",
+        "facts": {
+          "name": "terrainContent",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/three",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.tick-path",
         "facts": {
           "name": "tickPath",
@@ -34989,6 +36402,15 @@
         }
       },
       {
+        "key": "mark1russell7-visuals.tree-markup",
+        "facts": {
+          "name": "treeMarkup",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/dom",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
         "key": "mark1russell7-visuals.tube-core",
         "facts": {
           "name": "tubeCore",
@@ -35012,6 +36434,33 @@
           "name": "tubeStrokes",
           "package": "@mark1russell7/visuals",
           "entry": "@mark1russell7/visuals",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.wave-parts",
+        "facts": {
+          "name": "waveParts",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/charts",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.wave-tree",
+        "facts": {
+          "name": "waveTree",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/charts",
+          "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-visuals.work-graph-content",
+        "facts": {
+          "name": "workGraphContent",
+          "package": "@mark1russell7/visuals",
+          "entry": "@mark1russell7/visuals/three",
           "repository": "mark1russell7/visuals"
         }
       },
@@ -35223,6 +36672,42 @@
         }
       },
       {
+        "key": "mark1russell7-workflow-runner.call-stack-of",
+        "facts": {
+          "name": "callStackOf",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.called-run-facts",
+        "facts": {
+          "name": "calledRunFacts",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.calls-of-run",
+        "facts": {
+          "name": "callsOfRun",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.calls-outside-graph",
+        "facts": {
+          "name": "callsOutsideGraph",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
         "key": "mark1russell7-workflow-runner.end-of",
         "facts": {
           "name": "endOf",
@@ -35277,6 +36762,33 @@
         }
       },
       {
+        "key": "mark1russell7-workflow-runner.run-blob-text",
+        "facts": {
+          "name": "runBlobText",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.run-blob-words",
+        "facts": {
+          "name": "runBlobWords",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
+        "key": "mark1russell7-workflow-runner.run-blobs-of",
+        "facts": {
+          "name": "runBlobsOf",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
         "key": "mark1russell7-workflow-runner.run-facts-of",
         "facts": {
           "name": "runFactsOf",
@@ -35295,6 +36807,15 @@
         }
       },
       {
+        "key": "mark1russell7-workflow-runner.run-parent-of",
+        "facts": {
+          "name": "runParentOf",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
         "key": "mark1russell7-workflow-runner.schedule-event",
         "facts": {
           "name": "scheduleEvent",
@@ -35304,20 +36825,20 @@
         }
       },
       {
+        "key": "mark1russell7-workflow-runner.step-of-call",
+        "facts": {
+          "name": "stepOfCall",
+          "package": "@mark1russell7/workflow-runner",
+          "entry": "@mark1russell7/workflow-runner/views",
+          "repository": "mark1russell7/coeval"
+        }
+      },
+      {
         "key": "mark1russell7-workflow-runner.wait-end-of",
         "facts": {
           "name": "waitEndOf",
           "package": "@mark1russell7/workflow-runner",
           "entry": "@mark1russell7/workflow-runner",
-          "repository": "mark1russell7/coeval"
-        }
-      },
-      {
-        "key": "mark1russell7-workflow.add-step",
-        "facts": {
-          "name": "addStep",
-          "package": "@mark1russell7/workflow",
-          "entry": "@mark1russell7/workflow",
           "repository": "mark1russell7/coeval"
         }
       },
@@ -35523,15 +37044,6 @@
         "key": "mark1russell7-workflow.procedure-step",
         "facts": {
           "name": "procedureStep",
-          "package": "@mark1russell7/workflow",
-          "entry": "@mark1russell7/workflow",
-          "repository": "mark1russell7/coeval"
-        }
-      },
-      {
-        "key": "mark1russell7-workflow.remove-job",
-        "facts": {
-          "name": "removeJob",
           "package": "@mark1russell7/workflow",
           "entry": "@mark1russell7/workflow",
           "repository": "mark1russell7/coeval"
@@ -35862,6 +37374,24 @@
         }
       },
       {
+        "key": "procedures-access.decision-diff",
+        "facts": {
+          "name": "decisionDiff",
+          "package": "@procedures/access",
+          "entry": "@procedures/access/workspaces",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-access.decisions-of",
+        "facts": {
+          "name": "decisionsOf",
+          "package": "@procedures/access",
+          "entry": "@procedures/access/workspaces",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-access.flow-paths",
         "facts": {
           "name": "flowPaths",
@@ -35966,15 +37496,6 @@
           "name": "ruleMatches",
           "package": "@procedures/access",
           "entry": "@procedures/access/workspaces",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-access.traceparent-of",
-        "facts": {
-          "name": "traceparentOf",
-          "package": "@procedures/access",
-          "entry": "@procedures/access",
           "repository": "mark1russell7/client"
         }
       },
@@ -36132,6 +37653,15 @@
         }
       },
       {
+        "key": "procedures-apps.next-steps",
+        "facts": {
+          "name": "nextSteps",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-apps.open-facts",
         "facts": {
           "name": "openFacts",
@@ -36177,6 +37707,15 @@
         }
       },
       {
+        "key": "procedures-apps.theme-tokens",
+        "facts": {
+          "name": "themeTokens",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-apps.with-app-table",
         "facts": {
           "name": "withAppTable",
@@ -36207,15 +37746,6 @@
         "key": "procedures-archive.archive-list",
         "facts": {
           "name": "archiveList",
-          "package": "@procedures/archive",
-          "entry": "@procedures/archive",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-archive.crc32",
-        "facts": {
-          "name": "crc32",
           "package": "@procedures/archive",
           "entry": "@procedures/archive",
           "repository": "mark1russell7/client"
@@ -36414,6 +37944,15 @@
         "key": "procedures-browser.find-browsers",
         "facts": {
           "name": "findBrowsers",
+          "package": "@procedures/browser",
+          "entry": "@procedures/browser",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-browser.find-edge",
+        "facts": {
+          "name": "findEdge",
           "package": "@procedures/browser",
           "entry": "@procedures/browser",
           "repository": "mark1russell7/client"
@@ -37563,15 +39102,6 @@
         }
       },
       {
-        "key": "procedures-client.expose-error",
-        "facts": {
-          "name": "exposeError",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.expose-patterns",
         "facts": {
           "name": "exposePatterns",
@@ -38142,6 +39672,15 @@
         "key": "procedures-client.load-all-in",
         "facts": {
           "name": "loadAllIn",
+          "package": "@procedures/client",
+          "entry": "@procedures/client",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-client.log-attributes",
+        "facts": {
+          "name": "logAttributes",
           "package": "@procedures/client",
           "entry": "@procedures/client",
           "repository": "mark1russell7/client"
@@ -38859,15 +40398,6 @@
         }
       },
       {
-        "key": "procedures-client.upgrade-handler",
-        "facts": {
-          "name": "upgradeHandler",
-          "package": "@procedures/client",
-          "entry": "@procedures/client/node",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.url-addressing",
         "facts": {
           "name": "urlAddressing",
@@ -38994,15 +40524,6 @@
         }
       },
       {
-        "key": "procedures-client.write-log",
-        "facts": {
-          "name": "writeLog",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.write-ndjson-stream",
         "facts": {
           "name": "writeNdjsonStream",
@@ -39017,15 +40538,6 @@
           "name": "writeRemainingTime",
           "package": "@procedures/client",
           "entry": "@procedures/client/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-client.zod-adapter",
-        "facts": {
-          "name": "zodAdapter",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
           "repository": "mark1russell7/client"
         }
       },
@@ -39204,15 +40716,6 @@
         "key": "procedures-compiler.child-pointer",
         "facts": {
           "name": "childPointer",
-          "package": "@procedures/compiler",
-          "entry": "@procedures/compiler",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-compiler.children-of",
-        "facts": {
-          "name": "childrenOf",
           "package": "@procedures/compiler",
           "entry": "@procedures/compiler",
           "repository": "mark1russell7/client"
@@ -41595,15 +43098,6 @@
         }
       },
       {
-        "key": "procedures-gh.file-key",
-        "facts": {
-          "name": "fileKey",
-          "package": "@procedures/gh",
-          "entry": "@procedures/gh",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-gh.file-states-of",
         "facts": {
           "name": "fileStatesOf",
@@ -41661,6 +43155,33 @@
         "key": "procedures-gh.gh-child-env",
         "facts": {
           "name": "ghChildEnv",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.gh-log-answer",
+        "facts": {
+          "name": "ghLogAnswer",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.gh-log-reader",
+        "facts": {
+          "name": "ghLogReader",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.gh-log-text",
+        "facts": {
+          "name": "ghLogText",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
           "repository": "mark1russell7/client"
@@ -41784,6 +43305,15 @@
         }
       },
       {
+        "key": "procedures-gh.parent-view-args",
+        "facts": {
+          "name": "parentViewArgs",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/stack",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.parse-call-counts",
         "facts": {
           "name": "parseCallCounts",
@@ -41811,29 +43341,20 @@
         }
       },
       {
-        "key": "procedures-gh.pull-states-of",
-        "facts": {
-          "name": "pullStatesOf",
-          "package": "@procedures/gh",
-          "entry": "@procedures/gh",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-gh.pull-states-query",
-        "facts": {
-          "name": "pullStatesQuery",
-          "package": "@procedures/gh",
-          "entry": "@procedures/gh",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-gh.rate-budget-of",
         "facts": {
           "name": "rateBudgetOf",
           "package": "@procedures/gh",
           "entry": "@procedures/gh/conditional-get",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.rate-hold",
+        "facts": {
+          "name": "rateHold",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/rate-hold",
           "repository": "mark1russell7/client"
         }
       },
@@ -41919,11 +43440,29 @@
         }
       },
       {
+        "key": "procedures-gh.read-runs",
+        "facts": {
+          "name": "readRuns",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/run-reads",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.read-viewer-login",
         "facts": {
           "name": "readViewerLogin",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.refused-for-rate",
+        "facts": {
+          "name": "refusedForRate",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/rate-hold",
           "repository": "mark1russell7/client"
         }
       },
@@ -41969,6 +43508,15 @@
           "name": "restBehindMergeGet",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.run-read",
+        "facts": {
+          "name": "runRead",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/run-reads",
           "repository": "mark1russell7/client"
         }
       },
@@ -42153,20 +43701,20 @@
         }
       },
       {
-        "key": "procedures-git.git-dirs-of",
+        "key": "procedures-git.git-fetch",
         "facts": {
-          "name": "gitDirsOf",
+          "name": "gitFetch",
           "package": "@procedures/git",
           "entry": "@procedures/git",
           "repository": "mark1russell7/client"
         }
       },
       {
-        "key": "procedures-git.git-fetch",
+        "key": "procedures-git.git-hub-repo-of",
         "facts": {
-          "name": "gitFetch",
+          "name": "gitHubRepoOf",
           "package": "@procedures/git",
-          "entry": "@procedures/git",
+          "entry": "@procedures/git/push-remote",
           "repository": "mark1russell7/client"
         }
       },
@@ -42567,6 +44115,15 @@
         }
       },
       {
+        "key": "procedures-git.push-repo",
+        "facts": {
+          "name": "pushRepo",
+          "package": "@procedures/git",
+          "entry": "@procedures/git/push-remote",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-git.read-head",
         "facts": {
           "name": "readHead",
@@ -42750,15 +44307,6 @@
         "key": "procedures-ics.create-ics-procedures",
         "facts": {
           "name": "createIcsProcedures",
-          "package": "@procedures/ics",
-          "entry": "@procedures/ics",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-ics.days-between",
-        "facts": {
-          "name": "daysBetween",
           "package": "@procedures/ics",
           "entry": "@procedures/ics",
           "repository": "mark1russell7/client"
@@ -43377,15 +44925,6 @@
         }
       },
       {
-        "key": "procedures-mcp-dev-tools.read-discovery",
-        "facts": {
-          "name": "readDiscovery",
-          "package": "@procedures/mcp-dev-tools",
-          "entry": "@procedures/mcp-dev-tools",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-mcp-server.assert-loopback-bind",
         "facts": {
           "name": "assertLoopbackBind",
@@ -43791,6 +45330,15 @@
         }
       },
       {
+        "key": "procedures-media.media-copy-procedures",
+        "facts": {
+          "name": "mediaCopyProcedures",
+          "package": "@procedures/media",
+          "entry": "@procedures/media/copy",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-media.media-procedures",
         "facts": {
           "name": "mediaProcedures",
@@ -44070,6 +45618,15 @@
         }
       },
       {
+        "key": "procedures-notify.create-page-push",
+        "facts": {
+          "name": "createPagePush",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify/web-push-page",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-notify.extract-pushover-callback",
         "facts": {
           "name": "extractPushoverCallback",
@@ -44273,6 +45830,15 @@
           "name": "extractWebhookSent",
           "package": "@procedures/notify",
           "entry": "@procedures/notify",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-notify.page-push-support",
+        "facts": {
+          "name": "pagePushSupport",
+          "package": "@procedures/notify",
+          "entry": "@procedures/notify/web-push-page",
           "repository": "mark1russell7/client"
         }
       },
@@ -44709,6 +46275,15 @@
         }
       },
       {
+        "key": "procedures-npm.dep-lags",
+        "facts": {
+          "name": "depLags",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-npm.deps-dev-dependents-request",
         "facts": {
           "name": "depsDevDependentsRequest",
@@ -44808,11 +46383,83 @@
         }
       },
       {
+        "key": "procedures-npm.gap-counts",
+        "facts": {
+          "name": "gapCounts",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.importers-text",
+        "facts": {
+          "name": "importersText",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.install-or-copy",
+        "facts": {
+          "name": "installOrCopy",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/install",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.is-import-race",
+        "facts": {
+          "name": "isImportRace",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/install",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.is-placeholder-version",
+        "facts": {
+          "name": "isPlaceholderVersion",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/measures",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-npm.jsdelivr-hits-request",
         "facts": {
           "name": "jsdelivrHitsRequest",
           "package": "@procedures/npm",
           "entry": "@procedures/npm/measures",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.lag-days",
+        "facts": {
+          "name": "lagDays",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.lag-summary",
+        "facts": {
+          "name": "lagSummary",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.lock-deps",
+        "facts": {
+          "name": "lockDeps",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
           "repository": "mark1russell7/client"
         }
       },
@@ -44880,11 +46527,29 @@
         }
       },
       {
+        "key": "procedures-npm.package-lags",
+        "facts": {
+          "name": "packageLags",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-npm.parse-dist-tags",
         "facts": {
           "name": "parseDistTags",
           "package": "@procedures/npm",
           "entry": "@procedures/npm",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.plain-version",
+        "facts": {
+          "name": "plainVersion",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
           "repository": "mark1russell7/client"
         }
       },
@@ -44916,6 +46581,24 @@
         }
       },
       {
+        "key": "procedures-npm.released-latest",
+        "facts": {
+          "name": "releasedLatest",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/measures",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.repo-lag",
+        "facts": {
+          "name": "repoLag",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-npm.resolve-npm",
         "facts": {
           "name": "resolveNpm",
@@ -44930,6 +46613,15 @@
           "name": "tarballIntegrity",
           "package": "@procedures/npm",
           "entry": "@procedures/npm/measures",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.version-gap",
+        "facts": {
+          "name": "versionGap",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
           "repository": "mark1russell7/client"
         }
       },
@@ -45267,15 +46959,6 @@
         }
       },
       {
-        "key": "procedures-peer.content-type-of",
-        "facts": {
-          "name": "contentTypeOf",
-          "package": "@procedures/peer",
-          "entry": "@procedures/peer",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-peer.expose-rule",
         "facts": {
           "name": "exposeRule",
@@ -45384,6 +47067,15 @@
         }
       },
       {
+        "key": "procedures-peer.header-refusal",
+        "facts": {
+          "name": "headerRefusal",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/local-caller",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-peer.http-face",
         "facts": {
           "name": "httpFace",
@@ -45398,6 +47090,51 @@
           "name": "httpTracker",
           "package": "@procedures/peer",
           "entry": "@procedures/peer",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.is-loopback-peer",
+        "facts": {
+          "name": "isLoopbackPeer",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/local-caller",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.keep-body",
+        "facts": {
+          "name": "keepBody",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.keep-stage",
+        "facts": {
+          "name": "keepStage",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.limit-connect",
+        "facts": {
+          "name": "limitConnect",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.local-refusal",
+        "facts": {
+          "name": "localRefusal",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/local-caller",
           "repository": "mark1russell7/client"
         }
       },
@@ -45429,6 +47166,24 @@
         }
       },
       {
+        "key": "procedures-peer.read-body",
+        "facts": {
+          "name": "readBody",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.read-bytes",
+        "facts": {
+          "name": "readBytes",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-peer.read-lockfile-for-port",
         "facts": {
           "name": "readLockfileForPort",
@@ -45438,11 +47193,47 @@
         }
       },
       {
+        "key": "procedures-peer.refused-header",
+        "facts": {
+          "name": "refusedHeader",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/local-caller",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-peer.remove-lockfile-for-port",
         "facts": {
           "name": "removeLockfileForPort",
           "package": "@procedures/peer",
           "entry": "@procedures/peer/lockfile",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.send-json",
+        "facts": {
+          "name": "sendJson",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.stage-of",
+        "facts": {
+          "name": "stageOf",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-peer.stale-check",
+        "facts": {
+          "name": "staleCheck",
+          "package": "@procedures/peer",
+          "entry": "@procedures/peer/http",
           "repository": "mark1russell7/client"
         }
       },
@@ -46158,15 +47949,6 @@
         }
       },
       {
-        "key": "procedures-schedule.parse-cron",
-        "facts": {
-          "name": "parseCron",
-          "package": "@procedures/schedule",
-          "entry": "@procedures/schedule",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-schedule.register-schedule-procedures",
         "facts": {
           "name": "registerScheduleProcedures",
@@ -46206,15 +47988,6 @@
         "key": "procedures-schedule.schedule-remove",
         "facts": {
           "name": "scheduleRemove",
-          "package": "@procedures/schedule",
-          "entry": "@procedures/schedule",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-schedule.view-of",
-        "facts": {
-          "name": "viewOf",
           "package": "@procedures/schedule",
           "entry": "@procedures/schedule",
           "repository": "mark1russell7/client"
@@ -46365,6 +48138,15 @@
         }
       },
       {
+        "key": "procedures-shell.estimate-starts",
+        "facts": {
+          "name": "estimateStarts",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell/estimate",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.exec-path-program",
         "facts": {
           "name": "execPathProgram",
@@ -46406,6 +48188,33 @@
           "name": "killTree",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.limit-error",
+        "facts": {
+          "name": "limitError",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.mask-heredocs",
+        "facts": {
+          "name": "maskHeredocs",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell/estimate",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.mask-quotes",
+        "facts": {
+          "name": "maskQuotes",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell/estimate",
           "repository": "mark1russell7/client"
         }
       },
@@ -46491,6 +48300,15 @@
         }
       },
       {
+        "key": "procedures-shell.read-within",
+        "facts": {
+          "name": "readWithin",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.require-program",
         "facts": {
           "name": "requireProgram",
@@ -46539,6 +48357,15 @@
         "key": "procedures-shell.start-command-span",
         "facts": {
           "name": "startCommandSpan",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.within-limit",
+        "facts": {
+          "name": "withinLimit",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
           "repository": "mark1russell7/client"
@@ -47882,6 +49709,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2026-12-24T15:22:11Z"
+    "observed_at": "2026-12-25T15:24:20Z"
   }
 }

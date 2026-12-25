@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery.",
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -16,6 +16,10 @@
         "Scale OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,

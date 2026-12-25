@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.statistics and part-of to repository.mark1russell7.coeval, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.coeval.statistics: `packages/core/src/query-pipeline.ts:593` quantile, `packages/core/src/query-sqlite.ts:445` quantile and `packages/site/src/lib/languages.ts:71` median.",
+        "The read examines each place of candidate.mark1russell7.coeval.statistics: `packages/core/src/query-pipeline.ts:593` quantile, `packages/core/src/query-sqlite.ts:447` quantile and `packages/site/src/lib/languages.ts:71` median.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.coeval and area.statistics.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 3 functions with the names of statistics in mark1russell7/coeval at the commit 10001261a597. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 3 functions with the names of statistics in mark1russell7/coeval at the commit 2976fca68797. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

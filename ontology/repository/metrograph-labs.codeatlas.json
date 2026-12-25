@@ -8,13 +8,17 @@
     "exists": true,
     "description": "A duplication atlas of many repositories: function shapes, shared names and packages by purpose.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Catalog OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,
@@ -28,6 +32,7 @@
           "necessary": true,
           "files": [
             "packages/atlas/package.json",
+            "packages/code-shape/package.json",
             "packages/precision/package.json"
           ],
           "checks": [

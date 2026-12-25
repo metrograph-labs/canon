@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "b96162d1946d2ed722105da7fb28ba53feeb2ba1",
+    "commit": "a76ca0d235e48129060472f32050646317ce8e85",
     "places": [
       {
         "file": "packages/packing/bench/coverage.ts",
@@ -31,12 +31,12 @@
       },
       {
         "file": "packages/packing/bench/run.ts",
-        "line": 450,
+        "line": 457,
         "name": "median"
       },
       {
         "file": "packages/packing/bench/time-gate.ts",
-        "line": 209,
+        "line": 282,
         "name": "median"
       },
       {
