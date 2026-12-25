@@ -125,7 +125,7 @@ Two more changes came after that run:
 - **The rows of the target kinds.** The query gives each record a list for each type of relation. Before, it made each empty list again for each record. That was 239 MiB at 100,000 targets, the largest part of the memory of the query. All records share one empty list at this time, and the rows need 91 MiB.
 - **The write and the check of the target files.** They read the path of each old target file, and hold no record of it.
 
-These are the smallest heaps in which each command passes on one shared computer. They are not measures of CI:
+These are the smallest heaps in which each command passes on one shared computer. They are not measures of CI. The two columns of each count come from one day and the same records. The values of the table above come from an older commit, so do not compare the two tables:
 
 | Command | 10,087 targets, before | After | 99,940 targets, before | After |
 | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ These are the smallest heaps in which each command passes on one shared computer
 
 The next run of the rung of 1,000,000 targets tells if `canon targets --write` then holds there. No law has these two changes yet.
 
-The laws of the run of 2026-12-25 show that a standard runner does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run measured these two counts.
+The laws of the run of 2026-12-25 show that a standard runner does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run of CI measured these two costs. On one shared computer the build had a peak of 3.5 GiB, so the law of the build is too low.
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 

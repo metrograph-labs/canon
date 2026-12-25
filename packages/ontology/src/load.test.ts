@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { dirname, join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it, vi } from "vitest";
+import type { IssueApi } from "./board.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "./fixtures/small-ontology.ts";
 import { isDerivedTarget } from "./grammar.ts";
@@ -108,6 +109,32 @@ describe("the commands of the target files", () => {
     } finally {
       rmSync(copy, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the commands that read only the targets", () => {
+  const api: IssueApi = {
+    issues: () => Promise.resolve([]),
+    hasOpenPull: () => Promise.reject(new Error("No claim is open.")),
+    ensureLabels: () => Promise.reject(new Error("The plan makes no label.")),
+    create: () => Promise.reject(new Error("The plan makes no issue.")),
+    update: () => Promise.reject(new Error("The plan changes no issue.")),
+    comment: () => Promise.reject(new Error("The plan writes no comment.")),
+  };
+
+  it.each([
+    ["targets --json", ["targets", "--json"]],
+    ["count", ["count"]],
+    ["index --check", ["index", "--check"]],
+    ["board", ["board", "--limit", "1"]],
+    ["claim", ["claim", "--issue", "1", "--user", "ann", "--comment", "/claim"]],
+  ])("%s holds no record of a target file", { timeout: 20_000 }, async (_name, args) => {
+    const sink = { write: (): boolean => true };
+    vi.mocked(readOntology).mockClear();
+    await runCli([...args, "--root", root], createPrinter({ out: sink, err: sink }), root, { issues: () => api });
+    const reads = vi.mocked(readOntology).mock.results;
+    expect(reads).toHaveLength(1);
+    for (const { value } of reads) expect((value as typeof whole).records.filter(({ record }) => isDerivedTarget(record))).toEqual([]);
   });
 });
 
