@@ -358,9 +358,9 @@ function targetIndex(printer: Printer, ontology: Ontology, args: readonly string
     return 0;
   }
   const found = pathsOf(folder);
-  const textOf = (path: string): string | undefined => (found.has(path) ? readFileSync(join(folder, path), "utf8") : undefined);
+  const foundText = (path: string): string | undefined => (found.has(path) ? readFileSync(join(folder, path), "utf8") : undefined);
   if (mode === "--check") {
-    const drift = targetIndexDrift({ keys: () => found, get: textOf }, built);
+    const drift = targetIndexDrift({ keys: () => found, get: foundText }, built);
     for (const line of drift) printer.status("fail", line);
     if (drift.length === 0) printer.status("ok", facts());
     return drift.length === 0 ? 0 : 1;
@@ -370,7 +370,7 @@ function targetIndex(printer: Printer, ontology: Ontology, args: readonly string
     printer.status("fail", `The folder ${folder} has files and no index. Give an empty folder.`);
     return 2;
   }
-  const old = Object.keys((JSON.parse(textOf(TARGET_INDEX_FILE) ?? "{}") as Partial<TargetIndex>).files ?? {});
+  const old = Object.keys((JSON.parse(foundText(TARGET_INDEX_FILE) ?? "{}") as Partial<TargetIndex>).files ?? {});
   const written = new Set<string>();
   for (const [path, text] of built) {
     mkdirSync(dirname(join(folder, path)), { recursive: true });
