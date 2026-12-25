@@ -53,9 +53,16 @@ export interface KindRow {
   readonly repository: string;
 }
 
-/** This function gives an object with an empty list for each type of relation. */
-function listsOf(types: readonly string[]): Record<string, string[]> {
-  return Object.fromEntries(types.map((type) => [type, []]));
+/** The ids at the other ends of the relations of one record, by the type of the relation. */
+type Ends = Readonly<Record<string, readonly string[]>>;
+
+/**
+ * This function gives the ends of the relations of a record, with a list for each type of `none`. The records with no
+ * relation share the object `none`, and each list with no end is the list of `none`. Most records of a large ontology
+ * have few relations. Thus new empty lists for each record are the largest part of the memory of the query.
+ */
+function endsOf(none: Ends, found: Ends | undefined): Ends {
+  return found === undefined ? none : { ...none, ...found };
 }
 
 /**
@@ -63,15 +70,25 @@ function listsOf(types: readonly string[]): Record<string, string[]> {
  * row has a list for each type of relation. Thus a program reads an empty list, not an error, for a type with no relation.
  */
 export function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space {
-  const out = new Map(records.map((record) => [record.id, listsOf(types)]));
-  const into = new Map(records.map((record) => [record.id, listsOf(types)]));
+  const empty: readonly string[] = Object.freeze([]);
+  const none: Ends = Object.freeze(Object.fromEntries(types.map((type) => [type, empty])));
+  const known = new Set(records.map((record) => record.id));
+  const out = new Map<string, Record<string, string[]>>();
+  const into = new Map<string, Record<string, string[]>>();
+  const add = (ends: Map<string, Record<string, string[]>>, id: string, type: string, end: string): void => {
+    if (!known.has(id)) return;
+    const lists = ends.get(id);
+    if (lists === undefined) ends.set(id, { [type]: [end] });
+    else (lists[type] ??= []).push(end);
+  };
   for (const edge of edges) {
-    out.get(edge.from)?.[edge.type]?.push(edge.to);
-    into.get(edge.to)?.[edge.type]?.push(edge.from);
+    if (!Object.hasOwn(none, edge.type)) continue;
+    add(out, edge.from, edge.type, edge.to);
+    add(into, edge.to, edge.type, edge.from);
   }
   const rows: Record<string, KindRow> = {};
-  for (const record of records) {
-    rows[record.id] = { id: record.id, kind: record.kind, attrs: record.attrs, out: out.get(record.id) ?? {}, in: into.get(record.id) ?? {}, repository: repositoryOf(record.id) };
+  for (const { id, kind, attrs } of records) {
+    rows[id] = { id, kind, attrs, out: endsOf(none, out.get(id)), in: endsOf(none, into.get(id)), repository: repositoryOf(id) };
   }
   return space.record(rows);
 }

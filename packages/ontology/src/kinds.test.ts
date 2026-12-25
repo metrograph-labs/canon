@@ -6,8 +6,9 @@ import { createPrinter } from "@mark1russell7/text/print";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
+import { edgesOf } from "./grammar.ts";
 import { GRAMMAR_FILE, pathOfId, RECORD_SCHEMA_FILE } from "./ids.ts";
-import { KIND_PROGRAM_LIMIT, kindProgram, kindTargetId, textsOf } from "./kinds.ts";
+import { KIND_PROGRAM_LIMIT, kindProgram, type KindRow, kindSpace, kindTargetId, textsOf } from "./kinds.ts";
 import { readOntology } from "./load.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, type TargetRecord, targetsOf } from "./targets.ts";
 import { programHashOf, trialRecord, type TrialSample, type TrialState } from "./trials.ts";
@@ -106,6 +107,32 @@ describe("textsOf", () => {
     expect(textsOf(["a", "b"])).toEqual(["a", "b"]);
     expect(textsOf(["a", 1])).toBeUndefined();
     expect(textsOf("a")).toBeUndefined();
+  });
+});
+
+describe("kindSpace", () => {
+  const rows = kindSpace(records, edgesOf(ontologyOf(records)), ["part-of", "about"], () => "");
+  const row = (id: string): KindRow => rows.get(id) as KindRow;
+
+  it("gives each row a list for each type of relation, in the order of the relations", () => {
+    expect(row(MEDIAN).out).toEqual({ "part-of": ["repository.acme.rigor"], about: [] });
+    expect(row("repository.acme.rigor").in).toEqual({ "part-of": [MEDIAN, "function.acme.rigor.mean", "function.acme.rigor.mode"], about: [] });
+    expect(row("area.statistics").out).toEqual({ "part-of": [], about: [] });
+  });
+
+  it("makes no new list for a record with no relation, so a large ontology needs less memory", () => {
+    const area = row("area.statistics");
+    expect(area.in).toBe(area.out);
+    expect(row(MEDIAN).in).toBe(area.in);
+    expect(row(MEDIAN).out["about"]).toBe(area.out["about"]);
+  });
+
+  it("leaves out a relation of an unknown type and a relation of an absent record", () => {
+    const edges = [["constructor", MEDIAN], ["about", "finding.absent"]].map(([type = "", from = ""]) => ({ from, type, to: "area.statistics", qualifiers: {}, envelope: {} }));
+    const space = kindSpace(records, edges, ["about"], () => "");
+    expect((space.get(MEDIAN) as KindRow).out).toEqual({ about: [] });
+    expect((space.get("area.statistics") as KindRow).in).toEqual({ about: ["finding.absent"] });
+    expect(space.has("finding.absent")).toBe(false);
   });
 });
 

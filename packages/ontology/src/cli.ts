@@ -229,8 +229,8 @@ function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>
   return 0;
 }
 
-/** This function runs the command `targets`. It gives the exit code. */
-function targets(printer: Printer, root: string, ontology: Ontology, flags: ReadonlySet<string>): number {
+/** This function runs the command `targets`. `derived` has the paths of the target files that the read left out. It gives the exit code. */
+function targets(printer: Printer, root: string, ontology: Ontology, derived: readonly string[], flags: ReadonlySet<string>): number {
   const list = targetsOf(ontology);
   if (flags.has("--json")) {
     writeJsonList(printer, list);
@@ -239,7 +239,7 @@ function targets(printer: Printer, root: string, ontology: Ontology, flags: Read
   if (flags.has("--write") || flags.has("--check")) {
     // The targets of the target kinds have no files: each reader of the targets derives them from the kinds.
     const files = list.filter((target) => target.attrs.gap !== "kind");
-    const plan = planWrite(root, files, ontology.records, (record) => record.kind === "target");
+    const plan = planWrite(root, files, ontology.records, (record) => record.kind === "target", derived);
     if (flags.has("--write")) {
       applyPlan(root, plan);
       showPlan(printer, plan);
@@ -764,13 +764,10 @@ async function claim(printer: Printer, ontology: Ontology, args: readonly string
 }
 
 /**
- * This function tells if a command uses only the target query, so it needs no target file. The check and the write of
- * the target files compare them with the query, so these commands read them.
+ * The commands that use only the target query, so they hold no record of a target file. The write and the check of the
+ * target files need only the path of each file. They compare its text with the text of the target.
  */
-function readsOnlyTargets(command: string, flags: ReadonlySet<string>): boolean {
-  if (command === "targets") return !flags.has("--write") && !flags.has("--check");
-  return command === "count" || command === "index";
-}
+const TARGET_QUERY_COMMANDS: ReadonlySet<string> = new Set(["targets", "count", "index", "board", "claim"]);
 
 /**
  * This function runs the command line with the arguments `args`, and gives the exit code. It writes only to `printer`.
@@ -794,10 +791,11 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     return 2;
   }
   try {
-    const ontology = readOntology(root, { derivedTargets: !readsOnlyTargets(command, flags) });
+    const derived: string[] = [];
+    const ontology = readOntology(root, { derivedTargets: !TARGET_QUERY_COMMANDS.has(command), onDerivedTarget: (path) => derived.push(path) });
     if (command === "check") return check(printer, ontology);
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
-    if (command === "targets") return targets(printer, root, ontology, flags);
+    if (command === "targets") return targets(printer, root, ontology, derived, flags);
     if (command === "count") return count(printer, root, ontology, flagList, options);
     if (command === "outside") return await outside(printer, ontology, flags, options);
     if (command === "index") return targetIndex(printer, ontology, flagList);

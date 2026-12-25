@@ -23,8 +23,9 @@ export interface WritePlan {
  * This function plans the changes that make the files agree with the records `records`. The program that made the
  * records owns each existing record for which `owns` is true. A file of such a record with no new record is removed.
  * The plan writes only the files whose text changes. It does not write over a record that the program does not own.
+ * `owned` has the path of each file of the program that `existing` does not have, because the read left its record out.
  */
-export function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan {
+export function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean, owned: readonly string[] = []): WritePlan {
   const write = new Map<string, string>();
   const others = new Set(existing.filter(({ record }) => !owns(record)).map(({ path }) => path));
   const keep: string[] = [];
@@ -44,7 +45,7 @@ export function planWrite(root: string, records: readonly EntityRecord[], existi
     if (old?.replace(/\r\n/g, "\n") !== text) write.set(path, text);
   }
   const kept = new Set(records.map((record) => pathOfId(record.id)));
-  const remove = existing.filter(({ path, record }) => owns(record) && !kept.has(path)).map(({ path }) => path);
+  const remove = [...owned, ...existing.filter(({ record }) => owns(record)).map(({ path }) => path)].filter((path) => !kept.has(path));
   return { write, remove, keep };
 }
 
