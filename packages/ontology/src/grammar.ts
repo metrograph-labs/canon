@@ -1,5 +1,5 @@
 // The queries over the grammar: the kinds, their ancestors and the relation kinds.
-import type { Edge, Envelope, Grammar, KindDef, Ontology, RelationKindDef } from "./types.ts";
+import type { Edge, EntityRecord, Envelope, Grammar, KindDef, Ontology, RelationKindDef } from "./types.ts";
 
 /** This function gives the kind with the name `name`, or undefined. */
 export function kindOf(grammar: Grammar, name: string): KindDef | undefined {
@@ -41,6 +41,11 @@ export function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[] {
       envelope: edge.envelope ?? {},
     })),
   );
+}
+
+/** This function tells if a record is a target that the target query wrote. Each other target file is of a person. */
+export function isDerivedTarget(record: EntityRecord): boolean {
+  return record.kind === "target" && record.envelope?.derived === true;
 }
 
 /** This function tells if a relation or a record is live: no other record supersedes it, and nobody retired it. */

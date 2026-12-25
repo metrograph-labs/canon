@@ -1,6 +1,7 @@
 // The limits of a runner of CI for a large rung (roadmap C121). The laws of the smaller rungs tell which step stops
 // first at a count of targets that no run measured. The driver then skips a step that has no time or disk left, so a
 // large rung gives a line for each step and does not stop with no answer.
+import { totalmem } from "node:os";
 import { type CostLaw, type CostRange, costAt, costText, type CostUnit } from "./rung-laws.ts";
 
 const MINUTE = 60_000;
@@ -22,6 +23,29 @@ export interface RungLimits {
 
 /** The limits of a standard Linux runner of a public repository, and of a GitHub Pages site. */
 export const STANDARD_RUNNER: RungLimits = { stepMs: 30 * MINUTE, jobMs: 270 * MINUTE, memoryMiB: 16 * 1024, diskBytes: 14 * GIB, siteBytes: 10 ** 9 };
+
+/** The part of the memory that the heap of a step can use. The rest is for the other memory of Node.js and for the system. */
+const HEAP_SHARE = 0.75;
+
+/**
+ * This function gives the heap limit of a step, in MiB, from the memory of the computer. The default limit of V8 is much
+ * less than the memory: approximately 4 GiB. With that default, a step on a runner of 16 GiB fails while most of the
+ * memory is free. The laws of the memory do not show it.
+ */
+export function heapMiB(memoryMiB: number): number {
+  return Math.floor(memoryMiB * HEAP_SHARE);
+}
+
+/** This function gives the arguments of Node.js that start a step with the reporter and with the heap of the computer. */
+export function stepArgv(reporter: string, argv: readonly string[], memoryMiB: number): readonly string[] {
+  return [process.execPath, `--max-old-space-size=${String(heapMiB(memoryMiB))}`, "--import", reporter, ...argv];
+}
+
+/** This function gives the memory that this process can use, in MiB. A container can have a limit under the memory of the computer. */
+export function usableMemoryMiB(): number {
+  const limit = process.constrainedMemory();
+  return Math.floor((limit > 0 ? Math.min(limit, totalmem()) : totalmem()) / 2 ** 20);
+}
 
 /** One cost of a rung against its limit. */
 export interface LimitRead {
@@ -71,7 +95,7 @@ export function limitReads(laws: readonly CostLaw[], targets: number, limits: Ru
       times.push(cost);
       reads.push(readOf(law.measure, "time", "ms", cost, limits.stepMs));
     } else if (law.measure.endsWith(PEAK)) {
-      reads.push(readOf(law.measure.slice(0, -PEAK.length), "memory", "MiB", cost, limits.memoryMiB));
+      reads.push(readOf(law.measure.slice(0, -PEAK.length), "memory", "MiB", cost, heapMiB(limits.memoryMiB)));
     }
   }
   if (times.length > 0) reads.push(readOf("all steps", "time of one round", "ms", sumOf(times), limits.jobMs));

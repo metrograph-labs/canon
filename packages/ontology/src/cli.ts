@@ -18,6 +18,7 @@ import { isLive } from "./grammar.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
+import { writeJsonList } from "./json-list.ts";
 import { readOntology } from "./load.ts";
 import { type OutsideUse, outsideWords, readOutsideUse } from "./outside.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
@@ -26,7 +27,7 @@ import { guardGapsOf, importPolicyOf, resultTrustOf, spaceOfRepositories, spaces
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { kindTargetPrefix } from "./kinds.ts";
-import { buildTargetIndex, TARGET_INDEX_FILE, type TargetIndex, targetIndexDrift, type TargetIndexFiles } from "./target-index.ts";
+import { TARGET_INDEX_FILE, type TargetIndex, targetIndexDrift, type TargetIndexEntry, targetIndexFiles } from "./target-index.ts";
 import { gateRepositoriesOf, readTestGates, withTestGates } from "./test-gates.ts";
 import type { CloseSearch } from "./github.ts";
 import { kindStatesOf, planTrial, programHashOf, readTrial, type SampleOutcome, type Trial, trialIdOf, trialRecord, trialStatusOf } from "./trials.ts";
@@ -205,7 +206,7 @@ function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>
 function targets(printer: Printer, root: string, ontology: Ontology, flags: ReadonlySet<string>): number {
   const list = targetsOf(ontology);
   if (flags.has("--json")) {
-    printer.json(list);
+    writeJsonList(printer, list);
     return 0;
   }
   if (flags.has("--write") || flags.has("--check")) {
@@ -311,16 +312,33 @@ async function outside(printer: Printer, ontology: Ontology, flags: ReadonlySet<
   return 0;
 }
 
-/** This function reads each file of a folder and its subfolders, by its path in the folder. An absent folder gives no file. */
-function filesOf(folder: string): TargetIndexFiles {
+/** This function gives the path of each file of a folder and its subfolders. An absent folder gives no path. */
+function pathsOf(folder: string): ReadonlySet<string> {
   let names: string[];
   try {
     names = readdirSync(folder, { recursive: true, encoding: "utf8" }).sort();
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Map();
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return new Set();
     throw error;
   }
-  return new Map(names.filter((name) => statSync(join(folder, name)).isFile()).map((name) => [toPosix(name), readFileSync(join(folder, name), "utf8")]));
+  return new Set(names.filter((name) => statSync(join(folder, name)).isFile()).map((name) => toPosix(name)));
+}
+
+/** The count, the bytes and the first file of a build of the index. */
+interface IndexTally {
+  files: number;
+  bytes: number;
+  index?: TargetIndex;
+}
+
+/** This function gives each file of a build, and adds its size to the tally. */
+function* tallied(built: Iterable<TargetIndexEntry>, tally: IndexTally): Generator<TargetIndexEntry, void, undefined> {
+  for (const entry of built) {
+    tally.files += 1;
+    tally.bytes += Buffer.byteLength(entry[1]);
+    if (entry[0] === TARGET_INDEX_FILE) tally.index = JSON.parse(entry[1]) as TargetIndex;
+    yield entry;
+  }
 }
 
 /** This function does the command `index`. It gives the exit code: 1 when the index of the folder does not agree with a new build. */
@@ -330,19 +348,21 @@ function targetIndex(printer: Printer, ontology: Ontology, args: readonly string
     printer.status("fail", "Give --write <folder> or --check <folder>.");
     return 2;
   }
-  const built = buildTargetIndex(ontology);
-  const index = JSON.parse(built.get(TARGET_INDEX_FILE) ?? "{}") as TargetIndex;
-  const bytes = [...built.values()].reduce((sum, text) => sum + Buffer.byteLength(text), 0);
-  const facts = `${String(index.targets)} targets in ${String(built.size)} files of ${String(bytes)} bytes, from the source ${index.source}.`;
+  // Each file of the build goes away before the next one comes, so the memory does not hold the index
+  const tally: IndexTally = { files: 0, bytes: 0 };
+  const built = tallied(targetIndexFiles(ontology), tally);
+  const facts = (): string => `${String(tally.index?.targets)} targets in ${String(tally.files)} files of ${String(tally.bytes)} bytes, from the source ${String(tally.index?.source)}.`;
   if (mode === undefined || folder === undefined) {
-    printer.status("ok", facts);
+    for (const _ of built);
+    printer.status("ok", facts());
     return 0;
   }
-  const found = filesOf(folder);
+  const found = pathsOf(folder);
+  const textOf = (path: string): string | undefined => (found.has(path) ? readFileSync(join(folder, path), "utf8") : undefined);
   if (mode === "--check") {
-    const drift = targetIndexDrift(found, built);
+    const drift = targetIndexDrift({ keys: () => found, get: textOf }, built);
     for (const line of drift) printer.status("fail", line);
-    if (drift.length === 0) printer.status("ok", facts);
+    if (drift.length === 0) printer.status("ok", facts());
     return drift.length === 0 ? 0 : 1;
   }
   // A folder with other files is not an index, so the command removes nothing from it.
@@ -350,13 +370,15 @@ function targetIndex(printer: Printer, ontology: Ontology, args: readonly string
     printer.status("fail", `The folder ${folder} has files and no index. Give an empty folder.`);
     return 2;
   }
-  const old = found.has(TARGET_INDEX_FILE) ? Object.keys((JSON.parse(found.get(TARGET_INDEX_FILE) ?? "{}") as Partial<TargetIndex>).files ?? {}) : [];
-  for (const path of old) if (found.has(path) && !built.has(path)) rmSync(join(folder, path));
+  const old = Object.keys((JSON.parse(textOf(TARGET_INDEX_FILE) ?? "{}") as Partial<TargetIndex>).files ?? {});
+  const written = new Set<string>();
   for (const [path, text] of built) {
     mkdirSync(dirname(join(folder, path)), { recursive: true });
     writeFileSync(join(folder, path), text);
+    written.add(path);
   }
-  printer.status("ok", facts);
+  for (const path of old) if (found.has(path) && !written.has(path)) rmSync(join(folder, path));
+  printer.status("ok", facts());
   return 0;
 }
 
@@ -715,6 +737,15 @@ async function claim(printer: Printer, ontology: Ontology, args: readonly string
 }
 
 /**
+ * This function tells if a command uses only the target query, so it needs no target file. The check and the write of
+ * the target files compare them with the query, so these commands read them.
+ */
+function readsOnlyTargets(command: string, flags: ReadonlySet<string>): boolean {
+  if (command === "targets") return !flags.has("--write") && !flags.has("--check");
+  return command === "count" || command === "index";
+}
+
+/**
  * This function runs the command line with the arguments `args`, and gives the exit code. It writes only to `printer`.
  * The folder `cwd` is the start of the search for the root. The commands `board` and `claim` use `options.issues`.
  */
@@ -736,7 +767,7 @@ export async function runCli(args: readonly string[], printer: Printer, cwd: str
     return 2;
   }
   try {
-    const ontology = readOntology(root);
+    const ontology = readOntology(root, { derivedTargets: !readsOnlyTargets(command, flags) });
     if (command === "check") return check(printer, ontology);
     if (command === "targets" && flags.has("--pick")) return await pick(printer, ontology, flagList, options);
     if (command === "targets") return targets(printer, root, ontology, flags);

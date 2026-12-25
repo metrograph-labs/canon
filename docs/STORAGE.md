@@ -95,11 +95,26 @@ The laws of the times are weak in that run. The computer of the smallest rung wa
 
 ### The rung of 1,000,000 targets
 
-The laws also tell which step stops first at 1,000,000 targets. They compare each cost with the limits of a standard runner: 30 minutes for a step, 16 GiB of memory and 14 GiB of disk.
+The laws also tell which step stops first at 1,000,000 targets. They compare each cost with the limits of a standard runner: 30 minutes for a step, 12 GiB of heap and 14 GiB of disk. The heap is three quarters of the 16 GiB of memory.
 
 The driver has a time budget. A step with a fault does not start again in the next round. A step with no time or no disk left gives a line with its reason. Thus a rung of 1,000,000 targets gives a line for each step.
 
 The laws of the run of 2026-12-24 show `canon targets --json` as the first stop, with approximately 18.5 GiB of memory. The MCP tools need approximately 15 GiB there, and `canon index --check` needs 18 GiB. The disk is also a limit: the law of `git clone` gives 22 GiB. No run of 1,000,000 targets measured these costs.
+
+Two limits of V8 come before the memory of the runner, and the laws did not show them:
+
+- **The length of one text.** V8 refuses a text of 2^29 characters. `canon targets --json` made one text of all targets, with approximately 1,430 characters for each target. Thus its limit was approximately 370,000 targets. No run measured that count. The command writes groups of 500 targets at this time, with the same bytes. The fact `largestWriteBytes` of each rung shows that the largest write does not grow.
+- **The default limit of the heap.** V8 sets it to approximately 4 GiB or less, also on a computer with 16 GiB. The driver of the rungs starts each step of Node.js with a heap of three quarters of the memory.
+
+The reads of the targets also hold less at one time. `canon targets --json`, `canon count` and `canon index` do not keep the target files, because the query does not use them. `canon index` makes, compares and writes one file at a time. These are the smallest heaps in which each command passes, at 10,087 targets on one shared computer. They are not measures of CI:
+
+| Command | Before | After |
+| --- | --- | --- |
+| `canon targets --json` | 112 MiB | 96 MiB |
+| `canon count --json` | 112 MiB | 96 MiB |
+| `canon index --check` | 124 MiB | 96 MiB |
+
+The memory peaks of the table above change little at this rung, because V8 frees its memory late while the heap has room. The next run of the rungs gives new laws.
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 

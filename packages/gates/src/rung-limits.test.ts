@@ -1,7 +1,8 @@
+import { spawnSync } from "node:child_process";
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
-import { limitReads, limitText, skipReason, STANDARD_RUNNER } from "./rung-limits.ts";
+import { heapMiB, limitReads, limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
 const RUNGS = [1000, 3000, 10_000, 30_000];
@@ -43,6 +44,26 @@ describe("limitReads", () => {
     const between = ((peak?.cost.value ?? 0) + (peak?.cost.high ?? 0)) / 2;
     const read = limitReads(laws, 1_000_000, { ...STANDARD_RUNNER, stepMs: between }).find((other) => other.step === "check" && other.what === "time");
     expect(read?.read).toBe("open");
+  });
+});
+
+describe("the heap of a step", () => {
+  it("is the limit of the memory reads, so a peak between the heap and the memory of the runner is a stop", () => {
+    const { laws } = costLaws(lines(0.0135, 8000, 2000), [], RUNS);
+    const read = limitReads(laws, 1_000_000).find((other) => other.step === "site build" && other.what === "memory");
+    expect(read?.cost.value).toBeLessThan(STANDARD_RUNNER.memoryMiB);
+    expect(read).toMatchObject({ limit: 12_288, read: "stops" });
+  });
+
+  it("starts the step with this heap, and not with the default of V8", () => {
+    const [command = "", ...args] = stepArgv("node:v8", ["-p", "require('node:v8').getHeapStatistics().heap_size_limit / 2 ** 20"], 16 * 1024);
+    const { stdout } = spawnSync(command, args, { encoding: "utf8" });
+    expect(Number(stdout)).toBeGreaterThanOrEqual(heapMiB(16 * 1024));
+  });
+
+  it("comes from no more than the memory that this process can use", () => {
+    expect(usableMemoryMiB()).toBeGreaterThan(0);
+    expect(heapMiB(usableMemoryMiB())).toBeLessThan(usableMemoryMiB());
   });
 });
 

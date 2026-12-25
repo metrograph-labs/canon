@@ -22,7 +22,7 @@ import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
-import { limitText, skipReason, STANDARD_RUNNER } from "./rung-limits.ts";
+import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, rungBase, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
@@ -93,7 +93,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
   const start = performance.now();
-  const exit = await startProcess(report ? [process.execPath, "--import", REPORT, ...argv] : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB()) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
   let fault = exit.timedOut === true ? "time limit" : exit.error;
   if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
