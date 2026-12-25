@@ -23,9 +23,17 @@ async function timed<T>(work: () => T | Promise<T>): Promise<[number, T]> {
 /** The `cli` step: the canon CLI with its arguments. The output goes to a counter, so a large output costs no memory of the step. */
 async function cliStep(root: string, args: readonly string[]): Promise<number> {
   let outBytes = 0;
-  const out = { write: (text: string): boolean => ((outBytes += Buffer.byteLength(text)), true) };
+  // V8 refuses a text of 2^29 characters, so the largest write must not grow with the count of targets
+  let largestWriteBytes = 0;
+  const write = (text: string): boolean => {
+    const bytes = Buffer.byteLength(text);
+    outBytes += bytes;
+    largestWriteBytes = Math.max(largestWriteBytes, bytes);
+    return true;
+  };
+  const out = { write };
   const code = await runCli([...args, "--root", root], createPrinter({ out, err: process.stderr }), root);
-  rungFacts({ outBytes });
+  rungFacts({ outBytes, largestWriteBytes });
   return code;
 }
 

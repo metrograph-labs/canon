@@ -22,7 +22,7 @@ import { type EntityRecord, pathOfId, readOntology, recordText, targetsOf } from
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
-import { limitText, skipReason, STANDARD_RUNNER } from "./rung-limits.ts";
+import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, rungBase, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
 
 const USAGE = [
@@ -93,7 +93,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
   const start = performance.now();
-  const exit = await startProcess(report ? [process.execPath, "--import", REPORT, ...argv] : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB()) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
   let fault = exit.timedOut === true ? "time limit" : exit.error;
   if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
@@ -207,7 +207,8 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
   const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
   await step(rung, "targets --write", 1, [STEP, root, "cli", "targets", "--write"]);
-  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid"];
+  // A commit of many files starts a `git gc` in the background, and the measured `git gc` then fails on its lock
+  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
   await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
   await step(rung, "git commit", 1, ["git", ...author, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
   await step(rung, "git gc", 1, ["git", "gc", "-q"], { report: false });

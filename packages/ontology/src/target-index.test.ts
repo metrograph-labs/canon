@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
 import { smallOntology } from "./fixtures/small-ontology.ts";
-import { buildTargetIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, type TargetIndexFiles } from "./target-index.ts";
+import { buildTargetIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, targetIndexFiles, type TargetIndexFiles } from "./target-index.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";
 
@@ -47,6 +47,27 @@ describe("buildTargetIndex", () => {
   it("gives another source hash for a changed record, and the same hash with no target files", () => {
     expect(sourceHashOf(changed())).not.toBe(sourceHashOf(ontology));
     expect(sourceHashOf({ ...ontology, records: ontology.records.filter(({ record }) => record.kind !== "target" || record.envelope?.derived !== true) })).toBe(sourceHashOf(ontology));
+  });
+
+  it("gives one file at a time, with the same bytes and index.json last", () => {
+    const files = [...targetIndexFiles(ontology, 16)];
+    expect(files.at(-1)?.[0]).toBe(TARGET_INDEX_FILE);
+    expect(targetIndexDrift(new Map(files), built)).toEqual([]);
+    expect([...built.keys()][0]).toBe(TARGET_INDEX_FILE);
+  });
+
+  it("compares an index with a build and holds the text of one file of each", () => {
+    // The order of the reads tells it: the build gives a file, and the comparison reads the same file before the next one
+    const order: string[] = [];
+    const files = function* (): Generator<readonly [string, string]> {
+      for (const file of targetIndexFiles(ontology, 16)) {
+        order.push(`build ${file[0]}`);
+        yield file;
+      }
+    };
+    const get = (path: string): string | undefined => (order.push(`read ${path}`), built.get(path));
+    expect(targetIndexDrift({ keys: () => built.keys(), get }, files())).toEqual([]);
+    expect(order).toEqual([...targetIndexFiles(ontology, 16)].flatMap(([path]) => [`build ${path}`, `read ${path}`]));
   });
 
   it("holds each target one time, in the order of the target query", async () => {

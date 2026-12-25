@@ -6,9 +6,10 @@
 // count records to that file. Under the floor of the GraphQL budget (--floor, default 1000), the next call does not start.
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
+import { fileCountSink } from "@procedures/gh/conditional-get/node";
+import { GRAPHQL_FLOOR } from "@procedures/gh/graphql-meter";
 import { EXPORT_PAGES, exportRuns, readClaims, readRunPages, readRuns, RUNS_REPOSITORY } from "./runs.ts";
-import { fileCountSink, meteredGithubClient, sinkOf } from "./runs-io.ts";
-import { GRAPHQL_FLOOR, type MeteredClient } from "./runs-meter.ts";
+import { type MeteredClient, meteredGithubClient, sinkOf } from "./runs-io.ts";
 
 const printer = createPrinter({ out: process.stdout, err: process.stderr });
 
@@ -46,9 +47,9 @@ async function main(): Promise<void> {
   } finally {
     // The count goes out also after a failure or a hold, so the meter sees each call.
     await client.flush();
-    const { calls, holds, remaining } = client.stats();
-    const left = remaining === null ? "unknown" : String(remaining);
-    const text =`The ${command} made ${String(calls)} GraphQL calls as canon-runs, and the floor held back ${String(holds)}. The GraphQL budget has ${left} calls left.`;
+    const { calls, holds, budget } = client.stats();
+    const left = budget === null ? "unknown" : String(budget.remaining);
+    const text = `The ${command} made ${String(calls)} GraphQL calls as canon-runs, and the floor held back ${String(holds)}. The GraphQL budget has ${left} calls left.`;
     // The read prints JSON to stdout, so its count line goes to stderr.
     if (command === "read") printer.error(text);
     else printer.line(text);

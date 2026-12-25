@@ -60,6 +60,7 @@ type FacetDef: build/targets.chunk.d.mts#FacetDef
 type FactRow: build/index.d.mts#FactRow
 type FactSetInput: build/index.d.mts#FactSetInput
 type FactValue: build/index.d.mts#FactValue
+type FoundIndex: build/index.d.mts#FoundIndex
 GAPS: build/targets.chunk.d.mts#GAPS
 GATE_NAMES: build/index.d.mts#GATE_NAMES
 GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
@@ -142,6 +143,7 @@ RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
 REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
 RIGS_FILE: build/index.d.mts#RIGS_FILE
 RULES_PAGE: build/index.d.mts#RULES_PAGE
+type ReadOntologyOptions: build/index.d.mts#ReadOntologyOptions
 type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
 type ResultClaim: build/index.d.mts#ResultClaim
 type ResultTrust: build/index.d.mts#ResultTrust
@@ -170,6 +172,7 @@ type TargetCount: build/count.chunk.d.mts#TargetCount
 type TargetCounts: build/count.chunk.d.mts#TargetCounts
 type TargetFacet: build/index.d.mts#TargetFacet
 type TargetIndex: build/index.d.mts#TargetIndex
+type TargetIndexEntry: build/index.d.mts#TargetIndexEntry
 TargetIndexError: build/index.d.mts#TargetIndexError
 type TargetIndexFiles: build/index.d.mts#TargetIndexFiles
 type TargetIndexRead: build/index.d.mts#TargetIndexRead
@@ -247,6 +250,7 @@ importPoliciesOf: build/index.d.mts#importPoliciesOf
 importPolicyOf: build/index.d.mts#importPolicyOf
 inScope: build/index.d.mts#inScope
 isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
+isDerivedTarget: build/index.d.mts#isDerivedTarget
 isEmptyPlan: build/index.d.mts#isEmptyPlan
 isExpired: build/index.d.mts#isExpired
 isFactSubject: build/index.d.mts#isFactSubject
@@ -328,6 +332,7 @@ spacesOf: build/index.d.mts#spacesOf
 splitsOf: build/index.d.mts#splitsOf
 targetId: build/targets.chunk.d.mts#targetId
 targetIndexDrift: build/index.d.mts#targetIndexDrift
+targetIndexFiles: build/index.d.mts#targetIndexFiles
 targetOfIssue: build/index.d.mts#targetOfIssue
 targetSpansOf: build/index.d.mts#targetSpansOf
 targetsOf: build/targets.chunk.d.mts#targetsOf
@@ -859,6 +864,12 @@ interface FactSetInput {
 ### build/index.d.mts#FactValue
 type FactValue = string | number | boolean | readonly string[];
 
+### build/index.d.mts#FoundIndex
+interface FoundIndex {
+  readonly keys: () => Iterable<string>;
+  readonly get: (path: string) => string | undefined;
+}
+
 ### build/index.d.mts#GATE_NAMES
 export declare const GATE_NAMES: readonly GateName[];
 
@@ -1154,6 +1165,11 @@ export declare const RIGS_FILE = "docs/rigs.json";
 ### build/index.d.mts#RULES_PAGE
 export declare const RULES_PAGE = 100;
 
+### build/index.d.mts#ReadOntologyOptions
+interface ReadOntologyOptions {
+  readonly derivedTargets?: boolean;
+}
+
 ### build/index.d.mts#ResultClaim
 interface ResultClaim {
   readonly kind: "status" | "solves";
@@ -1227,6 +1243,9 @@ interface TargetIndex {
   readonly chunk: number;
   readonly files: Readonly<Record<string, string>>;
 }
+
+### build/index.d.mts#TargetIndexEntry
+type TargetIndexEntry = readonly [path: string, text: string];
 
 ### build/index.d.mts#TargetIndexError
 export declare class TargetIndexError extends Error {
@@ -1446,6 +1465,9 @@ export declare function inScope(scope: Scope, value: bigint): boolean;
 ### build/index.d.mts#isAtLeastAsStrict
 export declare function isAtLeastAsStrict(a: Pick<Space, "guards">, b: Pick<Space, "guards">): boolean;
 
+### build/index.d.mts#isDerivedTarget
+export declare function isDerivedTarget(record: EntityRecord): boolean;
+
 ### build/index.d.mts#isEmptyPlan
 export declare function isEmptyPlan(plan: WritePlan): boolean;
 
@@ -1571,7 +1593,7 @@ export declare function readFactRows(record: EntityRecord): readonly FactRow[] |
 export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
 
 ### build/index.d.mts#readOntology
-export declare function readOntology(root: string): Ontology;
+export declare function readOntology(root: string, { derivedTargets }?: ReadOntologyOptions): Ontology;
 
 ### build/index.d.mts#readScope
 export declare function readScope(value: unknown): Scope | string;
@@ -1643,7 +1665,10 @@ export declare function spacesOf(ontology: Pick<Ontology, "records">): ReadonlyM
 export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
 
 ### build/index.d.mts#targetIndexDrift
-export declare function targetIndexDrift(found: TargetIndexFiles, built: TargetIndexFiles): readonly string[];
+export declare function targetIndexDrift(found: FoundIndex, built: Iterable<TargetIndexEntry>): readonly string[];
+
+### build/index.d.mts#targetIndexFiles
+export declare function targetIndexFiles(ontology: Ontology, chunk?: number): Generator<TargetIndexEntry, void, undefined>;
 
 ### build/index.d.mts#targetOfIssue
 export declare function targetOfIssue(body: string): string | undefined;

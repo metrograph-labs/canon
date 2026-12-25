@@ -2,6 +2,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { findFiles, toPosix } from "@mark1russell7/files";
+import { createSha256 } from "@mark1russell7/rigor-generators";
+import { isDerivedTarget } from "./grammar.ts";
 import { GRAMMAR_FILE, ONTOLOGY_FOLDER, RECORD_SCHEMA_FILE } from "./ids.ts";
 import type { EntityRecord, Grammar, JsonSchema, LoadedRecord, Ontology } from "./types.ts";
 
@@ -34,7 +36,7 @@ function recordFiles(root: string): readonly string[] {
 
 /** The state of the files of an ontology at one time. */
 export interface OntologyStamp {
-  /** This text changes when a file is new, goes away or changes. */
+  /** This hash changes when a file is new, goes away or changes. */
   readonly text: string;
   /** The time of the last change of a file, in milliseconds since 1970. */
   readonly changedMs: number;
@@ -47,14 +49,25 @@ export interface OntologyStamp {
  * to the time of the call.
  */
 export function ontologyStamp(root: string): OntologyStamp {
-  const lines: string[] = [];
+  // A hash, and not a text with a line of each file: the reader keeps the stamp, and compares it at each call
+  const hash = createSha256();
+  const bytes = new TextEncoder();
   let changedMs = 0;
   for (const file of [join(root, GRAMMAR_FILE), join(root, RECORD_SCHEMA_FILE), ...recordFiles(root)]) {
     const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
-    lines.push(`${file} ${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}`);
+    hash.update(bytes.encode(`${file} ${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}\n`));
     changedMs = Math.max(changedMs, Number(ctimeNs / 1_000_000n));
   }
-  return { text: lines.join("\n"), changedMs };
+  return { text: hash.digest(), changedMs };
+}
+
+/** The options of `readOntology`. */
+export interface ReadOntologyOptions {
+  /**
+   * With `false`, the ontology has no target that the target query wrote. The query and the hash of its source do not
+   * use these records, so a reader of only the targets needs no memory for them. The default is `true`.
+   */
+  readonly derivedTargets?: boolean;
 }
 
 /**
@@ -62,12 +75,14 @@ export function ontologyStamp(root: string): OntologyStamp {
  * record files are each `.json` file under the folder `ontology`, in sorted order. The function does not check them:
  * `checkOntology` does that.
  */
-export function readOntology(root: string): Ontology {
+export function readOntology(root: string, { derivedTargets = true }: ReadOntologyOptions = {}): Ontology {
   const grammar = readJson(root, GRAMMAR_FILE) as Grammar;
   const recordSchema = readJson(root, RECORD_SCHEMA_FILE) as JsonSchema;
-  const records: LoadedRecord[] = recordFiles(root).map((file) => {
+  const records: LoadedRecord[] = [];
+  for (const file of recordFiles(root)) {
     const path = toPosix(relative(root, file));
-    return { path, record: readJson(root, path) as EntityRecord };
-  });
+    const record = readJson(root, path) as EntityRecord;
+    if (derivedTargets || !isDerivedTarget(record)) records.push({ path, record });
+  }
   return { grammar, recordSchema, records };
 }

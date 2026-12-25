@@ -88,19 +88,4 @@ export {
   type TimingRun,
   type TimingVerdict,
 } from "./timing.ts";
-export { fileCountSink, githubClient, type LastGoodRuns, lastGoodRunsAt, meteredGithubClient, pagesUrlOf, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
-export {
-  COUNT_EVERY_MS,
-  GRAPHQL_FLOOR,
-  graphqlBudgetOf,
-  GraphqlFloorError,
-  meteredClient,
-  type CallCountRecord,
-  type CallCountSink,
-  type GraphqlBudget,
-  type GraphqlHold,
-  type MeterableClient,
-  type MeteredClient,
-  type MeterOptions,
-  type MeterStats,
-} from "./runs-meter.ts";
+export { githubClient, type LastGoodRuns, lastGoodRunsAt, type MeteredClient, meteredGithubClient, pagesUrlOf, siteRuns, sinkOf, StoreError } from "./runs-io.ts";

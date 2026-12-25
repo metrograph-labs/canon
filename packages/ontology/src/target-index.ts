@@ -5,6 +5,7 @@
 // - The same records give the same bytes. So a gate builds the index again and compares it, as it does for a result.
 import { type IntegerRange, intersectRanges, normalizeRanges, planChunks, rangeLength } from "@mark1russell7/collections";
 import { canonicalHash, createSha256, sha256Hex } from "@mark1russell7/rigor-generators";
+import { isDerivedTarget } from "./grammar.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";
 
@@ -72,7 +73,7 @@ export function sourceHashOf(ontology: Ontology): string {
   const hash = createSha256();
   const bytes = new TextEncoder();
   hash.update(bytes.encode(canonicalHash(ontology.grammar)));
-  const records = ontology.records.map(({ record }) => record).filter((record) => record.kind !== "target" || record.envelope?.derived !== true);
+  const records = ontology.records.map(({ record }) => record).filter((record) => !isDerivedTarget(record));
   records.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const record of records) hash.update(bytes.encode(canonicalHash(record)));
   return hash.digest();
@@ -94,34 +95,56 @@ function facetText(facet: TargetFacet, targets: readonly TargetRecord[]): string
   return `${JSON.stringify(postings)}\n`;
 }
 
-/** This function builds the index of the targets of an ontology. The order of the targets is the order of the target query. */
-export function buildTargetIndex(ontology: Ontology, chunk: number = TARGET_INDEX_CHUNK): TargetIndexFiles {
+/** One file of an index: its path in the folder of the index, and its text. */
+export type TargetIndexEntry = readonly [path: string, text: string];
+
+/**
+ * This function gives the files of the index of the targets one at a time. A reader that keeps none of them needs only
+ * the memory of one file. The order of the targets is the order of the target query. The file `index.json` comes last,
+ * because it has the hash of each other file.
+ */
+export function* targetIndexFiles(ontology: Ontology, chunk: number = TARGET_INDEX_CHUNK): Generator<TargetIndexEntry, void, undefined> {
   const targets = targetsOf(ontology);
-  const files = new Map<string, string>();
-  for (const facet of TARGET_FACETS) files.set(facetPath(facet), facetText(facet, targets));
-  for (const { start, end } of planChunks({ start: 0, end: targets.length }, chunk)) files.set(chunkPath(start / chunk), `${JSON.stringify(targets.slice(start, end))}\n`);
-  const index: TargetIndex = {
-    format: TARGET_INDEX_FORMAT,
-    source: sourceHashOf(ontology),
-    targets: targets.length,
-    chunk,
-    files: Object.fromEntries([...files].map(([path, text]) => [path, sha256Hex(text)])),
+  const hashes: Record<string, string> = {};
+  const entry = (path: string, text: string): TargetIndexEntry => {
+    hashes[path] = sha256Hex(text);
+    return [path, text];
   };
-  return new Map([[TARGET_INDEX_FILE, `${JSON.stringify(index, null, 2)}\n`], ...files]);
+  for (const facet of TARGET_FACETS) yield entry(facetPath(facet), facetText(facet, targets));
+  for (const { start, end } of planChunks({ start: 0, end: targets.length }, chunk)) yield entry(chunkPath(start / chunk), `${JSON.stringify(targets.slice(start, end))}\n`);
+  const index: TargetIndex = { format: TARGET_INDEX_FORMAT, source: sourceHashOf(ontology), targets: targets.length, chunk, files: hashes };
+  yield [TARGET_INDEX_FILE, `${JSON.stringify(index, null, 2)}\n`];
+}
+
+/** This function builds the index of the targets of an ontology in memory, with `index.json` first. For many targets, use `targetIndexFiles`. */
+export function buildTargetIndex(ontology: Ontology, chunk: number = TARGET_INDEX_CHUNK): TargetIndexFiles {
+  const files = [...targetIndexFiles(ontology, chunk)];
+  return new Map([...files.slice(-1), ...files]);
+}
+
+/** An index that a reader compares with a new build: the paths of its files, and the read of one file. */
+export interface FoundIndex {
+  /** This function gives the path of each file. */
+  readonly keys: () => Iterable<string>;
+  /** This function gives the text of a file, or undefined for a file that the index does not have. */
+  readonly get: (path: string) => string | undefined;
 }
 
 /**
  * This function compares an index with a new build. It gives one line for each file that is absent, that differs or that
- * the build does not have. An empty list tells that the index agrees with the ontology.
+ * the build does not have. An empty list tells that the index agrees with the ontology. The function keeps no text, so
+ * two sources that give one file at a time need the memory of one file.
  */
-export function targetIndexDrift(found: TargetIndexFiles, built: TargetIndexFiles): readonly string[] {
+export function targetIndexDrift(found: FoundIndex, built: Iterable<TargetIndexEntry>): readonly string[] {
   const drift: string[] = [];
+  const paths = new Set<string>();
   for (const [path, text] of built) {
+    paths.add(path);
     const old = found.get(path);
     if (old === undefined) drift.push(`${path} is absent.`);
     else if (old !== text) drift.push(`${path} differs from a new build.`);
   }
-  for (const path of found.keys()) if (!built.has(path)) drift.push(`${path} is not a file of the index.`);
+  for (const path of found.keys()) if (!paths.has(path)) drift.push(`${path} is not a file of the index.`);
   return drift;
 }
 
