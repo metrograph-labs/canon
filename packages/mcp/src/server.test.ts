@@ -1,4 +1,4 @@
-// The tests of the six tools, through a client of the MCP SDK on an in-memory transport, over a small copy of the records
+// The tests of the seven tools, through a client of the MCP SDK on an in-memory transport, over a small copy of the records
 // of this repository. Each test makes its own server, so each test reads the records again. The copy has few rows in each
 // fact set, so the time of a test does not grow with the daily reads.
 import { readFileSync, rmSync } from "node:fs";
@@ -13,6 +13,7 @@ import {
   targetsOf,
 } from "@mark1russell7/canon-ontology";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "@mark1russell7/canon-ontology/fixtures";
+import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
@@ -69,10 +70,10 @@ async function call(client: Client, name: string, args: Record<string, unknown> 
 }
 
 describe("the MCP server of canon", () => {
-  it("gives the six tools, and the version of package.json", async () => {
+  it("gives the seven tools, and the version of package.json", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
-    expect(tools.map((tool) => tool.name).sort()).toEqual(["check", "claim", "get_problem", "get_target", "list_targets", "rules"]);
+    expect(tools.map((tool) => tool.name).sort()).toEqual(["check", "claim", "get_problem", "get_target", "lanes", "list_targets", "rules"]);
     const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
     expect(VERSION).toBe(manifest.version);
     expect(client.getServerVersion()).toMatchObject({ name: "canon", version: VERSION });
@@ -109,6 +110,39 @@ describe("the MCP server of canon", () => {
     const client = await connect({ root: fixture });
     const { target } = (await call(client, "get_target", { id: targetId("proposed", FIXTURE_PROPOSAL.id) })) as { target: Record<string, unknown> };
     expect(target).toMatchObject({ gap: "proposed", claimable: true, proposer: "Octocat", after: [] });
+  });
+
+  it("tells in which spaces a change merges, and the guards that the read of its repository does not show (C50)", async () => {
+    const client = await connect();
+    const core = async (args: Record<string, unknown>): Promise<Record<string, unknown>> => call(client, "lanes", args);
+    expect(await core({ pull_request: true, passed: ["ci"] })).toEqual({ lanes: [{ space: "space.core", merge: "checks", merges: false, missing: ["security"] }] });
+    const answer = await core({ pull_request: true, passed: ["ci", "security"], repository: "Mark1russell7/Collections" });
+    expect(answer["repository"]).toMatchObject({ space: "space.core", merges: true });
+    const outside = await client.callTool({ name: "lanes", arguments: { repository: "nobody/none" } });
+    expect(outside.isError).toBe(true);
+    expect(JSON.stringify(outside.content)).toContain("is in no space of canon");
+    const unknown = await client.callTool({ name: "lanes", arguments: { passed: ["review"] } });
+    expect(unknown.isError).toBe(true);
+  });
+
+  it("records a span and a duration for a call of lanes, and an error span for a call that fails (C50)", async () => {
+    const capture = captureTelemetry();
+    const unregister = capture.register();
+    closers.push(async () => {
+      unregister();
+      await capture.shutdown();
+    });
+    const client = await connect();
+    await call(client, "lanes", { passed: ["ci"] });
+    await client.callTool({ name: "lanes", arguments: { repository: "nobody/none" } });
+    // The status codes of the OpenTelemetry API: 0 is unset, and 2 is an error.
+    const spans = (await capture.spans()).filter((span) => span.name === "canon.lanes");
+    expect(spans.map((span) => [span.status.code, span.attributes["error.type"], span.events.map((event) => event.name)])).toEqual([
+      [0, undefined, []],
+      [2, "Error", ["exception"]],
+    ]);
+    const points = (await capture.metricPoints()).filter((point) => point.name === "procedures.server.handler.duration");
+    expect(points.map((point) => [point.attributes["rpc.method"], point.attributes["rpc.status_code"]])).toEqual([["canon.lanes", "OK"], ["canon.lanes", "Error"]]);
   });
 
   // An agent of a proof board knows only the Lean name of its statement (roadmap C12)

@@ -13,8 +13,8 @@ export const HELP: string = `canon-mcp ${VERSION}: the MCP server of canon, on s
 Usage:
   canon-mcp [options]
 
-The server gives six tools: list_targets, get_target, get_problem, claim, rules and check. Each
-tool reads a clone of ${CANON_URL}. The tool claim writes a comment on
+The server gives seven tools: list_targets, get_target, get_problem, claim, rules, lanes and
+check. Each tool reads a clone of ${CANON_URL}. The tool claim writes a comment on
 GitHub, with the token of GITHUB_TOKEN or GH_TOKEN.
 
 Options:

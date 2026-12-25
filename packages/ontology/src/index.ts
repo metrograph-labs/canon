@@ -17,6 +17,7 @@ export { edgesOf, isDerivedTarget, isKindIn, isLive, kindOf, lineageOf, relation
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
 export { OntologyReadError, type OntologyStamp, ontologyStamp, readOntology, type ReadOntologyOptions } from "./load.ts";
+export { CHECK_GUARDS, guardsOfChange, type LaneChange, type LaneVerdict, laneVerdict, laneVerdicts } from "./lanes.ts";
 export { type Name, type NameKind, namesOf } from "./names.ts";
 export { findProblem, formalKeyOf, leanKey, problemIdOf, type ProblemRead, type ProblemResult } from "./problems.ts";
 export { CLAIM_STATUSES, claimFails, type ClaimState, hasFullScope, problemResultsOf, type ProblemResults, type ResultClaim, resultClaimsOf, scopeOf } from "./results.ts";
@@ -28,8 +29,8 @@ export { checkSplits, LEAST_PARTS, PART_SIZES, splitsOf, uncoveredChecks, waitLo
 export { buildTargetIndex, type FoundIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_CHUNK, TARGET_INDEX_FILE, TARGET_INDEX_FORMAT, type TargetFacet, type TargetIndex, targetIndexDrift, type TargetIndexEntry, TargetIndexError, targetIndexFiles, type TargetIndexFiles, type TargetIndexRead } from "./target-index.ts";
 export { cutFactSet, FACT_KIND, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factSetProblems, factSetRecord, factSubjectsOf, type FactValue, isFactSubject, nextFactSet, readFactRows } from "./fact-sets.ts";
 export { type Acceptance, compareTargets, GAPS, type Gap, type KindFailure, type KindOptions, type KindTargets, kindTargetsOf, NECESSARY_GATES, type NecessaryGate, ONTOLOGY_REPOSITORY, PLACES_SHOWN, SIZES, type Size, type TargetAttrs, type TargetRecord, targetId, targetsOf } from "./targets.ts";
-export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
-export type { Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";
+export { BENCH_PACKAGE, checkMatches, fileUrl, filesToRead, GATE_NAMES, type GateRepository, gateRepositoriesOf, gatesOf, isPackagePath, isWorkflowPath, mergeRuleOf, MUTATION_LANE, necessaryChecksOf, type NoRead, PROPERTY_PACKAGES, readTestGates, RIGS_FILE, RULES_PAGE, type Tree, treeOf, treeUrl, rulesUrl, withTestGates } from "./test-gates.ts";
+export type { BranchMergeRule, Edge, EdgeRecord, EntityRecord, Envelope, FacetDef, GateFact, GateName, Grammar, JsonSchema, KindDef, KindMode, LoadedRecord, Ontology, Problem, RelationKindDef, TestGates } from "./types.ts";
 export {
   decideTrial,
   kindStatesOf,
