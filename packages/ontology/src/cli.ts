@@ -19,11 +19,12 @@ import { politeFetch, type UrlFetch } from "./polite.ts";
 import { IMPORT_SOURCE_IDS, recordsFromHomes } from "./homes.ts";
 import { GRAMMAR_FILE, pathOfId } from "./ids.ts";
 import { writeJsonList } from "./json-list.ts";
+import { CHECK_GUARDS, laneVerdicts } from "./lanes.ts";
 import { readOntology } from "./load.ts";
 import { type OutsideUse, outsideWords, readOutsideUse } from "./outside.ts";
 import { PICK_TRIES, pickCandidates, pickTarget } from "./pick.ts";
 import { claimFails, problemResultsOf, resultClaimsOf } from "./results.ts";
-import { guardGapsOf, importPolicyOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
+import { type Guard, guardGapsOf, importPolicyOf, resultTrustOf, spaceOfRepositories, spacesOf } from "./spaces.ts";
 import { kindTargetsOf, ONTOLOGY_REPOSITORY, targetsOf } from "./targets.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { kindTargetPrefix } from "./kinds.ts";
@@ -76,6 +77,9 @@ Commands:
   results --check    Exit code 1 when a claim is not checked, or a status claim is partial.
   spaces             Show each space, the guards that no read of a repository shows, and the trust of each result.
   spaces --json      Give the spaces, the gaps and the trust as JSON.
+  spaces --lanes [--pull-request] [--approvals <n>] [--passed <guards>] [--json]
+                     Show in which spaces a change merges, the strictest space first, and the guards that it does not have.
+                     The guards have commas between them: ${CHECK_GUARDS.join(",")}.
   spaces --policy <owner/name>
                      Give the spaces as JSON for the option spaces of @mark1russell7/boundaries, for one repository.
   engine             Load each record into the ontology engine, and check the files of schema/engine/.
@@ -176,6 +180,28 @@ function results(printer: Printer, ontology: Ontology, flags: ReadonlySet<string
   return 0;
 }
 
+/** This function runs the command `spaces --lanes`: the verdict of each lane for one change. It gives the exit code. */
+function lanes(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>, args: readonly string[]): number {
+  const names = flags.has("--passed") ? (valueOf(args, "--passed") ?? "").split(",").map((name) => name.trim()) : [];
+  const passed = names.filter((name): name is Guard => (CHECK_GUARDS as readonly string[]).includes(name));
+  if (passed.length < names.length) {
+    printer.status("fail", `--passed needs guards with commas between them. The guards are ${CHECK_GUARDS.join(", ")}.`);
+    return 2;
+  }
+  const approvals = flags.has("--approvals") ? (valueOf(args, "--approvals") ?? "") : "0";
+  if (!/^\d{1,4}$/.test(approvals)) {
+    printer.status("fail", "--approvals needs the count of the persons who approved the pull request.");
+    return 2;
+  }
+  const verdicts = laneVerdicts(ontology, { passed, pullRequest: flags.has("--pull-request"), approvals: Number(approvals) });
+  if (flags.has("--json")) {
+    printer.json(verdicts);
+    return 0;
+  }
+  printer.table(verdicts.map((lane) => [lane.merges ? "yes" : "no", lane.space, lane.merge, lane.missing.join(", ") || "none"]), { head: ["merges", "space", "merge", "missing guards"] });
+  return 0;
+}
+
 /** This function runs the command `spaces`. It gives the exit code. */
 function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>, args: readonly string[]): number {
   if (flags.has("--policy")) {
@@ -188,6 +214,7 @@ function spaces(printer: Printer, ontology: Ontology, flags: ReadonlySet<string>
     printer.json(policy);
     return 0;
   }
+  if (flags.has("--lanes")) return lanes(printer, ontology, flags, args);
   const members = [...spaceOfRepositories(ontology)];
   const rows = [...spacesOf(ontology).values()].map((space) => ({ ...space, repositories: members.filter(([, own]) => own.id === space.id).map(([id]) => id).sort() }));
   const gaps = guardGapsOf(ontology);

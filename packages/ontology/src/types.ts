@@ -146,6 +146,14 @@ export interface GateFact {
   readonly no_read?: string;
 }
 
+/** The merge rule of a branch, from its rulesets. */
+export interface BranchMergeRule {
+  /** True when a change goes into the branch only through a pull request. */
+  readonly pull_request: boolean;
+  /** The count of approvals that a pull request needs before it merges. */
+  readonly approvals: number;
+}
+
 /** The test gates of a repository, from one read of its default branch. */
 export interface TestGates {
   /** The time of the read that gave these facts. A later read with the same facts keeps this time. */
@@ -154,5 +162,7 @@ export interface TestGates {
   readonly branch: string;
   /** The names of the necessary checks of the rules of the branch. With no read of the rules, this field is not there. */
   readonly necessary_checks?: readonly string[];
+  /** The merge rule of the rulesets of the branch. With no read of the rule, this field is not there. */
+  readonly merge_rule?: BranchMergeRule;
   readonly gates: Readonly<Record<GateName, GateFact>>;
 }

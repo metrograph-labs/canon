@@ -47,6 +47,7 @@ The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` 
 | `get_problem` | It gives one problem by its id or by the full Lean name of its statement, for example `Erdos242.erdos_242`. It also gives the verified computations about the problem and the target to compute more. |
 | `claim` | It writes `/claim` on the issue of a target, or `/unclaim` with `release`. The bot of the repository answers on the issue. |
 | `rules` | It gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it. |
+| `lanes` | It tells in which spaces a change merges, the strictest space first, and the guards that the change does not have. With `repository`, it also gives the guards that the last read of that repository does not show. |
 | `check` | It checks each record of the clone against the grammar. Use it after you change a record. |
 
 A target with no open issue needs no claim. Its pull request is the claim: write the line `Target: <id>` in the body.
@@ -71,6 +72,10 @@ await server.connect(transport);
 ```
 
 `transport` is a transport of the MCP SDK, for example the `InMemoryTransport` of a test.
+
+## Traces and metrics
+
+With an OpenTelemetry SDK in your program, each call of a tool gives a span and a point of the histogram `procedures.server.handler.duration`. The span has the name of the procedure, for example `canon.lanes`. A call that fails gives a span with the error. The command `canon-mcp` starts no SDK.
 
 ## License
 

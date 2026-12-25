@@ -12,6 +12,7 @@ import {
   CORE_SPACE_ID,
   dependencyVerdict,
   type Guard,
+  type GuardGap,
   guardGapsOf,
   GUARDS,
   importPoliciesOf,
@@ -25,7 +26,7 @@ import {
   spacesOf,
   vetsOf,
 } from "./spaces.ts";
-import type { EdgeRecord, EntityRecord, Ontology } from "./types.ts";
+import type { BranchMergeRule, EdgeRecord, EntityRecord, Ontology } from "./types.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
 const base = readOntology(root);
@@ -271,13 +272,30 @@ describe("resultTrustOf", () => {
 
 describe("guardGapsOf", () => {
   const strict = space("strict", "review", ["ci", "security", "speed"]);
-  const read = (necessary: boolean): Readonly<Record<string, unknown>> => ({ test_gates: { necessary_checks: ["CI OK", "Security OK"], gates: { speed: { exists: true, necessary } } } });
+  const read = (necessary: boolean, rule?: BranchMergeRule): Readonly<Record<string, unknown>> => ({
+    test_gates: { necessary_checks: ["CI OK", "Security OK"], ...(rule === undefined ? {} : { merge_rule: rule }), gates: { speed: { exists: true, necessary } } },
+  });
+  const gapsOf = (...repositories: readonly EntityRecord[]): readonly GuardGap[] => guardGapsOf(ontologyOf(strict, ...repositories));
 
   it("names each guard that the last read does not show, and tells when there is no read", () => {
-    const gaps = guardGapsOf(ontologyOf(strict, repository("acme", "whole", "strict", read(true)), repository("acme", "part", "strict", read(false)), repository("acme", "new", "strict"), repository("acme", "out")));
-    expect(gaps).toEqual([
-      { repository: "repository.acme.new", space: "space.strict", guards: ["ci", "security", "speed"], noRead: true },
+    const reviewed = { pull_request: true, approvals: 1 };
+    expect(gapsOf(repository("acme", "whole", "strict", read(true, reviewed)), repository("acme", "part", "strict", read(false, reviewed)), repository("acme", "new", "strict"), repository("acme", "out"))).toEqual([
+      { repository: "repository.acme.new", space: "space.strict", guards: ["ci", "security", "speed", "pull-request", "review"], noRead: true },
       { repository: "repository.acme.part", space: "space.strict", guards: ["speed"], noRead: false },
+    ]);
+  });
+
+  it("compares the merge rule of the branch with the merge rule of the space", () => {
+    const guardsFor = (rule: BranchMergeRule): readonly string[] => gapsOf(repository("acme", "code", "strict", read(true, rule))).flatMap((gap) => gap.guards);
+    expect(guardsFor({ pull_request: true, approvals: 2 })).toEqual([]);
+    expect(guardsFor({ pull_request: true, approvals: 0 })).toEqual(["review"]);
+    expect(guardsFor({ pull_request: false, approvals: 0 })).toEqual(["pull-request", "review"]);
+  });
+
+  it("gives a second row for the merge rule when only the checks have a read", () => {
+    expect(gapsOf(repository("acme", "code", "strict", read(false)))).toEqual([
+      { repository: "repository.acme.code", space: "space.strict", guards: ["speed"], noRead: false },
+      { repository: "repository.acme.code", space: "space.strict", guards: ["pull-request", "review"], noRead: true },
     ]);
   });
 });

@@ -158,3 +158,14 @@ A second critic can say that one file for each record does not hold at 1,000,000
 - The site of GitHub Pages has a limit of 1 GB. The files of the site grow by approximately 4.8 KiB for each target. Thus they reach the limit at approximately 200,000 targets. No rung measured that count.
 - The live globe draws one satellite for each open target. No rung shows its scene at 100,000 targets yet.
 - `LIVE_COUNT_LIMIT` stays at 10,000 until a new run measures the rung of 100,000 targets.
+
+The command `live` of `rungs-main.ts` tells if that limit can go up. The workflow `rungs.yml` writes its answer to the summary of each run. A rung holds when each reader holds with its default settings:
+
+- Each read takes 60 seconds or less. An MCP client stops a call after that time by default.
+- The build of the site takes 10 minutes or less.
+- No step uses more than 4 GiB of memory, which is approximately the default heap of V8.
+- The site has 1 GB or less, and the page opens its scene with no error.
+
+A missing measure is not a pass. The answer goes no higher than the largest rung that holds, with each smaller rung. A person then changes the limit.
+
+Two schedules start the large rungs. Each month, the rungs go from 1,000 to 100,000 targets. Each quarter, one round goes up to 1,000,000 targets.

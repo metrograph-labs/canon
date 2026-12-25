@@ -1,7 +1,7 @@
 // The spaces of canon: sets of repositories with the same guards and the same merge rule, the order of strictness of
 // the spaces, the vet of one version of a less strict space, and the trust of a result (roadmap C50).
 import { parsePurl } from "@mark1russell7/package-id";
-import { isRecord } from "@mark1russell7/optional/read";
+import { booleanOf, isRecord, numberOf, recordOf } from "@mark1russell7/optional/read";
 import { edgesOf, isLive } from "./grammar.ts";
 import type { EntityRecord, Ontology } from "./types.ts";
 
@@ -348,8 +348,9 @@ export function resultTrustOf(ontology: Ontology): readonly ResultTrust[] {
 
 /**
  * This function gives the guards of a space that the last read of a repository does not show. The necessary checks show
- * `ci` and `security`. The test gates show `property`, `mutation`, `speed` and `rigs`. No read shows `pull-request` and
- * `review`, so the function does not name them. A repository with each guard gives no row.
+ * `ci` and `security`. The test gates show `property`, `mutation`, `speed` and `rigs`. The merge rule of the branch shows
+ * `pull-request` and `review`. A repository with each guard gives no row. A repository can give two rows: the guards that
+ * the read does not find, and the guards that have no read.
  */
 export function guardGapsOf(ontology: Ontology): readonly GuardGap[] {
   const spaces = spaceOfRepositories(ontology);
@@ -360,16 +361,24 @@ export function guardGapsOf(ontology: Ontology): readonly GuardGap[] {
     const read = record.attrs["test_gates"];
     const checks = isRecord(read) && Array.isArray(read["necessary_checks"]) ? textsOf(read["necessary_checks"]) : undefined;
     const gates = isRecord(read) && isRecord(read["gates"]) ? read["gates"] : {};
+    const rule = recordOf(read, "merge_rule");
     const shown = (guard: Guard): boolean => {
+      if (guard === "pull-request") return booleanOf(rule, "pull_request") === true;
+      if (guard === "review") return booleanOf(rule, "pull_request") === true && (numberOf(rule, "approvals") ?? 0) > 0;
       const check = CHECK_OF_GUARD[guard];
       if (check !== undefined) return checks?.includes(check) === true;
       const gate = gates[guard];
       return isRecord(gate) && gate["necessary"] === true;
     };
-    const guards = space.guards.filter((guard) => guard !== "pull-request" && guard !== "review" && !shown(guard));
-    if (guards.length > 0) gaps.push({ repository: record.id, space: space.id, guards, noRead: checks === undefined });
+    const isRead = (guard: Guard): boolean => (guard === "pull-request" || guard === "review" ? rule !== undefined : checks !== undefined);
+    const hidden = space.guards.filter((guard) => !shown(guard));
+    for (const noRead of [false, true]) {
+      const guards = hidden.filter((guard) => isRead(guard) !== noRead);
+      if (guards.length > 0) gaps.push({ repository: record.id, space: space.id, guards, noRead });
+    }
   }
-  return gaps.sort((a, b) => (a.repository < b.repository ? -1 : 1));
+  // The sort is stable, so the two rows of a repository keep their order.
+  return gaps.sort((a, b) => (a.repository < b.repository ? -1 : a.repository > b.repository ? 1 : 0));
 }
 
 /** A problem of the spaces: the id of its record and the text. */

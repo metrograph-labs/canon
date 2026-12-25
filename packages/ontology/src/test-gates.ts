@@ -2,12 +2,12 @@
 // workflow files and the package files of that tree, and the rules of the branch.
 import { utcText } from "@mark1russell7/algebra/clock";
 import type { HomeAnswer } from "@mark1russell7/conventions";
-import { arrayOf, booleanOf, isRecord, readText, recordOf, textOf } from "@mark1russell7/optional/read";
+import { arrayOf, booleanOf, isRecord, numberOf, readText, recordOf, textOf } from "@mark1russell7/optional/read";
 import { parse } from "yaml";
 import type { PublicRepository } from "./homes.ts";
 import { repositoryId } from "./ids.ts";
 import { politeFetch, type UrlFetch } from "./polite.ts";
-import type { EntityRecord, GateFact, GateName, LoadedRecord, TestGates } from "./types.ts";
+import type { BranchMergeRule, EntityRecord, GateFact, GateName, LoadedRecord, TestGates } from "./types.ts";
 
 /** The test gates of the read, in the order of the records. */
 export const GATE_NAMES: readonly GateName[] = ["mutation", "property", "speed", "rigs"];
@@ -108,13 +108,43 @@ export function treeOf(answer: HomeAnswer | undefined): Tree | NoRead {
   return { files };
 }
 
-/** This function reads the names of the necessary checks from the answer for the rules of a branch. */
-export function necessaryChecksOf(answer: HomeAnswer | undefined): { readonly checks: readonly string[] } | NoRead {
+/** This function reads the list of the rules from the answer for the rules of a branch. */
+function rulesOf(answer: HomeAnswer | undefined): readonly unknown[] | NoRead {
   const read = textOrReason(answer, "the rules of the branch");
   if ("no_read" in read) return read;
   const rules = jsonOf(read.text);
   if (!Array.isArray(rules)) return { no_read: "The answer for the rules of the branch is not a list." };
   if (rules.length >= RULES_PAGE) return { no_read: `The branch has ${String(RULES_PAGE)} rules or more, and the read asks for one page.` };
+  return rules as readonly unknown[];
+}
+
+/**
+ * This function reads the merge rule of a branch from the answers for its rules and for the branch (roadmap C50). More
+ * than one ruleset can hold the branch, so the rule has the largest count of approvals.
+ *
+ * GitHub shows the classic protection of a branch with no token, but not its rule for a pull request. Thus a branch with
+ * classic protection and no rule for a pull request in its rulesets gives a no read, and not an open branch.
+ */
+export function mergeRuleOf(rules: HomeAnswer | undefined, branch: HomeAnswer | undefined): BranchMergeRule | NoRead {
+  const list = rulesOf(rules);
+  if ("no_read" in list) return list;
+  const pulls = list.filter((rule) => textOf(rule, "type") === "pull_request");
+  if (pulls.length > 0) {
+    const counts = pulls.map((rule) => numberOf(recordOf(rule, "parameters"), "required_approving_review_count") ?? 0);
+    return { pull_request: true, approvals: Math.max(...counts) };
+  }
+  const read = textOrReason(branch, "the branch");
+  if ("no_read" in read) return read;
+  const enabled = booleanOf(recordOf(jsonOf(read.text), "protection"), "enabled");
+  if (enabled === undefined) return { no_read: "The answer for the branch does not tell if it has classic protection." };
+  if (enabled) return { no_read: "The branch has classic protection, and its public read does not show a rule for a pull request." };
+  return { pull_request: false, approvals: 0 };
+}
+
+/** This function reads the names of the necessary checks from the answer for the rules of a branch. */
+export function necessaryChecksOf(answer: HomeAnswer | undefined): { readonly checks: readonly string[] } | NoRead {
+  const rules = rulesOf(answer);
+  if ("no_read" in rules) return rules;
   const checks = new Set<string>();
   for (const rule of rules) {
     if (textOf(rule, "type") !== "required_status_checks") continue;
@@ -517,6 +547,7 @@ export async function readTestGates(repositories: readonly GateRepository[], fet
     repository,
     tree: treeOf(first.get(treeUrl(repository))),
     rules: branchChecksOf(necessaryChecksOf(first.get(rulesUrl(repository))), classicChecksOf(first.get(branchUrl(repository)))),
+    merge: mergeRuleOf(first.get(rulesUrl(repository)), first.get(branchUrl(repository))),
   }));
   const urlOfContent = new Map<string, string>();
   for (const { repository, tree } of trees) {
@@ -529,11 +560,17 @@ export async function readTestGates(repositories: readonly GateRepository[], fet
   const second = await fetch([...new Set(urlOfContent.values())]);
   const readAt = timeText(now());
   const result = new Map<string, TestGates>();
-  for (const { repository, tree, rules } of trees) {
+  for (const { repository, tree, rules, merge } of trees) {
     const answers = new Map<string, HomeAnswer | undefined>();
     if (!("no_read" in tree)) for (const path of filesToRead(tree)) answers.set(path, second.get(urlOfContent.get(tree.files.get(path) ?? "") ?? ""));
     const gates = "no_read" in tree ? noReadOfEach(tree.no_read) : gatesOf(tree, answers, rules);
-    result.set(repositoryId(repository.owner, repository.name), { read_at: readAt, branch: repository.branch, ...("no_read" in rules ? {} : { necessary_checks: rules.checks }), gates });
+    result.set(repositoryId(repository.owner, repository.name), {
+      read_at: readAt,
+      branch: repository.branch,
+      ...("no_read" in rules ? {} : { necessary_checks: rules.checks }),
+      ...("no_read" in merge ? {} : { merge_rule: merge }),
+      gates,
+    });
   }
   return result;
 }

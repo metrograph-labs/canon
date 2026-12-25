@@ -156,6 +156,26 @@
                 },
                 "description": "The names of the necessary checks of the rules of the branch. With no read of the rules, this field is not there."
               },
+              "merge_rule": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "pull_request",
+                  "approvals"
+                ],
+                "properties": {
+                  "pull_request": {
+                    "type": "boolean",
+                    "description": "True when a change goes into the branch only through a pull request."
+                  },
+                  "approvals": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "The count of approvals that a pull request needs before it merges."
+                  }
+                },
+                "description": "The merge rule of the rulesets of the branch. With no read of the rule, this field is not there."
+              },
               "gates": {
                 "type": "object",
                 "additionalProperties": false,

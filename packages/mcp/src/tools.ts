@@ -1,18 +1,25 @@
-// The six tools of the MCP server: list_targets, get_target, get_problem, claim, rules and check. Each call
+// The seven tools of the MCP server: list_targets, get_target, get_problem, claim, rules, lanes and check. Each call
 // looks at the files of the clone of canon, so a pull of the clone shows at once.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+  CHECK_GUARDS,
   checkOntology,
   findProblem,
   GAPS,
+  type Guard,
+  guardGapsOf,
+  GUARDS,
   type IssueApi,
+  laneVerdicts,
   ONTOLOGY_REPOSITORY,
   pathOfId,
+  repositoryId,
   scopeOf,
   scopeText,
   SIZES,
   type Size,
+  spaceOfRepositories,
   targetId,
   type TargetRecord,
   targetOfIssue,
@@ -132,13 +139,14 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 }
 
 /**
- * This function makes the six tools over one clone of canon:
+ * This function makes the seven tools over one clone of canon:
  *
  * - `list_targets` gives the targets of the target query, with filters.
  * - `get_target` gives one target with its acceptance, its reason and the targets that come first.
  * - `get_problem` gives one problem by its id or the Lean name of its statement, with the results about it.
  * - `claim` writes the comment `/claim` or `/unclaim` on the issue of a target.
  * - `rules` gives the rules of an agent: the file `AGENTS.md` of the clone, or one section of it.
+ * - `lanes` tells in which spaces a change merges, and the guards that it does not have.
  * - `check` gives each problem of the records of the clone.
  */
 export function canonTools(options: CanonToolOptions): AnyProcedure[] {
@@ -390,5 +398,49 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       };
     },
   );
-  return [listTargets, getTarget, getProblem, claim, rules, check];
+  const lanes = tool(
+    "lanes",
+    {
+      title: "Show the lanes of a change",
+      description:
+        "This tool tells in which spaces of canon a change merges, the strictest space first, and which guards the change does not have. With a repository, it also gives the space of that repository and the guards that its last read does not show.",
+      input: {
+        passed: z.array(z.enum(CHECK_GUARDS as readonly [Guard, ...Guard[]])).optional().describe("the guards whose checks passed on the change"),
+        pull_request: z.boolean().optional().describe("true when the change is a pull request"),
+        approvals: z.number().int().min(0).optional().describe("the count of the persons who approved the pull request, with no author and no bot (default 0)"),
+        repository: z.string().optional().describe("the repository of the change, as owner/name"),
+      },
+      output: {
+        lanes: z.array(z.object({ space: z.string(), merge: z.string(), merges: z.boolean(), missing: z.array(z.enum(GUARDS)) })),
+        repository: z
+          .object({
+            space: z.string(),
+            merges: z.boolean().describe("true when the change merges in the space of the repository"),
+            not_shown: z.array(z.enum(GUARDS)).describe("the guards of the space that the last read of the repository does not find"),
+            no_read: z.array(z.enum(GUARDS)).describe("the guards of the space that have no read"),
+          })
+          .optional(),
+      },
+      effects: READS,
+    },
+    async (args) => {
+      const ontology = snapshot.ontology();
+      const verdicts = laneVerdicts(ontology, { passed: args.passed ?? [], pullRequest: args.pull_request ?? false, approvals: args.approvals ?? 0 });
+      const answer = { lanes: verdicts.map((lane) => ({ ...lane, missing: [...lane.missing] })) };
+      if (args.repository === undefined) return answer;
+      const [owner = "", name = ""] = args.repository.split("/");
+      // GitHub ignores the case of a name, and the id of a record does not.
+      const id = repositoryId(owner, name).toLowerCase();
+      const own = [...spaceOfRepositories(ontology)].find(([candidate]) => candidate.toLowerCase() === id);
+      if (own === undefined) throw new Error(`the repository "${args.repository}" is in no space of canon: give the name as owner/name`);
+      const [ownId, space] = own;
+      const gaps = guardGapsOf(ontology).filter((gap) => gap.repository === ownId);
+      const guardsOf = (noRead: boolean): Guard[] => gaps.filter((gap) => gap.noRead === noRead).flatMap((gap) => gap.guards);
+      return {
+        ...answer,
+        repository: { space: space.id, merges: verdicts.some((lane) => lane.space === space.id && lane.merges), not_shown: guardsOf(false), no_read: guardsOf(true) },
+      };
+    },
+  );
+  return [listTargets, getTarget, getProblem, claim, rules, lanes, check];
 }

@@ -23,6 +23,8 @@ BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
 type BoardAction: build/index.d.mts#BoardAction
 type BoardInput: build/index.d.mts#BoardInput
 type BoardIssue: build/index.d.mts#BoardIssue
+type BranchMergeRule: build/targets.chunk.d.mts#BranchMergeRule
+CHECK_GUARDS: build/index.d.mts#CHECK_GUARDS
 CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
 CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
 CLONE_FLOOR: build/index.d.mts#CLONE_FLOOR
@@ -101,6 +103,8 @@ type KindTargets: build/targets.chunk.d.mts#KindTargets
 type KindValue: build/index.d.mts#KindValue
 LEAST_PARTS: build/index.d.mts#LEAST_PARTS
 LIVE_COUNT_LIMIT: build/count.chunk.d.mts#LIVE_COUNT_LIMIT
+type LaneChange: build/index.d.mts#LaneChange
+type LaneVerdict: build/index.d.mts#LaneVerdict
 type LedgerInput: build/index.d.mts#LedgerInput
 type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
 MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
@@ -183,6 +187,7 @@ type TargetSpan: build/index.d.mts#TargetSpan
 type TestGates: build/targets.chunk.d.mts#TestGates
 type Tree: build/index.d.mts#Tree
 type Trial: build/count.chunk.d.mts#Trial
+type TrialChances: build/index.d.mts#TrialChances
 type TrialDecision: build/count.chunk.d.mts#TrialDecision
 type TrialInput: build/count.chunk.d.mts#TrialInput
 type TrialLimits: build/count.chunk.d.mts#TrialLimits
@@ -244,6 +249,7 @@ githubIssueApi: build/index.d.mts#githubIssueApi
 githubPullSearch: build/index.d.mts#githubPullSearch
 githubRepositoryOf: build/index.d.mts#githubRepositoryOf
 guardGapsOf: build/index.d.mts#guardGapsOf
+guardsOfChange: build/index.d.mts#guardsOfChange
 hasFullScope: build/index.d.mts#hasFullScope
 idPart: build/index.d.mts#idPart
 importPoliciesOf: build/index.d.mts#importPoliciesOf
@@ -270,12 +276,16 @@ kindStatesOf: build/count.chunk.d.mts#kindStatesOf
 kindTargetId: build/index.d.mts#kindTargetId
 kindTargetPrefix: build/index.d.mts#kindTargetPrefix
 kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
+laneVerdict: build/index.d.mts#laneVerdict
+laneVerdicts: build/index.d.mts#laneVerdicts
 latestCount: build/count.chunk.d.mts#latestCount
 leanKey: build/targets.chunk.d.mts#leanKey
+limitsRead: build/index.d.mts#limitsRead
 lineageOf: build/index.d.mts#lineageOf
 loadIntoEngine: build/index.d.mts#loadIntoEngine
 makeId: build/index.d.mts#makeId
 mergeCounts: build/count.chunk.d.mts#mergeCounts
+mergeRuleOf: build/index.d.mts#mergeRuleOf
 mergedPullOf: build/index.d.mts#mergedPullOf
 missingGuards: build/index.d.mts#missingGuards
 namesOf: build/index.d.mts#namesOf
@@ -340,6 +350,7 @@ textsOf: build/index.d.mts#textsOf
 timesInOrder: build/index.d.mts#timesInOrder
 treeOf: build/index.d.mts#treeOf
 treeUrl: build/index.d.mts#treeUrl
+trialChances: build/index.d.mts#trialChances
 trialIdOf: build/count.chunk.d.mts#trialIdOf
 trialLimitsOf: build/index.d.mts#trialLimitsOf
 trialRecord: build/count.chunk.d.mts#trialRecord
@@ -693,6 +704,9 @@ interface BoardIssue {
   readonly claimedAt?: number | undefined;
 }
 
+### build/index.d.mts#CHECK_GUARDS
+export declare const CHECK_GUARDS: readonly Guard[];
+
 ### build/index.d.mts#CLAIM_HOURS
 export declare const CLAIM_HOURS = 48;
 
@@ -1013,6 +1027,21 @@ type KindValue = {
 ### build/index.d.mts#LEAST_PARTS
 export declare const LEAST_PARTS = 2;
 
+### build/index.d.mts#LaneChange
+interface LaneChange {
+  readonly passed: readonly Guard[];
+  readonly pullRequest: boolean;
+  readonly approvals: number;
+}
+
+### build/index.d.mts#LaneVerdict
+interface LaneVerdict {
+  readonly space: string;
+  readonly merge: MergeRule;
+  readonly merges: boolean;
+  readonly missing: readonly Guard[];
+}
+
 ### build/index.d.mts#LedgerInput
 interface LedgerInput {
   readonly past: ReadonlyMap<string, PastTarget>;
@@ -1287,6 +1316,13 @@ interface Tree {
   readonly files: ReadonlyMap<string, string>;
 }
 
+### build/index.d.mts#TrialChances
+interface TrialChances {
+  readonly closes: number | undefined;
+  readonly live: number;
+  readonly wrong: number;
+}
+
 ### build/index.d.mts#USAGE
 export declare const USAGE: string;
 
@@ -1447,6 +1483,9 @@ export declare function githubRepositoryOf(url: string): string | undefined;
 ### build/index.d.mts#guardGapsOf
 export declare function guardGapsOf(ontology: Ontology): readonly GuardGap[];
 
+### build/index.d.mts#guardsOfChange
+export declare function guardsOfChange(change: LaneChange): readonly Guard[];
+
 ### build/index.d.mts#hasFullScope
 export declare function hasFullScope(result: EntityRecord | undefined, problem: EntityRecord | undefined): boolean;
 
@@ -1515,6 +1554,15 @@ export declare function kindTargetId(kind: string, subject: string): string;
 ### build/index.d.mts#kindTargetPrefix
 export declare function kindTargetPrefix(kind: string): string;
 
+### build/index.d.mts#laneVerdict
+export declare function laneVerdict(space: Pick<Space, "id" | "merge" | "guards">, change: LaneChange): LaneVerdict;
+
+### build/index.d.mts#laneVerdicts
+export declare function laneVerdicts(ontology: Pick<Ontology, "records">, change: LaneChange): readonly LaneVerdict[];
+
+### build/index.d.mts#limitsRead
+export declare function limitsRead(limits: Pick<TrialLimits, "most" | "floor">, window: CloseShare | undefined): "agree" | "disagree" | "no read";
+
 ### build/index.d.mts#lineageOf
 export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
 
@@ -1523,6 +1571,9 @@ export declare function loadIntoEngine(registry: Registry, records: readonly Loa
 
 ### build/index.d.mts#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### build/index.d.mts#mergeRuleOf
+export declare function mergeRuleOf(rules: HomeAnswer | undefined, branch: HomeAnswer | undefined): BranchMergeRule | NoRead;
 
 ### build/index.d.mts#mergedPullOf
 export declare function mergedPullOf(item: unknown): MergedPull | undefined;
@@ -1688,6 +1739,9 @@ export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
 ### build/index.d.mts#treeUrl
 export declare function treeUrl(repository: GateRepository): string;
 
+### build/index.d.mts#trialChances
+export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">, share: number): TrialChances;
+
 ### build/index.d.mts#trialLimitsOf
 export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;
 
@@ -1816,6 +1870,12 @@ export declare function teamLogins(team?: readonly TeamAccount[]): readonly stri
 export interface Acceptance {
   readonly text: string;
   readonly checks: readonly string[];
+}
+
+### build/targets.chunk.d.mts#BranchMergeRule
+export interface BranchMergeRule {
+  readonly pull_request: boolean;
+  readonly approvals: number;
 }
 
 ### build/targets.chunk.d.mts#Edge
@@ -2030,6 +2090,7 @@ export interface TestGates {
   readonly read_at: string;
   readonly branch: string;
   readonly necessary_checks?: readonly string[];
+  readonly merge_rule?: BranchMergeRule;
   readonly gates: Readonly<Record<GateName, GateFact>>;
 }
 

@@ -3,7 +3,10 @@ name: Rungs
 # The rungs of the ontology (roadmap C115). Seeded copies of the real records grow the ontology of a clone to each
 # goal count of targets. Each step of the read path then starts in a fresh process: the check, the target query, the
 # count, the board, the MCP tools, git, the build of the site and the timing of the page. The table of the rungs goes
-# to the summary of the run, and the lines of each rung go to an artifact. The runs are slow, so a person starts them.
+# to the summary of the run, and the lines of each rung go to an artifact. The summary also tells if the limit of the
+# live targets can go up. A person can start a run at each time, and two schedules start the large rungs:
+# - each month: 1,000 to 100,000 targets, for the limit of the live targets (C115).
+# - each quarter: up to 1,000,000 targets with one round, for the first step that stops there (C121).
 # A pull request that changes the driver runs three rungs of two rounds. That is the least data for the law of each
 # cost with an interval. The gate of the laws fails when a cost grows much faster than the count of targets.
 on:
@@ -12,6 +15,9 @@ on:
     paths:
       - "packages/gates/src/rung*.ts"
       - ".github/workflows/rungs.yml"
+  schedule:
+    - cron: "24 3 2 * *"
+    - cron: "24 3 16 1,4,7,10 *"
   workflow_dispatch:
     inputs:
       rungs:
@@ -61,6 +67,7 @@ jobs:
       - id: rungs
         env:
           EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
           RUNGS: ${{ inputs.rungs }}
           ROUNDS: ${{ inputs.rounds }}
           PAGE_ROUNDS: ${{ inputs.page_rounds }}
@@ -69,6 +76,16 @@ jobs:
         run: |
           if [ "$EVENT" = "pull_request" ]; then
             RUNGS="1000 3000 10000" ROUNDS=2 PAGE_ROUNDS=1 SEED=rungs-1 KIND=true
+          elif [ "$EVENT" = "schedule" ]; then
+            SEED=rungs-1 KIND=true
+            case "$SCHEDULE" in
+              "24 3 2 * *") RUNGS="1000 10000 30000 100000" ROUNDS=3 PAGE_ROUNDS=3 ;;
+              "24 3 16 1,4,7,10 *") RUNGS="10000 100000 1000000" ROUNDS=1 PAGE_ROUNDS=1 ;;
+              *)
+                echo "::error::No set of rungs has the schedule $SCHEDULE."
+                exit 1
+                ;;
+            esac
           fi
           if [ -z "$SEED" ] || [ "${#SEED}" -gt 100 ]; then
             echo "::error::The input seed is a text of 1 to 100 characters."
@@ -200,6 +217,8 @@ jobs:
           path: ${{ runner.temp }}/rungs
       - name: Write the table
         run: node packages/gates/src/rungs-main.ts table "$RUNNER_TEMP/rungs" --out "$RUNNER_TEMP/rungs-table.md"
+      - name: Tell if the limit of the live targets can go up
+        run: node packages/gates/src/rungs-main.ts live "$RUNNER_TEMP/rungs" --out "$RUNNER_TEMP/rungs-live.md"
       - name: Fit the law of each cost
         id: laws
         continue-on-error: true

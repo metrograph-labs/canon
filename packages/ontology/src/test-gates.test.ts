@@ -6,7 +6,7 @@ import { pathOfId } from "./ids.ts";
 import { readOntology } from "./load.ts";
 import type { UrlAnswers } from "./polite.ts";
 import { targetsOf } from "./targets.ts";
-import { branchChecksOf, branchUrl, checkMatches, classicChecksOf, fileUrl, type GateRepository, gateRepositoriesOf, gatesOf, readTestGates, rulesUrl, treeOf, treeUrl, withTestGates } from "./test-gates.ts";
+import { branchChecksOf, branchUrl, checkMatches, classicChecksOf, fileUrl, type GateRepository, gateRepositoriesOf, gatesOf, mergeRuleOf, readTestGates, rulesUrl, treeOf, treeUrl, withTestGates } from "./test-gates.ts";
 import type { EntityRecord, TestGates } from "./types.ts";
 
 // The answers below have the shapes of the recorded answers of GitHub: a git tree, the rules of a branch and raw files.
@@ -223,6 +223,13 @@ describe("readTestGates", () => {
     expect(gates.get("repository.acme.large")?.necessary_checks).toEqual(["CI OK", "Legacy", "Lint"]);
     expect(gates.get("repository.acme.bare")?.necessary_checks).toEqual([]);
   });
+
+  it("writes the merge rule of the branch, and no field when there is no read of it (C50)", async () => {
+    const { gates } = await readAll();
+    expect(gates.get("repository.acme.full")?.merge_rule).toEqual({ pull_request: false, approvals: 0 });
+    // The rules of weekly give a 404, and the branch of large has classic protection.
+    for (const name of ["weekly", "large"]) expect(gates.get(`repository.acme.${name}`)).not.toHaveProperty("merge_rule");
+  });
 });
 
 describe("classicChecksOf and branchChecksOf (C42)", () => {
@@ -246,6 +253,29 @@ describe("classicChecksOf and branchChecksOf (C42)", () => {
     expect(branchChecksOf({ checks: ["a"] }, { checks: ["b", "a"] })).toEqual({ checks: ["a", "b"] });
     expect(branchChecksOf({ no_read: "rules" }, { checks: ["b"] })).toEqual({ no_read: "rules" });
     expect(branchChecksOf({ checks: ["a"] }, { no_read: "branch" })).toEqual({ no_read: "branch" });
+  });
+});
+
+describe("mergeRuleOf (C50)", () => {
+  const pull = (approvals: number): unknown => ({ type: "pull_request", parameters: { required_approving_review_count: approvals, dismiss_stale_reviews_on_push: false } });
+  const rules = (...list: readonly unknown[]): HomeAnswer => ok(JSON.stringify(list));
+
+  it("reads the largest count of approvals of the rules for a pull request", () => {
+    expect(mergeRuleOf(rules({ type: "deletion" }, pull(0)), branchAnswer())).toEqual({ pull_request: true, approvals: 0 });
+    expect(mergeRuleOf(rules(pull(2), pull(1)), branchAnswer())).toEqual({ pull_request: true, approvals: 2 });
+  });
+
+  it("gives an open branch only when no protection can hide a rule", () => {
+    expect(mergeRuleOf(rulesAnswer(["CI OK"]), branchAnswer())).toEqual({ pull_request: false, approvals: 0 });
+    expect(mergeRuleOf(rules(), branchAnswer(["CI OK"]))).toEqual({ no_read: "The branch has classic protection, and its public read does not show a rule for a pull request." });
+    expect(mergeRuleOf(rules(), ok(JSON.stringify({ name: "main" })))).toHaveProperty("no_read");
+  });
+
+  it("gives a no read for an answer with an error, never an open branch", () => {
+    const gone = { error: "HTTP 404" } as HomeAnswer;
+    expect(mergeRuleOf(gone, branchAnswer())).toHaveProperty("no_read");
+    expect(mergeRuleOf(rules(), gone)).toHaveProperty("no_read");
+    expect(mergeRuleOf(undefined, undefined)).toHaveProperty("no_read");
   });
 });
 

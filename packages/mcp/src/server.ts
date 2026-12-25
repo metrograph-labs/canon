@@ -1,6 +1,6 @@
-// The MCP server of canon: the six tools on the shared MCP host of `@procedures/mcp-server`.
+// The MCP server of canon: the seven tools on the shared MCP host of `@procedures/mcp-server`.
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
-import { defineModule } from "@procedures/client";
+import { defineModule, tracingInterceptor } from "@procedures/client";
 import type { McpHost, McpHostOptions } from "@procedures/mcp-server";
 import { createMcpHost } from "@procedures/mcp-server";
 import { type CanonToolOptions, canonTools } from "./tools.ts";
@@ -18,7 +18,7 @@ export const INSTRUCTIONS: string = [
   "It gives the verified computations about the statement. A computation is not a proof.",
 ].join("\n");
 
-/** This is an MCP server with the six tools, before it has a transport. */
+/** This is an MCP server with the seven tools, before it has a transport. */
 export interface CanonMcpServer {
   /** This method connects the server to a transport and starts it. A server connects one time. */
   connect(transport: Transport): Promise<void>;
@@ -33,6 +33,8 @@ export function canonHostOptions(options: CanonToolOptions): McpHostOptions {
   return {
     modules: [defineModule("canon", canonTools(options))],
     surface: { namespaces: ["canon"] },
+    // Each call gets a span when the program has an OpenTelemetry SDK. The API has the spans, so the host keeps none.
+    interceptors: [tracingInterceptor({ onSpan: () => undefined })],
     // the tools have short names: list_targets, not canon_list_targets
     toolName: (path) => path.slice(1).join("_"),
     name: SERVER_NAME,
@@ -42,7 +44,7 @@ export function canonHostOptions(options: CanonToolOptions): McpHostOptions {
   };
 }
 
-/** This function makes an MCP server with the six tools. The server does not connect to a transport: `connect` does. */
+/** This function makes an MCP server with the seven tools. The server does not connect to a transport: `connect` does. */
 export function createMcpServer(options: CanonToolOptions): CanonMcpServer {
   let host: McpHost | undefined;
   return {

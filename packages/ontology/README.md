@@ -57,6 +57,10 @@ In a clone of canon, `pnpm canon check` checks the records, `pnpm canon targets`
 
 `pnpm canon spaces` shows each space with its merge rule and its guards. It also shows the guards that the last read of a home does not show, and the trust of each result.
 
+`pnpm canon spaces --lanes` shows the lanes: in which spaces a change merges, the strictest space first, and the guards that the change does not have. `--pull-request`, `--approvals <n>` and `--passed <guards>` give the facts of the change. A change that merges in a space also merges in each less strict space. In code, `laneVerdicts` gives the same data.
+
+The daily import also reads the merge rule of each home from the rulesets of its branch, into the field `merge_rule` of `test_gates`. So `pnpm canon spaces` shows a home whose branch does not have the merge rule of its space. A branch with classic protection gives no read, because GitHub does not show that rule to a reader with no rights.
+
 `pnpm canon spaces --policy <owner/name>` gives the spaces as JSON for one repository. The JSON is the value of the option `spaces` of [`@mark1russell7/boundaries`](https://github.com/mark1russell7/template/tree/main/packages/boundaries). With it, the import check of that repository refuses a dependency on a less strict space that no vet covers.
 
 The site of canon gives the same data for all homes in the file [`data/spaces.json`](https://metrograph-labs.github.io/canon/data/spaces.json), by the name of the repository in lower case. Each policy of the file names only the packages that the home cannot import without a vet. So the file of a home does not change when a package of an equal space comes.
