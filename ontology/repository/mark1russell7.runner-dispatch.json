@@ -8,12 +8,16 @@
     "exists": true,
     "description": "One-job CI runners for trusted jobs: a source of queued jobs, trust rules as data, and a provider that makes one machine for one job.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,

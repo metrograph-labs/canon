@@ -8,13 +8,17 @@
     "exists": true,
     "description": "Guidebooks of cited knowledge: cited units with a source, a license and a source gate, and add-ons for plans and topics.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Quotes OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,

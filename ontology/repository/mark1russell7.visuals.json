@@ -8,12 +8,16 @@
     "exists": true,
     "description": "Viewers of records in the browser: 3D scenes, plans, maps and globes, with picking, themes and fallbacks.",
     "test_gates": {
-      "read_at": "2026-12-23T09:43:13Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
         "Security OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": true,

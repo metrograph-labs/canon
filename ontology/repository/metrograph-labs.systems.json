@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-24T15:22:09Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -28,6 +28,10 @@
         "VM run OK",
         "rigs / Rig records"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,
@@ -51,6 +55,7 @@
             "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shadow OK' }}",
             "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shares OK' }}",
             "${{ github.event_name == 'workflow_dispatch' && inputs.only != '' && 'Kind part' || 'Kind OK' }}",
+            "BGP VIP OK",
             "Build, pack and test / *",
             "CI / *",
             "CI OK",
@@ -69,6 +74,7 @@
             "VM OK",
             "Version pull request / *",
             "agreement",
+            "bgp",
             "broker",
             "capture",
             "cells",
@@ -85,7 +91,8 @@
             "load",
             "probe",
             "process (${{ matrix.os }})",
-            "resources"
+            "resources",
+            "tenants"
           ]
         },
         "speed": {

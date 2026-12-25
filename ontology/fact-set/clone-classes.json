@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "A class of cloned code of the duplication atlas with open work",
-    "sha256": "cae98adf16c163b94d2d0ae426a5f450332f93c5a051de96ff78b83fdbc0a890",
+    "sha256": "640175b9359922f7deef3723ae36c615da4e3c5309dde4607811aab2fa5328d7",
     "rows": [
       {
         "key": "no-home.a-function-with-no-name-8127009c",
@@ -336,17 +336,6 @@
         }
       },
       {
-        "key": "no-home.rigs-76a8e5e4",
-        "facts": {
-          "name": "rigs",
-          "nodes": 43,
-          "copies": 6,
-          "places": "`rigs` at `scripts/rig-map.ts:108` of mark1russell7/rigor, `delivery` at `packages/runtime/src/checkins.ts:254` of metrograph-labs/alerts, `delivery` at `packages/runtime/src/checkins.ts:262` of metrograph-labs/alerts, `deliveryOf` at `packages/runtime/src/delivery.ts:654` of metrograph-labs/alerts, `reachSpecOf` at `packages/lab/src/reach-file.ts:70` of metrograph-labs/capacity and `scaleLineSpecOf` at `packages/lab/src/scale-line.ts:136` of metrograph-labs/capacity",
-          "homed": false,
-          "repositories": "mark1russell7/rigor, metrograph-labs/alerts and metrograph-labs/capacity"
-        }
-      },
-      {
         "key": "no-home.run-post-2ada78e9",
         "facts": {
           "name": "runPost",
@@ -451,6 +440,6 @@
     "source_ids": [
       "source.codeatlas"
     ],
-    "observed_at": "2026-12-24T15:22:09Z"
+    "observed_at": "2026-12-25T15:24:18Z"
   }
 }

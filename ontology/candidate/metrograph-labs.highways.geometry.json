@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.highways.geometry",
   "kind": "candidate",
   "attrs": {
-    "commit": "a51ce1e1c7ddb8f653e2c22457ed104acd29fbf3",
+    "commit": "648715a89913d09f40ecbf04a3c708a989a220cb",
     "places": [
       {
         "file": "packages/core/src/bench/links.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/core/src/geom.ts",
-        "line": 69,
+        "line": 81,
         "name": "segmentsCross"
       },
       {

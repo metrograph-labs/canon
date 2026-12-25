@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI.",
     "test_gates": {
-      "read_at": "2026-12-22T15:34:21Z",
+      "read_at": "2026-12-25T15:24:18Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -18,6 +18,10 @@
         "Security OK",
         "Skyline width OK"
       ],
+      "merge_rule": {
+        "pull_request": false,
+        "approvals": 0
+      },
       "gates": {
         "mutation": {
           "exists": false,
