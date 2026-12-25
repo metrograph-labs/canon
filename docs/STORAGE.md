@@ -114,7 +114,13 @@ The reads of the targets also hold less at one time. `canon targets --json`, `ca
 | `canon count --json` | 112 MiB | 96 MiB |
 | `canon index --check` | 124 MiB | 96 MiB |
 
-The memory peaks of the table above change little at this rung, because V8 frees its memory late while the heap has room. The next run of the rungs gives new laws.
+The memory peaks of the table above change little at this rung, because V8 frees its memory late while the heap has room. The laws of the CI run of 2026-12-25 have these changes at 1,000,000 targets:
+
+- The memory of `canon targets --json` goes from approximately 18.5 GiB to 16.2 GiB. The memory of `canon index --check` goes from 18 GiB to 15.4 GiB.
+- The largest write of `canon targets --json` stays at approximately 1.3 MiB. All of its output is 1.3 GiB.
+- The first stop is `canon targets --write`, with 13.8 GiB against a heap of 12 GiB.
+
+Thus a standard runner still does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run measured these two counts.
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 
