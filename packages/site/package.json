@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@canon/gates": "workspace:*",
-    "@mark1russell7/cue": "^2.0.0",
+    "@mark1russell7/cue": "^7.0.0",
     "@mark1russell7/rigor-testkit": "^0.2.11",
     "@mark1russell7/site-pages": "^0.9.9",
     "@types/node": "^26.6.5",
