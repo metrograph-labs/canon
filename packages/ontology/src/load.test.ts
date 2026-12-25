@@ -1,9 +1,9 @@
 // The tests of the read of the records for a large ontology: a reader of only the targets holds no derived target, the
 // JSON of the targets comes in groups, and the stamp has one size for each count of files.
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createPrinter } from "@mark1russell7/text/print";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { findRoot, runCli } from "./cli.ts";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "./fixtures/small-ontology.ts";
 import { isDerivedTarget } from "./grammar.ts";
@@ -12,6 +12,11 @@ import { ontologyStamp, readOntology } from "./load.ts";
 import { sourceHashOf } from "./target-index.ts";
 import { targetsOf } from "./targets.ts";
 import { recordText } from "./write.ts";
+
+vi.mock("./load.ts", async (original) => {
+  const real = await original<typeof import("./load.ts")>();
+  return { ...real, readOntology: vi.fn(real.readOntology) };
+});
 
 const root = smallOntology(findRoot(import.meta.dirname) ?? ".", "canon-load");
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -61,6 +66,47 @@ describe("a read with no derived target", () => {
       expect((await run(root, "targets", "--check")).code).toBe(1);
     } finally {
       rmSync(file);
+    }
+  });
+});
+
+describe("the commands of the target files", () => {
+  const lines = (writes: readonly string[]): readonly string[] => writes.join("").split("\n").filter((line) => /^(write|remove) /.test(line));
+
+  it("tells the path of each target file that the lean read leaves out", () => {
+    const left: string[] = [];
+    readOntology(root, { derivedTargets: false, onDerivedTarget: (path) => left.push(path) });
+    expect(left).toEqual(whole.records.filter(({ record }) => isDerivedTarget(record)).map(({ path }) => path));
+  });
+
+  it("write a changed file and a lost file, remove an old file, and hold no record of a target file", { timeout: 20_000 }, async () => {
+    const copy = proposalOntology(root, "canon-load-write");
+    try {
+      const [target] = targetsOf(readOntology(copy));
+      if (target === undefined) throw new Error("The copy has no target.");
+      const file = pathOfId(target.id);
+      const gone = pathOfId("target.find-copy.octocat.gone");
+      const text = recordText(target);
+      for (const [path, old] of [[file, text.replace(target.attrs.title, "An old title")], [gone, recordText({ ...target, id: "target.find-copy.octocat.gone" })]] as const) {
+        mkdirSync(dirname(join(copy, path)), { recursive: true });
+        writeFileSync(join(copy, path), old);
+      }
+      vi.mocked(readOntology).mockClear();
+      const checked = await run(copy, "targets", "--check");
+      expect(checked.code).toBe(1);
+      expect(lines(checked.writes)).toEqual([`write ${file}`, `remove ${gone}`]);
+      expect(existsSync(join(copy, gone))).toBe(true);
+      const written = await run(copy, "targets", "--write");
+      expect(written.code).toBe(0);
+      expect(lines(written.writes)).toEqual([`write ${file}`, `remove ${gone}`]);
+      expect(readFileSync(join(copy, file), "utf8")).toBe(text);
+      expect(existsSync(join(copy, gone))).toBe(false);
+      expect((await run(copy, "targets", "--check")).code).toBe(0);
+      const reads = vi.mocked(readOntology).mock.results;
+      expect(reads).toHaveLength(3);
+      for (const { value } of reads) expect((value as typeof whole).records.filter(({ record }) => isDerivedTarget(record))).toEqual([]);
+    } finally {
+      rmSync(copy, { recursive: true, force: true });
     }
   });
 });

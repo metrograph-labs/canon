@@ -31,4 +31,11 @@ describe("planWrite", () => {
     expect(plan.keep).toEqual([pathOfId("repository.acme.tool")]);
     expect(isEmptyPlan(plan)).toBe(true);
   });
+
+  it("removes a file of the program that it knows only by its path, and keeps the file of a new record", () => {
+    const old = pathOfId("repository.acme.old");
+    const plan = planWrite(root, [record("repository.acme.new", "source.import")], [], owns, [old, pathOfId("repository.acme.new")]);
+    expect([...plan.write.keys()]).toEqual([pathOfId("repository.acme.new")]);
+    expect(plan.remove).toEqual([old]);
+  });
 });

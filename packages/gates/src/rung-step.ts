@@ -39,7 +39,7 @@ async function cliStep(root: string, args: readonly string[]): Promise<number> {
 
 /** The `board` step: the read of the ontology, the target query and the plan of the board with no open issue. */
 async function boardStep(root: string): Promise<number> {
-  const [readMs, ontology] = await timed(() => readOntology(root));
+  const [readMs, ontology] = await timed(() => readOntology(root, { derivedTargets: false }));
   const [queryMs, targets] = await timed(() => targetsOf(ontology));
   const [planMs, actions] = await timed(() => planBoard({ targets, issues: [], now: Date.now(), pulls: new Set() }));
   rungFacts({ readMs, queryMs, planMs, records: ontology.records.length, targets: targets.length, actions: actions.length });

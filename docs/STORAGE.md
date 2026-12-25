@@ -48,7 +48,7 @@ The real records had 5,975 targets on that day, most of them rows of fact sets. 
 
 The build of the site had a third cause at 10,087 targets. The import policies read all records again for each repository. On one shared computer, that was 23 s of a build of 27 s. The policies come from one read of the records at this time, and the same build takes 4 s there. In CI, the next run of that day took 12.2 s and 717 MiB at 10,087 targets.
 
-The rung of 100,000 targets has no new measure yet. On a shared computer, the query needs 3 s to 8 s there. That number is not a measure of CI.
+The rung of 100,000 targets has no new measure in CI yet. On 2026-12-25, one shared computer did each step of that rung except the page, and no step had a fault. The build of the site had the largest memory peak, 3.5 GiB. The query needs 3 s to 8 s there. These numbers are not measures of CI.
 
 The index of 100,000 targets has 208 files and 114 MiB. A read by home and state gets 4 files and 0.7 MiB.
 
@@ -120,7 +120,22 @@ The memory peaks of the table above change little at this rung, because V8 frees
 - The largest write of `canon targets --json` stays at approximately 1.3 MiB. All of its output is 1.3 GiB.
 - The first stop is `canon targets --write`, with 13.8 GiB against a heap of 12 GiB.
 
-Thus a standard runner still does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run measured these two counts.
+Two more changes came after that run:
+
+- **The rows of the target kinds.** The query gives each record a list for each type of relation. Before, it made each empty list again for each record. That was 239 MiB at 100,000 targets, the largest part of the memory of the query. All records share one empty list at this time, and the rows need 91 MiB.
+- **The write and the check of the target files.** They read the path of each old target file, and hold no record of it.
+
+These are the smallest heaps in which each command passes on one shared computer. They are not measures of CI:
+
+| Command | 10,087 targets, before | After | 99,940 targets, before | After |
+| --- | --- | --- | --- | --- |
+| `canon targets --write`, with no old file | 112 MiB | 104 MiB | 768 MiB | 640 MiB |
+| `canon targets --check` | 128 MiB | 104 MiB | 944 MiB | 640 MiB |
+| `canon targets --json` | 128 MiB | 104 MiB | 768 MiB | 640 MiB |
+
+The next run of the rung of 1,000,000 targets tells if `canon targets --write` then holds there. No law has these two changes yet.
+
+The laws of the run of 2026-12-25 show that a standard runner does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run measured these two counts.
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 

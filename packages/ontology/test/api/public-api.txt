@@ -1197,6 +1197,7 @@ export declare const RULES_PAGE = 100;
 ### build/index.d.mts#ReadOntologyOptions
 interface ReadOntologyOptions {
   readonly derivedTargets?: boolean;
+  readonly onDerivedTarget?: (path: string) => void;
 }
 
 ### build/index.d.mts#ResultClaim
@@ -1623,7 +1624,7 @@ export declare function pickTarget(candidates: readonly TargetRecord[], issues: 
 export declare function planBoard(input: BoardInput): readonly BoardAction[];
 
 ### build/index.d.mts#planWrite
-export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean): WritePlan;
+export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean, owned?: readonly string[]): WritePlan;
 
 ### build/index.d.mts#politeFetch
 export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
@@ -1644,7 +1645,7 @@ export declare function readFactRows(record: EntityRecord): readonly FactRow[] |
 export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
 
 ### build/index.d.mts#readOntology
-export declare function readOntology(root: string, { derivedTargets }?: ReadOntologyOptions): Ontology;
+export declare function readOntology(root: string, { derivedTargets, onDerivedTarget }?: ReadOntologyOptions): Ontology;
 
 ### build/index.d.mts#readScope
 export declare function readScope(value: unknown): Scope | string;

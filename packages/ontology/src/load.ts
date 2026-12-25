@@ -68,6 +68,11 @@ export interface ReadOntologyOptions {
    * use these records, so a reader of only the targets needs no memory for them. The default is `true`.
    */
   readonly derivedTargets?: boolean;
+  /**
+   * With `derivedTargets: false`, the read starts this function with the path of each file that it leaves out. The write
+   * of the target files needs the path of an old file, and not its record.
+   */
+  readonly onDerivedTarget?: (path: string) => void;
 }
 
 /**
@@ -75,7 +80,7 @@ export interface ReadOntologyOptions {
  * record files are each `.json` file under the folder `ontology`, in sorted order. The function does not check them:
  * `checkOntology` does that.
  */
-export function readOntology(root: string, { derivedTargets = true }: ReadOntologyOptions = {}): Ontology {
+export function readOntology(root: string, { derivedTargets = true, onDerivedTarget }: ReadOntologyOptions = {}): Ontology {
   const grammar = readJson(root, GRAMMAR_FILE) as Grammar;
   const recordSchema = readJson(root, RECORD_SCHEMA_FILE) as JsonSchema;
   const records: LoadedRecord[] = [];
@@ -83,6 +88,7 @@ export function readOntology(root: string, { derivedTargets = true }: ReadOntolo
     const path = toPosix(relative(root, file));
     const record = readJson(root, path) as EntityRecord;
     if (derivedTargets || !isDerivedTarget(record)) records.push({ path, record });
+    else onDerivedTarget?.(path);
   }
   return { grammar, recordSchema, records };
 }
