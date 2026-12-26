@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d00f8775c3cf8c04420911282d77e143bb7b441d",
+    "commit": "5a84abf621eb2aff3905cbac31227fca28b63468",
     "places": [
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
