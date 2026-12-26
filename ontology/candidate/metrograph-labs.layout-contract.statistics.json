@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.layout-contract.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "91d871248fabd30faa8c9e7384d85b40800df90f",
+    "commit": "0eb04434397d14912211bca92d5f9a9e68f41f10",
     "places": [
       {
         "file": "packages/joint/scripts/sweep.ts",

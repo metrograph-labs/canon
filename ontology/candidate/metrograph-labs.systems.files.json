@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "8bbb34871fc5946bd4e5beac9a83cc9d5638c8c2",
+    "commit": "b9acc2066fa1bc9e51c124c2b0927dea98dc886f",
     "places": [
       {
         "file": "packages/harness/src/pause.ts",
