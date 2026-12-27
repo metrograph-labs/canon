@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "7827284ce4850b032321a1df0796f0d57f49636aecbb2947fff968dc864dec31",
+    "sha256": "e1e29fc911b846640723834cd8651c49e355e47d01335ce27fffcc993fd9a637",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -13275,6 +13275,15 @@
         "key": "mark1russell7-highways.lanes-through",
         "facts": {
           "name": "lanesThrough",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.lattice-spacing",
+        "facts": {
+          "name": "latticeSpacing",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -37374,6 +37383,15 @@
         }
       },
       {
+        "key": "procedures-access.decision-count",
+        "facts": {
+          "name": "decisionCount",
+          "package": "@procedures/access",
+          "entry": "@procedures/access/workspaces",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-access.decision-diff",
         "facts": {
           "name": "decisionDiff",
@@ -37563,6 +37581,15 @@
         }
       },
       {
+        "key": "procedures-apps.apps-check-instructions",
+        "facts": {
+          "name": "appsCheckInstructions",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-apps.apps-check-needs",
         "facts": {
           "name": "appsCheckNeeds",
@@ -37593,6 +37620,15 @@
         "key": "procedures-apps.apps-families",
         "facts": {
           "name": "appsFamilies",
+          "package": "@procedures/apps",
+          "entry": "@procedures/apps",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-apps.apps-next-steps",
+        "facts": {
+          "name": "appsNextSteps",
           "package": "@procedures/apps",
           "entry": "@procedures/apps",
           "repository": "mark1russell7/client"
@@ -37653,15 +37689,6 @@
         }
       },
       {
-        "key": "procedures-apps.next-steps",
-        "facts": {
-          "name": "nextSteps",
-          "package": "@procedures/apps",
-          "entry": "@procedures/apps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-apps.open-facts",
         "facts": {
           "name": "openFacts",
@@ -37701,15 +37728,6 @@
         "key": "procedures-apps.served-families",
         "facts": {
           "name": "servedFamilies",
-          "package": "@procedures/apps",
-          "entry": "@procedures/apps",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-apps.theme-tokens",
-        "facts": {
-          "name": "themeTokens",
           "package": "@procedures/apps",
           "entry": "@procedures/apps",
           "repository": "mark1russell7/client"
@@ -38070,6 +38088,15 @@
         "key": "procedures-browser.session-args",
         "facts": {
           "name": "sessionArgs",
+          "package": "@procedures/browser",
+          "entry": "@procedures/browser",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-browser.watch-network",
+        "facts": {
+          "name": "watchNetwork",
           "package": "@procedures/browser",
           "entry": "@procedures/browser",
           "repository": "mark1russell7/client"
@@ -41262,15 +41289,6 @@
         }
       },
       {
-        "key": "procedures-datastore.container-tables",
-        "facts": {
-          "name": "containerTables",
-          "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/contract",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-datastore.decode-row",
         "facts": {
           "name": "decodeRow",
@@ -41357,6 +41375,15 @@
           "name": "joinTypes",
           "package": "@procedures/datastore",
           "entry": "@procedures/datastore/import",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-datastore.key-documents",
+        "facts": {
+          "name": "keyDocuments",
+          "package": "@procedures/datastore",
+          "entry": "@procedures/datastore/contract",
           "repository": "mark1russell7/client"
         }
       },
@@ -43026,6 +43053,60 @@
         }
       },
       {
+        "key": "procedures-gh.cron-lines",
+        "facts": {
+          "name": "cronLines",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.cron-period-ms",
+        "facts": {
+          "name": "cronPeriodMs",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.cron-slots",
+        "facts": {
+          "name": "cronSlots",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/cron-history",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.cron-times",
+        "facts": {
+          "name": "cronTimes",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.cron-versions",
+        "facts": {
+          "name": "cronVersions",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/cron-history",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.drop-record",
+        "facts": {
+          "name": "dropRecord",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.etag-file-name",
         "facts": {
           "name": "etagFileName",
@@ -43080,6 +43161,15 @@
         }
       },
       {
+        "key": "procedures-gh.fate-of",
+        "facts": {
+          "name": "fateOf",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.file-count-sink",
         "facts": {
           "name": "fileCountSink",
@@ -43112,6 +43202,24 @@
           "name": "fileStatesQuery",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.fill-of",
+        "facts": {
+          "name": "fillOf",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.filter-matches",
+        "facts": {
+          "name": "filterMatches",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/workflow-rules",
           "repository": "mark1russell7/client"
         }
       },
@@ -43197,6 +43305,33 @@
         }
       },
       {
+        "key": "procedures-gh.git-hub-cron",
+        "facts": {
+          "name": "gitHubCron",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.has-dispatch-trigger",
+        "facts": {
+          "name": "hasDispatchTrigger",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.head-minutes",
+        "facts": {
+          "name": "headMinutes",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.in-batches",
         "facts": {
           "name": "inBatches",
@@ -43233,6 +43368,15 @@
         }
       },
       {
+        "key": "procedures-gh.is-repo-ref",
+        "facts": {
+          "name": "isRepoRef",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.job-log-groups",
         "facts": {
           "name": "jobLogGroups",
@@ -43256,6 +43400,33 @@
           "name": "jobLogSteps",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.job-minutes",
+        "facts": {
+          "name": "jobMinutes",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.jobs-query",
+        "facts": {
+          "name": "jobsQuery",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.lock-filter-faults",
+        "facts": {
+          "name": "lockFilterFaults",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/workflow-rules",
           "repository": "mark1russell7/client"
         }
       },
@@ -43287,6 +43458,24 @@
         }
       },
       {
+        "key": "procedures-gh.next-cron-time",
+        "facts": {
+          "name": "nextCronTime",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.nightly-tick-times",
+        "facts": {
+          "name": "nightlyTickTimes",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.organization-budgets-request",
         "facts": {
           "name": "organizationBudgetsRequest",
@@ -43301,6 +43490,15 @@
           "name": "outputLines",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.paid-run-faults",
+        "facts": {
+          "name": "paidRunFaults",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/workflow-rules",
           "repository": "mark1russell7/client"
         }
       },
@@ -43332,11 +43530,38 @@
         }
       },
       {
+        "key": "procedures-gh.path-filter-faults",
+        "facts": {
+          "name": "pathFilterFaults",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/workflow-rules",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.period-grace",
+        "facts": {
+          "name": "periodGrace",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.pull-key",
         "facts": {
           "name": "pullKey",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.pulls-query",
+        "facts": {
+          "name": "pullsQuery",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
           "repository": "mark1russell7/client"
         }
       },
@@ -43422,6 +43647,15 @@
         }
       },
       {
+        "key": "procedures-gh.read-heads",
+        "facts": {
+          "name": "readHeads",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/head-minutes",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.read-organization-budgets",
         "facts": {
           "name": "readOrganizationBudgets",
@@ -43454,6 +43688,24 @@
           "name": "readViewerLogin",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.reconcile-due",
+        "facts": {
+          "name": "reconcileDue",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.red-streak",
+        "facts": {
+          "name": "redStreak",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
           "repository": "mark1russell7/client"
         }
       },
@@ -43512,11 +43764,38 @@
         }
       },
       {
+        "key": "procedures-gh.run-pull-of",
+        "facts": {
+          "name": "runPullOf",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/run-change",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-gh.run-read",
         "facts": {
           "name": "runRead",
           "package": "@procedures/gh",
           "entry": "@procedures/gh/run-reads",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.schedule-periods",
+        "facts": {
+          "name": "schedulePeriods",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.schedule-problem",
+        "facts": {
+          "name": "scheduleProblem",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/scheduled-runs",
           "repository": "mark1russell7/client"
         }
       },
@@ -43535,6 +43814,15 @@
           "name": "stampOf",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.starts-on-no-pull-request",
+        "facts": {
+          "name": "startsOnNoPullRequest",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/workflow-rules",
           "repository": "mark1russell7/client"
         }
       },
@@ -43562,6 +43850,33 @@
           "name": "usageDay",
           "package": "@procedures/gh",
           "entry": "@procedures/gh",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.versions-from-answer",
+        "facts": {
+          "name": "versionsFromAnswer",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/cron-history",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.versions-of",
+        "facts": {
+          "name": "versionsOf",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/cron-history",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-gh.versions-query",
+        "facts": {
+          "name": "versionsQuery",
+          "package": "@procedures/gh",
+          "entry": "@procedures/gh/cron-history",
           "repository": "mark1russell7/client"
         }
       },
@@ -43706,15 +44021,6 @@
           "name": "gitFetch",
           "package": "@procedures/git",
           "entry": "@procedures/git",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-git.git-hub-repo-of",
-        "facts": {
-          "name": "gitHubRepoOf",
-          "package": "@procedures/git",
-          "entry": "@procedures/git/push-remote",
           "repository": "mark1russell7/client"
         }
       },
@@ -44111,15 +44417,6 @@
           "name": "parsePorcelainV1",
           "package": "@procedures/git",
           "entry": "@procedures/git",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-git.push-repo",
-        "facts": {
-          "name": "pushRepo",
-          "package": "@procedures/git",
-          "entry": "@procedures/git/push-remote",
           "repository": "mark1russell7/client"
         }
       },
@@ -46500,6 +46797,15 @@
         }
       },
       {
+        "key": "procedures-npm.npm-lag",
+        "facts": {
+          "name": "npmLag",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-npm.npm-pack",
         "facts": {
           "name": "npmPack",
@@ -46613,6 +46919,15 @@
           "name": "tarballIntegrity",
           "package": "@procedures/npm",
           "entry": "@procedures/npm/measures",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-npm.update-kind",
+        "facts": {
+          "name": "updateKind",
+          "package": "@procedures/npm",
+          "entry": "@procedures/npm/lag",
           "repository": "mark1russell7/client"
         }
       },
@@ -48138,15 +48453,6 @@
         }
       },
       {
-        "key": "procedures-shell.estimate-starts",
-        "facts": {
-          "name": "estimateStarts",
-          "package": "@procedures/shell",
-          "entry": "@procedures/shell/estimate",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-shell.exec-path-program",
         "facts": {
           "name": "execPathProgram",
@@ -48197,24 +48503,6 @@
           "name": "limitError",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-shell.mask-heredocs",
-        "facts": {
-          "name": "maskHeredocs",
-          "package": "@procedures/shell",
-          "entry": "@procedures/shell/estimate",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-shell.mask-quotes",
-        "facts": {
-          "name": "maskQuotes",
-          "package": "@procedures/shell",
-          "entry": "@procedures/shell/estimate",
           "repository": "mark1russell7/client"
         }
       },
@@ -49709,6 +49997,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2026-12-25T15:24:20Z"
+    "observed_at": "2026-12-27T15:05:37Z"
   }
 }

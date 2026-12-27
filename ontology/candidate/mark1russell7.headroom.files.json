@@ -2,16 +2,16 @@
   "id": "candidate.mark1russell7.headroom.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "3a2513f835d012848b99ffedc26a35e1430b9a3f",
+    "commit": "a597190b38187c62aed40ef6f90076bfe515815f",
     "places": [
       {
         "file": "packages/core/src/worktrees.ts",
-        "line": 388,
+        "line": 389,
         "name": "isInside"
       },
       {
         "file": "packages/daemon/src/disk-clean.ts",
-        "line": 131,
+        "line": 132,
         "name": "isInside"
       }
     ]
