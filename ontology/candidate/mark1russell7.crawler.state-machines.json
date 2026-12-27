@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.crawler.state-machines",
   "kind": "candidate",
   "attrs": {
-    "commit": "79c61018857c05e86a74b63a154bf9f5733c1ae7",
+    "commit": "edf3159f89b0a32e18dc5986d4369ddc141a28b7",
     "places": [
       {
         "file": "packages/polite-crawler/src/cli-line.ts",
