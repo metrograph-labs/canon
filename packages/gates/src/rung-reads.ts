@@ -220,8 +220,8 @@ export function callsOf<T>(work: () => T): { readonly value: T; readonly calls: 
 
 /**
  * The most files of each read, at each rung. A page gets one chunk or two. One target needs its file of ids and its
- * chunk. A search needs one file for each word, and a chunk for each target of its page at most: `readsOf` adds the
- * count of the words to the limit of a search. A change of one claim changes the first file, some chunks and the files of
+ * chunk. A search needs one file for each word, and a chunk for each target of its page at most.
+ * `readsOf` adds the count of the words to the limit of a search. A change of one claim changes the first file, some chunks and the files of
  * the words of the name.
  */
 export const MOST_FILES: Readonly<Record<ReadOp, number>> = { open: 1, count: 1, page: 1, "last page": 2, "one target": 2, search: PAGE, "common search": 1 + PAGE, change: 16 };

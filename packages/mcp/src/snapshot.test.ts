@@ -103,7 +103,9 @@ describe("the snapshot of the ontology", () => {
 
   it("does not keep a read that comes immediately after a change", () => {
     propose("one", "The first");
-    const now = vi.spyOn(Date, "now").mockReturnValue(canon.ontologyStamp(clone).changedMs + SETTLE_MS - 1);
+    // Each file settles alone, and the grammar is the oldest file, so the clock comes from its change
+    const oldest = Math.floor(statSync(join(clone, canon.GRAMMAR_FILE)).ctimeMs);
+    const now = vi.spyOn(Date, "now").mockReturnValue(oldest + SETTLE_MS - 1);
     closers.push(() => now.mockRestore());
     const reads: number[] = [];
     const snapshot = ontologySnapshot(clone, { onRead: (filesRead) => reads.push(filesRead) });

@@ -168,18 +168,16 @@ describe("the MCP server of canon", () => {
     });
     const client = await connect();
     await call(client, "list_targets", { limit: 1 });
-    // The count and the sum of the looks at the clone, from the points of the reader of the capture
+    // The count and the sum of the looks at the clone since the last read: the reader of the capture gives differences
     const read = async (): Promise<{ count: number; sum: number }> => {
       const { resourceMetrics } = await capture.metricReader.collect();
       const points = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics).filter((metric) => metric.descriptor.name === FILES_READ_METRIC);
       const value = points[0]?.dataPoints[0]?.value as { count: number; sum?: number } | undefined;
       return { count: value?.count ?? 0, sum: value?.sum ?? 0 };
     };
-    const first = await read();
-    expect(first).toEqual({ count: 1, sum: ontologyReader(root)().filesRead });
+    expect(await read()).toEqual({ count: 1, sum: ontologyReader(root)().filesRead });
     await call(client, "list_targets", { limit: 1 });
-    const second = await read();
-    expect([second.count - first.count, second.sum]).toEqual([1, first.sum]);
+    expect(await read()).toEqual({ count: 1, sum: 0 });
   });
 
   // An agent of a proof board knows only the Lean name of its statement (roadmap C12)
