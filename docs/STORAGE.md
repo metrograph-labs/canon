@@ -64,13 +64,13 @@ These are the measures of a newer run of CI. It is run 52069778080 of 2026-12-27
 
 The rung of 100,000 targets has no new measure in CI yet. On 2026-12-25, one shared computer did each step of that rung except the page, and no step had a fault. The build of the site had the largest memory peak, 3.5 GiB. The query needs 3 s to 8 s there. These numbers are not measures of CI.
 
-The index of 100,000 targets has 208 files and 114 MiB. A read by home and state gets 4 files and 0.7 MiB.
+Before the folders `ids/` and `words/`, the index of 100,000 targets had 208 files and 114 MiB. With them, it has 608 files and 125.9 MiB, by the count of 2026-12-28. The sizes of the site in the tables above are from before these two folders.
 
 ## The counts of each read
 
 A time changes with the computer. A count of files and rows does not. Thus the first gate of a rung is a count, and the times come second.
 
-The file `packages/gates/data/ontology-shape.json` has the shape of the real records: the records, the attributes, the relations and the sources of each kind. A rung is a seeded copy with that shape. The gate refuses a copy that is more than 15% off the shape.
+The file `packages/gates/data/ontology-shape.json` has the shape of the real records: the records, the attributes, the relations and the sources of each kind. A rung is a seeded copy with that shape. The command `count` compares each rung with its base. It refuses a rung with other counts of records, attributes or relations, or with records that are more than 15% larger or smaller. The file is the record of one day, because an import changes the counts each day.
 
 The command `count` of `rungs-main.ts` makes the rungs in memory, and counts the files and the rows of each read of the target index. These are the counts of 2026-12-28, with the seed `rungs-1`. The computer was one shared computer with an AMD Ryzen 9 9950X. The counts are the same on each computer:
 
@@ -80,13 +80,20 @@ The command `count` of `rungs-main.ts` makes the rungs in memory, and counts the
 | Count of one facet value | `facets/<facet>.json` | 1 file, 11 rows | 1 file, 11 rows | 1 file, 11 rows |
 | First page of a list | One chunk | 1 file, 500 rows | 1 file, 500 rows | 1 file, 500 rows |
 | Last page of a list | One chunk | 1 file, 431 rows | 1 file, 31 rows | 1 file, 439 rows |
-| One target with its claims | `ids/<bucket>.json`, one chunk | 2 files, 943 rows | 2 files, 968 rows | 2 files, 994 rows |
-| Search of all words of one title | `words/<bucket>.json` for each word, the chunks of the page | 3 files, 1,563 rows | 9 files, 1,198 rows | 11 files, 623 rows |
+| One target by its id | `ids/<bucket>.json`, one chunk | 2 files, 943 rows | 2 files, 968 rows | 2 files, 994 rows |
+| Search of all words of one id | `words/<bucket>.json` for each word, the chunks of the page | 3 files, 1,563 rows | 9 files, 1,198 rows | 11 files, 623 rows |
 | Search of a common word | `words/<bucket>.json`, one chunk | 2 files, 1,015 rows | 2 files, 600 rows | 2 files, 509 rows |
 | Files that a change of one claim changes | | 3 files | 3 files | 3 files |
+| The full index | | 14 files, 1.2 MiB | 71 files, 12.5 MiB | 608 files, 125.9 MiB |
 | Calls of the target query | | 260,375 | 2,662,456 | 26,421,878 |
 
+These reads are the reads of the target index, for a reader with no clone. The MCP server and the commands do not use the index. They hold all records in memory and start the target query. Their costs are in the tables of the times. The row of the calls is the count of that query.
+
+The claims of a target are on the target board of GitHub, so no read of this table gets a claim. A search needs one file for each word, and at most one chunk for each target of its page.
+
 The plan is the list of files that a read gets. No read gets all chunks, so no read is a full scan. The calls of the target query grow with the power 1.00 of the records. The first query, which read all relations for each record, had the power 2.00 in the same count.
+
+One more count on the same day had 299,957 targets. One target needs 2 files and 994 rows there, and the search needs 12 files and 586 rows. The query has 79,282,769 calls, which is again the power 1.00. No count has 1,000,000 targets: the driver needs approximately 16 GB of memory there, and the shared computer did not have it.
 
 Each read has a limit of files, and of rows for each chunk. The calls have a limit of 1.15 for their growth. The tests of the package `gates` start the rungs of 1,000 and 10,000 targets on each request. Each rung of `rungs.yml` has the same counts in the steps `reads` and `calls`, with the time of each read.
 
@@ -97,10 +104,10 @@ The predictions of each rung are in `packages/gates/data/rung-predictions.json`.
 At the rungs from 1,000 to 100,000 targets, 43 of 51 predictions of the counts hold. These are wrong:
 
 - **The last page of a list.** The prediction was one half of a chunk. The real count is the rest of a division, so it can be each number from 1 to 500.
-- **The search at 1,000 targets.** The prediction was 8 files, and the first count was 13. Two words of the title were in one file, and the query got that file again for each word. The query gets each file one time at this time, so the count is 3.
+- **The search at 1,000 targets.** The prediction was 8 files, and the first count was 13. Two words of the id were in one file, and the query got that file again for each word. The query gets each file one time at this time, so the count is 3.
 - **The calls of the target query.** The prediction was 150 calls for each target, and the count is 264. The growth is correct, and the constant is not.
 
-The predictions of the times have no score yet. A run of CI gives it.
+The command `laws` scores the predicted times, so each run of `rungs.yml` has that score in its summary. The run of 2026-12-27 did not have these steps.
 
 ### The costs that stay linear
 
@@ -231,16 +238,16 @@ A second critic can say that one file for each record does not hold at 1,000,000
 
 ## The limits
 
-- The site of GitHub Pages has a limit of 1 GB. The files of the site grow by approximately 4.8 KiB for each target. Thus they reach the limit at approximately 200,000 targets. No rung measured that count.
+- The site of GitHub Pages has a limit of 1 GB. The files of the site grow by approximately 4.8 KiB for each target, and the two new folders of the index add 0.1 KiB. Thus they reach the limit at approximately 200,000 targets. No rung measured that count.
 - The live globe draws one satellite for each open target. No rung shows its scene at 100,000 targets yet.
-- `LIVE_COUNT_LIMIT` cannot go up at this time, and it stays at 10,000. The counts permit 100,000 targets, but the limit needs measures of time and memory in CI. No run of CI measured 100,000 targets after the repairs. The monthly schedule gives the first one on 2027-01-02.
+- `LIVE_COUNT_LIMIT` cannot go up at this time, and it stays at 10,000. The counts of the index and of the query hold at 100,000 targets, but the limit needs measures of time and memory in CI. No run of CI measured 100,000 targets after the repairs. The monthly schedule gives the first one on 2027-01-02.
 
 This table gives the first step that stops at each rung:
 
 | Rung | First stop | Proof |
 | --- | --- | --- |
 | 1,000 and 10,000 targets | No step stops | The run of CI of 2026-12-27 |
-| 100,000 targets | No step stopped, but the page has no measure | One shared computer on 2026-12-25, and the counts of 2026-12-28 |
+| 100,000 targets | Not known in CI. On one shared computer, no step stopped, and the page had no measure. | The computer on 2026-12-25, and the counts of 2026-12-28 |
 | 1,000,000 targets | `git clone --depth 1`, because of its disk | The laws of the run of 2026-12-27, with no measure |
 
 The command `live` of `rungs-main.ts` tells if that limit can go up. The workflow `rungs.yml` writes its answer to the summary of each run. A rung holds when each reader holds with its default settings:
@@ -251,5 +258,7 @@ The command `live` of `rungs-main.ts` tells if that limit can go up. The workflo
 - The site has 1 GB or less, and the page opens its scene with no error.
 
 A missing measure is not a pass. The answer goes no higher than the largest rung that holds, with each smaller rung. A person then changes the limit.
+
+The workflow starts for a change of the rung driver, and not for a change of the read path. The file `notes/rungs-paths-of-the-read-path.patch` adds the files of the read path to its start.
 
 Two schedules start the large rungs. Each month, the rungs go from 1,000 to 100,000 targets. Each quarter, one round goes up to 1,000,000 targets.

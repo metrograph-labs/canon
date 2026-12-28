@@ -8,6 +8,7 @@ import {
   findRoot,
   type IssueApi,
   issueText,
+  ontologyReader,
   readOntology,
   targetId,
   targetsOf,
@@ -21,7 +22,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { HELP, optionsOf, UsageError } from "./options.ts";
 import { createMcpServer } from "./server.ts";
 import type { CanonToolOptions } from "./tools.ts";
-import { sectionsOf } from "./tools.ts";
+import { FILES_READ_METRIC, sectionsOf } from "./tools.ts";
 import { VERSION } from "./version.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -156,6 +157,29 @@ describe("the MCP server of canon", () => {
     ]);
     const points = (await capture.metricPoints()).filter((point) => point.name === "procedures.server.handler.duration");
     expect(points.map((point) => [point.attributes["rpc.method"], point.attributes["rpc.status_code"]])).toEqual([["canon.lanes", "OK"], ["canon.lanes", "Error"]]);
+  });
+
+  it("records how many files each look at the clone reads: all files first, and then none", async () => {
+    const capture = captureTelemetry();
+    const unregister = capture.register();
+    closers.push(async () => {
+      unregister();
+      await capture.shutdown();
+    });
+    const client = await connect();
+    await call(client, "list_targets", { limit: 1 });
+    // The count and the sum of the looks at the clone, from the points of the reader of the capture
+    const read = async (): Promise<{ count: number; sum: number }> => {
+      const { resourceMetrics } = await capture.metricReader.collect();
+      const points = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics).filter((metric) => metric.descriptor.name === FILES_READ_METRIC);
+      const value = points[0]?.dataPoints[0]?.value as { count: number; sum?: number } | undefined;
+      return { count: value?.count ?? 0, sum: value?.sum ?? 0 };
+    };
+    const first = await read();
+    expect(first).toEqual({ count: 1, sum: ontologyReader(root)().filesRead });
+    await call(client, "list_targets", { limit: 1 });
+    const second = await read();
+    expect([second.count - first.count, second.sum]).toEqual([1, first.sum]);
   });
 
   // An agent of a proof board knows only the Lean name of its statement (roadmap C12)

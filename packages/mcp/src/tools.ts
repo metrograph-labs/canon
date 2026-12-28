@@ -27,9 +27,18 @@ import {
   targetWords,
 } from "@mark1russell7/canon-ontology";
 import type { AnyProcedure, Effects, ProcedureContext } from "@procedures/client";
+import { metrics } from "@opentelemetry/api";
 import { createProcedure } from "@procedures/client";
 import { z } from "zod";
 import { ontologySnapshot } from "./snapshot.ts";
+
+/** The metric of the record files that one look at the clone reads. It is 0 while no file changes. */
+export const FILES_READ_METRIC = "canon.ontology.files.read";
+
+/** This function adds one look at the clone to the metric. With no OpenTelemetry SDK in the program, it does nothing. */
+function recordFilesRead(filesRead: number): void {
+  metrics.getMeter("@mark1russell7/canon-mcp").createHistogram(FILES_READ_METRIC, { unit: "{file}", description: "The files whose contents one look at the ontology gets." }).record(filesRead);
+}
 
 /** The file of the rules of an agent, in the root of the clone. */
 export const RULES_FILE = "AGENTS.md";
@@ -154,7 +163,7 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 export function canonTools(options: CanonToolOptions): AnyProcedure[] {
   const { root } = options;
   const repository = options.repository ?? ONTOLOGY_REPOSITORY;
-  const snapshot = ontologySnapshot(root);
+  const snapshot = ontologySnapshot(root, { onRead: recordFilesRead });
   const { targets } = snapshot;
   const listTargets = tool(
     "list_targets",

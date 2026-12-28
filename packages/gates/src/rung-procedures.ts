@@ -7,7 +7,7 @@ import { runInLinkedSpan } from "@mark1russell7/otel-ts/spans";
 import { type AnyProcedure, createProcedure, type Effects, invokeProcedure, outputValue, tracingInterceptor } from "@procedures/client";
 import { z } from "zod";
 import { callsOf, READ_OPS, readProblems, readsOf, type RungCount } from "./rung-reads.ts";
-import { type OntologyShape, shapeOf } from "./rung-shape.ts";
+import { type OntologyShape, shapeOf, shapeProblems } from "./rung-shape.ts";
 import { rungOntology, rungParts } from "./rungs.ts";
 
 /** The seed of the copies of each rung. The workflow `rungs.yml` has the same seed. */
@@ -18,8 +18,8 @@ const log = diagnostics("@canon/gates");
 
 const READS: Effects = { reads: ["filesystem"], writes: [] };
 const whole = z.number().int().nonnegative();
-const readCost = z.object({ op: z.enum(READ_OPS), files: whole, rows: whole, length: whole, ms: z.number().nonnegative(), plan: z.array(z.string()).readonly() });
-const rungCount = z.object({ goal: whole, targets: whole, records: whole, calls: whole, reads: z.array(readCost).readonly() });
+const readCost = z.object({ op: z.enum(READ_OPS), files: whole, rows: whole, length: whole, ms: z.number().nonnegative(), plan: z.array(z.string()).readonly(), most: whole });
+const rungCount = z.object({ goal: whole, targets: whole, records: whole, calls: whole, index: z.object({ files: whole, length: whole }), reads: z.array(readCost).readonly() });
 const kindShape = z.object({ records: whole, attrs: whole, relations: z.record(z.string(), whole), sourced: whole, bytes: whole });
 
 /** A procedure with the types of its input and its output. */
@@ -45,9 +45,14 @@ function rungProcedure<I, O>(name: string, description: string, input: z.ZodType
   return { procedure, input, output };
 }
 
-/** This function makes one rung in memory and counts its reads. Each read has a span and a log record. */
-async function countRung(root: string, goal: number, seed: string): Promise<RungCount> {
-  const ontology = rungOntology(rungParts(readOntology(root, { derivedTargets: false }), goal, seed), seed);
+/** This function makes one rung in memory and counts its reads. Each read has a span and a log record. A rung with another shape than its base gives problems. */
+async function countRung(root: string, goal: number, seed: string): Promise<{ readonly rung: RungCount; readonly problems: readonly string[] }> {
+  const parts = rungParts(readOntology(root, { derivedTargets: false }), goal, seed);
+  const ontology = rungOntology(parts, seed);
+  // The records of the kind of the rung are no copies, so the shape does not have them
+  const extra = new Set(parts.extra.map((record) => record.id));
+  const copies = { records: ontology.records.filter(({ record }) => !extra.has(record.id)) };
+  const problems = shapeProblems(parts.base, copies, parts.plan.copies, parts.keyedTo).map((problem) => `the shape at the goal ${String(goal)}: ${problem}`);
   const { calls } = callsOf(() => targetsOf(ontology));
   const reads = await readsOf(ontology, {
     around: (op, work) =>
@@ -57,7 +62,7 @@ async function countRung(root: string, goal: number, seed: string): Promise<Rung
         return cost;
       }, { root: false, attributes: { "canon.rung.goal": goal, "canon.rung.read": op } }),
   });
-  return { goal, calls, ...reads };
+  return { rung: { goal, calls, ...reads }, problems };
 }
 
 /** The procedures of the rungs. */
@@ -69,8 +74,13 @@ export const rungProcedures: RungProcedures = {
     z.object({ rungs: z.array(rungCount).readonly(), problems: z.array(z.string()).readonly() }),
     async ({ root, goals, seed }) => {
       const rungs: RungCount[] = [];
-      for (const goal of goals) rungs.push(await countRung(root, goal, seed));
-      const problems = readProblems(rungs);
+      const shape: string[] = [];
+      for (const goal of goals) {
+        const counted = await countRung(root, goal, seed);
+        rungs.push(counted.rung);
+        shape.push(...counted.problems);
+      }
+      const problems = [...shape, ...readProblems(rungs)];
       for (const problem of problems) log.error("the gate of the counts fails", new Error(problem));
       return { rungs, problems };
     },

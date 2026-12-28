@@ -6,8 +6,8 @@ import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { beforeAll, describe, expect, it } from "vitest";
 import { rungProcedures, runProcedure } from "./rung-procedures.ts";
-import { holds, type RungPredictions, scoreTable } from "./rung-predictions.ts";
-import { callsOf, changedClaim, factProblems, MOST_FILES, READ_OPS, readFacts, readProblems, readsOf, readTable, type RungCount, type RungReads } from "./rung-reads.ts";
+import { holds, type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
+import { callsOf, changedClaim, factProblems, READ_OPS, readFacts, readProblems, readsOf, readTable, type RungCount, type RungReads } from "./rung-reads.ts";
 import { RUNG_FORMAT, type RungLine, rungOntology, rungParts } from "./rungs.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
@@ -39,9 +39,9 @@ describe("the counts of the reads", () => {
     expect(good.reads.map((read) => read.op)).toEqual([...READ_OPS]);
     const chunks = Math.ceil(good.targets / CHUNK);
     expect(chunks).toBeGreaterThan(10);
-    for (const { op, plan, files } of good.reads) {
+    for (const { op, plan, files, most } of good.reads) {
       expect(plan).toHaveLength(files);
-      expect(files, op).toBeLessThanOrEqual(MOST_FILES[op]);
+      expect(files, op).toBeLessThanOrEqual(most);
     }
     const planOf = (op: string): readonly string[] => good.reads.find((read) => read.op === op)?.plan ?? [];
     expect(planOf("count")).toEqual(["facets/gap.json"]);
@@ -72,6 +72,26 @@ describe("the counts of the reads", () => {
     expect(factProblems([line({ ...facts, "one-targetFiles": 60, claimFiles: 1200 })])).toEqual(["reads: one-targetFiles is 60 at 1,000 targets. The limit is 2.", "reads: claimFiles is 1,200 at 1,000 targets. The limit is 1."]);
     expect(factProblems([line({ targets: 1000 })])).toContain("reads: no openFiles at 1,000 targets.");
     expect(factProblems([])).toEqual([]);
+  });
+
+  it("lets a search get one file for each word and one chunk for each target of its page, and no more", () => {
+    const search = (files: number, most: number): RungReads => ({ ...good, reads: good.reads.map((read) => (read.op === "search" ? { ...read, files, most } : read)) });
+    expect(readProblems(twoRungs(search(27, 27)), CHUNK)).toEqual([]);
+    expect(readProblems(twoRungs(search(28, 27)), CHUNK)[0]).toContain("search: 28 files");
+    const line = (reads: RungReads): RungLine => ({ format: RUNG_FORMAT, rung: 1000, step: "reads", round: 1, facts: { ...readFacts(reads), claimFiles: 1, againFiles: 0 } });
+    expect(factProblems([line(search(27, 27))])).toEqual([]);
+    expect(factProblems([line(search(28, 27))])).toEqual(["reads: searchFiles is 28 at 1,000 targets. The limit is 27."]);
+  });
+
+  it("scores the predicted times against the median of the rounds, and gives no table with no time", () => {
+    const ms = Object.fromEntries(READ_OPS.map((op) => [op, 10])) as RungPredictions["rungs"][number]["ms"];
+    const predictions: RungPredictions = { date: "2026-12-28", reason: "", rungs: [{ goal: 1000, reads: {} as RungPredictions["rungs"][number]["reads"], calls: 1, ms }] };
+    const line = (round: number, facts: Readonly<Record<string, number>>): RungLine => ({ format: RUNG_FORMAT, rung: 1000, step: "reads", round, facts });
+    const text = timeTable(predictions, [line(1, { pageMs: 9, claimMs: 90 }), line(2, { pageMs: 11, claimMs: 110 })]) ?? "";
+    expect(text).toMatch(/\| 1,000 \| page \| .* \| holds \|/);
+    expect(text).toMatch(/\| 1,000 \| change \| .* \| wrong \|/);
+    expect(text).toContain("1 of 2 predicted times hold");
+    expect(timeTable(predictions, [])).toBeUndefined();
   });
 
   it("changes one claim of a record, and keeps the rest", () => {

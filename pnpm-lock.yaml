@@ -318,6 +318,9 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.3(supports-color@7.2.0)(zod@4.6.7)
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@procedures/client':
         specifier: ^0.75.1
         version: 0.75.1(01a25dae97f5225e806a399cbad082d9)

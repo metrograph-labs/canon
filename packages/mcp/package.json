@@ -63,6 +63,7 @@
   "dependencies": {
     "@mark1russell7/canon-ontology": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@opentelemetry/api": "^1.10.0",
     "@procedures/client": "^0.75.1",
     "@procedures/gh": "^0.75.1",
     "@procedures/mcp-server": "^0.75.1",

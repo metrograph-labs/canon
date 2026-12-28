@@ -6,7 +6,7 @@
 //   with the square of the records.
 // - `readProblems` is the gate. The two small rungs run in the tests, and the large ones in the workflow `rungs.yml`.
 import { Session } from "node:inspector";
-import { type EntityRecord, type LoadedRecord, type Ontology, openTargetIndex, type OpenTargetIndexOptions, TARGET_INDEX_CHUNK, targetIndexDrift, type TargetIndexEntry, targetIndexFiles, type TargetIndexStep, type TargetRecord, targetWords } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, type LoadedRecord, type Ontology, openTargetIndex, type OpenTargetIndexOptions, searchWords, TARGET_INDEX_CHUNK, targetIndexDrift, type TargetIndexEntry, targetIndexFiles, type TargetIndexStep, type TargetRecord, targetWords } from "@mark1russell7/canon-ontology";
 import { factText, growthExponent, type RungLine, targetsOfRung } from "./rungs.ts";
 
 /** The names of the reads, in the order of the table. */
@@ -28,6 +28,8 @@ export interface ReadCost {
   readonly ms: number;
   /** The paths of the files, in the order of the read. */
   readonly plan: readonly string[];
+  /** The most files that the read can get. For a search, it comes from the words and the answer of the query. */
+  readonly most: number;
 }
 
 /** The store of an index: a map in memory, or a folder. */
@@ -109,6 +111,8 @@ export interface RungReads {
   readonly targets: number;
   /** The count of the records of the source. */
   readonly records: number;
+  /** The count of the files of the index, and their length in characters. */
+  readonly index: { readonly files: number; readonly length: number };
   readonly reads: readonly ReadCost[];
 }
 
@@ -118,19 +122,24 @@ export interface RungReads {
  */
 export async function readsOf(ontology: Ontology, options: ReadsOptions = {}): Promise<RungReads> {
   const { store = memoryStore(), chunk = TARGET_INDEX_CHUNK, around = (_, work) => work(), open = openTargetIndex } = options;
-  for (const [path, text] of targetIndexFiles(ontology, chunk)) store.write(path, text);
+  const size = { files: 0, length: 0 };
+  for (const [path, text] of targetIndexFiles(ontology, chunk)) {
+    store.write(path, text);
+    size.files += 1;
+    size.length += text.length;
+  }
   const read = (path: string): Promise<string | undefined> => Promise.resolve(store.read(path));
   let steps: TargetIndexStep[] = [];
   const onRead: OpenTargetIndexOptions["onRead"] = (step) => void steps.push(step);
   const reads: ReadCost[] = [];
-  const cost = async (op: ReadOp, work: () => Promise<unknown>): Promise<void> => {
+  const cost = async (op: ReadOp, work: () => Promise<number | undefined>): Promise<void> => {
     reads.push(
       await around(op, async () => {
         steps = [];
         const start = performance.now();
-        await work();
+        const most = (await work()) ?? MOST_FILES[op];
         const ms = performance.now() - start;
-        return { op, files: steps.length, rows: sum(steps, "rows"), length: sum(steps, "length"), ms, plan: steps.map((step) => step.path) };
+        return { op, files: steps.length, rows: sum(steps, "rows"), length: sum(steps, "length"), ms, plan: steps.map((step) => step.path), most };
       }),
     );
   };
@@ -140,18 +149,20 @@ export async function readsOf(ontology: Ontology, options: ReadsOptions = {}): P
   };
   const { targets, gap, id, words, common } = queriesOf(chunks(), index.targets);
   let reader = await open(read, { onRead });
-  await cost("open", async () => (reader = await open(read, { onRead })));
-  await cost("count", () => reader.count({ filters: { gap } }));
-  await cost("page", () => reader.page({ limit: PAGE }));
-  await cost("last page", () => reader.page({ offset: Math.max(0, targets - PAGE), limit: PAGE }));
+  await cost("open", async () => void (reader = await open(read, { onRead })));
+  await cost("count", async () => void (await reader.count({ filters: { gap } })));
+  await cost("page", async () => void (await reader.page({ limit: PAGE })));
+  await cost("last page", async () => void (await reader.page({ offset: Math.max(0, targets - PAGE), limit: PAGE })));
   await cost("one target", async () => {
     if ((await reader.get(id))?.id !== id) throw new Error(`The index does not give the target ${id}.`);
+    return undefined;
   });
   await cost("search", async () => {
     const { total } = await reader.page({ words, limit: PAGE });
     if (total === 0) throw new Error(`The search ${words} gives no target.`);
+    return searchWords(words).length + Math.min(PAGE, total);
   });
-  await cost("common search", () => reader.page({ words: common, limit: PAGE }));
+  await cost("common search", async () => void (await reader.page({ words: common, limit: PAGE })));
   const change = changedRecord(ontology.records);
   if (change !== undefined) {
     reads.push(
@@ -160,11 +171,11 @@ export async function readsOf(ontology: Ontology, options: ReadsOptions = {}): P
         const records = ontology.records.map((loaded) => (loaded === change ? { ...loaded, record: changedClaim(loaded.record) } : loaded));
         const plan = changedFiles(store, targetIndexFiles({ ...ontology, records }, chunk));
         const length = plan.reduce((total, path) => total + (store.read(path)?.length ?? 0), 0);
-        return Promise.resolve({ op: "change", files: plan.length, rows: 0, length, ms: performance.now() - start, plan });
+        return Promise.resolve({ op: "change", files: plan.length, rows: 0, length, ms: performance.now() - start, plan, most: MOST_FILES.change });
       }),
     );
   }
-  return { targets, records: ontology.records.length, reads };
+  return { targets, records: ontology.records.length, index: size, reads };
 }
 
 /** This function gives the paths of the files of a store that differ from a new build. */
@@ -209,10 +220,11 @@ export function callsOf<T>(work: () => T): { readonly value: T; readonly calls: 
 
 /**
  * The most files of each read, at each rung. A page gets one chunk or two. One target needs its file of ids and its
- * chunk. A search needs one file for each word, and a chunk for each target of its page at most. A change of one claim
- * changes the first file, some chunks and the files of the words of the name.
+ * chunk. A search needs one file for each word, and a chunk for each target of its page at most: `readsOf` adds the
+ * count of the words to the limit of a search. A change of one claim changes the first file, some chunks and the files of
+ * the words of the name.
  */
-export const MOST_FILES: Readonly<Record<ReadOp, number>> = { open: 1, count: 1, page: 1, "last page": 2, "one target": 2, search: 16, "common search": 1 + PAGE, change: 16 };
+export const MOST_FILES: Readonly<Record<ReadOp, number>> = { open: 1, count: 1, page: 1, "last page": 2, "one target": 2, search: PAGE, "common search": 1 + PAGE, change: 16 };
 
 /** The most rows of one file of the index, as a factor of the targets of a chunk. The hash does not fill each file with the same count. */
 export const MOST_ROWS = 2;
@@ -246,7 +258,7 @@ export function readProblems(rungs: readonly RungCount[], chunk: number = TARGET
         problems.push(`${op}: no count ${at}.`);
         continue;
       }
-      const files = MOST_FILES[op];
+      const files = read.most;
       const plan = `The plan: ${read.plan.slice(0, 3).join(", ")}${read.plan.length > 3 ? " and more" : ""}.`;
       if (read.files > files) problems.push(`${op}: ${String(read.files)} files ${at}. The limit is ${String(files)}. ${plan}`);
       if (read.rows > files * MOST_ROWS * chunk) problems.push(`${op}: ${String(read.rows)} rows ${at}. The limit is ${String(files * MOST_ROWS * chunk)}. ${plan}`);
@@ -264,7 +276,7 @@ export function readProblems(rungs: readonly RungCount[], chunk: number = TARGET
 }
 
 /** This function gives the name of the facts of a read, for example `last-page`. The step `reads` of a rung writes them. */
-function factName(op: ReadOp): string {
+export function factName(op: ReadOp): string {
   return op.replaceAll(" ", "-");
 }
 
@@ -274,11 +286,12 @@ function factName(op: ReadOp): string {
  */
 export function readFacts({ targets, records, reads }: RungReads): Readonly<Record<string, number>> {
   const facts: Record<string, number> = { targets, records };
-  for (const { op, files, rows, length, ms } of reads) {
+  for (const { op, files, rows, length, ms, most } of reads) {
     const name = factName(op);
     facts[`${name}Files`] = files;
     facts[`${name}Bytes`] = length;
     if (op === "change") continue;
+    if (op === "search") facts["searchMost"] = most;
     facts[`${name}Rows`] = rows;
     facts[`${name}Ms`] = ms;
   }
@@ -294,7 +307,11 @@ export function factProblems(lines: readonly RungLine[]): readonly string[] {
   const problems: string[] = [];
   for (const { rung, facts } of lines.filter((line) => line.step === "reads" && line.facts?.["targets"] !== undefined)) {
     const limits = [
-      ...READ_OPS.flatMap((op) => [[`${factName(op)}Files`, MOST_FILES[op]] as const, ...(op === "change" ? [] : [[`${factName(op)}Rows`, MOST_FILES[op] * MOST_ROWS * TARGET_INDEX_CHUNK] as const])]),
+      ...READ_OPS.flatMap((op) => {
+        const most = op === "search" ? (facts?.["searchMost"] ?? MOST_FILES.search) : MOST_FILES[op];
+        const files = [`${factName(op)}Files`, most] as const;
+        return op === "change" ? [files] : [files, [`${factName(op)}Rows`, most * MOST_ROWS * TARGET_INDEX_CHUNK] as const];
+      }),
       ["claimFiles", 1] as const,
       ["againFiles", 0] as const,
     ];
@@ -316,6 +333,7 @@ export function readTable(rungs: readonly RungCount[]): string {
     row("Read", rungs.map(({ targets }) => `${factText("", targets)} targets`)),
     row("---", rungs.map(() => "---")),
     ...READ_OPS.map((op) => row(op, rungs.map(({ reads }) => cell(reads.find((read) => read.op === op))))),
+    row("the index", rungs.map(({ index }) => `${factText("", index.files)} files, ${factText("Bytes", index.length)}`)),
     row("the target query", rungs.map(({ calls, records }) => `${factText("", calls)} calls for ${factText("", records)} records`)),
   ].join("\n");
 }

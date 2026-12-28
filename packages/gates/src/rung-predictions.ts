@@ -1,7 +1,8 @@
 // The predictions of the counts of each rung (roadmap C115). The file `packages/gates/data/rung-predictions.json` has them,
 // from before the first run. The score tells which predictions hold, and a prediction that is wrong stays in the file.
-import { type ReadOp, type RungCount } from "./rung-reads.ts";
-import { factText } from "./rungs.ts";
+import { quantile } from "@mark1russell7/rigor-statistics";
+import { factName, type ReadOp, type RungCount } from "./rung-reads.ts";
+import { factText, type RungLine } from "./rungs.ts";
 
 /** The prediction of one rung. */
 export interface RungPrediction {
@@ -50,4 +51,26 @@ export function scoreTable(predictions: RungPredictions, rungs: readonly RungCou
     ];
   });
   return ["| Rung | Count | Prediction | Measure | Verdict |", "| --- | --- | --- | --- | --- |", ...rows, "", `${String(right)} of ${String(all)} predictions hold within a factor of ${String(HOLDS_WITHIN)}. The predictions are from ${predictions.date}.`].join("\n");
+}
+
+/**
+ * This function gives the table of the predicted times against the times of the step `reads`, one row for each read and
+ * rung. A time is the median of the rounds. The time of a change is the read of the records after it. The result is
+ * undefined when no line has a time.
+ */
+export function timeTable(predictions: RungPredictions, lines: readonly RungLine[]): string | undefined {
+  const rows: string[] = [];
+  let right = 0;
+  for (const { goal, ms } of predictions.rungs) {
+    const facts = lines.filter((line) => line.step === "reads" && line.rung === goal).map((line) => line.facts ?? {});
+    for (const [op, predicted] of Object.entries(ms) as [ReadOp, number][]) {
+      const times = facts.map((each) => each[op === "change" ? "claimMs" : `${factName(op)}Ms`]).filter((time) => time !== undefined);
+      if (times.length === 0) continue;
+      const measured = quantile(times, 0.5);
+      if (holds(predicted, measured)) right += 1;
+      rows.push(`| ${factText("", goal)} | ${op} | ${factText("Ms", predicted)} | ${factText("Ms", measured)} | ${holds(predicted, measured) ? "holds" : "wrong"} |`);
+    }
+  }
+  if (rows.length === 0) return undefined;
+  return ["| Rung | Time | Prediction | Measure | Verdict |", "| --- | --- | --- | --- | --- |", ...rows, "", `${String(right)} of ${String(rows.length)} predicted times hold within a factor of ${String(HOLDS_WITHIN)}.`].join("\n");
 }

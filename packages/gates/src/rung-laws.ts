@@ -114,9 +114,16 @@ const PLAN_STEPS: readonly string[] = ["grow"];
 /** The facts that are no cost: the time inside the time of a step, and the disk that is left. */
 const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes"];
 
+/**
+ * The facts of the step `reads` that have a law: the three reads of the records. The reads of the index have fixed limits
+ * in `factProblems`. The last page has the rest of a division, so its cost has no law.
+ */
+const RECORD_READ_FACTS: readonly string[] = ["firstMs", "againMs", "claimMs"];
+
 /** This function tells if a fact is a cost: a size, a time, or the count of records, files, rows or calls. */
 function isCostFact(line: RungLine, name: string): boolean {
   if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
+  if (line.step === "reads") return RECORD_READ_FACTS.includes(name);
   return ["Bytes", "Ms", "Rows", "Files", "Calls"].some((end) => name.endsWith(end)) || name === "records" || name === "files";
 }
 

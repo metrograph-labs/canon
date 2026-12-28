@@ -29,6 +29,12 @@ describe("costMeasures", () => {
     ]);
   });
 
+  it("fits no law to the counts of the reads of the index: the last page has the rest of a division", () => {
+    const lines = RUNGS.map((rung, index): RungLine => ({ format: RUNG_FORMAT, rung, step: "reads", round: 0, facts: { "last-pageRows": [3, 40, 440][index] ?? 0, "last-pageBytes": 9 * rung ** 2, "last-pageMs": rung ** 2, searchFiles: rung, claimMs: rung } }));
+    expect(costMeasures(lines).map((measure) => measure.id)).toEqual(["reads: claimMs"]);
+    expect(costLaws(lines).problems).toEqual([]);
+  });
+
   it("gives no point for a round with a fault", () => {
     const lines: readonly RungLine[] = [
       { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: null, wallMs: 1_800_000, fault: "time limit" },

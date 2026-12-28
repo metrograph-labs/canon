@@ -33,7 +33,7 @@ import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } fro
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures, runProcedure } from "./rung-procedures.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
-import { type RungPredictions, scoreTable } from "./rung-predictions.ts";
+import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
 const USAGE = [
   "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
@@ -373,7 +373,14 @@ async function laws(folder: string, goals: readonly number[], out: string | unde
   const all = [...result.problems, ...factProblems(lines)];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
   publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG)}\n`, out);
+  const times = timeTable(predictionsOfFile(), lines);
+  if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
   if (all.length > 0) process.exitCode = 1;
+}
+
+/** This function reads the predictions of the counts and the times. */
+function predictionsOfFile(): RungPredictions {
+  return JSON.parse(readFileSync(PREDICTIONS, "utf8")) as RungPredictions;
 }
 
 /** The command `live`: the largest count of targets at which each reader holds, against the limit of the live targets. */
@@ -385,8 +392,7 @@ async function live(folder: string, out: string | undefined): Promise<void> {
 async function count(root: string, goals: readonly number[], seed: string, out: string | undefined): Promise<void> {
   const { rungs, problems } = await runProcedure(rungProcedures.count, { root, goals, seed });
   const gate = problems.length === 0 ? "The gate of the counts passes." : ["The gate of the counts fails:", "", ...problems.map((problem) => `- ${problem}`)].join("\n");
-  const predictions = JSON.parse(readFileSync(PREDICTIONS, "utf8")) as RungPredictions;
-  publish(`\n## The rows of each read\n\n${gate}\n\n${readTable(rungs)}\n\n## The predictions\n\n${scoreTable(predictions, rungs)}\n`, out);
+  publish(`\n## The rows of each read\n\n${gate}\n\n${readTable(rungs)}\n\n## The predictions\n\n${scoreTable(predictionsOfFile(), rungs)}\n`, out);
   if (problems.length > 0) process.exitCode = 1;
 }
 
