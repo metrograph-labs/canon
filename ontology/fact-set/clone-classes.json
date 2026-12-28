@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "A class of cloned code of the duplication atlas with open work",
-    "sha256": "640175b9359922f7deef3723ae36c615da4e3c5309dde4607811aab2fa5328d7",
+    "sha256": "2da4099405f506424fef477f108562dc6c697a8dcd083722fe063aff3578706e",
     "rows": [
       {
         "key": "no-home.a-function-with-no-name-8127009c",
@@ -201,17 +201,6 @@
           "places": "`isVerbUse` at `tools/ste-lint/src/text/grammar.ts:162` of mark1russell7/AsyncBrowserContext and `isVerbUse` at `src/text/grammar.ts:162` of mark1russell7/ste-lint",
           "homed": false,
           "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
-        }
-      },
-      {
-        "key": "no-home.layers-of-762372c2",
-        "facts": {
-          "name": "layersOf",
-          "nodes": 432,
-          "copies": 2,
-          "places": "`layersOf` at `packages/ireko/src/core/strategies/layers.ts:171` of metrograph-labs/ireko and `layersOf` at `packages/pilots/src/ireko-layers.ts:70` of metrograph-labs/vex",
-          "homed": false,
-          "repositories": "metrograph-labs/ireko and metrograph-labs/vex"
         }
       },
       {
