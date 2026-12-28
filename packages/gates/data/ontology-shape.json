@@ -1,0 +1,151 @@
+{
+  "commit": "850aa264f26e0c4d252be7627e38aea460d59bff",
+  "date": "2026-12-28",
+  "kinds": {
+    "area": {
+      "records": 62,
+      "attrs": 254,
+      "relations": {},
+      "sourced": 62,
+      "bytes": 69208
+    },
+    "candidate": {
+      "records": 74,
+      "attrs": 148,
+      "relations": {
+        "about": 148
+      },
+      "sourced": 74,
+      "bytes": 60453
+    },
+    "closed": {
+      "records": 3,
+      "attrs": 33,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 1778
+    },
+    "command": {
+      "records": 18,
+      "attrs": 110,
+      "relations": {
+        "depends-on": 16
+      },
+      "sourced": 0,
+      "bytes": 7646
+    },
+    "count": {
+      "records": 11,
+      "attrs": 69,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 17546
+    },
+    "fact-set": {
+      "records": 3,
+      "attrs": 9,
+      "relations": {},
+      "sourced": 3,
+      "bytes": 1739460
+    },
+    "finding": {
+      "records": 2,
+      "attrs": 11,
+      "relations": {
+        "about": 4
+      },
+      "sourced": 0,
+      "bytes": 3372
+    },
+    "function": {
+      "records": 37,
+      "attrs": 196,
+      "relations": {
+        "covers": 10,
+        "depends-on": 3,
+        "holds-copy": 26,
+        "part-of": 29,
+        "planned-in": 8
+      },
+      "sourced": 0,
+      "bytes": 43560
+    },
+    "package": {
+      "records": 103,
+      "attrs": 513,
+      "relations": {
+        "covers": 102,
+        "holds-copy": 1,
+        "part-of": 103
+      },
+      "sourced": 102,
+      "bytes": 55969
+    },
+    "problem": {
+      "records": 40,
+      "attrs": 442,
+      "relations": {
+        "needs": 77
+      },
+      "sourced": 40,
+      "bytes": 44101
+    },
+    "repository": {
+      "records": 69,
+      "attrs": 371,
+      "relations": {
+        "holds-copy": 8,
+        "home-of": 62,
+        "in-space": 43
+      },
+      "sourced": 69,
+      "bytes": 119127
+    },
+    "result": {
+      "records": 5,
+      "attrs": 50,
+      "relations": {
+        "about": 10
+      },
+      "sourced": 0,
+      "bytes": 9287
+    },
+    "source": {
+      "records": 5,
+      "attrs": 16,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 1261
+    },
+    "space": {
+      "records": 1,
+      "attrs": 5,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 336
+    },
+    "target": {
+      "records": 238,
+      "attrs": 1811,
+      "relations": {
+        "about": 310
+      },
+      "sourced": 0,
+      "bytes": 320751
+    },
+    "target-kind": {
+      "records": 3,
+      "attrs": 15,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 9037
+    },
+    "trial": {
+      "records": 3,
+      "attrs": 18,
+      "relations": {},
+      "sourced": 0,
+      "bytes": 5601
+    }
+  }
+}

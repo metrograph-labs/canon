@@ -1,0 +1,46 @@
+{
+  "kind": "target-kind.mark1russell7.clone-classes",
+  "round": 2,
+  "planned": "2026-12-28",
+  "set": {
+    "id": "fact-set.clone-classes",
+    "sha256": "f6adf975b1cfee71c461d5e64899b44d51ff596ecb06a6b041ebc354f5af1407"
+  },
+  "seed": "kind-review/clone-classes/2",
+  "size": 15,
+  "grouped": false,
+  "floor": 0.5,
+  "prediction": {
+    "least": 1,
+    "most": 2,
+    "verdict": "change",
+    "fault": "has-home",
+    "against": "The repair leaves 2 of 38 rows, so the kind has almost no work. No result of 2 targets can reach a limit, and 1 of the 2 has functions that round 1 read."
+  },
+  "population": [
+    "no-home.closure-of-0ae84910",
+    "no-home.instruments-of-0caffc6e"
+  ],
+  "sample": [
+    "no-home.closure-of-0ae84910",
+    "no-home.instruments-of-0caffc6e"
+  ],
+  "judgments": [
+    {
+      "key": "no-home.closure-of-0ae84910",
+      "right": false,
+      "new": true,
+      "possible": true,
+      "fault": "drift",
+      "evidence": "No home of the map has the walk of the inputs of a gate: the plan of rigor-testkit splits tests, and it reads no imports of a gate. One proposal can name a home. But the files of otel-ts (dea1247b04), sqlite (1ceb81514d) and vex (6ae0072c87) are not the same: programsOf of otel-ts reads a line that starts with description:, and the other two do not. The row says nothing about this difference."
+    },
+    {
+      "key": "no-home.instruments-of-0caffc6e",
+      "right": false,
+      "new": true,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The functions of board (bd8d8541e9), cartography (e2175162a4), coeval (49ad76aabe), room-view (ce215cd318) and visuals (c8e92db95b) make the same counter and histogram of the renders, with other names and texts. The home of the catalog, splay, has the function since 4d737a6: renderRecorder with the option prefix. It is in the version 0.2.22. Its shape is different, so the atlas does not put it in the class. No record of canon names the five copies."
+    }
+  ]
+}

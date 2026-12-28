@@ -1,0 +1,14 @@
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -539,9 +539,9 @@ Give the id of the set as the subject, for example `fact-set.computation-ranges`
+ 
+ | Fact set | Its rows | Who writes it |
+ | --- | --- | --- |
+-| `fact-set.clone-classes` | A class of cloned code: one row for each repository with a copy outside the home, or one row for a class with no home. | The daily import, from the duplication atlas. |
++| `fact-set.clone-classes` | Cloned code: one row for each repository with a copy outside the home that no record names, or one row for the files with no home that move together. | The daily import, from the duplication atlas. |
+ | `fact-set.exports-without-property` | An exported function of a home that no property test names. | The daily import, from the API reports and the test files of each home. |
+-| `fact-set.computation-ranges` | A range of an open statement that no result record settles. | `pnpm canon facts --write`. |
++| `fact-set.computation-ranges` | A range of an open statement that is after the largest public check and that no result record settles. | `pnpm canon facts --write`. |
+ 
+ - `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records. It also removes each clone class that a record settles.
+ - `pnpm canon kinds --draft computation-ranges --proposer octocat` prints the record of a kind for one of these sets. Put your login in the place of `octocat`. The other names are `clone-classes` and `property-tests`.

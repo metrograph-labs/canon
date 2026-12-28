@@ -29,6 +29,19 @@ describe("costMeasures", () => {
     ]);
   });
 
+  it("fits no law to the counts of the reads of the index: the last page has the rest of a division", () => {
+    const lines = RUNGS.map((rung, index): RungLine => ({ format: RUNG_FORMAT, rung, step: "reads", round: 0, facts: { "last-pageRows": [3, 40, 440][index] ?? 0, "last-pageBytes": 9 * rung ** 2, "last-pageMs": rung ** 2, searchFiles: rung, claimMs: rung } }));
+    expect(costMeasures(lines).map((measure) => measure.id)).toEqual(["reads: claimMs"]);
+    expect(costLaws(lines).problems).toEqual([]);
+  });
+
+  it("fits no law to the time and the memory of a step that only measures, and keeps its fault", () => {
+    const line = (step: string): RungLine => ({ format: RUNG_FORMAT, rung: 1000, step, round: 1, exit: 0, wallMs: 500, peakMiB: 9000 });
+    expect(costMeasures([line("reads"), line("calls")])).toEqual([]);
+    expect(costMeasures([line("check")]).map((measure) => measure.id)).toEqual(["check", "check: peak"]);
+    expect(costMeasures([{ ...line("calls"), exit: 1 }])[0]?.faults).toEqual([{ targets: 1000, reason: "exit 1" }]);
+  });
+
   it("gives no point for a round with a fault", () => {
     const lines: readonly RungLine[] = [
       { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: null, wallMs: 1_800_000, fault: "time limit" },

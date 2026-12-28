@@ -114,15 +114,29 @@ const PLAN_STEPS: readonly string[] = ["grow"];
 /** The facts that are no cost: the time inside the time of a step, and the disk that is left. */
 const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes"];
 
-/** This function tells if a fact is a cost: a size, a time of the page, or the count of records or of files. */
+/**
+ * The facts of the step `reads` that have a law: the three reads of the records. The reads of the index have fixed limits
+ * in `factProblems`. The last page has the rest of a division, so its cost has no law.
+ */
+const RECORD_READ_FACTS: readonly string[] = ["firstMs", "againMs", "claimMs"];
+
+/**
+ * The steps that measure, and that no reader starts. The step `reads` holds two ontologies and builds the index two times,
+ * and the step `calls` runs with a profiler. So their full time and their memory peak are no cost of the read path.
+ */
+const INSTRUMENT_STEPS: readonly string[] = ["reads", "calls"];
+
+/** This function tells if a fact is a cost: a size, a time, or the count of records, files, rows or calls. */
 function isCostFact(line: RungLine, name: string): boolean {
   if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
-  return name.endsWith("Bytes") || name.endsWith("Ms") || name === "records" || name === "files";
+  if (line.step === "reads") return RECORD_READ_FACTS.includes(name);
+  return ["Bytes", "Ms", "Rows", "Files", "Calls"].some((end) => name.endsWith(end)) || name === "records" || name === "files";
 }
 
 /**
  * This function gives each measure of the lines: the time and the memory peak of each step, and each fact that is a
- * cost. A round with a fault gives no point. It gives the reason in `faults`.
+ * cost. A step of `INSTRUMENT_STEPS` has only its facts. A round with a fault gives no point. It gives the reason in
+ * `faults`.
  */
 export function costMeasures(lines: readonly RungLine[]): readonly CostMeasure[] {
   const measures = new Map<string, { unit: CostUnit; points: CostPoint[]; faults: { targets: number; reason: string }[] }>();
@@ -138,8 +152,9 @@ export function costMeasures(lines: readonly RungLine[]): readonly CostMeasure[]
       at(line.step, "ms").faults.push({ targets, reason: fault });
       continue;
     }
-    if (line.round > 0 && line.wallMs !== undefined) at(line.step, "ms").points.push({ targets, value: line.wallMs });
-    if (line.round > 0 && line.peakMiB !== undefined) at(`${line.step}: peak`, "MiB").points.push({ targets, value: line.peakMiB });
+    const timed = line.round > 0 && !INSTRUMENT_STEPS.includes(line.step);
+    if (timed && line.wallMs !== undefined) at(line.step, "ms").points.push({ targets, value: line.wallMs });
+    if (timed && line.peakMiB !== undefined) at(`${line.step}: peak`, "MiB").points.push({ targets, value: line.peakMiB });
     for (const [name, value] of Object.entries(line.facts ?? {})) {
       if (isCostFact(line, name) && Number.isFinite(value)) at(`${line.step}: ${name}`, unitOf(name)).points.push({ targets, value });
     }

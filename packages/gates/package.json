@@ -15,6 +15,7 @@
     "@mark1russell7/otel-sink": "^0.4.2",
     "@types/node": "^26.6.5",
     "@vitest/coverage-v8": "^5.0.3",
+    "fast-check": "^4.11.1",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
@@ -23,6 +24,7 @@
     "@mark1russell7/canon-ontology": "workspace:*",
     "@mark1russell7/capacity": "^0.2.9",
     "@mark1russell7/collections": "^0.12.5",
+    "@mark1russell7/integer": "^0.1.2",
     "@mark1russell7/optional": "^1.6.0",
     "@mark1russell7/otel-ts": "^0.16.1",
     "@mark1russell7/rigor-bench": "^0.3.30",
@@ -31,7 +33,9 @@
     "@mark1russell7/rigor-testkit": "^0.2.11",
     "@mark1russell7/text": "^0.0.41",
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@procedures/client": "^0.75.1",
     "@procedures/gh": "^0.75.1",
-    "@procedures/shell": "^0.75.1"
+    "@procedures/shell": "^0.75.1",
+    "zod": "^4.6.7"
   }
 }

@@ -5,19 +5,20 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import * as canon from "@mark1russell7/canon-ontology";
+import { SETTLE_MS } from "@mark1russell7/canon-ontology";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMcpServer } from "./server.ts";
-import { ontologySnapshot, SETTLE_MS } from "./snapshot.ts";
+import { ontologySnapshot } from "./snapshot.ts";
 
 vi.mock("@mark1russell7/canon-ontology", async (original) => {
   const real = await original<typeof canon>();
-  return { ...real, readOntology: vi.fn(real.readOntology), targetsOf: vi.fn(real.targetsOf) };
+  return { ...real, ontologyReader: vi.fn(real.ontologyReader), targetsOf: vi.fn(real.targetsOf) };
 });
 
 const root = canon.findRoot(import.meta.dirname) ?? ".";
-const reads = vi.mocked(canon.readOntology);
+const readers = vi.mocked(canon.ontologyReader);
 const queries = vi.mocked(canon.targetsOf);
 const closers: (() => Promise<void> | void)[] = [];
 let clone = "";
@@ -53,7 +54,7 @@ beforeEach(() => {
     mkdirSync(dirname(join(clone, file)), { recursive: true });
     copyFileSync(join(root, file), join(clone, file));
   }
-  reads.mockClear();
+  readers.mockClear();
   queries.mockClear();
 });
 
@@ -75,7 +76,7 @@ describe("the snapshot of the ontology", () => {
       const answer = await client.callTool({ name, arguments: args });
       expect(answer.isError, JSON.stringify(answer.content)).not.toBe(true);
     }
-    expect(reads).toHaveBeenCalledTimes(1);
+    expect(readers).toHaveBeenCalledTimes(1);
     expect(queries).toHaveBeenCalledTimes(1);
   });
 
@@ -102,16 +103,35 @@ describe("the snapshot of the ontology", () => {
 
   it("does not keep a read that comes immediately after a change", () => {
     propose("one", "The first");
-    const now = vi.spyOn(Date, "now").mockReturnValue(canon.ontologyStamp(clone).changedMs + SETTLE_MS - 1);
+    // Each file settles alone, and the grammar is the oldest file, so the clock comes from its change
+    const oldest = Math.floor(statSync(join(clone, canon.GRAMMAR_FILE)).ctimeMs);
+    const now = vi.spyOn(Date, "now").mockReturnValue(oldest + SETTLE_MS - 1);
     closers.push(() => now.mockRestore());
-    const snapshot = ontologySnapshot(clone);
-    snapshot.ontology();
-    snapshot.ontology();
-    expect(reads).toHaveBeenCalledTimes(2);
+    const reads: number[] = [];
+    const snapshot = ontologySnapshot(clone, { onRead: (filesRead) => reads.push(filesRead) });
+    snapshot.targets();
+    snapshot.targets();
+    // The grammar, the schema and the record are new, so no look keeps them
+    expect(reads).toEqual([3, 3]);
     now.mockReturnValue(canon.ontologyStamp(clone).changedMs + SETTLE_MS);
-    snapshot.ontology();
-    snapshot.ontology();
-    expect(reads).toHaveBeenCalledTimes(3);
+    snapshot.targets();
+    snapshot.targets();
+    expect(reads).toEqual([3, 3, 3, 0]);
+    expect(queries).toHaveBeenCalledTimes(3);
+  });
+
+  it("gets the contents of one file after a change of one record, for each count of records", async () => {
+    for (let at = 0; at < 40; at += 1) propose(`many-${String(at)}`, `The proposal ${String(at)}`);
+    await settle();
+    const reads: number[] = [];
+    const snapshot = ontologySnapshot(clone, { onRead: (filesRead) => reads.push(filesRead) });
+    expect(titles(snapshot)).toHaveLength(40);
+    const id = canon.targetId("proposed", propose("many-7", "Another title"));
+    await settle();
+    expect(snapshot.target(id)?.attrs.title).toContain("Another title");
+    expect(snapshot.target("target.proposed.octocat.no-such-target")).toBeUndefined();
+    expect(reads).toEqual([42, 1, 0]);
+    expect(titles(snapshot)).toEqual(canon.targetsOf(canon.readOntology(clone)).map(({ attrs }) => attrs.title));
   });
 
   it("gives the error of a broken record at each call, and the ontology again after the correction", async () => {

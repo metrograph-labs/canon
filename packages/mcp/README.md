@@ -42,7 +42,7 @@ The tool `claim` writes a comment on GitHub. It needs a token in `GITHUB_TOKEN` 
 
 | Tool | What it does |
 | --- | --- |
-| `list_targets` | It gives the targets, the claimable targets first. Filters: `claimable`, `gap`, `home`, `area`, `max_size` and `limit`. |
+| `list_targets` | It gives the targets, the claimable targets first. Filters: `claimable`, `gap`, `home`, `area` and `max_size`. `words` searches the id, the title and the home. `offset` and `limit` give one page. |
 | `get_target` | It gives one target: the acceptance, the reason, the targets that come first, the partial results and the line of the pull request. |
 | `get_problem` | It gives one problem by its id or by the full Lean name of its statement, for example `Erdos242.erdos_242`. It also gives the verified computations about the problem and the target to compute more. |
 | `claim` | It writes `/claim` on the issue of a target, or `/unclaim` with `release`. The bot of the repository answers on the issue. |

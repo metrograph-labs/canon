@@ -7,12 +7,16 @@
 // - table: it reads the lines of each rung and gives the table in Markdown.
 // - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // - live: it tells if the limit of the live targets can go up, from the measures of the rungs.
+// - count: it makes rungs in memory and counts the files and the rows of each read. It exits with 1 when the gate fails.
+// - shape: it writes the shape of the real ontology: the records, the relations and the claims of each kind.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
 //        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file> [--minutes <count>]
 //        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
 //        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
 //        node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]
 //        node packages/gates/src/rungs-main.ts live <folder> [--out <file>]
+//        node packages/gates/src/rungs-main.ts count <root> --goals <counts> [--seed <text>] [--out <file>]
+//        node packages/gates/src/rungs-main.ts shape <root> --out <file>
 import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
@@ -20,13 +24,17 @@ import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText, targetsOf } from "@mark1russell7/canon-ontology";
+import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
 import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
-import { copyRecords, keyedToRelations, pageLine, RUNG_FORMAT, rungBase, type RungLine, rungKindRecords, rungLineOf, rungPlan, rungTable, startFiles, targetsOfOneCopy } from "./rungs.ts";
+import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
+import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
+import { runProcedure } from "./typed-procedure.ts";
+import { factProblems, readTable } from "./rung-reads.ts";
+import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
 const USAGE = [
   "Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]",
@@ -35,11 +43,15 @@ const USAGE = [
   "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
   "       node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]",
   "       node packages/gates/src/rungs-main.ts live <folder> [--out <file>]",
+  "       node packages/gates/src/rungs-main.ts count <root> --goals <counts> [--seed <text>] [--out <file>]",
+  "       node packages/gates/src/rungs-main.ts shape <root> --out <file>",
 ].join("\n");
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPORT = join(HERE, "rung-report.ts");
 const STEP = join(HERE, "rung-step.ts");
+/** The predictions of the counts, from before the first run. */
+const PREDICTIONS = join(HERE, "..", "data", "rung-predictions.json");
 /** The longest time of one step: 30 minutes. A step at the time limit gives a line with a fault, and the run goes on. */
 const STEP_TIME_MS = STANDARD_RUNNER.stepMs;
 /** The most output of one step that the parent keeps. The large outputs go to a counter in the step. */
@@ -158,13 +170,7 @@ function folderSize(folder: string): { readonly files: number; readonly bytes: n
 async function grow(root: string, goal: number, seed: string, out: string, kind: boolean): Promise<void> {
   const start = performance.now();
   const whole = readOntology(root);
-  const ontology = rungBase(whole);
-  const records = ontology.records.map((loaded) => loaded.record);
-  const extra: readonly EntityRecord[] = kind ? rungKindRecords() : [];
-  const keyedTo = keyedToRelations(ontology.grammar);
-  const withKind = { ...ontology, records: [...ontology.records, ...extra.map((record) => ({ path: pathOfId(record.id), record }))] };
-  const targets = targetsOf(withKind);
-  const plan = rungPlan(goal, targets.length, targetsOfOneCopy(withKind, seed, keyedTo));
+  const { base, extra, keyedTo, plan, kindTargets } = rungParts(whole, goal, seed, kind);
   const folders = new Set<string>();
   let written = 0;
   const write = (record: EntityRecord): void => {
@@ -177,9 +183,9 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
     writeFileSync(path, recordText(record));
     written += 1;
   };
-  for (const [index, { record }] of ontology.records.entries()) if (record !== whole.records[index]?.record) write(record);
+  for (const [index, { record }] of base.records.entries()) if (record !== whole.records[index]?.record) write(record);
   for (const record of extra) write(record);
-  for (const record of copyRecords(records, plan.copies, seed, keyedTo)) write(record);
+  for (const record of copyRecords(base.records.map((loaded) => loaded.record), plan.copies, seed, keyedTo)) write(record);
   const commit = (await git(root, ["rev-parse", "HEAD"])).trim();
   writeLine(out, {
     format: RUNG_FORMAT,
@@ -187,7 +193,7 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
     step: "grow",
     round: 0,
     wallMs: performance.now() - start,
-    facts: { ...plan, written, baseKindTargets: targets.filter((target) => target.id.startsWith("target.kind.")).length },
+    facts: { ...plan, written, baseKindTargets: kindTargets },
     seed,
     commit,
     env: { ...benchEnv() },
@@ -205,6 +211,7 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["engine", ["cli", "engine"]],
   ["board", ["board"]],
   ["mcp", ["mcp"]],
+  ["reads", ["reads"]],
 ];
 
 /** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
@@ -233,6 +240,9 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
     await step(rung, "git clone --depth 1", round, ["git", "clone", "-q", "--no-local", "--depth", "1", pathToFileURL(root).href, target], { report: false, cwd: clones, needBytes: size.disk });
     rmSync(target, { recursive: true, force: true });
   }
+
+  // The count of the calls is the same in each round
+  await step(rung, "calls", 1, [STEP, root, "calls"]);
 
   // An edit of one record: the status, the commit and the check of the ontology after one change.
   const edited = readdirSync(join(root, "ontology", "function")).sort()[0];
@@ -357,12 +367,21 @@ const LAW_COUNTS: readonly number[] = [10_000, 100_000, 1_000_000];
 /** The largest rung. The laws tell which step stops first at it. */
 const LARGEST_RUNG = 1_000_000;
 
-/** The command `laws`: the law of each cost, and the exit code 1 for each problem of the gate. */
+/** The command `laws`: the law of each cost. A problem of the gate of the laws or of the counts gives the exit code 1. */
 async function laws(folder: string, goals: readonly number[], out: string | undefined): Promise<void> {
-  const result = costLaws(await linesOfFolder(folder), goals);
-  const problems = result.problems.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...result.problems.map((problem) => `- ${problem}`)].join("\n");
+  const lines = await linesOfFolder(folder);
+  const result = costLaws(lines, goals);
+  const all = [...result.problems, ...factProblems(lines)];
+  const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
   publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG)}\n`, out);
-  if (result.problems.length > 0) process.exitCode = 1;
+  const times = timeTable(predictionsOfFile(), lines);
+  if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
+  if (all.length > 0) process.exitCode = 1;
+}
+
+/** This function reads the predictions of the counts and the times. */
+function predictionsOfFile(): RungPredictions {
+  return JSON.parse(readFileSync(PREDICTIONS, "utf8")) as RungPredictions;
 }
 
 /** The command `live`: the largest count of targets at which each reader holds, against the limit of the live targets. */
@@ -370,11 +389,31 @@ async function live(folder: string, out: string | undefined): Promise<void> {
   publish(`\n## The limit of the live targets\n\n${liveText(liveAnswer(await linesOfFolder(folder)), LIVE_COUNT_LIMIT)}\n`, out);
 }
 
+/** The command `count`: the counts of the reads at some rungs in memory, against the gate and the predictions. */
+async function count(root: string, goals: readonly number[], seed: string, out: string | undefined): Promise<void> {
+  const { rungs, problems } = await runProcedure(rungProcedures.count, { root, goals, seed });
+  const gate = problems.length === 0 ? "The gate of the counts passes." : ["The gate of the counts fails:", "", ...problems.map((problem) => `- ${problem}`)].join("\n");
+  publish(`\n## The rows of each read\n\n${gate}\n\n${readTable(rungs)}\n\n## The predictions\n\n${scoreTable(predictionsOfFile(), rungs)}\n`, out);
+  if (problems.length > 0) process.exitCode = 1;
+}
+
+/** The command `shape`: the shape of the ontology as data, with the last commit of its records and the date of it. */
+async function shape(root: string, out: string): Promise<void> {
+  const { kinds } = await runProcedure(rungProcedures.shape, { root });
+  const [commit = "", date = ""] = (await git(root, ["log", "-1", "--format=%H %cs", "--", "ontology"])).trim().split(" ");
+  writeFileSync(out, `${JSON.stringify({ commit, date, kinds }, null, 2)}\n`);
+}
+
 /** This function reads a whole number of 1 or more, or throws with the usage. */
 function countOf(text: string | undefined): number {
   const value = Number(text);
   if (!Number.isInteger(value) || value < 1) throw new Error(USAGE);
   return value;
+}
+
+/** This function reads a list of counts, with spaces or commas between them. */
+function goalsOf(text = ""): readonly number[] {
+  return text.split(/[\s,]+/).filter((part) => part !== "").map(countOf);
 }
 
 try {
@@ -391,8 +430,10 @@ try {
   else if (command === "measure" && out !== undefined) await measure(path, countOf(values.goal), countOf(values.rounds), out, values.minutes === undefined ? STANDARD_RUNNER.jobMs : countOf(values.minutes) * 60_000);
   else if (command === "page" && out !== undefined) await page(path, countOf(values.goal), out, values.fault);
   else if (command === "table") await table(path, out);
-  else if (command === "laws") await laws(path, (values.goals ?? "").split(/[\s,]+/).filter((text) => text !== "").map(countOf), out);
+  else if (command === "laws") await laws(path, goalsOf(values.goals), out);
   else if (command === "live") await live(path, out);
+  else if (command === "count") await count(path, goalsOf(values.goals), values.seed ?? RUNG_SEED, out);
+  else if (command === "shape" && out !== undefined) await shape(path, out);
   else throw new Error(USAGE);
 } catch (error) {
   process.stderr.write(`rungs: ${errorMessage(error)}\n`);
