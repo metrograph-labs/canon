@@ -137,20 +137,25 @@ describe("checkOntology and the scopes of the results", () => {
   });
 
   // A scope wider than its check removes the row of a range that no program examined
+  const finite = { ...all, to: "2000" };
+  const refused = (attrs: Readonly<Record<string, unknown>>, scope: unknown = finite): readonly string[] => problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"], scope, undefined, attrs)]);
+  const message = (ends: string): string => `ontology/result/acme.r.json: The check of the result does not name ${ends}, an end of its scope. So nothing shows that the check examines the full range.`;
+
   it("refuses a finite scope with an end that the check does not name", () => {
-    const to = { ...all, to: "2000" };
-    const refused = (attrs: Readonly<Record<string, unknown>>, scope: unknown = to): readonly string[] => problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"], scope, undefined, attrs)]);
-    const message = (ends: string): string => `ontology/result/acme.r.json: The check of the result does not name ${ends}, an end of its scope. So nothing shows that the check examines the full range.`;
     expect(refused({ check: ["node", "check.js", '{"least":"3","last":"1000"}'] })).toEqual([message("2000")]);
     expect(refused({ check: ["node", "check.js", "12000", "33"] })).toEqual([message("3 and 2000")]);
     expect(refused({ check: ["node", "check.js", "--from=3", "--to=2000"] })).toEqual([]);
-    // A result with no check names the ends in its run and its input.
+  });
+
+  it("reads the ends of a result with no check in its run and its input", () => {
     expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "2000" } })).toEqual([]);
     expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "1000" } })).toEqual([message("2000")]);
-    // The hyphen of a range is not a minus sign, and a negative end has one.
+  });
+
+  it("tells the hyphen of a range from the minus sign of a negative end", () => {
     expect(refused({ check: ["node", "check.js", "--range=3-2000"] })).toEqual([]);
-    expect(refused({ check: ["node", "check.js", "-5", "2000"] }, { ...to, from: "-5" })).toEqual([]);
-    expect(refused({ check: ["node", "check.js", "5", "2000"] }, { ...to, from: "-5" })).toEqual([message("-5")]);
+    expect(refused({ check: ["node", "check.js", "-5", "2000"] }, { ...finite, from: "-5" })).toEqual([]);
+    expect(refused({ check: ["node", "check.js", "5", "2000"] }, { ...finite, from: "-5" })).toEqual([message("-5")]);
   });
 
   // A finite ledger with no last value in its scope would settle each range of its plan
