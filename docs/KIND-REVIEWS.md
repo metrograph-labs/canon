@@ -107,3 +107,25 @@ This plan is from 2026-12-28, after the repair and before the judgments of round
 - **The prediction**: 1 or 2 good targets, and the verdict `change`.
 - **The case against the kind**: the kind has almost no work after the repair.
 - **A weak point**: the row `no-home.closure-of-0ae84910` joins classes of round 1, so it is not a new target. Only `no-home.instruments-of-0caffc6e` is new to the review.
+
+### Round 2
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `no-home.closure-of-0ae84910` | no | yes | yes | `drift` |
+| `no-home.instruments-of-0caffc6e` | no | yes | yes | `has-home` |
+
+**Verdict of round 2: change.** 0 of 2 targets are good. The interval is 0% to 66%, and the floor is 50%. Faults: `drift` 1, `has-home` 1.
+
+The verdict is as the plan predicts, because each count of 2 targets gives it. The count is not: the plan predicts 1 or 2 good targets, and the sample has 0.
+
+- **`no-home.closure-of-0ae84910`**: the decision is open, and one proposal can close it. But the row says that the copies are the same, and they are not. A person who moves the files must first choose the behaviour of `programsOf`.
+- **`no-home.instruments-of-0caffc6e`**: the home `splay` has the function as `renderRecorder`, with a prefix for the names. The work is a move to the home in five repositories, not the choice of a home. The atlas compares shapes, so it does not see a home that writes the same function in another way.
+
+### The verdict of the kind
+
+The last verdict is **`change`**, and it is a weak one: 2 targets cannot decide. No target of the two samples is good, in 17 judgments.
+
+- **What the repair does**: 38 rows become 2 rows. The other 36 rows asked again for a decision that a record has, for the same decision a second time, or for a home of a callback with no name.
+- **What the kind still does wrong**: it does not say that copies are different, and it does not see a home whose code has another shape. The rows of the atlas do not have these facts.
+- **What to do next**: the kind stays in its trial with the repaired rows. The five samples of the trial go away at the next import, because their rows are gone. When a later set has 15 rows or more, a third review with a new seed can decide.
