@@ -50,8 +50,38 @@ function compile(ajv: Ajv2020, grammar: Grammar, schema: JsonSchema, what: strin
   }
 }
 
-/** This function checks the grammar itself, and compiles its validators. */
+/** The result of the check of one grammar: its validators and its problems. */
+interface CompiledGrammar {
+  readonly validators: Validators;
+  readonly problems: readonly Problem[];
+}
+
+/** The compiled grammars, by the grammar and then by the record schema. An entry goes when its grammar goes. */
+const compiledGrammars = new WeakMap<Grammar, WeakMap<JsonSchema, CompiledGrammar>>();
+
+/**
+ * This function checks the grammar itself, and compiles its validators. The compile is the largest part of a check. So
+ * two calls with the same grammar object and the same schema object share one compile.
+ */
 export function checkGrammar(ontology: Ontology, problems: Problem[]): Validators {
+  const { grammar, recordSchema } = ontology;
+  let bySchema = compiledGrammars.get(grammar);
+  if (bySchema === undefined) {
+    bySchema = new WeakMap();
+    compiledGrammars.set(grammar, bySchema);
+  }
+  let compiled = bySchema.get(recordSchema);
+  if (compiled === undefined) {
+    const found: Problem[] = [];
+    compiled = { validators: compileGrammar(ontology, found), problems: found };
+    bySchema.set(recordSchema, compiled);
+  }
+  problems.push(...compiled.problems);
+  return compiled.validators;
+}
+
+/** This function checks the grammar itself, and compiles its validators, with no store. */
+function compileGrammar(ontology: Ontology, problems: Problem[]): Validators {
   const { grammar } = ontology;
   const ajv = makeAjv();
   const name = new RegExp(grammar.namePattern);

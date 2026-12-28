@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkOntology } from "./check.ts";
+import { checkGrammar, checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { closedRecord } from "./closed.ts";
 import { pathOfId } from "./ids.ts";
@@ -60,6 +60,18 @@ describe("checkOntology", () => {
 
   it("finds no problem in the grammar of the repository", () => {
     expect(checkOntology({ ...base, records: [] })).toEqual([]);
+  });
+
+  // The compile of the schemas is the largest part of a check, so a second check of one grammar does not repeat it
+  it("compiles the validators of one grammar one time, and gives its problems to each check", () => {
+    expect(checkGrammar({ ...base, records: [] }, [])).toBe(checkGrammar(base, []));
+    expect(checkGrammar({ ...base, recordSchema: { ...base.recordSchema } }, [])).not.toBe(checkGrammar(base, []));
+    const [kind] = base.grammar.kinds;
+    if (kind === undefined) throw new Error("The grammar has no kind.");
+    const twice: Ontology = { ...base, grammar: { ...base.grammar, kinds: [...base.grammar.kinds, kind] }, records: [] };
+    const problem = { path: "schema/grammar.json", message: `The kind ${kind.name} comes more than one time.` };
+    expect(checkOntology(twice)).toEqual([problem]);
+    expect(checkOntology(twice)).toEqual([problem]);
   });
 
   it("refuses a kind that the grammar does not have", () => {
