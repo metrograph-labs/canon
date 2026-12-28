@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-28",
+  "reason": "No run made these numbers. A page gets one chunk of 500 targets, and one target needs its file of ids too. A search gets one file for each of its 7 words and one chunk. The words of the ontology grow much slower than the targets, so each file of words has fewer rows at a larger rung. The calls of the query are linear, with a guess of 150 for each target. A change needs the size and the times of each file, so only its time grows with the records.",
+  "rungs": [
+    {
+      "goal": 1000,
+      "reads": {
+        "open": {
+          "files": 1,
+          "rows": 0
+        },
+        "count": {
+          "files": 1,
+          "rows": 10
+        },
+        "page": {
+          "files": 1,
+          "rows": 500
+        },
+        "last page": {
+          "files": 1,
+          "rows": 250
+        },
+        "one target": {
+          "files": 2,
+          "rows": 1000
+        },
+        "search": {
+          "files": 8,
+          "rows": 4700
+        },
+        "common search": {
+          "files": 2,
+          "rows": 1100
+        },
+        "change": {
+          "files": 4,
+          "rows": 0
+        }
+      },
+      "calls": 150000,
+      "ms": {
+        "open": 0.5,
+        "count": 0.5,
+        "page": 6,
+        "last page": 6,
+        "one target": 6,
+        "search": 12,
+        "common search": 6,
+        "change": 20
+      }
+    },
+    {
+      "goal": 10000,
+      "reads": {
+        "open": {
+          "files": 1,
+          "rows": 0
+        },
+        "count": {
+          "files": 1,
+          "rows": 10
+        },
+        "page": {
+          "files": 1,
+          "rows": 500
+        },
+        "last page": {
+          "files": 1,
+          "rows": 250
+        },
+        "one target": {
+          "files": 2,
+          "rows": 1000
+        },
+        "search": {
+          "files": 8,
+          "rows": 950
+        },
+        "common search": {
+          "files": 2,
+          "rows": 560
+        },
+        "change": {
+          "files": 4,
+          "rows": 0
+        }
+      },
+      "calls": 1500000,
+      "ms": {
+        "open": 0.5,
+        "count": 0.5,
+        "page": 6,
+        "last page": 6,
+        "one target": 6,
+        "search": 9,
+        "common search": 7,
+        "change": 150
+      }
+    },
+    {
+      "goal": 100000,
+      "reads": {
+        "open": {
+          "files": 1,
+          "rows": 0
+        },
+        "count": {
+          "files": 1,
+          "rows": 10
+        },
+        "page": {
+          "files": 1,
+          "rows": 500
+        },
+        "last page": {
+          "files": 1,
+          "rows": 250
+        },
+        "one target": {
+          "files": 2,
+          "rows": 1000
+        },
+        "search": {
+          "files": 8,
+          "rows": 600
+        },
+        "common search": {
+          "files": 2,
+          "rows": 507
+        },
+        "change": {
+          "files": 4,
+          "rows": 0
+        }
+      },
+      "calls": 15000000,
+      "ms": {
+        "open": 1.5,
+        "count": 1,
+        "page": 6,
+        "last page": 6,
+        "one target": 6,
+        "search": 8,
+        "common search": 12,
+        "change": 1500
+      }
+    },
+    {
+      "goal": 1000000,
+      "reads": {
+        "open": {
+          "files": 1,
+          "rows": 0
+        },
+        "count": {
+          "files": 1,
+          "rows": 10
+        },
+        "page": {
+          "files": 1,
+          "rows": 500
+        },
+        "last page": {
+          "files": 1,
+          "rows": 250
+        },
+        "one target": {
+          "files": 2,
+          "rows": 1000
+        },
+        "search": {
+          "files": 8,
+          "rows": 600
+        },
+        "common search": {
+          "files": 2,
+          "rows": 501
+        },
+        "change": {
+          "files": 4,
+          "rows": 0
+        }
+      },
+      "calls": 150000000,
+      "ms": {
+        "open": 15,
+        "count": 6,
+        "page": 6,
+        "last page": 6,
+        "one target": 6,
+        "search": 8,
+        "common search": 60,
+        "change": 20000
+      }
+    }
+  ]
+}
