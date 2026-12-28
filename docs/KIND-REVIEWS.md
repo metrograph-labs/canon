@@ -129,3 +129,52 @@ The last verdict is **`change`**, and it is a weak one: 2 targets cannot decide.
 - **What the repair does**: 38 rows become 2 rows. For 26 of the other rows, a record has the decision. For 8 rows, another row asks for the same decision. The last 2 rows are callbacks with no name.
 - **What the kind still does wrong**: it does not say that copies are different. It also does not see a home whose code has another shape. The rows of the atlas do not have these facts.
 - **What to do next**: the kind stays in its trial with the repaired rows. The five samples of the trial go away at the next import, because their rows are gone. When a later set has 15 rows or more, a third review with a new seed can decide.
+
+## The computations
+
+### Round 1
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `erdos-problems-242.erdos-242.n-110000001-120000000` | yes | no | yes | `known-range` |
+| `erdos-problems-242.erdos-242.n-140000001-150000000` | yes | no | yes | `known-range` |
+| `oeis-157237.conjecture.n-440000001-450000000` | no | no | yes | `false-statement` |
+| `oeis-157237.conjecture.n-340000001-350000000` | no | no | yes | `false-statement` |
+| `oeis-34693.exists-k-stronger.n-360000001-370000000` | yes | no | yes | `known-range` |
+| `oeis-34693.exists-k-stronger.n-190000001-200000000` | yes | no | yes | `known-range` |
+| `oeis-69923.conjecture.n-1201-1250` | yes | no | yes | `known-range` |
+| `oeis-69923.conjecture.n-451-500` | yes | no | yes | `known-range` |
+| `wikipedia-grimm.grimm-conjecture.n-230000001-240000000` | yes | no | yes | `known-range` |
+| `wikipedia-grimm.grimm-conjecture.n-330000001-340000000` | yes | no | yes | `known-range` |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-960000001-980000000` | yes | no | yes | `known-range` |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-340000001-360000000` | yes | no | yes | `known-range` |
+| `wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-280000001-290000000` | yes | no | yes | `known-range` |
+| `wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-130000001-140000000` | yes | no | yes | `known-range` |
+
+**Verdict of round 1: drop.** 0 of 14 targets are good. The interval is 0% to 22%, and the floor is 50%. Faults: `known-range` 12, `false-statement` 2.
+
+The verdict and the count are as the plan predicts. The full range of each row is below a bound that other people published:
+
+| Statement | Largest value of a row | Public check to | Source |
+| --- | --- | --- | --- |
+| `erdos-242` | 500,000,000 | 10^17, and later 10^18 | [arXiv 1406.6307](https://arxiv.org/abs/1406.6307), [arXiv 2509.00128](https://arxiv.org/abs/2509.00128) |
+| `sierpinski-egyptian-fraction-conjecture` | 500,000,000 | 1,057,438,801 | [Survey of Egyptian fractions](https://mathweb.ucsd.edu/~ronspubs/13_03_Egyptian.pdf), which names the check of 1964 |
+| `oeis-34693` | 500,000,000 | 10^9 | [A034693](https://oeis.org/A034693), comment of July 2023 |
+| `oeis-69923` | 2,000 | 2,000, and 5,000 by a table | [A069923](https://oeis.org/A069923), [A013597](https://oeis.org/A013597) |
+| `pollock-tetrahedral-salzer-levine` | 1,000,000,000 | 40,000,000,000 | [Mathematics of Computation 66](https://www.ams.org/journals/mcom/1997-66-218/S0025-5718-97-00818-1/S0025-5718-97-00818-1.pdf) |
+| `grimm-conjecture` | 500,000,000 | 1.9 * 10^10, and later 10^12 | [arXiv 1306.0765](https://arxiv.org/pdf/1306.0765), [a public repository](https://github.com/thebrockchain/grimm-conjecture-verification) |
+| `oeis-157237` | 500,000,000 | The statement is false | [A repair of the source](https://github.com/google-deepmind/formal-conjectures/pull/10563) |
+
+A search of the web gave these sources, and nobody opened each paper. The bounds are from the texts of the search results.
+
+The class `false-statement` is new. The odd number 667,623,212,539,751 is not p + 2^a + 11 * 2^b with a prime p of the class 1 modulo 6. A computation here tried each a and b, and it agrees with the public repair. The same program finds only the seven known exceptions below 200,000. Canon still has the statement with the status `open`, because the source had that status at the last import.
+
+### The certificates
+
+The verify gate ran the five certificates of canon again on 2026-12-28, at the pinned commit of their home:
+
+- **The same hash**: 5 of 5 results give the hash and the byte count of their record. The ledger to 20,000,000 has 7,927,333 bytes and the hash `06f4ca14...`.
+- **A changed hash fails**: with one other digit in the hash of the record, the gate gives `differs` and ends with the code 1.
+- **A changed certificate fails**: byte 4,000,000 of the ledger went from `1` to `2`. The check said "The triple of n = 10554721 is not a solution." and ended with the code 1.
+
+So the certificates work. The fault is in the choice of the ranges.

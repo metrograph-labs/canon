@@ -367,5 +367,118 @@
     "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-280000001-290000000",
     "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-130000001-140000000"
   ],
-  "judgments": []
+  "judgments": [
+    {
+      "key": "erdos-problems-242.erdos-242.n-110000001-120000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 10^17 are checked: arXiv 1406.6307, 2014. A later paper goes to 10^18: arXiv 2509.00128. The full range of the row is below that bound."
+    },
+    {
+      "key": "erdos-problems-242.erdos-242.n-140000001-150000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 10^17 are checked: arXiv 1406.6307, 2014. A later paper goes to 10^18: arXiv 2509.00128. The full range of the row is below that bound."
+    },
+    {
+      "key": "oeis-157237.conjecture.n-440000001-450000000",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "false-statement",
+      "evidence": "The statement is about odd n only, and half of the values of the row are even. The statement is also false: 667,623,212,539,751 is odd, and it is not p + 2^a + 11 * 2^b with p a prime of the class 1 modulo 6. A computation here tried each a and b, and found no prime p. A public repair of the source has the same number: https://github.com/google-deepmind/formal-conjectures/pull/10563. The range of the row has other public checks, to 10^12 or more."
+    },
+    {
+      "key": "oeis-157237.conjecture.n-340000001-350000000",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "false-statement",
+      "evidence": "The statement is about odd n only, and half of the values of the row are even. The statement is also false: 667,623,212,539,751 is odd, and it is not p + 2^a + 11 * 2^b with p a prime of the class 1 modulo 6. A computation here tried each a and b, and found no prime p. A public repair of the source has the same number: https://github.com/google-deepmind/formal-conjectures/pull/10563. The range of the row has other public checks, to 10^12 or more."
+    },
+    {
+      "key": "oeis-34693.exists-k-stronger.n-360000001-370000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 10^9 are checked for this exponent: the comment of July 2023 in https://oeis.org/A034693. The full range of the row is below that bound."
+    },
+    {
+      "key": "oeis-34693.exists-k-stronger.n-190000001-200000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 10^9 are checked for this exponent: the comment of July 2023 in https://oeis.org/A034693. The full range of the row is below that bound."
+    },
+    {
+      "key": "oeis-69923.conjecture.n-1201-1250",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 2,000 are checked: a comment in https://oeis.org/A069923. The table of https://oeis.org/A013597 has the next prime after 2^n for n to 5,000. The full range of the row is below that bound."
+    },
+    {
+      "key": "oeis-69923.conjecture.n-451-500",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 2,000 are checked: a comment in https://oeis.org/A069923. The table of https://oeis.org/A013597 has the next prime after 2^n for n to 5,000. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-grimm.grimm-conjecture.n-230000001-240000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n below 1.9 * 10^10 are checked: Laishram and Shorey, 2006, by arXiv 1306.0765 and https://en.wikipedia.org/wiki/Grimm's_conjecture. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-grimm.grimm-conjecture.n-330000001-340000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n below 1.9 * 10^10 are checked: Laishram and Shorey, 2006, by arXiv 1306.0765 and https://en.wikipedia.org/wiki/Grimm's_conjecture. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-960000001-980000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All integers from 343,868 to 40,000,000,000 are checked for four tetrahedral numbers: Mathematics of Computation 66 (1997), pages 893 to 901. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-340000001-360000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All integers from 343,868 to 40,000,000,000 are checked for four tetrahedral numbers: Mathematics of Computation 66 (1997), pages 893 to 901. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-280000001-290000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 1,057,438,801 are checked: Stewart, 1964, by the survey of Graham at https://mathweb.ucsd.edu/~ronspubs/13_03_Egyptian.pdf. The full range of the row is below that bound."
+    },
+    {
+      "key": "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-130000001-140000000",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "known-range",
+      "evidence": "All n to 1,057,438,801 are checked: Stewart, 1964, by the survey of Graham at https://mathweb.ucsd.edu/~ronspubs/13_03_Egyptian.pdf. The full range of the row is below that bound."
+    }
+  ]
 }
