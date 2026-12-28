@@ -97,6 +97,25 @@ One more count on the same day had 299,957 targets. One target needs 2 files and
 
 Each read has a limit of files, and of rows for each chunk. The calls have a limit of 1.15 for their growth. The tests of the package `gates` start the rungs of 1,000 and 10,000 targets on each request. Each rung of `rungs.yml` has the same counts in the steps `reads` and `calls`, with the time of each read. These two steps only measure. So their own time and memory have no law, and they are no first stop.
 
+### The times of the reads in CI
+
+These are the times of run 52340052649 of 2026-12-28, on the runner `ubuntu-latest`, with two rounds. Each step of the run holds at the three rungs, and the gate of the laws passes.
+
+| Read | 931 targets | 2,933 targets | 10,031 targets |
+| --- | --- | --- | --- |
+| Open the index | 0.04 ms | 0.06 ms | 0.05 ms |
+| Count of one gap | 0.41 ms | 0.47 ms | 0.41 ms |
+| First page of a list | 1.76 ms | 1.73 ms | 1.65 ms |
+| Last page of a list | 1.42 ms | 1.53 ms | 0.21 ms |
+| One target by its id | 1.93 ms | 1.84 ms | 1.69 ms |
+| Search of all words of one id | 2.71 ms | 3.29 ms | 4.04 ms |
+| Search of a common word | 2.38 ms | 1.97 ms | 2.77 ms |
+| First read of all records | 0.07 s | 0.20 s | 0.45 s |
+| A read after no change | 0.03 s | 0.08 s | 0.24 s |
+| A read after a change of one claim | 0.03 s | 0.08 s | 0.22 s |
+
+The files of the index are in memory in this step, so these times have no network and no disk. No read of the index grows with the targets, except the search, which gets more files of words.
+
 ### The predictions
 
 The predictions of each rung are in `packages/gates/data/rung-predictions.json`. The commit with them came before the first count. A prediction holds when it is within a factor of 1.5.
@@ -107,7 +126,7 @@ At the rungs from 1,000 to 100,000 targets, 43 of 51 predictions of the counts h
 - **The search at 1,000 targets.** The prediction was 8 files, and the first count was 13. Two words of the id were in one file, and the query got that file again for each word. The query gets each file one time at this time, so the count is 3.
 - **The calls of the target query.** The prediction was 150 calls for each target, and the count is 264. The growth is correct, and the constant is not.
 
-The command `laws` scores the predicted times, so each run of `rungs.yml` has that score in its summary. The run of 2026-12-27 did not have these steps.
+The command `laws` scores the predicted times, so each run of `rungs.yml` has that score in its summary. In the run of 2026-12-28, 4 of 16 predicted times hold. Each wrong prediction was too high: a page needs 1.7 ms, and the prediction was 6 ms. The time after a change of one claim holds at the two rungs.
 
 ### The costs that stay linear
 
@@ -203,7 +222,9 @@ The laws of the run of 2026-12-25 show that a standard runner does not hold this
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 
-The newest laws are from the run of 2026-12-27. At 1,000,000 targets, the first stop is `git clone --depth 1`: it needs 22 GiB of disk, and the runner has 14 GiB. The build of the site needs 15.6 GiB of disk, and its files have 4.6 GiB. GitHub Pages holds 1 GB. The memory of the MCP tools is 9.7 GiB, below the heap of 12 GiB. No run measured these costs.
+The newest laws are from run 52340052649 of 2026-12-28. At 1,000,000 targets, the first stop is `canon index --check`: its law gives 12.3 GiB of memory, and the heap has 12 GiB. That is 2.5% over the limit, and the error of this law at an unseen rung is 5%. So this stop is not certain. The MCP tools are near the same limit, with 11.8 GiB.
+
+The next stop has a large margin. The law of `git clone --depth 1` gives 22 GiB of disk, and the runner has 14 GiB. The build of the site needs 15.8 GiB of disk, and its files have 4.7 GiB. GitHub Pages holds 1 GB. No run measured these costs at this rung.
 
 ## The index
 
@@ -246,9 +267,9 @@ This table gives the first step that stops at each rung:
 
 | Rung | First stop | Proof |
 | --- | --- | --- |
-| 1,000 and 10,000 targets | No step stops | The run of CI of 2026-12-27 |
+| 1,000 and 10,000 targets | No step stops | The run of CI of 2026-12-28 |
 | 100,000 targets | Not known in CI. On one shared computer, no step stopped, and the page had no measure. | The computer on 2026-12-25, and the counts of 2026-12-28 |
-| 1,000,000 targets | `git clone --depth 1`, because of its disk | The laws of the run of 2026-12-27, with no measure |
+| 1,000,000 targets | `index --check`, because of its memory: 12,595 MiB of 12,288 MiB. Then `git clone --depth 1`, because of its disk: 22.1 GiB of 14 GiB | The laws of the run of 2026-12-28, with no measure |
 
 The command `live` of `rungs-main.ts` tells if that limit can go up. The workflow `rungs.yml` writes its answer to the summary of each run. A rung holds when each reader holds with its default settings:
 
