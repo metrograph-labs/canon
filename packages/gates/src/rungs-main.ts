@@ -31,7 +31,8 @@ import { costLaws, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
 import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
-import { RUNG_SEED, rungProcedures, runProcedure } from "./rung-procedures.ts";
+import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
+import { runProcedure } from "./typed-procedure.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
 import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
