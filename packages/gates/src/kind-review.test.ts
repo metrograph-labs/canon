@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { startNodeContext } from "@mark1russell7/otel-ts/node";
+import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";

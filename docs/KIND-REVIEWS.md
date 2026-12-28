@@ -45,3 +45,45 @@ When one fault has one cause in the generator, the change repairs the generator 
 
 - **`clone-classes`**: one decision settles many rows. The kind counts a copied file one time for each of its functions. It calls code homeless when its home is one of the repositories of the class.
 - **`computation-ranges`**: each range is below 1,000,000,000. Other people checked these statements much further, so a certificate for a range gives no new fact.
+
+## The clone classes
+
+### Round 1
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `no-home.tokenize-e31ca7db` | no | no | yes | `has-home` |
+| `no-home.find-passives-8bfd3694` | no | no | yes | `has-home` |
+| `no-home.validate-config-7b0e93ba` | no | no | yes | `has-home` |
+| `no-home.a-function-with-no-name-96296126` | no | no | yes | `shape-only` |
+| `no-home.check-4e66cebd` | no | no | yes | `has-home` |
+| `no-home.validate-word-list-entry-ba2ab754` | no | no | yes | `has-home` |
+| `no-home.scan-quote-aacc8819` | no | no | yes | `has-home` |
+| `no-home.sample-curve-d11af843` | no | no | yes | `has-home` |
+| `no-home.parse-into-f777620b` | no | no | yes | `has-home` |
+| `no-home.parse-entry-11a28d47` | no | no | yes | `has-home` |
+| `no-home.programs-of-f0c0711f` | no | no | yes | `one-decision` |
+| `no-home.annotate-diff-e3c25368` | no | no | yes | `has-home` |
+| `no-home.plan-of-843871b6` | yes | no | yes | `one-decision` |
+| `no-home.parse-response-489f060b` | no | no | yes | `has-home` |
+| `no-home.main-db1c717b` | yes | no | yes | `one-decision` |
+
+**Verdict of round 1: drop.** 0 of 15 targets are good. The interval is 0% to 20%, and the floor is 50%. Faults: `has-home` 11, `one-decision` 3, `shape-only` 1.
+
+The verdict is as the plan predicts. The count is not: the plan predicts 1 to 3 good targets, and the sample has 0. The evidence of each judgment is in `clone-classes-1.json`.
+
+| Class of the fault | Rows | What the code shows | The home of the code |
+| --- | --- | --- | --- |
+| `has-home` | 8 | The folder `tools/ste-lint` of `AsyncBrowserContext` is a copy of `ste-lint`. The sampled functions have the same text. | `ste-lint` |
+| `has-home` | 2 | The script `scripts/ai-review/codex-review.ts` is a copy. The two sampled functions have the same text. | `template` |
+| `has-home` | 1 | `sampleCurve` of `highways` and `samplePath` of `layout-contract` gave equal results for 2,000 seeded inputs. | `layout-contract` |
+| `one-decision` | 3 | The files `gate-walk.ts` and `gate-plan.ts` of `otel-ts`, `sqlite` and `vex` move as one unit. A row with an earlier key asks for the same decision. | None |
+| `shape-only` | 1 | Six callbacks in JSX have the same shape. Their labels, properties and actions are different. | None: each one is a part of its component |
+
+One row of the class `one-decision` is also not right. The function `programsOf` has drift: the copy of `otel-ts` reads a line that starts with `description:`, and the other two copies do not. For one such line, the copy of `otel-ts` throws, and the copy of `sqlite` gives an empty list.
+
+Each class of fault has one cause in the generator of the rows:
+
+- **`has-home`**: canon has a live record of each copy, with the edge `holds-copy` and the path of the copy in its text. The generator read these records only for a class with a home, and it compared the wrong id.
+- **`one-decision`**: the generator gave one row for each function, and the decision is for a file or a folder.
+- **`shape-only`**: the generator took a function with no name as a function that a home can have.

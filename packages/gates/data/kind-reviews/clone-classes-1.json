@@ -74,5 +74,126 @@
     "no-home.parse-response-489f060b",
     "no-home.main-db1c717b"
   ],
-  "judgments": []
+  "judgments": [
+    {
+      "key": "no-home.tokenize-e31ca7db",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.find-passives-8bfd3694",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.validate-config-7b0e93ba",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.a-function-with-no-name-96296126",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "shape-only",
+      "evidence": "The functions are the callbacks of a map over a list of buttons in JSX. The shape is the same, but the labels, the properties and the actions are different. Each callback is a part of its component, so no home can have it."
+    },
+    {
+      "key": "no-home.check-4e66cebd",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.validate-word-list-entry-ba2ab754",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.scan-quote-aacc8819",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.sample-curve-d11af843",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function samplePath of layout-contract (2c11478a0d) and the function sampleCurve of highways (39c7fe98f3) gave equal results for 2,000 seeded random inputs. The home of the area is layout-contract, and it is one of the two places. The live record function.metrograph-labs.highways.sample-curve already names the copy."
+    },
+    {
+      "key": "no-home.parse-into-f777620b",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.parse-entry-11a28d47",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The function of tools/ste-lint in AsyncBrowserContext (c6eeb329c7) has the same text as the function in ste-lint (20bca7466b). The home of the area is mark1russell7/ste-lint, and it is one of the two places. The live record function.mark1russell7.async-browser-context.ste-lint already names the copy of the folder."
+    },
+    {
+      "key": "no-home.programs-of-f0c0711f",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "one-decision",
+      "evidence": "The three functions are not the same. The copies of sqlite and vex do not read a line that starts with description:, and the copy of otel-ts reads it. For the line `description: see tools/none.mjs` the copy of otel-ts throws, and the copy of sqlite gives an empty list. No home of the map has the code. The functions of the gate-walk and gate-plan files of otel-ts (dea1247b04), sqlite (1ceb81514d) and vex (6ae0072c87) move as one unit. The row no-home.closure-of-0ae84910 has an earlier key and needs the same decision."
+    },
+    {
+      "key": "no-home.annotate-diff-e3c25368",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The files scripts/ai-review/codex-review.ts of highways (39c7fe98f3) and layout-contract (2c11478a0d) have the same text. The home is template, which has the source of the file. The live records function.metrograph-labs.{highways,layout-contract}.ai-review already name the two copies."
+    },
+    {
+      "key": "no-home.plan-of-843871b6",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "one-decision",
+      "evidence": "The three functions have the same text. No home of the map has the code. The functions of the gate-walk and gate-plan files of otel-ts (dea1247b04), sqlite (1ceb81514d) and vex (6ae0072c87) move as one unit. The row no-home.closure-of-0ae84910 has an earlier key and needs the same decision."
+    },
+    {
+      "key": "no-home.parse-response-489f060b",
+      "right": false,
+      "new": false,
+      "possible": true,
+      "fault": "has-home",
+      "evidence": "The files scripts/ai-review/codex-review.ts of highways (39c7fe98f3) and layout-contract (2c11478a0d) have the same text. The home is template, which has the source of the file. The live records function.metrograph-labs.{highways,layout-contract}.ai-review already name the two copies."
+    },
+    {
+      "key": "no-home.main-db1c717b",
+      "right": true,
+      "new": false,
+      "possible": true,
+      "fault": "one-decision",
+      "evidence": "The three functions do the same with the table of their repository. No home of the map has the code. The functions of the gate-walk and gate-plan files of otel-ts (dea1247b04), sqlite (1ceb81514d) and vex (6ae0072c87) move as one unit. The row no-home.closure-of-0ae84910 has an earlier key and needs the same decision."
+    }
+  ]
 }
