@@ -232,9 +232,9 @@ export interface RungCount extends RungReads {
 }
 
 /**
- * This function is the gate of the counts. It gives one line for each read with too many files or rows, for a read that is
- * absent, and for calls that grow faster than `MOST_CALL_GROWTH`. No rung is also a problem, because the gate then
- * compares nothing.
+ * This function is the gate of the counts. It gives one line for each absent read and for each read with too many files or
+ * rows. Calls that grow faster than `MOST_CALL_GROWTH` also give a line. No rung is also a problem, because the gate
+ * then compares nothing.
  */
 export function readProblems(rungs: readonly RungCount[], chunk: number = TARGET_INDEX_CHUNK): readonly string[] {
   const problems: string[] = rungs.length < 2 ? [`The gate has ${String(rungs.length)} rungs, and it needs 2.`] : [];

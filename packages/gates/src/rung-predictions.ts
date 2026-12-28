@@ -1,6 +1,6 @@
 // The predictions of the counts of each rung (roadmap C115). The file `packages/gates/data/rung-predictions.json` has them,
 // from before the first run. The score tells which predictions hold, and a prediction that is wrong stays in the file.
-import { READ_OPS, type ReadOp, type RungCount } from "./rung-reads.ts";
+import { type ReadOp, type RungCount } from "./rung-reads.ts";
 import { factText } from "./rungs.ts";
 
 /** The prediction of one rung. */
@@ -45,10 +45,7 @@ export function scoreTable(predictions: RungPredictions, rungs: readonly RungCou
     if (prediction === undefined) return [`| ${factText("", rung.goal)} | no prediction | | | |`];
     const line = (name: string, predicted: number, measured: number): string => `| ${factText("", rung.goal)} | ${name} | ${factText("", predicted)} | ${factText("", measured)} | ${verdict(predicted, measured)} |`;
     return [
-      ...READ_OPS.flatMap((op) => {
-        const read = rung.reads.find((other) => other.op === op);
-        return read === undefined ? [] : [line(`${op}: files`, prediction.reads[op].files, read.files), line(`${op}: rows`, prediction.reads[op].rows, read.rows)];
-      }),
+      ...rung.reads.flatMap(({ op, files, rows: read }) => [line(`${op}: files`, prediction.reads[op].files, files), line(`${op}: rows`, prediction.reads[op].rows, read)]),
       line("calls of the target query", prediction.calls, rung.calls),
     ];
   });

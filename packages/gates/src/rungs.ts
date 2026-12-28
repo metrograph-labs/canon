@@ -223,7 +223,7 @@ export function targetsOfOneCopy(ontology: Ontology, seed: string, keyedTo: Read
   return targetsOf(grown).length - targetsOf(ontology).length;
 }
 
-/** The parts of a rung: what a clone needs to become the ontology of the rung. */
+/** The parts of a rung: the changes that make the ontology of the rung from a clone. */
 export interface RungParts {
   /** The real records, with the first rows of each fact set. */
   readonly base: Ontology;

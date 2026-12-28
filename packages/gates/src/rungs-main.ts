@@ -366,7 +366,7 @@ const LAW_COUNTS: readonly number[] = [10_000, 100_000, 1_000_000];
 /** The largest rung. The laws tell which step stops first at it. */
 const LARGEST_RUNG = 1_000_000;
 
-/** The command `laws`: the law of each cost, and the exit code 1 for each problem of the gate of the laws or of the counts. */
+/** The command `laws`: the law of each cost. A problem of the gate of the laws or of the counts gives the exit code 1. */
 async function laws(folder: string, goals: readonly number[], out: string | undefined): Promise<void> {
   const lines = await linesOfFolder(folder);
   const result = costLaws(lines, goals);
