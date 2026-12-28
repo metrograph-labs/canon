@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { modPow } from "@mark1russell7/integer";
 import { app, lit, rec, ref, serialize } from "@mark1russell7/vex";
 import { type Random, random } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -9,7 +10,7 @@ import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { cutFactSet, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
-import { cloneFacts, cloneFactSet, COMPUTATION_PLANS, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
+import { cloneFacts, cloneFactSet, COMPUTATION_PLANS, computationFacts, type ComputationPlan, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { readOntology } from "./load.ts";
@@ -387,27 +388,74 @@ describe("computationFacts", () => {
     expect(seen.size).toBe(2);
   });
 
+  // The kind started with these plans. The ranges of the test have no public check here, so each one is open at first.
+  const unknown = { to: 0, source: "https://example.com" };
+  const FIRST_PLANS: readonly ComputationPlan[] = [
+    { problem: "problem.formal-conjectures.erdos-problems-242.erdos-242", variable: "n", from: 3, to: 500_000_000, step: 10_000_000, known: unknown },
+    { problem: "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture", variable: "n", from: 2, to: 500_000_000, step: 10_000_000, known: unknown },
+  ];
+
   // The test names its results, so a later result of a contributor does not change it
-  it("has 335 ranges of 7 statements, and a result removes only the ranges that it settles", () => {
-    const planned = COMPUTATION_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
-    const statements = new Set(COMPUTATION_PLANS.map(({ problem }) => problem));
+  it("has no range that a result settles, and a result removes only the ranges that it settles", () => {
+    const planned = FIRST_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
+    const statements = new Set(FIRST_PLANS.map(({ problem }) => problem));
     const problems = base.records.map(({ record }) => record).filter(({ id }) => statements.has(id)).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
     const settledBy = (names: readonly string[]): readonly string[] => {
       const results = base.records.map(({ record }) => record).filter(({ id }) => names.includes(id.replace("result.mark1russell7.algebra.", "")));
       expect(results).toHaveLength(names.length);
-      const open = new Set(computationFacts([...problems, ...results]).map((item) => item.key));
+      const open = new Set(computationFacts([...problems, ...results], FIRST_PLANS).map((item) => item.key));
       return planned.filter((key) => !open.has(key));
     };
-    expect(statements.size).toBe(7);
-    expect(planned).toHaveLength(335);
+    expect(planned).toHaveLength(100);
     expect(settledBy([])).toEqual([]);
-    // The kind started with the four results of this list, so it had 333 open ranges.
+    // The kind started with the four results of this list.
     const start = ["erdos-straus-cover-840", "erdos-straus-ledger-840-10000000", "sierpinski-cover-840", "sierpinski-ledger-840-10000000"];
     const first = ["erdos-problems-242.erdos-242.n-3-10000000", "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000"];
     expect(settledBy(start)).toEqual(first);
     // A ledger of the open classes settles no range without the cover of the other classes.
     expect(settledBy(["erdos-straus-ledger-840-20000000"])).toEqual([]);
     expect(settledBy([...start, "erdos-straus-ledger-840-20000000"])).toEqual([first[0], "erdos-problems-242.erdos-242.n-10000001-20000000", first[1]]);
+  });
+
+  it("gives no range with a value that a public check has, and each row names the check", () => {
+    const [plan] = FIRST_PLANS;
+    if (plan === undefined) throw new Error("There is no plan.");
+    const problems = base.records.map(({ record }) => record).filter(({ id }) => id === plan.problem).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const known = (to: number): readonly FactRow[] => computationFacts(problems, [{ ...plan, from: 1, to: 100, step: 10, known: { to, source: "https://example.com/check" } }]);
+    expect(known(0)).toHaveLength(10);
+    // The range from 21 to 30 has some known values and some new ones. Its new part becomes the first range.
+    expect(known(25).map((item) => [item.facts["from"], item.facts["to"]])).toEqual([["26", "30"], ["31", "40"], ["41", "50"], ["51", "60"], ["61", "70"], ["71", "80"], ["81", "90"], ["91", "100"]]);
+    expect(known(25)[0]?.facts).toMatchObject({ known: "n to 25", knownSource: "https://example.com/check" });
+    expect(known(100)).toEqual([]);
+  });
+
+  it("has 150 ranges of 3 statements, each one after the public check of its statement and with exact ends", () => {
+    const problems = base.records.map(({ record }) => record).filter(({ kind }) => kind === "problem").map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const rows = computationFacts(problems);
+    expect(rows).toHaveLength(150);
+    expect(new Set(rows.map((item) => item.facts["problem"])).size).toBe(3);
+    // The largest values of the public checks that the review of the kind found on 2026-12-28. See docs/KIND-REVIEWS.md.
+    const least = new Map([["oeis-34693", 1e9], ["wikipedia-pollocks-conjecture", 4e10], ["wikipedia-grimm", 1e15]]);
+    for (const item of rows) {
+      const [, , source = ""] = String(item.facts["problem"]).split(".");
+      expect(Number(item.facts["from"]), item.key).toBeGreaterThan(least.get(source) ?? Infinity);
+      expect(Number.isSafeInteger(Number(item.facts["to"]))).toBe(true);
+    }
+  });
+
+  it("has no plan for oeis-157237, because one odd number makes the statement false", () => {
+    const value = 667_623_212_539_751n;
+    // A number that fails the test of Fermat for one base is not a prime. Thus each number with no factor here is proven composite.
+    const canBePrime = (n: bigint): boolean => n > 1n && [2n, 3n, 5n, 7n].every((a) => n % a === 0n ? n === a : modPow(a, n - 1n, n) === 1n);
+    const ways = (sum: bigint): number => {
+      let count = 0;
+      for (let a = 2n; a < sum; a *= 2n) for (let b = 22n; a + b < sum; b *= 2n) if ((sum - a - b) % 6n === 1n && canBePrime(sum - a - b)) count += 1;
+      return count;
+    };
+    expect(value % 2n).toBe(1n);
+    expect(ways(value)).toBe(0);
+    expect(ways(value + 2n)).toBeGreaterThan(0);
+    expect(COMPUTATION_PLANS.some(({ problem }) => problem.includes("oeis-157237"))).toBe(false);
   });
 
   it("gives the rows of the fact set of the repository", () => {

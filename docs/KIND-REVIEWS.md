@@ -84,7 +84,7 @@ One row of the class `one-decision` is also not right. The function `programsOf`
 
 Each class of fault has one cause in the generator of the rows:
 
-- **`has-home`**: canon has a live record of each copy, with the edge `holds-copy` and the path of the copy in its text. The generator read these records only for a class with a home, and it compared the wrong id.
+- **`has-home`**: canon has a live record of each copy, with the edge `holds-copy` and the path of the copy in its text. The generator read these records only for a class with a home. It also read only the edges of a repository record, and not the edges of a function record.
 - **`one-decision`**: the generator gave one row for each function, and the decision is for a file or a folder.
 - **`shape-only`**: the generator took a function with no name as a function that a home can have.
 
@@ -178,3 +178,31 @@ The verify gate ran the five certificates of canon again on 2026-12-28, at the p
 - **A changed certificate fails**: byte 4,000,000 of the ledger went from `1` to `2`. The check said "The triple of n = 10554721 is not a solution." and ended with the code 1.
 
 So the certificates work. The fault is in the choice of the ranges.
+
+### The repair of the ranges
+
+The cause is one: a plan started at the first value of the statement, and it did not know the public checks. The type `ComputationPlan` in `packages/ontology/src/fact-sources.ts` has a new field, `known`: the largest public check and its source. The first range starts after that check, and each row names it.
+
+| Statement | Before | After | The first value after the repair |
+| --- | --- | --- | --- |
+| `erdos-242` | 48 | 0 | None: 10^18 is past the exact integers of a JavaScript number |
+| `sierpinski-egyptian-fraction-conjecture` | 49 | 0 | None: [a public claim](https://github.com/tharunekam/math-work/pull/627) goes to 10^19 |
+| `oeis-157237` | 50 | 0 | None: the statement is false |
+| `oeis-34693` | 50 | 50 | 1,000,000,001 |
+| `oeis-69923` | 35 | 0 | None: a table goes to 5,000, and no home has a program for a prime of that size |
+| `pollock-tetrahedral-salzer-levine` | 50 | 50 | 40,000,000,001 |
+| `grimm-conjecture` | 50 | 50 | 1,000,000,000,000,001 |
+
+The set had 332 ranges of 7 statements, and it has 150 ranges of 3 statements. The bound of Grimm is the largest public claim that the search found, [a preprint](https://zenodo.org/records/24700137). Nobody checked it here, and a smaller bound can give a known range.
+
+### The plan of round 2 of the computations
+
+This plan is from 2026-12-28, after the repair and before the judgments of round 2. Its file is `computation-ranges-2.json`, and its seed is `kind-review/computation-ranges/2`.
+
+- **The sample**: 5 ranges of each of the 3 statements, thus 15 ranges.
+- **The limit**: the limits stay as they are. For 15 targets, `keep` starts at 12 good targets, and `drop` ends at 3.
+- **Right**: a program settles each value of the sampled range here. A value that fails makes the row a false statement.
+- **New**: the full range is after each public check that a second search finds.
+- **Possible**: one program settles the range, and a certificate for the range is less than 100 MB. The time of the program is not a part of the measure, because this machine has other load.
+- **The prediction**: 12 to 15 good targets, and the verdict `keep`. The predicted main fault is `known-range`.
+- **The case against the kind**: a range adds 1% or less to the public bound. A good target can thus have little worth.

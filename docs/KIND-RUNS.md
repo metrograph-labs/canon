@@ -29,7 +29,7 @@ A first run is not the trial of the kind. The trial needs samples that other peo
 - **The work.** The range is `n` from 10,000,001 to 20,000,000 of `Erdos242.erdos_242`. The program is `unit-fractions.ts` of `mark1russell7/algebra`. It gives a ledger of the 6 open classes modulo 840. A cover that canon has settles each other class.
 - **The result.** The ledger has 142,858 triples and 7,927,333 bytes. The record is `ontology/result/mark1russell7.algebra.erdos-straus-ledger-840-20000000.json`. The range was known before, so this result is no new mathematics.
 - **The check.** The verify gate started the run again, got the same hash, and gave the verdict `verified`. The table below shows the check on four texts.
-- **The count of ranges.** The plans of the 7 statements have 335 ranges. Results had two of them, so the kind started with 333 open ranges. A test holds that each range is open or has results that settle it.
+- **The count of ranges.** The plans of the 7 statements have 335 ranges. Results had two of them, so the kind started with 333 open ranges. A test holds that each range is open or has results that settle it. Since 2026-12-28 the set starts after the public checks, and it has 150 ranges of 3 statements. [The review of the kinds](KIND-REVIEWS.md) tells why.
 
 | Certificate | Hash | Check |
 | --- | --- | --- |

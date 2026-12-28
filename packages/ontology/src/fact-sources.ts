@@ -356,20 +356,39 @@ export interface ComputationPlan {
   readonly to: number;
   /** The count of values of one range. The ends of the ranges are multiples of the step. */
   readonly step: number;
+  /** The largest public check of the statement: each value to `to` is known, and `source` is the URL that tells it. */
+  readonly known: { readonly to: number; readonly source: string };
 }
 
 /**
  * The plans of the computations. Each statement is about each integer of its variable, so each range has a result of
  * its own. A range is one run of the verify gate. A plan grows with a larger value of `to`.
+ *
+ * A plan starts after the largest public check of its statement. For a new public check, change `known`, and the ranges
+ * below it go. These statements have no plan, and `docs/KIND-REVIEWS.md` has their sources:
+ *
+ * - Erdős and Straus, and Sierpiński: the public checks go to 10^18 and more, past the exact integers of a number.
+ * - `oeis-69923`: a public table goes to 5,000, and no home has a program that proves a prime of that size.
+ * - `oeis-157237`: the statement is false.
  */
 export const COMPUTATION_PLANS: readonly ComputationPlan[] = [
-  { problem: "problem.formal-conjectures.erdos-problems-242.erdos-242", variable: "n", from: 3, to: 500_000_000, step: 10_000_000 },
-  { problem: "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture", variable: "n", from: 2, to: 500_000_000, step: 10_000_000 },
-  { problem: "problem.formal-conjectures.oeis-157237.conjecture", variable: "n", from: 31, to: 500_000_000, step: 10_000_000 },
-  { problem: "problem.formal-conjectures.oeis-34693.exists-k-stronger", variable: "n", from: 1, to: 500_000_000, step: 10_000_000 },
-  { problem: "problem.formal-conjectures.oeis-69923.conjecture", variable: "n", from: 251, to: 2_000, step: 50 },
-  { problem: "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine", variable: "n", from: 343_868, to: 1_000_000_000, step: 20_000_000 },
-  { problem: "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture", variable: "n", from: 4, to: 500_000_000, step: 10_000_000 },
+  { problem: "problem.formal-conjectures.oeis-34693.exists-k-stronger", variable: "n", from: 1_000_000_001, to: 1_500_000_000, step: 10_000_000, known: { to: 1_000_000_000, source: "https://oeis.org/A034693" } },
+  {
+    problem: "problem.formal-conjectures.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine",
+    variable: "n",
+    from: 40_000_000_001,
+    to: 41_000_000_000,
+    step: 20_000_000,
+    known: { to: 40_000_000_000, source: "https://www.ams.org/journals/mcom/1997-66-218/S0025-5718-97-00818-1/S0025-5718-97-00818-1.pdf" },
+  },
+  {
+    problem: "problem.formal-conjectures.wikipedia-grimm.grimm-conjecture",
+    variable: "n",
+    from: 1_000_000_000_000_001,
+    to: 1_000_000_500_000_000,
+    step: 10_000_000,
+    known: { to: 1_000_000_000_000_000, source: "https://zenodo.org/records/24700137" },
+  },
 ];
 
 /** This function gives the ranges of a plan: the first from its first value to a multiple of the step, then one for each step. */
@@ -400,7 +419,8 @@ export function isCovered(scopes: readonly Scope[], variable: string, from: numb
 
 /**
  * This function gives a row for each range of the plans that the results do not settle. The statement of its problem is
- * open. A disproved or solved problem gives no row.
+ * open. A disproved or solved problem gives no row. A value of a public check gives no work, so the first range starts
+ * after the check. Each row names the check and its source.
  */
 export function computationFacts(records: readonly EntityRecord[], plans: readonly ComputationPlan[] = COMPUTATION_PLANS): readonly FactRow[] {
   const byId = new Map(records.map((record) => [record.id, record]));
@@ -414,7 +434,8 @@ export function computationFacts(records: readonly EntityRecord[], plans: readon
   return plans.flatMap((plan) => {
     const problem = byId.get(plan.problem);
     if (problem === undefined || !isLive(problem) || problem.attrs["status"] !== "open") return [];
-    return rangesOf(plan)
+    const from = Math.max(plan.from, plan.known.to + 1);
+    return rangesOf({ ...plan, from })
       .filter(({ from, to }) => !isCovered(scopes.get(plan.problem) ?? [], plan.variable, from, to))
       .map(({ from, to }) => ({
         key: `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`,
@@ -426,6 +447,8 @@ export function computationFacts(records: readonly EntityRecord[], plans: readon
           from: String(from),
           to: String(to),
           range: `${plan.variable} from ${from.toLocaleString("en-US")} to ${to.toLocaleString("en-US")}`,
+          known: `${plan.variable} to ${plan.known.to.toLocaleString("en-US")}`,
+          knownSource: plan.known.source,
         },
       }));
   });
