@@ -147,8 +147,20 @@ describe("checkOntology and the scopes of the results", () => {
     // A result with no check names the ends in its run and its input.
     expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "2000" } })).toEqual([]);
     expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "1000" } })).toEqual([message("2000")]);
-    // A cover of all values has no last value, so the rule does not apply.
-    expect(refused({ check: ["node", "check.js"] }, all)).toEqual([]);
+    // The hyphen of a range is not a minus sign, and a negative end has one.
+    expect(refused({ check: ["node", "check.js", "--range=3-2000"] })).toEqual([]);
+    expect(refused({ check: ["node", "check.js", "-5", "2000"] }, { ...to, from: "-5" })).toEqual([]);
+    expect(refused({ check: ["node", "check.js", "5", "2000"] }, { ...to, from: "-5" })).toEqual([message("-5")]);
+  });
+
+  // A finite ledger with no last value in its scope would settle each range of its plan
+  it("refuses a scope with no last value when the check names one", () => {
+    const check = (last: string): readonly string[] => problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"], { ...all, modulus: 840, residues: [1, 121] }, undefined, { check: ["node", "check.js", `{"least":"3","modulus":"840","open":["1","121"]${last}}`] })]);
+    expect(check("")).toEqual([]);
+    expect(check(',"hash":"ab99999"')).toEqual([]);
+    expect(check(',"last":"20000000"')).toEqual([
+      "ontology/result/acme.r.json: The scope of the result has no last value, but its check names 20000000. Give the last value that the check examines as the field to of the scope.",
+    ]);
   });
 
   it("needs a scope on a result about a problem, and once on the problem", () => {

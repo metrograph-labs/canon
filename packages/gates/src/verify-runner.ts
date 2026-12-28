@@ -1,6 +1,6 @@
 // The real effects of the verify gate: the checkout, a new HOME and the start of each command with no shell. The
 // runner reads each output as a stream. It hashes the bytes as they come, and it spools a kept output to a file.
-import { createReadStream, createWriteStream, mkdtempSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, mkdtempSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
 import { Readable, Writable } from "node:stream";
 import { createSha256 } from "@mark1russell7/rigor-generators";
@@ -33,11 +33,35 @@ function lastLine(text: string): string {
   return lines[lines.length - 1] ?? "";
 }
 
-/** This function gives a kept output as a stream: all of its bytes, or the first `firstBytes`. */
+/** The count of bytes of one read of `lineCut`. */
+const CUT_CHUNK_BYTES = 64 * 1024;
+
+/**
+ * This function gives the count of bytes up to the last line end in the first `limit` bytes of a file, with the line
+ * end. It gives `limit` when these bytes have no line end. It reads the file from `limit` to its start in chunks, so a
+ * large output does not come into memory.
+ */
+function lineCut(path: string, limit: number): number {
+  const file = openSync(path, "r");
+  try {
+    const chunk = Buffer.alloc(CUT_CHUNK_BYTES);
+    for (let end = limit; end > 0; end -= CUT_CHUNK_BYTES) {
+      const start = Math.max(0, end - CUT_CHUNK_BYTES);
+      const at = chunk.subarray(0, readSync(file, chunk, 0, end - start, start)).lastIndexOf("\n");
+      if (at >= 0) return start + at + 1;
+    }
+    return limit;
+  } finally {
+    closeSync(file);
+  }
+}
+
+/** This function gives a kept output as a stream: all of its bytes, or its full lines in the first `firstBytes`. */
 function spoolStream({ spool, firstBytes }: KeptOutput): Readable {
   if (firstBytes === undefined) return createReadStream(spool);
+  const bytes = lineCut(spool, firstBytes);
   // The end of a read stream is the last byte that it reads, so it cannot give an empty text
-  return firstBytes === 0 ? Readable.from([]) : createReadStream(spool, { end: firstBytes - 1 });
+  return bytes === 0 ? Readable.from([]) : createReadStream(spool, { end: bytes - 1 });
 }
 
 /** A stream that hashes and counts the bytes of an output, and writes them to `spool` when it has a path. */

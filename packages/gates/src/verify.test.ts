@@ -309,7 +309,7 @@ describe("verifyResult with a check command", () => {
     expect(good.requests[2]).toMatchObject({ argv: ["node", "check.js", "--strict"], input: { spool: "/spool/1", firstBytes: 2 } });
     expect(verdict).toMatchObject({ verdict: "verified", detail: expect.stringContaining("refuses half of it") as string });
     const vacuous = await verifyResult(checked(), fakeRunner(() => outcome(output), { half: () => outcome("") }));
-    expect(vacuous).toMatchObject({ verdict: "failed", detail: expect.stringContaining("also accepts the first 2 bytes of it, so the check does not prove the claim") as string });
+    expect(vacuous).toMatchObject({ verdict: "failed", detail: expect.stringContaining("also accepts the first half of it, so the check does not prove the claim") as string });
     // An empty output has no half, so the check starts one time.
     const empty = fakeRunner(() => outcome(""), { half: () => outcome("") });
     expect((await verifyResult(record("", { check: ["node", "check.js"] }), empty)).verdict).toBe("verified");

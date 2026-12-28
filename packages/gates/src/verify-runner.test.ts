@@ -68,6 +68,7 @@ describe("createRunner", () => {
     // The certificate has n and its square for each n from 1 to 200. The check gets the last n, as the scope of a result.
     const ledger = (change: (line: string, n: number) => string = (line) => line): string => Array.from({ length: 200 }, (_, i) => change(`${String(i + 1)} ${String((i + 1) ** 2)}`, i + 1)).join("\n") + "\n";
     const strict = [process.execPath, "-e", "const lines = require('node:fs').readFileSync(0, 'utf8').trim().split('\\n'); const last = Number(process.argv[1]); process.exitCode = lines.length === last && lines.every((line, i) => line === `${i + 1} ${(i + 1) ** 2}`) ? 0 : 1", "200"];
+    const noCount = strict.map((part) => part.replace("lines.length === last && ", ""));
     const vacuous = [process.execPath, "-e", "process.stdin.resume()"];
     const { runner } = localRunner();
     const verdictOf = async (text: string, check: string[], hashed = text): Promise<string> => {
@@ -80,15 +81,18 @@ describe("createRunner", () => {
     expect(await verdictOf(changed, strict, ledger())).toBe("differs");
     expect(await verdictOf(changed, strict)).toBe("failed");
     expect(await verdictOf(ledger(), vacuous)).toBe("failed");
+    // A check that reads each line and ignores the last value accepts a ledger that stops too soon.
+    expect(await verdictOf(ledger(), noCount)).toBe("failed");
   }, 60_000);
 
-  it("gives a command the first bytes of a kept output, also none", async () => {
+  it("ends a part of a kept output after its last full line, also across the chunks of a read", async () => {
     const { runner, temp } = localRunner();
-    const kept = await runner.run({ argv: [process.execPath, "-e", CHUNKS], cwd: temp, input: undefined, keepOutput: true, env: {}, timeoutMs: 30_000 });
     const copy = [process.execPath, "-e", "process.stdin.pipe(process.stdout)"];
-    for (const firstBytes of [0, 1, 70_000]) {
+    const text = `first\n${"x".repeat(150_000)}\nlast\n`;
+    const kept = await runner.run({ argv: copy, cwd: temp, input: text, keepOutput: true, env: {}, timeoutMs: 30_000 });
+    for (const [firstBytes, bytes] of [[0, 0], [5, 5], [6, 6], [140_000, 6], [150_006, 6], [150_007, 150_007], [150_010, 150_007], [text.length, text.length]] as const) {
       const outcome = await runner.run({ argv: copy, cwd: temp, input: { spool: kept.kept?.spool ?? "", firstBytes }, env: {}, timeoutMs: 30_000 });
-      expect(outcome.output).toEqual({ sha256: sha(chunkBytes().subarray(0, firstBytes)), bytes: firstBytes });
+      expect(outcome.output, String(firstBytes)).toEqual({ sha256: sha(Buffer.from(text.slice(0, bytes))), bytes });
     }
   }, 60_000);
 

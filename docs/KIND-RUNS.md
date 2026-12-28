@@ -36,11 +36,14 @@ A first run is not the trial of the kind. The trial needs samples that other peo
 | The full ledger | `06f4ca147ae277c1`, the hash of the record | accepts it |
 | One changed digit in the line of 9,999,889 | `03f70d75078240be` | refuses it: the triple is not a solution |
 | The line of 9,999,889 is gone | `34406ce92f06172a` | refuses it: the next line has a different value |
-| The first half of the ledger | `4f8aa860a2b16b08` | refuses it: the last triple is not a solution |
+| The full lines of the first half | `cd9173f776f451af` | refuses it: the ledger stops before 10,465,081 |
 
 The run found two faults in the gates, and the same change repairs them:
 
-- The verify gate accepted a check that accepts each text. The gate also gives the check the first half of the output, and the check must refuse it.
-- A result can have a scope with more values than its check examines. `pnpm canon check` refuses a finite scope when the check does not name its two ends.
+- The verify gate accepted a check that accepts each text. The gate also gives the check the full lines of the first half of the output, and the check must refuse them.
+- A result can have a scope with more values than its check examines. `pnpm canon check` refuses a finite scope when the check does not name its two ends. It also refuses a scope with no last value when the check names a larger number.
 
-One fault stays. No gate compares the classes of a scope with the classes that the check examines. A reviewer must compare `modulus` and `residues` with the arguments of the check.
+Two limits stay, so a reviewer must read the check:
+
+- No gate compares the classes of a scope with the classes that the check examines. Compare `modulus` and `residues` with the arguments of the check.
+- The gates read the numbers of the check command, not its code. A check can name a last value and not use it. The half of the output finds this fault only when the check accepts full lines with no end.

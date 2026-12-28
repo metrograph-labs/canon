@@ -324,27 +324,27 @@ describe("computationFacts", () => {
     expect(seen.size).toBe(2);
   });
 
-  it("has no row for the range that the results of the repository settle, and the next range is open", () => {
-    const keys = computationFacts(base.records.map(({ record }) => record)).map((item) => item.key);
-    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-3-10000000");
-    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
-    expect(keys).toContain("erdos-problems-242.erdos-242.n-20000001-30000000");
-  });
-
-  // The kind started with 333 open ranges of 335: two results had the first range of two statements
-  it("has 335 ranges of 7 statements in its plans, and each range is a row or has results that settle it", () => {
-    const all = base.records.map(({ record }) => record);
+  // The test names its results, so a later result of a contributor does not change it
+  it("has 335 ranges of 7 statements, and a result removes only the ranges that it settles", () => {
     const planned = COMPUTATION_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
-    expect(COMPUTATION_PLANS).toHaveLength(7);
+    const statements = new Set(COMPUTATION_PLANS.map(({ problem }) => problem));
+    const problems = base.records.map(({ record }) => record).filter(({ id }) => statements.has(id)).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const settledBy = (names: readonly string[]): readonly string[] => {
+      const results = base.records.map(({ record }) => record).filter(({ id }) => names.includes(id.replace("result.mark1russell7.algebra.", "")));
+      expect(results).toHaveLength(names.length);
+      const open = new Set(computationFacts([...problems, ...results]).map((item) => item.key));
+      return planned.filter((key) => !open.has(key));
+    };
+    expect(statements.size).toBe(7);
     expect(planned).toHaveLength(335);
-    const open = new Set(computationFacts(all).map((item) => item.key));
-    expect(planned.filter((key) => !open.has(key))).toEqual([
-      "erdos-problems-242.erdos-242.n-3-10000000",
-      "erdos-problems-242.erdos-242.n-10000001-20000000",
-      "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000",
-    ]);
-    // With no result, each range of each statement is open.
-    expect(computationFacts(all.filter(({ kind }) => kind !== "result")).map((item) => item.key)).toEqual(planned);
+    expect(settledBy([])).toEqual([]);
+    // The kind started with the four results of this list, so it had 333 open ranges.
+    const start = ["erdos-straus-cover-840", "erdos-straus-ledger-840-10000000", "sierpinski-cover-840", "sierpinski-ledger-840-10000000"];
+    const first = ["erdos-problems-242.erdos-242.n-3-10000000", "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000"];
+    expect(settledBy(start)).toEqual(first);
+    // A ledger of the open classes settles no range without the cover of the other classes.
+    expect(settledBy(["erdos-straus-ledger-840-20000000"])).toEqual([]);
+    expect(settledBy([...start, "erdos-straus-ledger-840-20000000"])).toEqual([first[0], "erdos-problems-242.erdos-242.n-10000001-20000000", first[1]]);
   });
 
   it("gives the rows of the fact set of the repository", () => {

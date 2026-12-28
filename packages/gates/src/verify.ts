@@ -47,7 +47,10 @@ export interface OutputDigest {
 export interface KeptOutput {
   /** The place of the output for the runner, for example the path of a file. */
   readonly spool: string;
-  /** The count of the first bytes that the command gets. With no value, the command gets the full output. */
+  /**
+   * The largest count of the first bytes that the command gets. The text ends after its last full line. A text with no
+   * line end in these bytes ends at this count. With no value, the command gets the full output.
+   */
   readonly firstBytes?: number | undefined;
 }
 
@@ -250,7 +253,8 @@ function lowerFirst(text: string): string {
  * The result is verified only when the check gives the exit code 0.
  *
  * Then the check gets the first half of the output, and it must refuse it. A check that accepts each input proves no
- * claim. A check that accepts half of a ledger does not examine the full range of the scope.
+ * claim. A check that accepts half of a ledger does not examine the full range of the scope. The half has only full
+ * lines, so a check that reads each line and not the last value accepts it.
  *
  * For a record with a certificate, the gate does not start the run. It reads the published output, compares its hash and
  * starts only the check. Thus the search uses the runner of the contributor, and the gate uses the time of the check.
@@ -345,7 +349,7 @@ async function halfProblem(record: ResultRecord, kept: KeptOutput, half: HalfChe
   const firstBytes = Math.floor(record.output.bytes / 2);
   const outcome = await half.runner.run({ argv: record.check ?? [], cwd: half.cwd, input: { ...kept, firstBytes }, env: half.env, timeoutMs: half.timeoutMs });
   if (outcome.exitCode === 0 && !outcome.timedOut && !outcome.overLimit && outcome.error === undefined) {
-    return { verdict: "failed", detail: `${half.what} also accepts the first ${String(firstBytes)} bytes of it, so the check does not prove the claim.` };
+    return { verdict: "failed", detail: `${half.what} also accepts the first half of it, so the check does not prove the claim.` };
   }
   return failureOf({ ...outcome, exitCode: 0 }, what, record.limitSeconds);
 }
