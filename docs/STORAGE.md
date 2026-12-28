@@ -81,12 +81,12 @@ The command `count` of `rungs-main.ts` makes the rungs in memory, and counts the
 | First page of a list | One chunk | 1 file, 500 rows | 1 file, 500 rows | 1 file, 500 rows |
 | Last page of a list | One chunk | 1 file, 431 rows | 1 file, 31 rows | 1 file, 439 rows |
 | One target with its claims | `ids/<bucket>.json`, one chunk | 2 files, 943 rows | 2 files, 968 rows | 2 files, 994 rows |
-| Search of a rare word | `words/<bucket>.json`, the chunks of the page | 13 files, 6,812 rows | 11 files, 1,394 rows | 12 files, 638 rows |
+| Search of all words of one title | `words/<bucket>.json` for each word, the chunks of the page | 3 files, 1,563 rows | 9 files, 1,198 rows | 11 files, 623 rows |
 | Search of a common word | `words/<bucket>.json`, one chunk | 2 files, 1,015 rows | 2 files, 600 rows | 2 files, 509 rows |
 | Files that a change of one claim changes | | 3 files | 3 files | 3 files |
-| Calls of the target query | | 260,375 | 2,662,457 | 26,421,878 |
-@300K@
-The plan is the list of files that a read gets. No read gets all chunks, so no read is a full scan. The calls of the target query grow with the power 1.00 of the targets. The first query, which read all relations for each record, had the power 1.8 in the same count.
+| Calls of the target query | | 260,375 | 2,662,456 | 26,421,878 |
+
+The plan is the list of files that a read gets. No read gets all chunks, so no read is a full scan. The calls of the target query grow with the power 1.00 of the records. The first query, which read all relations for each record, had the power 2.00 in the same count.
 
 Each read has a limit of files, and of rows for each chunk. The calls have a limit of 1.15 for their growth. The tests of the package `gates` start the rungs of 1,000 and 10,000 targets on each request. Each rung of `rungs.yml` has the same counts in the steps `reads` and `calls`, with the time of each read.
 
@@ -94,10 +94,10 @@ Each read has a limit of files, and of rows for each chunk. The calls have a lim
 
 The predictions of each rung are in `packages/gates/data/rung-predictions.json`. The commit with them came before the first count. A prediction holds when it is within a factor of 1.5.
 
-At the rungs from 1,000 to 100,000 targets, 44 of 51 predictions of the counts hold. These are wrong:
+At the rungs from 1,000 to 100,000 targets, 43 of 51 predictions of the counts hold. These are wrong:
 
 - **The last page of a list.** The prediction was one half of a chunk. The real count is the rest of a division, so it can be each number from 1 to 500.
-- **The search of a rare word at 1,000 targets.** The prediction was 8 files, and the count is 13. A word of three copies is in more chunks than the prediction had.
+- **The search at 1,000 targets.** The prediction was 8 files, and the first count was 13. Two words of the title were in one file, and the query got that file again for each word. The query gets each file one time at this time, so the count is 3.
 - **The calls of the target query.** The prediction was 150 calls for each target, and the count is 264. The growth is correct, and the constant is not.
 
 The predictions of the times have no score yet. A run of CI gives it.
