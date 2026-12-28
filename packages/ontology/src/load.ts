@@ -42,6 +42,12 @@ export interface OntologyStamp {
   readonly changedMs: number;
 }
 
+/** This function gives the stamp of one file from its size, its inode and its times, and the time of its last change. */
+function fileStamp(file: string): { readonly text: string; readonly changedMs: number } {
+  const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
+  return { text: `${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}`, changedMs: Number(ctimeNs / 1_000_000n) };
+}
+
 /**
  * This function gives the stamp of the files that `readOntology` reads. The stamp has the path, the size, the inode and
  * the times of each file. The function reads no contents. Two equal stamps tell that no file changed between them. A
@@ -54,11 +60,79 @@ export function ontologyStamp(root: string): OntologyStamp {
   const bytes = new TextEncoder();
   let changedMs = 0;
   for (const file of [join(root, GRAMMAR_FILE), join(root, RECORD_SCHEMA_FILE), ...recordFiles(root)]) {
-    const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
-    hash.update(bytes.encode(`${file} ${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}\n`));
-    changedMs = Math.max(changedMs, Number(ctimeNs / 1_000_000n));
+    const stamp = fileStamp(file);
+    hash.update(bytes.encode(`${file} ${stamp.text}\n`));
+    changedMs = Math.max(changedMs, stamp.changedMs);
   }
   return { text: hash.digest(), changedMs };
+}
+
+/**
+ * The least age of the last change of a file before a reader keeps its contents, in milliseconds. Two changes in one
+ * tick of the file clock give the same stamp, so a reader does not keep a file that changed immediately before.
+ */
+export const SETTLE_MS = 100;
+
+/** One read of a reader of an ontology. */
+export interface OntologyRead {
+  /** The ontology. While no file changes, each read gives the same object. */
+  readonly ontology: Ontology;
+  /** The count of the files whose contents this read got: the new files, the changed files and the files with a very new change. */
+  readonly filesRead: number;
+}
+
+/** The contents of one file that a reader keeps, with the stamp of the file. */
+interface KeptFile {
+  readonly stamp: string;
+  readonly loaded: LoadedRecord;
+}
+
+/**
+ * This function makes a reader of the ontology at `root`. The first read gets the contents of each file. Each later read
+ * looks at the size, the inode and the times of each file, and gets only the contents of the files that changed. So a
+ * change of one record costs the read of one file, and not of all files. A broken file gives an `OntologyReadError`,
+ * and the reader keeps the other files.
+ */
+export function ontologyReader(root: string): () => OntologyRead {
+  let kept = new Map<string, KeptFile>();
+  let last: { readonly ontology: Ontology; readonly settled: boolean } | undefined;
+  return () => {
+    let filesRead = 0;
+    let settled = true;
+    const next = new Map<string, KeptFile>();
+    const load = (path: string): unknown => {
+      // The stamp comes before the read: a change during the read gives another stamp at the next read
+      const now = Date.now();
+      const { text, changedMs } = fileStamp(join(root, path));
+      const old = kept.get(path);
+      if (old?.stamp === text) {
+        next.set(path, old);
+        return old.loaded.record;
+      }
+      const record = readJson(root, path);
+      filesRead += 1;
+      if (changedMs + SETTLE_MS <= now) next.set(path, { stamp: text, loaded: { path, record: record as EntityRecord } });
+      else settled = false;
+      return record;
+    };
+    try {
+      const grammar = load(GRAMMAR_FILE) as Grammar;
+      const recordSchema = load(RECORD_SCHEMA_FILE) as JsonSchema;
+      const records = recordFiles(root).map((file): LoadedRecord => {
+        const path = toPosix(relative(root, file));
+        const record = load(path) as EntityRecord;
+        return next.get(path)?.loaded ?? { path, record };
+      });
+      // The same files with the same stamps give the same object, so a reader of the targets keeps its query too
+      if (last?.settled !== true || filesRead > 0 || next.size !== kept.size) last = { ontology: { grammar, recordSchema, records }, settled };
+      kept = next;
+      return { ontology: last.ontology, filesRead };
+    } catch (error) {
+      last = undefined;
+      kept = new Map([...kept, ...next]);
+      throw error;
+    }
+  };
 }
 
 /** The options of `readOntology`. */

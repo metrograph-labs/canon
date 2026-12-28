@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { findRoot, runCli } from "./cli.ts";
 import { readOntology } from "./load.ts";
 import { smallOntology } from "./fixtures/small-ontology.ts";
-import { buildTargetIndex, readTargetIndex, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, targetIndexFiles, type TargetIndexFiles } from "./target-index.ts";
+import { buildTargetIndex, openTargetIndex, readTargetIndex, searchWords, sourceHashOf, TARGET_FACETS, TARGET_INDEX_FILE, type TargetFacet, type TargetIndex, targetIndexDrift, TargetIndexError, targetIndexFiles, type TargetIndexFiles, type TargetIndexStep, targetWords } from "./target-index.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";
 
@@ -114,6 +114,98 @@ describe("readTargetIndex", () => {
     await expect(readTargetIndex(reader(bad).read, { gap: "find-copy" })).rejects.toThrow("does not have the hash");
     bad.delete("facets/gap.json");
     await expect(readTargetIndex(reader(bad).read, { gap: "find-copy" })).rejects.toThrow("has no file facets/gap.json");
+  });
+});
+
+describe("openTargetIndex", () => {
+  /** This function opens an index, and gives its reader with the plan: each file that the reader gets after the first file. */
+  const open = async (files: TargetIndexFiles = built) => {
+    const plan: TargetIndexStep[] = [];
+    const index = await openTargetIndex(reader(files).read, { onRead: (step) => plan.push(step) });
+    expect(plan.splice(0)).toEqual([{ path: TARGET_INDEX_FILE, length: files.get(TARGET_INDEX_FILE)?.length, rows: 0 }]);
+    return { index, plan };
+  };
+
+  it("gives each target by its id from one file of ids and one chunk", async () => {
+    const { index, plan } = await open();
+    for (const target of targets) {
+      plan.length = 0;
+      expect(await index.get(target.id)).toEqual(target);
+      expect(plan.map(({ path }) => path)).toEqual([expect.stringMatching(/^ids\/\d{5}\.json$/), expect.stringMatching(/^targets\/\d{5}\.json$/)]);
+    }
+    expect(await index.get("target.no-such-id")).toBeUndefined();
+    expect(await index.get("constructor")).toBeUndefined();
+  });
+
+  it("gives the pages of a scan, for 200 draws of filters, words and offsets", async () => {
+    const r = random("target-index-pages");
+    const { index } = await open();
+    for (let draw = 0; draw < 200; draw += 1) {
+      const sample = r.pick(targets);
+      const own = [...targetWords(sample)];
+      const words = Array.from({ length: r.below(4) }, () => r.pick(own)).join(" ");
+      const filters = r.below(2) === 0 ? {} : { gap: sample.attrs.gap };
+      const wanted = searchWords(words);
+      const all = targets.filter((target) => (filters.gap === undefined || target.attrs.gap === filters.gap) && wanted.every((word) => targetWords(target).has(word)));
+      const offset = r.below(all.length + 2);
+      const limit = r.below(40);
+      expect(await index.page({ filters, words, offset, limit })).toEqual({ total: all.length, targets: all.slice(offset, offset + limit) });
+      expect(await index.count({ filters, words })).toBe(all.length);
+    }
+  });
+
+  it("counts with no read of a target, and searches with one file for each word", async () => {
+    const { index, plan } = await open();
+    expect(await index.count()).toBe(targets.length);
+    expect(plan).toEqual([]);
+    await index.count({ filters: { state: "claimable" } });
+    expect(plan.splice(0).map(({ path }) => path)).toEqual(["facets/state.json"]);
+    expect(await index.count({ words: "Copy, COPY!" })).toBe(targets.filter((target) => targetWords(target).has("copy")).length);
+    expect(plan.map(({ path }) => path)).toEqual([expect.stringMatching(/^words\//)]);
+  });
+
+  it("finds no target for a text with signs only, and each target for an empty text", async () => {
+    const { index } = await open();
+    expect(await index.count({ words: "->" })).toBe(0);
+    expect(await index.count({ words: " " })).toBe(targets.length);
+  });
+
+  it("divides an id at each sign, and compares the search keys of the words", () => {
+    expect(searchWords("function.is-record Is")).toEqual(["function", "is", "record"]);
+    expect(searchWords("Cafe\u0301")).toEqual(searchWords("caf\u00e9"));
+  });
+
+  it("gets each file of words one time in a query with many words", async () => {
+    const { index, plan } = await open();
+    const words = targets.map((target) => [...targetWords(target)]).reduce((most, own) => (own.length > most.length ? own : most));
+    expect(words.length).toBeGreaterThan(index.index.buckets ?? 0);
+    expect(await index.count({ words: words.join(" ") })).toBeGreaterThan(0);
+    const paths = plan.map(({ path }) => path);
+    expect(paths).toEqual([...new Set(paths)]);
+  });
+
+  it("gets two chunks at most for a page of a chunk, at each offset", async () => {
+    const { index, plan } = await open();
+    for (let offset = 0; offset < targets.length; offset += 7) {
+      plan.length = 0;
+      expect((await index.page({ offset })).targets).toEqual(targets.slice(offset, offset + 16));
+      expect(plan.length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("reads the pages of an index of an older version, and tells that it has no ids", async () => {
+    const files = new Map(built);
+    const { buckets: _none, ...old } = JSON.parse(files.get(TARGET_INDEX_FILE) ?? "") as TargetIndex;
+    files.set(TARGET_INDEX_FILE, JSON.stringify(old));
+    const { index } = await open(files);
+    expect((await index.page({ limit: 1 })).targets).toEqual(targets.slice(0, 1));
+    await expect(index.get(targets[0]?.id ?? "")).rejects.toThrow("older version");
+  });
+
+  it("finds no word in an index with no target", async () => {
+    const { index } = await open(buildTargetIndex({ ...ontology, records: [] }));
+    expect(await index.count({ words: "copy" })).toBe(0);
+    expect(await index.get("target.any")).toBeUndefined();
   });
 });
 
