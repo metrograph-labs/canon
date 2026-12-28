@@ -126,6 +126,6 @@ The verdict is as the plan predicts, because each count of 2 targets gives it. T
 
 The last verdict is **`change`**, and it is a weak one: 2 targets cannot decide. No target of the two samples is good, in 17 judgments.
 
-- **What the repair does**: 38 rows become 2 rows. The other 36 rows asked again for a decision that a record has, for the same decision a second time, or for a home of a callback with no name.
-- **What the kind still does wrong**: it does not say that copies are different, and it does not see a home whose code has another shape. The rows of the atlas do not have these facts.
+- **What the repair does**: 38 rows become 2 rows. For 26 of the other rows, a record has the decision. For 8 rows, another row asks for the same decision. The last 2 rows are callbacks with no name.
+- **What the kind still does wrong**: it does not say that copies are different. It also does not see a home whose code has another shape. The rows of the atlas do not have these facts.
 - **What to do next**: the kind stays in its trial with the repaired rows. The five samples of the trial go away at the next import, because their rows are gone. When a later set has 15 rows or more, a third review with a new seed can decide.
