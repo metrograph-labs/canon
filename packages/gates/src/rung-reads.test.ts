@@ -5,7 +5,8 @@ import { type Ontology, openTargetIndex, readOntology } from "@mark1russell7/can
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import { beforeAll, describe, expect, it } from "vitest";
-import { rungProcedures, runProcedure } from "./rung-procedures.ts";
+import { rungProcedures } from "./rung-procedures.ts";
+import { runProcedure } from "./typed-procedure.ts";
 import { holds, type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 import { callsOf, changedClaim, factProblems, READ_OPS, readFacts, readProblems, readsOf, readTable, type RungCount, type RungReads } from "./rung-reads.ts";
 import { RUNG_FORMAT, type RungLine, rungOntology, rungParts } from "./rungs.ts";

@@ -140,13 +140,14 @@ describe("openTargetIndex", () => {
   it("gives the pages of a scan, for 200 draws of filters, words and offsets", async () => {
     const r = random("target-index-pages");
     const { index } = await open();
+    const rows = targets.map((target) => ({ target, words: targetWords(target) }));
     for (let draw = 0; draw < 200; draw += 1) {
-      const sample = r.pick(targets);
-      const own = [...targetWords(sample)];
+      const { target: sample, words: sampleWords } = r.pick(rows);
+      const own = [...sampleWords];
       const words = Array.from({ length: r.below(4) }, () => r.pick(own)).join(" ");
       const filters = r.below(2) === 0 ? {} : { gap: sample.attrs.gap };
       const wanted = searchWords(words);
-      const all = targets.filter((target) => (filters.gap === undefined || target.attrs.gap === filters.gap) && wanted.every((word) => targetWords(target).has(word)));
+      const all = rows.filter((row) => (filters.gap === undefined || row.target.attrs.gap === filters.gap) && wanted.every((word) => row.words.has(word))).map((row) => row.target);
       const offset = r.below(all.length + 2);
       const limit = r.below(40);
       expect(await index.page({ filters, words, offset, limit })).toEqual({ total: all.length, targets: all.slice(offset, offset + limit) });

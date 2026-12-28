@@ -1,0 +1,2903 @@
+{
+ "note": "The 38 classes of fact-set.clone-classes of 2026-12-25 from the places that each row names, and the records that the generator read on 2026-12-28. The test of cloneFacts makes the population of round 2 from this file.",
+ "atlas": {
+  "repositories": [
+   {
+    "repo": "coeval",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "systems",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "highways",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "layout-contract",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "packing",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "AsyncBrowserContext",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "ste-lint",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "sqlite",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "vex",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "otel-ts",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "alerts",
+    "owner": "metrograph-labs",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "board",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "cartography",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "room-view",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   },
+   {
+    "repo": "visuals",
+    "owner": "mark1russell7",
+    "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+   }
+  ],
+  "rows": [],
+  "classes": [
+   {
+    "nodes": 43,
+    "areas": [],
+    "members": [
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/AttributeDiagram.tsx",
+      "line": 48,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/ContextDiagram.tsx",
+      "line": 99,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/EffectsDiagram.tsx",
+      "line": 201,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/LadderDiagram.tsx",
+      "line": 95,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/Playground.tsx",
+      "line": 174,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/SyntaxKitDiagram.tsx",
+      "line": 104,
+      "name": "<anonymous>"
+     }
+    ]
+   },
+   {
+    "nodes": 43,
+    "areas": [],
+    "members": [
+     {
+      "repo": "coeval",
+      "file": "packages/site/src/components/SwapDiagram.tsx",
+      "line": 48,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/site/src/components/AcceptQueue.tsx",
+      "line": 154,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/site/src/components/EgressQueue.tsx",
+      "line": 411,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/site/src/components/MemoryGrowth.tsx",
+      "line": 374,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/site/src/components/PortRange.tsx",
+      "line": 129,
+      "name": "<anonymous>"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/site/src/components/RequestPath.tsx",
+      "line": 144,
+      "name": "<anonymous>"
+     }
+    ]
+   },
+   {
+    "nodes": 329,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 198,
+      "name": "annotateDiff"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 198,
+      "name": "annotateDiff"
+     }
+    ]
+   },
+   {
+    "nodes": 163,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 423,
+      "name": "buildPost"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 423,
+      "name": "buildPost"
+     },
+     {
+      "repo": "packing",
+      "file": "scripts/ai-review/codex-review.mjs",
+      "line": 296,
+      "name": "buildPost"
+     }
+    ]
+   },
+   {
+    "nodes": 200,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/rules/modal-verb.ts",
+      "line": 52,
+      "name": "check"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/rules/modal-verb.ts",
+      "line": 52,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "nodes": 219,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/rules/ing-verb.ts",
+      "line": 29,
+      "name": "check"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/rules/ing-verb.ts",
+      "line": 29,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "nodes": 228,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/rules/unknown-word.ts",
+      "line": 19,
+      "name": "check"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/rules/unknown-word.ts",
+      "line": 19,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "nodes": 246,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/rules/latin-abbreviation.ts",
+      "line": 25,
+      "name": "check"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/rules/latin-abbreviation.ts",
+      "line": 25,
+      "name": "check"
+     }
+    ]
+   },
+   {
+    "nodes": 466,
+    "areas": [],
+    "members": [
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 190,
+      "name": "closureOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 190,
+      "name": "closureOf"
+     }
+    ]
+   },
+   {
+    "nodes": 234,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/sentences.ts",
+      "line": 133,
+      "name": "countWords"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/sentences.ts",
+      "line": 110,
+      "name": "countWords"
+     }
+    ]
+   },
+   {
+    "nodes": 119,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 265,
+      "name": "cut"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 285,
+      "name": "cut"
+     },
+     {
+      "repo": "alerts",
+      "file": "packages/testkit/src/gate-plan.ts",
+      "line": 293,
+      "name": "cut"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 285,
+      "name": "cut"
+     }
+    ]
+   },
+   {
+    "nodes": 109,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 150,
+      "name": "entryOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 165,
+      "name": "entryOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 165,
+      "name": "entryOf"
+     }
+    ]
+   },
+   {
+    "nodes": 324,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/grammar.ts",
+      "line": 264,
+      "name": "findPassives"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/grammar.ts",
+      "line": 264,
+      "name": "findPassives"
+     }
+    ]
+   },
+   {
+    "nodes": 100,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 328,
+      "name": "formatUsage"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 328,
+      "name": "formatUsage"
+     },
+     {
+      "repo": "packing",
+      "file": "scripts/ai-review/codex-review.mjs",
+      "line": 215,
+      "name": "formatUsage"
+     }
+    ]
+   },
+   {
+    "nodes": 223,
+    "areas": [],
+    "members": [
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 260,
+      "name": "inputsOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 260,
+      "name": "inputsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 70,
+    "areas": [],
+    "members": [
+     {
+      "repo": "board",
+      "file": "packages/board/src/catalog-telemetry.ts",
+      "line": 151,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "cartography",
+      "file": "packages/cartography/src/catalog-telemetry.ts",
+      "line": 116,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/workflow-github/src/catalog/telemetry.ts",
+      "line": 125,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "room-view",
+      "file": "packages/room-view/src/catalog/telemetry.ts",
+      "line": 118,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "visuals",
+      "file": "packages/visuals/src/charts/telemetry.ts",
+      "line": 118,
+      "name": "instrumentsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 353,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/grammar.ts",
+      "line": 115,
+      "name": "isInstruction"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/grammar.ts",
+      "line": 115,
+      "name": "isInstruction"
+     }
+    ]
+   },
+   {
+    "nodes": 440,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/grammar.ts",
+      "line": 162,
+      "name": "isVerbUse"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/grammar.ts",
+      "line": 162,
+      "name": "isVerbUse"
+     }
+    ]
+   },
+   {
+    "nodes": 248,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/grammar.ts",
+      "line": 33,
+      "name": "lemmas"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/grammar.ts",
+      "line": 33,
+      "name": "lemmas"
+     }
+    ]
+   },
+   {
+    "nodes": 106,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 277,
+      "name": "lockReason"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 297,
+      "name": "lockReason"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 297,
+      "name": "lockReason"
+     }
+    ]
+   },
+   {
+    "nodes": 236,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-plan.ts",
+      "line": 60,
+      "name": "main"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-plan.ts",
+      "line": 64,
+      "name": "main"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-plan.ts",
+      "line": 70,
+      "name": "main"
+     }
+    ]
+   },
+   {
+    "nodes": 212,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 107,
+      "name": "membersOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 115,
+      "name": "membersOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 115,
+      "name": "membersOf"
+     }
+    ]
+   },
+   {
+    "nodes": 258,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/run-cli.ts",
+      "line": 72,
+      "name": "parseArgs"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/run-cli.ts",
+      "line": 70,
+      "name": "parseArgs"
+     }
+    ]
+   },
+   {
+    "nodes": 202,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/dictionary.ts",
+      "line": 141,
+      "name": "parseEntry"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/dictionary-core.ts",
+      "line": 139,
+      "name": "parseEntry"
+     }
+    ]
+   },
+   {
+    "nodes": 544,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/source/blocks.ts",
+      "line": 99,
+      "name": "parseInto"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/source/blocks.ts",
+      "line": 93,
+      "name": "parseInto"
+     }
+    ]
+   },
+   {
+    "nodes": 268,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/source/blocks.ts",
+      "line": 319,
+      "name": "parseListItem"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/source/blocks.ts",
+      "line": 313,
+      "name": "parseListItem"
+     }
+    ]
+   },
+   {
+    "nodes": 317,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 343,
+      "name": "parseResponse"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 343,
+      "name": "parseResponse"
+     }
+    ]
+   },
+   {
+    "nodes": 167,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 322,
+      "name": "planOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 344,
+      "name": "planOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 344,
+      "name": "planOf"
+     }
+    ]
+   },
+   {
+    "nodes": 218,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 223,
+      "name": "programsOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 240,
+      "name": "programsOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 240,
+      "name": "programsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 252,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 538,
+      "name": "runPost"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 538,
+      "name": "runPost"
+     }
+    ]
+   },
+   {
+    "nodes": 300,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 471,
+      "name": "runReview"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "scripts/ai-review/codex-review.ts",
+      "line": 471,
+      "name": "runReview"
+     }
+    ]
+   },
+   {
+    "nodes": 399,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "packages/core/src/curves/sample.ts",
+      "line": 12,
+      "name": "sampleCurve"
+     },
+     {
+      "repo": "layout-contract",
+      "file": "packages/layout-contract/src/path.ts",
+      "line": 83,
+      "name": "samplePath"
+     }
+    ]
+   },
+   {
+    "nodes": 285,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/source/inline.ts",
+      "line": 414,
+      "name": "scanQuote"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/source/inline.ts",
+      "line": 398,
+      "name": "scanQuote"
+     }
+    ]
+   },
+   {
+    "nodes": 236,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/source/blocks.ts",
+      "line": 479,
+      "name": "splitCells"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/source/blocks.ts",
+      "line": 467,
+      "name": "splitCells"
+     }
+    ]
+   },
+   {
+    "nodes": 240,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/source/tsdoc.ts",
+      "line": 165,
+      "name": "splitSections"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/source/tsdoc.ts",
+      "line": 72,
+      "name": "splitSections"
+     }
+    ]
+   },
+   {
+    "nodes": 270,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/text/tokens.ts",
+      "line": 33,
+      "name": "tokenize"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/text/tokens.ts",
+      "line": 33,
+      "name": "tokenize"
+     }
+    ]
+   },
+   {
+    "nodes": 462,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/config.ts",
+      "line": 116,
+      "name": "validateConfig"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/config-core.ts",
+      "line": 117,
+      "name": "validateConfig"
+     }
+    ]
+   },
+   {
+    "nodes": 306,
+    "areas": [],
+    "members": [
+     {
+      "repo": "AsyncBrowserContext",
+      "file": "tools/ste-lint/src/config.ts",
+      "line": 169,
+      "name": "validateWordListEntry"
+     },
+     {
+      "repo": "ste-lint",
+      "file": "src/config-core.ts",
+      "line": 170,
+      "name": "validateWordListEntry"
+     }
+    ]
+   }
+  ]
+ },
+ "records": [
+  {
+   "id": "repository.mark1russell7.board",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "board",
+    "url": "https://github.com/mark1russell7/board",
+    "exists": true,
+    "description": "Drawing boards as data: shapes, arrows, text, sticky notes and layers, with versions and proposals.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": false,
+       "missing": [
+        "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.cartography",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "cartography",
+    "url": "https://github.com/mark1russell7/cartography",
+    "exists": true,
+    "description": "Maps as data: a frame, layers and styles, rendered to SVG for print, with a scale bar and the attribution of each source.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": false,
+       "missing": [
+        "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.client",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "client",
+    "url": "https://github.com/mark1russell7/client",
+    "exists": true,
+    "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
+    "test_gates": {
+     "read_at": "2026-12-27T15:05:34Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Harness OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/nightly.yml",
+        "mutation.json"
+       ],
+       "checks": [
+        "Benchmarks",
+        "CI OK",
+        "Coverage run ${{ matrix.run }}",
+        "Mutation lane / *",
+        "Real MongoDB and Docker",
+        "The spread of the coverage runs",
+        "WebSocket and HTTP soak (10 minutes each)",
+        "Windows (Node 24) run ${{ matrix.run }}"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/access/package.json",
+        "packages/algebra/package.json",
+        "packages/api-report/package.json",
+        "packages/apps/package.json",
+        "packages/archive/package.json",
+        "packages/bench/package.json",
+        "packages/boundaries/package.json",
+        "packages/browser/package.json",
+        "packages/bundle-assistant/package.json",
+        "packages/bundle-dev/package.json",
+        "packages/bundle-mcp/package.json",
+        "packages/chaos/package.json",
+        "packages/claude-cli/package.json",
+        "packages/cli-kit/package.json",
+        "packages/client-cli/package.json",
+        "packages/client-collections/package.json",
+        "packages/client-cue/package.json",
+        "packages/client-dag/package.json",
+        "packages/client-docker/package.json",
+        "packages/client-fs/package.json",
+        "packages/client-git/package.json",
+        "packages/client-lib/package.json",
+        "packages/client-mongo/package.json",
+        "packages/client-node/package.json",
+        "packages/client-pnpm/package.json",
+        "packages/client-procedure/package.json",
+        "packages/client-s3/package.json",
+        "packages/client-server/package.json",
+        "packages/client-shell/package.json",
+        "packages/client-snapshot/package.json",
+        "packages/client-splay/package.json",
+        "packages/client-sqlite/package.json",
+        "packages/client-store/package.json",
+        "packages/client-vite/package.json",
+        "packages/client-vitest/package.json",
+        "packages/client/package.json",
+        "packages/coeval/package.json",
+        "packages/collections-graph/package.json",
+        "packages/collections-summary-tree/package.json",
+        "packages/collections-testing/package.json",
+        "packages/comments/package.json",
+        "packages/compiler/package.json",
+        "packages/conventions/package.json",
+        "packages/copilot/package.json",
+        "packages/crawler/package.json",
+        "packages/datastore/package.json",
+        "packages/electrical/package.json",
+        "packages/env/package.json",
+        "packages/etcdctl/package.json",
+        "packages/eventlog/package.json",
+        "packages/exif/package.json",
+        "packages/ffmpeg/package.json",
+        "packages/files/package.json",
+        "packages/generators/package.json",
+        "packages/geo/package.json",
+        "packages/gh/package.json",
+        "packages/highways/package.json",
+        "packages/http/package.json",
+        "packages/ics/package.json",
+        "packages/impl-mcp-dev/package.json",
+        "packages/ios-backup/package.json",
+        "packages/ireko/package.json",
+        "packages/json/package.json",
+        "packages/kube/package.json",
+        "packages/layout-contract/package.json",
+        "packages/linux-net/package.json",
+        "packages/llm/package.json",
+        "packages/mail/package.json",
+        "packages/mark/package.json",
+        "packages/market-sources/package.json",
+        "packages/market/package.json",
+        "packages/mcp/package.json",
+        "packages/media/package.json",
+        "packages/netdiag/package.json",
+        "packages/notify/package.json",
+        "packages/npm/package.json",
+        "packages/ocr/package.json",
+        "packages/optional-read/package.json",
+        "packages/optional-schema/package.json",
+        "packages/optional/package.json",
+        "packages/package-id/package.json",
+        "packages/packing/package.json",
+        "packages/pages/package.json",
+        "packages/pdf/package.json",
+        "packages/people/package.json",
+        "packages/powershell/package.json",
+        "packages/predicates/package.json",
+        "packages/privacy-scan/package.json",
+        "packages/proxy/package.json",
+        "packages/ps/package.json",
+        "packages/quantity/package.json",
+        "packages/rational/package.json",
+        "packages/render-dsl/package.json",
+        "packages/restic/package.json",
+        "packages/room-view/package.json",
+        "packages/schedule/package.json",
+        "packages/schtasks/package.json",
+        "packages/server/package.json",
+        "packages/service/package.json",
+        "packages/signaldb/package.json",
+        "packages/sink/package.json",
+        "packages/site-pages/package.json",
+        "packages/site/package.json",
+        "packages/speech/package.json",
+        "packages/stack-setup/package.json",
+        "packages/statistics/package.json",
+        "packages/ste-lint/package.json",
+        "packages/strategy-search/package.json",
+        "packages/strategy-space/package.json",
+        "packages/systemctl/package.json",
+        "packages/systems/package.json",
+        "packages/tailscale/package.json",
+        "packages/testkit/package.json",
+        "packages/text/package.json",
+        "packages/typeset/package.json",
+        "packages/vex-compiler/package.json",
+        "packages/vex-domains-quantity/package.json",
+        "packages/vex-domains/package.json",
+        "packages/vex/package.json",
+        "packages/weather/package.json",
+        "packages/workflow/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Harness OK' }}",
+        "A graph server (the contract tests of the datastore)",
+        "Benchmarks",
+        "CI / *",
+        "CI OK",
+        "Check, version or pack",
+        "Coverage run ${{ matrix.run }}",
+        "DuckDB (the contract tests of the datastore)",
+        "Event brokers OK",
+        "Git tags and GitHub releases / *",
+        "MongoDB (the first look of the partition gate row)",
+        "MongoDB (the first look of the speed gate)",
+        "MongoDB (the partition gate row, ${{ matrix.case }})",
+        "MongoDB (the second look of the partition gate row, ${{ matrix.case }})",
+        "MongoDB (the second look of the speed gate, job ${{ matrix.job }})",
+        "MongoDB (the speed gate of the store, job ${{ matrix.job }})",
+        "MongoDB (the storage contract, ${{ matrix.topology }})",
+        "MongoDB (the verdict of the partition gate row)",
+        "MongoDB (the verdict of the speed gate)",
+        "MongoDB partition OK",
+        "MongoDB speed OK",
+        "Mutation lane / *",
+        "NATS and Redis",
+        "Plan (a change of the store or of the mutation lane)",
+        "Publish to npm",
+        "Real MongoDB and Docker",
+        "Redis and Valkey (the contract tests of the datastore)",
+        "Repository checks (catalogs, imports, packages, lifecycle)",
+        "SQL servers (the contract tests of the datastore)",
+        "The release of the client is the latest one",
+        "The spread of the coverage runs",
+        "WebSocket and HTTP soak (10 minutes each)",
+        "Windows (Node 24) run ${{ matrix.run }}",
+        "cells",
+        "etcd (the contract tests of the datastore)",
+        "event-brokers / *",
+        "harness / *",
+        "report",
+        "stream cost (job ${{ matrix.job }}${{ matrix.case != 'all' && format(', {0}', matrix.case) || '' }})",
+        "verdicts"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/gates.yml",
+        "package.json",
+        "packages/bench/package.json",
+        "packages/client-mongo/package.json",
+        "packages/client/package.json",
+        "packages/datastore/package.json",
+        "packages/eventlog/package.json",
+        "packages/llm/package.json",
+        "packages/pages/package.json",
+        "packages/workflow/package.json"
+       ],
+       "checks": [
+        "CI OK",
+        "Driver speed OK",
+        "Event log gates OK",
+        "Fan-out OK",
+        "Live query delay OK",
+        "MCP cold start OK",
+        "MongoDB partition OK",
+        "MongoDB speed OK",
+        "Page speed OK",
+        "Schema change speed OK",
+        "Workflow speed OK"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.cli",
+     "qualifiers": {
+      "state": "planned"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.coeval",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "coeval",
+    "url": "https://github.com/mark1russell7/coeval",
+    "exists": true,
+    "description": "A base for declarative languages: a document gets its meaning from a question. Its kind names the evaluator, and a ladder finds it.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Lean OK",
+      "Measure OK",
+      "Security OK",
+      "Speed OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": true,
+       "necessary": false,
+       "files": [
+        ".github/workflows/mutation.yml",
+        "mutation.json"
+       ],
+       "checks": [
+        "Mutation OK",
+        "mutation / *"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/core/package.json",
+        "packages/syntax/package.json",
+        "packages/workflow-github/package.json",
+        "packages/workflow-runner/package.json",
+        "packages/workflow/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Measure OK' }}",
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Lean OK",
+        "Publish to npm",
+        "Version pull request / *",
+        "agree",
+        "ci / *",
+        "lean",
+        "measure (run ${{ matrix.run }})"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/bench.yml",
+        "packages/core/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed OK' }}"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.otel-ts",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "otel-ts",
+    "url": "https://github.com/mark1russell7/otel-ts",
+    "exists": true,
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Measure memory OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "package.json",
+        "packages/otel-sink-ui/package.json",
+        "packages/otel-sink/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/gates.yml",
+        "package.json",
+        "packages/otel-sink/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Measure memory OK' }}",
+        "Measure CPU OK",
+        "Measure Prune OK",
+        "Measure Queries OK"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.rigor",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "rigor",
+    "url": "https://github.com/mark1russell7/rigor",
+    "exists": true,
+    "description": "Shared libraries for measured work: seeded generators, statistics, gates, test generation, chaos and load.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Rig map OK",
+      "Security OK",
+      "Stryker stop OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": true,
+       "necessary": false,
+       "files": [
+        ".github/workflows/mutation.yml",
+        "mutation.json"
+       ],
+       "checks": [
+        "Mutation OK",
+        "mutation / *"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/generators/package.json",
+        "packages/statistics/package.json",
+        "packages/testkit/package.json"
+       ],
+       "checks": [
+        "Bench docker",
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "bench-docker / *",
+        "changes",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "packages/site/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Speed OK",
+        "Version pull request / *"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "files": [
+        "docs/rigs.json"
+       ],
+       "missing": [
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.bench",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.random",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.test-generation",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.room-view",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "room-view",
+    "url": "https://github.com/mark1russell7/room-view",
+    "exists": true,
+    "description": "A three.js viewer of a room model, with the placed objects, the outlets and the circuits as data.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/electrical/package.json",
+        "packages/room-view/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.sqlite",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "sqlite",
+    "url": "https://github.com/mark1russell7/sqlite",
+    "exists": true,
+    "description": "Databases on one computer through node:sqlite: safe settings, migrations, transactions, typed append-only event logs and recovery.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Compare OK",
+      "Scale OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/sqlite/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *",
+        "oldest-node / *"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/gates.yml",
+        ".github/workflows/scale.yml",
+        ".github/workflows/trace-cost.yml",
+        "packages/sqlite/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Scale OK' }}",
+        "Scale OK",
+        "Trace cost OK",
+        "scale / *",
+        "trace / *"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.ste-lint",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "ste-lint",
+    "url": "https://github.com/mark1russell7/ste-lint",
+    "exists": true,
+    "description": "A linter for the writing rules of ASD-STE100 Simplified Technical English in Markdown, MDX and TypeScript doc comments",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.mark1russell7.strategy-space",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "strategy-space",
+    "url": "https://github.com/mark1russell7/strategy-space",
+    "exists": true,
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/strategy-space/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.strategy-space",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.template",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "template",
+    "url": "https://github.com/mark1russell7/template",
+    "exists": true,
+    "test_gates": {
+     "read_at": "2026-12-27T15:05:34Z",
+     "branch": "main",
+     "necessary_checks": [
+      "Actions OK",
+      "CI OK",
+      "Security OK",
+      "Site audit OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/conventions/package.json",
+        "packages/site-pages/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Actions OK' }}",
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "canary / *",
+        "ci / *",
+        "coverage-deadline",
+        "cue-ci / *",
+        "presets",
+        "report"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "missing": [
+        "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "files": [
+        ".github/workflows/actions-test.yml"
+       ],
+       "missing": [
+        "the file `docs/rigs.json`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.repo-structure",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.visuals",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "visuals",
+    "url": "https://github.com/mark1russell7/visuals",
+    "exists": true,
+    "description": "Viewers of records in the browser: 3D scenes, plans, maps and globes, with picking, themes and fallbacks.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/mutation.yml",
+        ".github/workflows/release.yml",
+        "mutation.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Mutation lane / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "mutation / *"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/procedures/package.json",
+        "packages/site/package.json",
+        "packages/visuals/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        "packages/site/package.json",
+        "packages/visuals/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Speed OK",
+        "Version pull request / *"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.metrograph-labs.alerts",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "alerts",
+    "url": "https://github.com/metrograph-labs/alerts",
+    "exists": true,
+    "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Faults OK",
+      "Measure blocks OK",
+      "Measure merge OK",
+      "NWR decoder OK",
+      "Security OK",
+      "Start gate OK",
+      "rigs / Rig records"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/channel-mesh/package.json",
+        "packages/fetch/package.json",
+        "packages/format-cap/package.json",
+        "packages/format-datex/package.json",
+        "packages/format-nws/package.json",
+        "packages/news-reader/package.json",
+        "packages/quake/package.json",
+        "packages/runtime/package.json",
+        "packages/shapes-nws/package.json",
+        "packages/source-aws/package.json",
+        "packages/source-bom-sws/package.json",
+        "packages/source-cap-feed/package.json",
+        "packages/source-cisa-kev/package.json",
+        "packages/source-eia-930/package.json",
+        "packages/source-emsc/package.json",
+        "packages/source-energy-charts/package.json",
+        "packages/source-firms/package.json",
+        "packages/source-gcp/package.json",
+        "packages/source-gdelt/package.json",
+        "packages/source-gfz/package.json",
+        "packages/source-gtfs-alerts/package.json",
+        "packages/source-iem/package.json",
+        "packages/source-ipaws/package.json",
+        "packages/source-ndw/package.json",
+        "packages/source-news/package.json",
+        "packages/source-nwr/package.json",
+        "packages/source-nws-api/package.json",
+        "packages/source-nwws/package.json",
+        "packages/source-statuspage/package.json",
+        "packages/source-swpc/package.json",
+        "packages/source-tsunami/package.json",
+        "packages/source-usgs/package.json",
+        "packages/space-weather/package.json",
+        "packages/testkit/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "files": [
+        "packages/testkit/package.json"
+       ],
+       "missing": [
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/rigs.yml",
+        "docs/rigs.json"
+       ],
+       "checks": [
+        "rigs / *"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.metrograph-labs.highways",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "highways",
+    "url": "https://github.com/metrograph-labs/highways",
+    "exists": true,
+    "description": "Edge routing for large graphs: fractal highways, bundles by rule, plugs and zoom levels, with a benchmark of the strategies.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Scale OK",
+      "Screen OK",
+      "Search objective OK",
+      "Search work OK",
+      "Sections gate OK",
+      "Security OK",
+      "Xplat OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": false,
+       "missing": [
+        "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/gates.yml",
+        "packages/core/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Sections gate OK' }}"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.metrograph-labs.ireko",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "ireko",
+    "url": "https://github.com/metrograph-labs/ireko",
+    "exists": true,
+    "description": "Composable graph and tree layout for TypeScript. Select a layout for each container, and get boxes and routed edges for SVG, Canvas, the DOM or React Flow.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "Bench relax OK",
+      "CI OK",
+      "Security OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/ireko/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "files": [
+        "packages/bench/package.json"
+       ],
+       "missing": [
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.graph-layout",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.layout-contract",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "layout-contract",
+    "url": "https://github.com/metrograph-labs/layout-contract",
+    "exists": true,
+    "description": "The shared contract of the packing and highways layout engines: geometry, records, tolerances and converters.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Carry sources OK",
+      "Joint bench OK",
+      "Security OK",
+      "Text bench OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/joint/package.json",
+        "packages/layout-contract/package.json"
+       ],
+       "checks": [
+        "Bidi conformance of the layout",
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *",
+        "join"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/text-bench.yml",
+        "packages/joint/package.json",
+        "packages/layout-contract/package.json"
+       ],
+       "checks": [
+        "Text bench OK"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.geometry",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.packing",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "packing",
+    "url": "https://github.com/metrograph-labs/packing",
+    "exists": true,
+    "description": "Rectangle packing for layouts: many strategies, an algebra of measures, benchmarks in CI.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Coverage method OK",
+      "Portfolio sets OK",
+      "Promotion OK",
+      "Security OK",
+      "Skyline width OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/packing/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Skyline width OK",
+        "Version pull request / *",
+        "ci / *",
+        "publish",
+        "read",
+        "snapshot"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/time-gate.yml",
+        "packages/packing/package.json"
+       ],
+       "checks": [
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Publish to npm",
+        "Time gate OK",
+        "Version pull request / *",
+        "time-gate / *"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.metrograph-labs.systems",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "systems",
+    "url": "https://github.com/metrograph-labs/systems",
+    "exists": true,
+    "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Cells OK",
+      "Disk OK",
+      "Fabric OK",
+      "Flip OK",
+      "HTTP OK",
+      "Kind OK",
+      "Load OK",
+      "Process OK",
+      "Redis OK",
+      "Resources OK",
+      "Security OK",
+      "Site shots OK",
+      "VM OK",
+      "VM run OK",
+      "rigs / Rig records"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/algebra/package.json",
+        "packages/cells/package.json",
+        "packages/harness/package.json",
+        "packages/reference/package.json",
+        "packages/service/package.json",
+        "packages/site/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shadow OK' }}",
+        "${{ github.event.pull_request.draft && 'The gate waits for ready' || 'Shares OK' }}",
+        "${{ github.event_name == 'workflow_dispatch' && inputs.only != '' && 'Kind part' || 'Kind OK' }}",
+        "BGP VIP OK",
+        "Build, pack and test / *",
+        "CI / *",
+        "CI OK",
+        "Cells OK",
+        "Disk OK",
+        "Fabric OK",
+        "Git tag and GitHub release / *",
+        "HTTP OK",
+        "Load OK",
+        "Process OK",
+        "Publish to npm",
+        "RabbitMQ OK",
+        "Redis OK",
+        "Resources OK",
+        "VM",
+        "VM OK",
+        "Version pull request / *",
+        "agreement",
+        "bgp",
+        "broker",
+        "capture",
+        "cells",
+        "checks / *",
+        "ci",
+        "disk",
+        "export",
+        "f6",
+        "fabric",
+        "http (Node ${{ matrix.node }})",
+        "it",
+        "k3s",
+        "k3s OK",
+        "load",
+        "probe",
+        "process (${{ matrix.os }})",
+        "resources",
+        "tenants"
+       ]
+      },
+      "speed": {
+       "exists": false,
+       "files": [
+        "packages/cells/package.json",
+        "packages/harness/package.json",
+        "packages/service/package.json",
+        "packages/site/package.json"
+       ],
+       "missing": [
+        "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+       ]
+      },
+      "rigs": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/rigs.yml",
+        "docs/rigs.json"
+       ],
+       "checks": [
+        "rigs / *"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "repository.metrograph-labs.vex",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "vex",
+    "url": "https://github.com/metrograph-labs/vex",
+    "exists": true,
+    "description": "Typed spreadsheet formulas over TypeScript objects: one formula evaluated at each record, axes over related records, sheets with cycle detection, and an error value with a reason instead of an exception.",
+    "test_gates": {
+     "read_at": "2026-12-25T15:24:18Z",
+     "branch": "main",
+     "necessary_checks": [
+      "CI OK",
+      "Security OK",
+      "Speed gate OK"
+     ],
+     "merge_rule": {
+      "pull_request": false,
+      "approvals": 0
+     },
+     "gates": {
+      "mutation": {
+       "exists": false,
+       "missing": [
+        "the lane file `mutation.json`",
+        "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+       ]
+      },
+      "property": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        "packages/compiler/package.json",
+        "packages/formula/package.json",
+        "packages/mcp/package.json",
+        "packages/pilots/package.json",
+        "packages/sheet-app/package.json",
+        "packages/sheet/package.json",
+        "packages/site/package.json",
+        "packages/testkit/package.json",
+        "tools/mutation/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed gate OK' }}",
+        "Build and pack / *",
+        "CI / *",
+        "CI OK",
+        "Git tag and GitHub release / *",
+        "Names, seed ${{ matrix.seed }}",
+        "Publish to npm",
+        "Version pull request / *",
+        "ci / *",
+        "names / *"
+       ]
+      },
+      "speed": {
+       "exists": true,
+       "necessary": true,
+       "files": [
+        ".github/workflows/gates.yml",
+        ".github/workflows/speed-gate.yml",
+        "packages/compiler/package.json",
+        "packages/core/package.json",
+        "packages/pilots/package.json",
+        "tools/mutation/package.json"
+       ],
+       "checks": [
+        "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Speed gate OK' }}",
+        "Speed gate OK",
+        "speed / *"
+       ]
+      },
+      "rigs": {
+       "exists": false,
+       "missing": [
+        "the file `docs/rigs.json`",
+        "a job that calls `reusable-rigs.yml` of `mark1russell7/template`"
+       ]
+      }
+     }
+    }
+   },
+   "edges": []
+  },
+  {
+   "id": "area.bench",
+   "kind": "area",
+   "attrs": {
+    "title": "Benchmarks and speed gates"
+   }
+  },
+  {
+   "id": "area.cli",
+   "kind": "area",
+   "attrs": {
+    "title": "Command-line arguments"
+   }
+  },
+  {
+   "id": "area.geometry",
+   "kind": "area",
+   "attrs": {
+    "title": "Geometry and layout records"
+   }
+  },
+  {
+   "id": "area.graph-layout",
+   "kind": "area",
+   "attrs": {
+    "title": "Graph and tree layout"
+   }
+  },
+  {
+   "id": "area.random",
+   "kind": "area",
+   "attrs": {
+    "title": "Seeded random and generated inputs"
+   }
+  },
+  {
+   "id": "area.repo-structure",
+   "kind": "area",
+   "attrs": {
+    "title": "Repository structure, CI and conventions"
+   }
+  },
+  {
+   "id": "area.strategy-space",
+   "kind": "area",
+   "attrs": {
+    "title": "Strategy spaces and grammars"
+   }
+  },
+  {
+   "id": "area.test-generation",
+   "kind": "area",
+   "attrs": {
+    "title": "Test helpers and test generation"
+   }
+  },
+  {
+   "id": "function.metrograph-labs.highways.ai-review",
+   "kind": "function",
+   "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.ts is an older copy of the AI review script of mark1russell7/template, and codex-review.test.ts is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. highways has no workflow of the AI review, and only the script test:ai-review starts the test."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.repo-structure"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.hilbert-rank",
+   "kind": "function",
+   "attrs": {
+    "name": "hilbertRank of packages/core/src/highways/global-order/index.ts",
+    "summary": "A copy of hilbertIndex of @mark1russell7/layout-contract on a grid of side 65536. A probe found the same rank at 200,007 cells, the 4 corners included. Only hilbertRank floors and clamps its input. The other places of the candidate, boxesOverlap and segmentsCross, call the home."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.geometry"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.paired-harness",
+   "kind": "function",
+   "attrs": {
+    "name": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts",
+    "summary": "A local bench harness of 468 lines with its own child processes and quantiles. time-gate.ts and pair-confirm.ts use it. The open pull request 268 also changes the file."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.bench"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.sample-curve",
+   "kind": "function",
+   "attrs": {
+    "name": "sampleCurve, cubicAt and toSvgPath of packages/core/src/curves/sample.ts",
+    "summary": "A copy of samplePath, cubicAt and toSvgPath of @mark1russell7/layout-contract. The bodies are equal except the names and the line breaks. CurveSegment has the same fields as PathSegment."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.geometry"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.strategy-options",
+   "kind": "function",
+   "attrs": {
+    "name": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts",
+    "summary": "A copy of strategy-options.ts of @mark1russell7/strategy-space. rangeValues is equal line for line, and declarationIssues differs only in one name. The home also has more option types."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.strategy-space"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.layout-contract.ai-review",
+   "kind": "function",
+   "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.ts is an older copy of the AI review script of mark1russell7/template, and codex-review.test.ts is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. Its workflows ai-review.yml and codex-review.yml call the shared workflows."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.repo-structure"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.layout-contract"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.packing.ai-review",
+   "kind": "function",
+   "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.mjs is an older JavaScript copy of the AI review script of mark1russell7/template, and codex-review.test.mjs is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. Its workflows ai-review.yml and codex-review.yml call the shared workflows."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.repo-structure"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.packing"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.packing.mulberry32",
+   "kind": "function",
+   "attrs": {
+    "name": "the generators of packages/packing/bench/coverage.ts and packages/site/src/model.ts",
+    "summary": "Two copies of mulberry32 of @mark1russell7/rigor-generators, in a bench and in the site. The package src already calls the home: mulberry32 and fnv1a32 of src are calls of it."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.random"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.packing"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.packing.paired-harness",
+   "kind": "function",
+   "attrs": {
+    "name": "the paired harness of packages/packing/bench/paired.ts",
+    "summary": "An in-process ABBA harness of 198 lines that the workflow paired.yml starts. The other benches of the repository use rigor-bench."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.bench"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.packing"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.packing.sha256",
+   "kind": "function",
+   "attrs": {
+    "name": "sha256Hex of packages/packing/src/sha256.ts and canonicalJson of packages/packing/src/layout-input.ts",
+    "summary": "A copy of the portable SHA-256 of @mark1russell7/rigor-generators, which also runs in a browser. canonicalJson is the canonical JSON of the home, after round3 on each number."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.random"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.packing"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.systems.command-line",
+   "kind": "function",
+   "attrs": {
+    "name": "commandLine of packages/cells/targets/socketio/lines.ts",
+    "summary": "A parser of the arguments of a lab program: positional values and --name value flags. client has the same function. Each folder of a target is a build context, so it keeps its own copy."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.cli"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.systems"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.bench-processes",
+   "kind": "function",
+   "attrs": {
+    "name": "the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts",
+    "summary": "Two benches start their child processes with their own spawnSync loops. The other benches of the repository use rigor-bench."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.bench"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.ireko-layers",
+   "kind": "function",
+   "attrs": {
+    "name": "the layers code of packages/pilots/src/ireko-layers.ts",
+    "summary": "layersOf, orderOf and layersArrange copy the strategy layers of ireko, and the tests take them as the reference of LAYERS_PROGRAM. layersOf is equal except the names of the variables. The root of ireko 0.2.11 exports the strategy as layersStrategy."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.graph-layout"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.mutation-cut",
+   "kind": "function",
+   "attrs": {
+    "name": "lightestCut, cutByCost, endsOf and partEnds of tools/mutation/layout.ts",
+    "summary": "A copy of the cut by cost of @mark1russell7/rigor-mutation in the mutation lane of vex. lightestCut is equal except one comment. partEnds needs endsOf, which the home does not export."
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.test-generation"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  }
+ ]
+}
