@@ -23,7 +23,7 @@ function repository(name: string, edges: readonly EdgeRecord[] = []): EntityReco
 const homeOf = (state = "published"): EdgeRecord => ({ type: "home-of", to: "area.statistics", qualifiers: { state } });
 
 /** A result record about `about`, with the fields that the grammar needs and the scope `scope`. */
-function resultAbout(name: string, about: readonly string[], scope?: unknown, envelope?: Envelope): EntityRecord {
+function resultAbout(name: string, about: readonly string[], scope?: unknown, envelope?: Envelope, attrs: Readonly<Record<string, unknown>> = {}): EntityRecord {
   return {
     id: `result.acme.${name}`,
     kind: "result",
@@ -36,7 +36,8 @@ function resultAbout(name: string, about: readonly string[], scope?: unknown, en
       run: ["node", "main.js"],
       limitSeconds: 60,
       output: { sha256: "0".repeat(64), bytes: 1 },
-      check: ["node", "check.js"],
+      check: ["node", "check.js", JSON.stringify(scope ?? {})],
+      ...attrs,
     },
     ...(envelope === undefined ? {} : { envelope }),
     edges: about.map((to) => ({ type: "about", to })),
@@ -133,6 +134,21 @@ describe("checkOntology and the scopes of the results", () => {
 
   it("accepts a result and a problem with scopes of the same variable", () => {
     expect(problemsOf([problemWith(all), resultAbout("part", ["problem.acme.cover"], { ...all, to: "1000" })])).toEqual([]);
+  });
+
+  // A scope wider than its check removes the row of a range that no program examined
+  it("refuses a finite scope with an end that the check does not name", () => {
+    const to = { ...all, to: "2000" };
+    const refused = (attrs: Readonly<Record<string, unknown>>, scope: unknown = to): readonly string[] => problemsOf([problemWith(all), resultAbout("r", ["problem.acme.cover"], scope, undefined, attrs)]);
+    const message = (ends: string): string => `ontology/result/acme.r.json: The check of the result does not name ${ends}, an end of its scope. So nothing shows that the check examines the full range.`;
+    expect(refused({ check: ["node", "check.js", '{"least":"3","last":"1000"}'] })).toEqual([message("2000")]);
+    expect(refused({ check: ["node", "check.js", "12000", "33"] })).toEqual([message("3 and 2000")]);
+    expect(refused({ check: ["node", "check.js", "--from=3", "--to=2000"] })).toEqual([]);
+    // A result with no check names the ends in its run and its input.
+    expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "2000" } })).toEqual([]);
+    expect(refused({ check: undefined, run: ["node", "main.js", "3"], input: { last: "1000" } })).toEqual([message("2000")]);
+    // A cover of all values has no last value, so the rule does not apply.
+    expect(refused({ check: ["node", "check.js"] }, all)).toEqual([]);
   });
 
   it("needs a scope on a result about a problem, and once on the problem", () => {

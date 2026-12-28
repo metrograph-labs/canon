@@ -8,6 +8,7 @@ A first run is not the trial of the kind. The trial needs samples that other peo
 | --- | --- | --- | --- |
 | `property-tests` | `mark1russell7-text.compare-code-units` | The work can be done, and the check refuses a fault. | No. The acceptance wants the property in the tests of the home. |
 | `clone-classes` | `clone-classes.no-home.layers-of-762372c2` | The work can be done, and the check refuses a wrong answer. | Yes. The finding settles the row, and the set has 38 rows after 39. |
+| `computation-ranges` | `computation-ranges.erdos-problems-242.erdos-242.n-10000001-20000000` | The work can be done, and the gate refuses a changed certificate. | Yes. The result settles the range, and the set has 332 rows after 333. |
 
 ## The kind `property-tests`
 
@@ -22,3 +23,24 @@ A first run is not the trial of the kind. The trial needs samples that other peo
 - **The result.** The copies stay. The record is `ontology/finding/metrograph-labs.vex.layers-of.json`. The copy in vex is the hand code of a pilot, and a property of vex compares it with the published package `ireko`.
 - **The check.** `pnpm canon facts --write` removed the row of the class, and `pnpm canon check` passes. The check refuses the same finding with the result `confirmed`.
 - **What the kind does not see.** 19 of the 39 rows are copies of `mark1russell7/ste-lint` in the folder `tools/ste-lint` of `mark1russell7/AsyncBrowserContext`. One record can settle all of them, but the kind gives 19 targets.
+
+## The kind `computation-ranges`
+
+- **The work.** The range is `n` from 10,000,001 to 20,000,000 of `Erdos242.erdos_242`. The program is `unit-fractions.ts` of `mark1russell7/algebra`. It gives a ledger of the 6 open classes modulo 840. A cover that canon has settles each other class.
+- **The result.** The ledger has 142,858 triples and 7,927,333 bytes. The record is `ontology/result/mark1russell7.algebra.erdos-straus-ledger-840-20000000.json`. The range was known before, so this result is no new mathematics.
+- **The check.** The verify gate started the run again, got the same hash, and gave the verdict `verified`. The table below shows the check on four texts.
+- **The count of ranges.** The plans of the 7 statements have 335 ranges. Results had two of them, so the kind started with 333 open ranges. A test holds that each range is open or has results that settle it.
+
+| Certificate | Hash | Check |
+| --- | --- | --- |
+| The full ledger | `06f4ca147ae277c1`, the hash of the record | accepts it |
+| One changed digit in the line of 9,999,889 | `03f70d75078240be` | refuses it: the triple is not a solution |
+| The line of 9,999,889 is gone | `34406ce92f06172a` | refuses it: the next line has a different value |
+| The first half of the ledger | `4f8aa860a2b16b08` | refuses it: the last triple is not a solution |
+
+The run found two faults in the gates, and the same change repairs them:
+
+- The verify gate accepted a check that accepts each text. The gate also gives the check the first half of the output, and the check must refuse it.
+- A result can have a scope with more values than its check examines. `pnpm canon check` refuses a finite scope when the check does not name its two ends.
+
+One fault stays. No gate compares the classes of a scope with the classes that the check examines. A reviewer must compare `modulus` and `residues` with the arguments of the check.

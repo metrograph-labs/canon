@@ -9,7 +9,7 @@ import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { cutFactSet, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
-import { cloneFacts, cloneFactSet, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
+import { cloneFacts, cloneFactSet, COMPUTATION_PLANS, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { readOntology } from "./load.ts";
@@ -327,7 +327,24 @@ describe("computationFacts", () => {
   it("has no row for the range that the results of the repository settle, and the next range is open", () => {
     const keys = computationFacts(base.records.map(({ record }) => record)).map((item) => item.key);
     expect(keys).not.toContain("erdos-problems-242.erdos-242.n-3-10000000");
-    expect(keys).toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
+    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
+    expect(keys).toContain("erdos-problems-242.erdos-242.n-20000001-30000000");
+  });
+
+  // The kind started with 333 open ranges of 335: two results had the first range of two statements
+  it("has 335 ranges of 7 statements in its plans, and each range is a row or has results that settle it", () => {
+    const all = base.records.map(({ record }) => record);
+    const planned = COMPUTATION_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
+    expect(COMPUTATION_PLANS).toHaveLength(7);
+    expect(planned).toHaveLength(335);
+    const open = new Set(computationFacts(all).map((item) => item.key));
+    expect(planned.filter((key) => !open.has(key))).toEqual([
+      "erdos-problems-242.erdos-242.n-3-10000000",
+      "erdos-problems-242.erdos-242.n-10000001-20000000",
+      "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000",
+    ]);
+    // With no result, each range of each statement is open.
+    expect(computationFacts(all.filter(({ kind }) => kind !== "result")).map((item) => item.key)).toEqual(planned);
   });
 
   it("gives the rows of the fact set of the repository", () => {

@@ -14,7 +14,7 @@ import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import { spaceProblems } from "./spaces.ts";
 import { checkSplits } from "./split.ts";
 import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
-import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
+import type { Edge, EntityRecord, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 import { workKey } from "./work.ts";
 
 /** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
@@ -118,8 +118,23 @@ export function timesInOrder(envelope: Envelope): boolean {
 
 /** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */
 /**
+ * This function gives the ends of a finite range that the command of a result does not name. The command is the check,
+ * or the run and its input when the result has no check. Each end is a whole number in the text of the command. Without
+ * this rule, a scope can have more values than its check examines, and an open range goes with no computation. A scope
+ * with no last value is not a range of a computation, so the rule does not apply to it.
+ */
+function unnamedEnds(record: EntityRecord, scope: Scope): readonly string[] {
+  if (scope.to === undefined) return [];
+  const check = arrayOf(record.attrs, "check", readText) ?? [];
+  const command = check.length > 0 ? check : [record.attrs["run"], record.attrs["input"]];
+  const numbers = new Set(JSON.stringify(command).match(/-?[0-9]+/gu));
+  return [String(scope.from), String(scope.to)].filter((end) => !numbers.has(end));
+}
+
+/**
  * This function examines the scopes (roadmap C16). Each scope is valid and not empty. A live result about a problem has
- * a scope, and the problem has a scope of the same variable. So the rule of the results can compare the two scopes.
+ * a scope, and the problem has a scope of the same variable. So the rule of the results can compare the two scopes. The
+ * check of a result about a problem names the two ends of a finite scope.
  */
 function checkScopes(ontology: Ontology, problems: Problem[]): void {
   const scopes = new Map<string, Scope>();
@@ -148,6 +163,8 @@ function checkScopes(ontology: Ontology, problems: Problem[]): void {
       if (own !== undefined && theirs !== undefined && own.variable !== theirs.variable) {
         problems.push({ path, message: `The scope of the result has the variable ${own.variable}, and the scope of ${edge.to} has ${theirs.variable}.` });
       }
+      const missing = own === undefined ? [] : unnamedEnds(record, own);
+      if (missing.length > 0) problems.push({ path, message: `The check of the result does not name ${listOf(missing)}, an end of its scope. So nothing shows that the check examines the full range.` });
     }
   }
 }

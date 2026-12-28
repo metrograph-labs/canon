@@ -1,0 +1,21 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 86ea5c5..461c2ef 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -210,6 +210,7 @@ A computation for a problem gives a record of kind `result` in `ontology/result/
+    Each command gets only `PATH`, `HOME`, `TZ=UTC`, `LC_ALL=C` and `CANON_SEED`. `HOME` is a new empty folder for each result.
+ 5. Start the run on Node.js 26. Put the SHA-256 and the byte count of standard output in `output`.
+ 6. Add a `check` command when your home has one. The gate writes the output to its standard input, and it must exit with code 0.
++   Then the gate writes only the first half of the output, and the check must refuse it.
+ 7. Give the values that the result settles as `scope`. The problem also has a `scope`: the values of its statement.
+ 8. Add the relation `about` to the problem. For a `solves` claim, also add `about` to the function.
+ 9. Start `pnpm canon results`. The claim has the state `checked` or `partial`.
+@@ -238,6 +239,8 @@ A scope is a set of values of one integer variable. It has `variable` and `from`
+ - A claim is `checked` only when a result has the same set of values as the scope of the problem.
+ - A result with a different scope is `partial`. The target of the problem shows it, and the target stays open.
+ - A solved or disproved problem with only partial results does not merge.
++- The `check` command names `from` and `to` of a finite scope. `pnpm canon check` refuses a scope that its check does not name.
++- The `check` command examines the same classes as `modulus` and `residues`. No gate compares them, so a reviewer does.
+ - A function can solve a part of a problem, so a partial `solves` claim can merge.
+ 
+ #### Known results

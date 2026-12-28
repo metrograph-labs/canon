@@ -2,10 +2,10 @@
 // runner reads each output as a stream. It hashes the bytes as they come, and it spools a kept output to a file.
 import { createReadStream, createWriteStream, mkdtempSync } from "node:fs";
 import { join } from "node:path";
-import { Writable } from "node:stream";
+import { Readable, Writable } from "node:stream";
 import { createSha256 } from "@mark1russell7/rigor-generators";
 import { runCommand } from "@procedures/shell/command";
-import type { CommandOutcome, CommandRequest, OutputDigest, Runner } from "./verify.ts";
+import type { CommandOutcome, CommandRequest, KeptOutput, OutputDigest, Runner } from "./verify.ts";
 
 /** The limit of standard error of one command (64 MiB). The runner keeps standard error in memory. */
 export const OUTPUT_LIMIT_BYTES: number = 64 * 1024 * 1024;
@@ -31,6 +31,13 @@ export interface RunnerOptions {
 function lastLine(text: string): string {
   const lines = text.trim().split(/\r?\n/);
   return lines[lines.length - 1] ?? "";
+}
+
+/** This function gives a kept output as a stream: all of its bytes, or the first `firstBytes`. */
+function spoolStream({ spool, firstBytes }: KeptOutput): Readable {
+  if (firstBytes === undefined) return createReadStream(spool);
+  // The end of a read stream is the last byte that it reads, so it cannot give an empty text
+  return firstBytes === 0 ? Readable.from([]) : createReadStream(spool, { end: firstBytes - 1 });
 }
 
 /** A stream that hashes and counts the bytes of an output, and writes them to `spool` when it has a path. */
@@ -94,7 +101,7 @@ export function createRunner(options: RunnerOptions): Runner {
       const [program, ...args] = request.argv;
       const spool = request.keepOutput === true ? join(options.temp, `canon-output-${String(process.pid)}-${String(++spools)}.bin`) : undefined;
       const out = digestSink(spool);
-      const input = request.input === undefined || typeof request.input === "string" ? request.input : createReadStream(request.input.spool);
+      const input = request.input === undefined || typeof request.input === "string" ? request.input : spoolStream(request.input);
       try {
         const result = await runCommand(program ?? "", {
           args,
