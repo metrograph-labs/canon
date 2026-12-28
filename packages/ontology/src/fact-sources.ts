@@ -205,7 +205,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     for (const repository of about.filter((id) => slugs.has(id))) for (const area of about.filter((id) => areas.has(id))) known.add(`${repository} ${area}`);
   }
   const copies = knownCopiesOf(records);
-  const recordOf = ({ repository, file, name }: ClonePlace): KnownCopy | undefined =>
+  const knownCopyOf = ({ repository, file, name }: ClonePlace): KnownCopy | undefined =>
     copies.find((copy) => copy.repository === repository && (copy.folders.some((folder) => file.startsWith(`${folder}/`)) || (copy.files.has(file) && copy.functions.has(name))));
   const rows: FactRow[] = [];
   const homeless: HomelessClass[] = [];
@@ -231,7 +231,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     const common = { name, nodes: found.nodes, copies: members.length, places: placesText(members.map((member) => member.text)) };
     const recorded = new Map<ClonePlace, string>();
     for (const member of members) {
-      const copy = recordOf(member);
+      const copy = knownCopyOf(member);
       if (copy !== undefined) recorded.set(member, copy.area);
     }
     const area = (found.areas.length === 0 ? [...recorded.values()] : found.areas.map((id) => makeId("area", id))).find((id) => homes.has(id));
