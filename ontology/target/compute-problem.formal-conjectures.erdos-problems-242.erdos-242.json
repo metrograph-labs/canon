@@ -15,10 +15,11 @@
         "`pnpm canon check` passes."
       ]
     },
-    "why": "Erdős-Straus: 4/n as three unit fractions is open, and a computation helps: extend the finite check beyond the known bound (about 1e17) for the residue classes not covered by identities. The certificate: ledger of the uncovered residue classes with an explicit (x, y, z) for each n; each triple is checked with exact rationals. 2 results settle only a part of its scope.",
+    "why": "Erdős-Straus: 4/n as three unit fractions is open, and a computation helps: extend the finite check beyond the known bound (about 1e17) for the residue classes not covered by identities. The certificate: ledger of the uncovered residue classes with an explicit (x, y, z) for each n; each triple is checked with exact rationals. 3 results settle only a part of its scope.",
     "partial": [
       "result.mark1russell7.algebra.erdos-straus-cover-840",
-      "result.mark1russell7.algebra.erdos-straus-ledger-840-10000000"
+      "result.mark1russell7.algebra.erdos-straus-ledger-840-10000000",
+      "result.mark1russell7.algebra.erdos-straus-ledger-840-20000000"
     ]
   },
   "envelope": {

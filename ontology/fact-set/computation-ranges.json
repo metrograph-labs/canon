@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "A range of an open statement that no result record settles",
-    "sha256": "91e40a7001a1d29d523543025aee007249eaf09ced24a59e2c2ea1ca2acbb071",
+    "sha256": "afb301f18241c3023604beb375df0e23fcfe3d325280c717782a5478508a39ef",
     "rows": [
       {
         "key": "erdos-problems-242.erdos-242.n-100000001-110000000",
@@ -15,18 +15,6 @@
           "from": "100000001",
           "to": "110000000",
           "range": "n from 100,000,001 to 110,000,000"
-        }
-      },
-      {
-        "key": "erdos-problems-242.erdos-242.n-10000001-20000000",
-        "facts": {
-          "problem": "problem.formal-conjectures.erdos-problems-242.erdos-242",
-          "title": "Erdős-Straus: 4/n as three unit fractions",
-          "statement": "Erdos-Straus: 4/n = 1/x + 1/y + 1/z for every n > 2",
-          "variable": "n",
-          "from": "10000001",
-          "to": "20000000",
-          "range": "n from 10,000,001 to 20,000,000"
         }
       },
       {
@@ -4007,6 +3995,6 @@
     "source_ids": [
       "source.formal-conjectures"
     ],
-    "observed_at": "2026-12-22T11:18:32Z"
+    "observed_at": "2026-12-28T13:26:26Z"
   }
 }

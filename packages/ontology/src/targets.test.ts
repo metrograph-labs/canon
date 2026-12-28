@@ -31,7 +31,7 @@ function resultAbout(name: string, about: readonly string[], scope?: unknown, en
       run: ["node", "main.js"],
       limitSeconds: 60,
       output: { sha256: "0".repeat(64), bytes: 1 },
-      check: ["node", "check.js"],
+      check: ["node", "check.js", JSON.stringify(scope ?? {})],
     },
     ...(envelope === undefined ? {} : { envelope }),
     edges: about.map((to) => ({ type: "about", to })),

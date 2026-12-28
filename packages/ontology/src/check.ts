@@ -14,7 +14,7 @@ import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import { spaceProblems } from "./spaces.ts";
 import { checkSplits } from "./split.ts";
 import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
-import type { Edge, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
+import type { Edge, EntityRecord, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 import { workKey } from "./work.ts";
 
 /** This function makes a validator of JSON Schema 2020-12 with the formats `uri` and `date-time`. */
@@ -116,10 +116,33 @@ export function timesInOrder(envelope: Envelope): boolean {
   return from === undefined || to === undefined || from <= to;
 }
 
-/** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */
+/**
+ * This function gives a problem when the command of a result and its scope do not agree, or `undefined`. The command is
+ * the check, or the run and its input when the result has no check. Without this rule, a scope can have more values than
+ * its check examines, and an open range goes with no computation.
+ *
+ * - The command names each end of a finite scope as a whole number.
+ * - A scope with no last value is a cover by classes. Its command names no number above the first value and the modulus.
+ *   Such a number is usually the last value of a computation.
+ */
+function scopeCommandProblem(record: EntityRecord, scope: Scope): string | undefined {
+  const check = arrayOf(record.attrs, "check", readText) ?? [];
+  const command = JSON.stringify(check.length > 0 ? check : [record.attrs["run"], record.attrs["input"]]);
+  if (scope.to === undefined) {
+    const least = scope.from > BigInt(scope.modulus) ? scope.from : BigInt(scope.modulus);
+    const larger = (command.match(/(?<![\w.])[0-9]+(?![\w.])/gu) ?? []).find((text) => BigInt(text) > least);
+    return larger === undefined ? undefined : `The scope of the result has no last value, but its check names ${larger}. Give the last value that the check examines as the field to of the scope.`;
+  }
+  // A hyphen can be a minus sign, or it can stand between the two ends, for example in 3-2000
+  const numbers = new Set([...(command.match(/[0-9]+/gu) ?? []), ...(command.match(/-[0-9]+/gu) ?? [])]);
+  const missing = [String(scope.from), String(scope.to)].filter((end) => !numbers.has(end));
+  return missing.length === 0 ? undefined : `The check of the result does not name ${listOf(missing)}, an end of its scope. So nothing shows that the check examines the full range.`;
+}
+
 /**
  * This function examines the scopes (roadmap C16). Each scope is valid and not empty. A live result about a problem has
- * a scope, and the problem has a scope of the same variable. So the rule of the results can compare the two scopes.
+ * a scope, and the problem has a scope of the same variable. So the rule of the results can compare the two scopes. The
+ * check of a result about a problem agrees with its scope.
  */
 function checkScopes(ontology: Ontology, problems: Problem[]): void {
   const scopes = new Map<string, Scope>();
@@ -148,6 +171,8 @@ function checkScopes(ontology: Ontology, problems: Problem[]): void {
       if (own !== undefined && theirs !== undefined && own.variable !== theirs.variable) {
         problems.push({ path, message: `The scope of the result has the variable ${own.variable}, and the scope of ${edge.to} has ${theirs.variable}.` });
       }
+      const unproved = own === undefined ? undefined : scopeCommandProblem(record, own);
+      if (unproved !== undefined) problems.push({ path, message: unproved });
     }
   }
 }
@@ -277,6 +302,7 @@ function checkProposals(ontology: Ontology, problems: Problem[]): void {
   }
 }
 
+/** This function gives the key of a relation: the values of the parts of the key of its kind. The default key is the two ends. */
 function keyOf(edge: Edge, key: readonly string[]): string {
   return JSON.stringify(key.map((part) => (part === "from" ? edge.from : part === "to" ? edge.to : (edge.qualifiers[part] ?? null))));
 }

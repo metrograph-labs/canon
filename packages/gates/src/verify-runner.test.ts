@@ -64,6 +64,38 @@ describe("createRunner", () => {
     expect(sha(readFileSync(kept.kept?.spool ?? ""))).toBe(sha(bytes));
   }, 60_000);
 
+  it("verifies a ledger whose check reads each line, and refuses a changed ledger and a check that reads no line", async () => {
+    // The certificate has n and its square for each n from 1 to 200. The check gets the last n, as the scope of a result.
+    const ledger = (change: (line: string, n: number) => string = (line) => line): string => Array.from({ length: 200 }, (_, i) => change(`${String(i + 1)} ${String((i + 1) ** 2)}`, i + 1)).join("\n") + "\n";
+    const strict = [process.execPath, "-e", "const lines = require('node:fs').readFileSync(0, 'utf8').trim().split('\\n'); const last = Number(process.argv[1]); process.exitCode = lines.length === last && lines.every((line, i) => line === `${i + 1} ${(i + 1) ** 2}`) ? 0 : 1", "200"];
+    const noCount = strict.map((part) => part.replace("lines.length === last && ", ""));
+    const vacuous = [process.execPath, "-e", "process.stdin.resume()"];
+    const { runner } = localRunner();
+    const verdictOf = async (text: string, check: string[], hashed = text): Promise<string> => {
+      const run = [process.execPath, "-e", "process.stdout.write(process.argv[1])", text];
+      return (await verifyResult(record(run, Buffer.from(hashed), { check }), runner)).verdict;
+    };
+    const changed = ledger((line, n) => (n === 150 ? "150 22501" : line));
+    expect(await verdictOf(ledger(), strict)).toBe("verified");
+    // The hash of the record stops a changed certificate. A record that has the hash of the changed one fails its check.
+    expect(await verdictOf(changed, strict, ledger())).toBe("differs");
+    expect(await verdictOf(changed, strict)).toBe("failed");
+    expect(await verdictOf(ledger(), vacuous)).toBe("failed");
+    // A check that reads each line and ignores the last value accepts a ledger that stops too soon.
+    expect(await verdictOf(ledger(), noCount)).toBe("failed");
+  }, 60_000);
+
+  it("ends a part of a kept output after its last full line, also across the chunks of a read", async () => {
+    const { runner, temp } = localRunner();
+    const copy = [process.execPath, "-e", "process.stdin.pipe(process.stdout)"];
+    const text = `first\n${"x".repeat(150_000)}\nlast\n`;
+    const kept = await runner.run({ argv: copy, cwd: temp, input: text, keepOutput: true, env: {}, timeoutMs: 30_000 });
+    for (const [firstBytes, bytes] of [[0, 0], [5, 5], [6, 6], [140_000, 6], [150_006, 6], [150_007, 150_007], [150_010, 150_007], [text.length, text.length]] as const) {
+      const outcome = await runner.run({ argv: copy, cwd: temp, input: { spool: kept.kept?.spool ?? "", firstBytes }, env: {}, timeoutMs: 30_000 });
+      expect(outcome.output, String(firstBytes)).toEqual({ sha256: sha(Buffer.from(text.slice(0, bytes))), bytes });
+    }
+  }, 60_000);
+
   it("refuses at once when the run writes 1 byte past the output limit and then sleeps", async () => {
     // The probe of the class: an output without end. Before, the gate held the output and waited for the time limit.
     const { runner } = localRunner({ stdoutLimitBytes: 1000 });

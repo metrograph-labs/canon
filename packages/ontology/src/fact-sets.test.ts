@@ -9,7 +9,7 @@ import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { cutFactSet, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
-import { cloneFacts, cloneFactSet, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
+import { cloneFacts, cloneFactSet, COMPUTATION_PLANS, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { readOntology } from "./load.ts";
@@ -324,10 +324,27 @@ describe("computationFacts", () => {
     expect(seen.size).toBe(2);
   });
 
-  it("has no row for the range that the results of the repository settle, and the next range is open", () => {
-    const keys = computationFacts(base.records.map(({ record }) => record)).map((item) => item.key);
-    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-3-10000000");
-    expect(keys).toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
+  // The test names its results, so a later result of a contributor does not change it
+  it("has 335 ranges of 7 statements, and a result removes only the ranges that it settles", () => {
+    const planned = COMPUTATION_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
+    const statements = new Set(COMPUTATION_PLANS.map(({ problem }) => problem));
+    const problems = base.records.map(({ record }) => record).filter(({ id }) => statements.has(id)).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const settledBy = (names: readonly string[]): readonly string[] => {
+      const results = base.records.map(({ record }) => record).filter(({ id }) => names.includes(id.replace("result.mark1russell7.algebra.", "")));
+      expect(results).toHaveLength(names.length);
+      const open = new Set(computationFacts([...problems, ...results]).map((item) => item.key));
+      return planned.filter((key) => !open.has(key));
+    };
+    expect(statements.size).toBe(7);
+    expect(planned).toHaveLength(335);
+    expect(settledBy([])).toEqual([]);
+    // The kind started with the four results of this list, so it had 333 open ranges.
+    const start = ["erdos-straus-cover-840", "erdos-straus-ledger-840-10000000", "sierpinski-cover-840", "sierpinski-ledger-840-10000000"];
+    const first = ["erdos-problems-242.erdos-242.n-3-10000000", "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000"];
+    expect(settledBy(start)).toEqual(first);
+    // A ledger of the open classes settles no range without the cover of the other classes.
+    expect(settledBy(["erdos-straus-ledger-840-20000000"])).toEqual([]);
+    expect(settledBy([...start, "erdos-straus-ledger-840-20000000"])).toEqual([first[0], "erdos-problems-242.erdos-242.n-10000001-20000000", first[1]]);
   });
 
   it("gives the rows of the fact set of the repository", () => {

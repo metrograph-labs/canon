@@ -1,0 +1,33 @@
+{
+  "id": "finding.metrograph-labs.vex.layers-of",
+  "kind": "finding",
+  "attrs": {
+    "claim": "one-home",
+    "result": "refuted",
+    "commit": "0bc7cd0c3b6677a7b0e38993d84504841f078c68",
+    "summary": "The copy in vex is the hand code of a pilot. The tests compare a Vex program with it, and a property compares it with the published package ireko. ireko is the home of the layout, and it does not export layersOf. Thus the two copies stay.",
+    "checks": [
+      "The header of packages/pilots/src/ireko-layers.ts of vex tells that layersArrange follows the code of an earlier ireko, and that the tests compare it with the Vex program.",
+      "packages/pilots/src/ireko-parity.test.ts of vex has the property \"the strategy layers: the layer of each child and the depth of each layer\". It compares the copy with layersStrategy of the package ireko, so a copy with another layer fails.",
+      "packages/pilots/package.json of vex has the field private and the dependency ireko, so no package on npm has the copy.",
+      "A search for layersOf in packages/ireko/src/core/strategies/layers.ts of ireko at 58f3878d8a8290f6dd0f85bf81fc1403eb3a42bc finds a function with no export."
+    ],
+    "settles": [
+      "fact.clone-classes.no-home.layers-of-762372c2"
+    ]
+  },
+  "envelope": {
+    "observed_at": "2026-12-28T13:21:34Z",
+    "attribution": "A read of metrograph-labs/vex at 0bc7cd0 and of metrograph-labs/ireko at 58f3878"
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.vex"
+    },
+    {
+      "type": "about",
+      "to": "repository.metrograph-labs.ireko"
+    }
+  ]
+}
