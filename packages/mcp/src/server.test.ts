@@ -8,9 +8,11 @@ import {
   findRoot,
   type IssueApi,
   issueText,
+  ontologyReader,
   readOntology,
   targetId,
   targetsOf,
+  targetWords,
 } from "@mark1russell7/canon-ontology";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "@mark1russell7/canon-ontology/fixtures";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
@@ -20,7 +22,7 @@ import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { HELP, optionsOf, UsageError } from "./options.ts";
 import { createMcpServer } from "./server.ts";
 import type { CanonToolOptions } from "./tools.ts";
-import { sectionsOf } from "./tools.ts";
+import { FILES_READ_METRIC, sectionsOf } from "./tools.ts";
 import { VERSION } from "./version.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -79,6 +81,19 @@ describe("the MCP server of canon", () => {
     expect(client.getServerVersion()).toMatchObject({ name: "canon", version: VERSION });
     expect(tools.find((tool) => tool.name === "claim")?.annotations).toMatchObject({ readOnlyHint: false });
     expect(tools.find((tool) => tool.name === "list_targets")?.annotations).toMatchObject({ readOnlyHint: true });
+  });
+
+  it("list_targets gives the pages of a list, and the targets with each word of a search", async () => {
+    const client = await connect();
+    const pages: unknown[] = [];
+    for (let offset = 0; offset < 30; offset += 10) pages.push(...((await call(client, "list_targets", { offset, limit: 10 })) as { targets: unknown[] }).targets);
+    expect(pages).toEqual(((await call(client, "list_targets", { limit: 30 })) as { targets: unknown[] }).targets);
+    const wanted = targets.filter((target) => ["find", "copy"].every((word) => targetWords(target).has(word)));
+    const found = (await call(client, "list_targets", { words: "Copy find", limit: 100 })) as { total: number; targets: { id: string }[] };
+    expect(found.total).toBe(wanted.length);
+    expect(found.targets.map(({ id }) => id)).toEqual(wanted.slice(0, 100).map(({ id }) => id));
+    expect(await call(client, "list_targets", { words: "no-such-word-in-any-target" })).toEqual({ total: 0, targets: [] });
+    expect(await call(client, "list_targets", { words: "->" })).toEqual({ total: 0, targets: [] });
   });
 
   it("lists the targets of the target query, with the filters", async () => {
@@ -143,6 +158,27 @@ describe("the MCP server of canon", () => {
     ]);
     const points = (await capture.metricPoints()).filter((point) => point.name === "procedures.server.handler.duration");
     expect(points.map((point) => [point.attributes["rpc.method"], point.attributes["rpc.status_code"]])).toEqual([["canon.lanes", "OK"], ["canon.lanes", "Error"]]);
+  });
+
+  it("records how many files each look at the clone reads: all files first, and then none", async () => {
+    const capture = captureTelemetry();
+    const unregister = capture.register();
+    closers.push(async () => {
+      unregister();
+      await capture.shutdown();
+    });
+    const client = await connect();
+    await call(client, "list_targets", { limit: 1 });
+    // The count and the sum of the looks at the clone since the last read: the reader of the capture gives differences
+    const read = async (): Promise<{ count: number; sum: number }> => {
+      const { resourceMetrics } = await capture.metricReader.collect();
+      const points = resourceMetrics.scopeMetrics.flatMap((scope) => scope.metrics).filter((metric) => metric.descriptor.name === FILES_READ_METRIC);
+      const value = points[0]?.dataPoints[0]?.value as { count: number; sum?: number } | undefined;
+      return { count: value?.count ?? 0, sum: value?.sum ?? 0 };
+    };
+    expect(await read()).toEqual({ count: 1, sum: ontologyReader(root)().filesRead });
+    await call(client, "list_targets", { limit: 1 });
+    expect(await read()).toEqual({ count: 1, sum: 0 });
   });
 
   // An agent of a proof board knows only the Lean name of its statement (roadmap C12)

@@ -17,17 +17,28 @@ import {
   repositoryId,
   scopeOf,
   scopeText,
+  searchWords,
   SIZES,
   type Size,
   spaceOfRepositories,
   targetId,
   type TargetRecord,
   targetOfIssue,
+  targetWords,
 } from "@mark1russell7/canon-ontology";
 import type { AnyProcedure, Effects, ProcedureContext } from "@procedures/client";
+import { metrics } from "@opentelemetry/api";
 import { createProcedure } from "@procedures/client";
 import { z } from "zod";
 import { ontologySnapshot } from "./snapshot.ts";
+
+/** The metric of the record files that one look at the clone reads. It is 0 while no file changes. */
+export const FILES_READ_METRIC = "canon.ontology.files.read";
+
+/** This function adds one look at the clone to the metric. With no OpenTelemetry SDK in the program, it does nothing. */
+function recordFilesRead(filesRead: number): void {
+  metrics.getMeter("@mark1russell7/canon-mcp").createHistogram(FILES_READ_METRIC, { unit: "{file}", description: "The files whose contents one look at the ontology gets." }).record(filesRead);
+}
 
 /** The file of the rules of an agent, in the root of the clone. */
 export const RULES_FILE = "AGENTS.md";
@@ -141,7 +152,7 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 /**
  * This function makes the seven tools over one clone of canon:
  *
- * - `list_targets` gives the targets of the target query, with filters.
+ * - `list_targets` gives the targets of the target query, with filters, the words of a search and pages.
  * - `get_target` gives one target with its acceptance, its reason and the targets that come first.
  * - `get_problem` gives one problem by its id or the Lean name of its statement, with the results about it.
  * - `claim` writes the comment `/claim` or `/unclaim` on the issue of a target.
@@ -152,20 +163,22 @@ function signalOf(ctx: ProcedureContext, ms: number): AbortSignal {
 export function canonTools(options: CanonToolOptions): AnyProcedure[] {
   const { root } = options;
   const repository = options.repository ?? ONTOLOGY_REPOSITORY;
-  const snapshot = ontologySnapshot(root);
+  const snapshot = ontologySnapshot(root, { onRead: recordFilesRead });
   const { targets } = snapshot;
   const listTargets = tool(
     "list_targets",
     {
       title: "List the targets",
       description:
-        "This tool gives the targets of canon: each gap of the ontology as a unit of work, the claimable targets first. A filter makes the list shorter. Claim a target before you start the work.",
+        "This tool gives the targets of canon: each gap of the ontology as a unit of work, the claimable targets first. A filter or the words of a search make the list shorter, and an offset gives a later page. Claim a target before you start the work.",
       input: {
         claimable: z.boolean().optional().describe("true gives only the targets that a contributor can claim now"),
         gap: z.enum(GAPS).optional().describe("only the targets of this kind of gap"),
         home: z.string().optional().describe("only the targets of this repository, as owner/name"),
         area: z.string().optional().describe("only the targets of this area of the map of homes"),
         max_size: z.enum(SIZES as readonly [Size, ...Size[]]).optional().describe("only the targets of this size or smaller"),
+        words: z.string().optional().describe("only the targets whose id, title and home together have each of these words"),
+        offset: z.number().int().min(0).optional().describe("the count of the found targets that come before the answer (default 0)"),
         limit: z.number().int().min(1).max(LIST_LIMIT).optional().describe(`the most targets of the answer, ${String(LIST_LIMIT)} or fewer (default 20)`),
       },
       output: { total: z.number().int(), targets: z.array(targetLine) },
@@ -173,15 +186,25 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
     },
     async (args) => {
       const largest = args.max_size === undefined ? SIZES.length - 1 : SIZES.indexOf(args.max_size);
-      const found = targets().filter(
-        ({ attrs }) =>
+      const words = searchWords(args.words ?? "");
+      const hasWords = (target: TargetRecord): boolean => {
+        if (words.length === 0) return true;
+        const own = targetWords(target);
+        return words.every((word) => own.has(word));
+      };
+      const found = targets().filter((target) => {
+        const { attrs } = target;
+        return (
           (args.claimable === undefined || attrs.claimable === args.claimable) &&
           (args.gap === undefined || attrs.gap === args.gap) &&
           (args.home === undefined || attrs.home === args.home) &&
           (args.area === undefined || attrs.area === args.area) &&
-          SIZES.indexOf(attrs.size) <= largest,
-      );
-      return { total: found.length, targets: found.slice(0, args.limit ?? 20).map(lineOf) };
+          SIZES.indexOf(attrs.size) <= largest &&
+          hasWords(target)
+        );
+      });
+      const offset = args.offset ?? 0;
+      return { total: found.length, targets: found.slice(offset, offset + (args.limit ?? 20)).map(lineOf) };
     },
   );
   const getTarget = tool(
@@ -206,7 +229,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: READS,
     },
     async ({ id }) => {
-      const target = targets().find((candidate) => candidate.id === id);
+      const target = snapshot.target(id);
       if (target === undefined) throw new Error(`no target has the id "${id}": list_targets gives the ids`);
       const { attrs } = target;
       return {
@@ -269,7 +292,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       const { problem } = read;
       const text = (value: unknown): string => (typeof value === "string" ? value : "");
       const records = new Map(ontology.records.map(({ record }) => [record.id, record]));
-      const target = targets().find((candidate) => candidate.id === targetId("compute-problem", problem.id));
+      const target = snapshot.target(targetId("compute-problem", problem.id));
       const scope = scopeOf(problem);
       return {
         problem: {
@@ -324,7 +347,7 @@ export function canonTools(options: CanonToolOptions): AnyProcedure[] {
       effects: CLAIMS,
     },
     async ({ id, release }, ctx) => {
-      const target = targets().find((candidate) => candidate.id === id);
+      const target = snapshot.target(id);
       if (target === undefined) throw new Error(`no target has the id "${id}": list_targets gives the ids`);
       if (!target.attrs.claimable && release !== true) {
         throw new Error(`the target "${id}" is not claimable now: only the maintainer can close it, or other targets come first`);

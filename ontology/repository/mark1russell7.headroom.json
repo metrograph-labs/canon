@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Keeps the memory and processors of one computer free enough for the jobs on it: observe, lease, enforce.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-27T15:05:34Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -51,8 +51,10 @@
         },
         "speed": {
           "exists": false,
+          "files": [
+            "packages/daemon/package.json"
+          ],
           "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
             "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },

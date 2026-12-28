@@ -1,6 +1,6 @@
 // The rungs of the ontology (roadmap C115). Seeded copies of the real records make an ontology of each size. The
 // table gives the measures of the read path at each size: the time and the memory peak of each step, and the sizes.
-import { cutFactSet, type EntityRecord, type Grammar, type Ontology, pathOfId, programHashOf, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
+import { cutFactSet, type EntityRecord, type Grammar, type LoadedRecord, type Ontology, pathOfId, programHashOf, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
 import { random, type Random } from "@mark1russell7/rigor-generators";
 import { median } from "@mark1russell7/rigor-statistics";
 
@@ -219,8 +219,43 @@ export function rungPlan(goal: number, base: number, perCopy: number): RungPlan 
  */
 export function targetsOfOneCopy(ontology: Ontology, seed: string, keyedTo: ReadonlySet<string>): number {
   const copy = [...copyRecords(ontology.records.map((loaded) => loaded.record), 2, seed, keyedTo)];
-  const grown = { ...ontology, records: [...ontology.records, ...copy.map((record) => ({ path: pathOfId(record.id), record }))] };
+  const grown = { ...ontology, records: [...ontology.records, ...loadedOf(copy)] };
   return targetsOf(grown).length - targetsOf(ontology).length;
+}
+
+/** The parts of a rung: the changes that make the ontology of the rung from a clone. */
+export interface RungParts {
+  /** The real records, with the first rows of each fact set. */
+  readonly base: Ontology;
+  /** The records of the target kind of the rung, or none. */
+  readonly extra: readonly EntityRecord[];
+  /** The relations that only the real record keeps. */
+  readonly keyedTo: ReadonlySet<string>;
+  readonly plan: RungPlan;
+  /** The count of the targets of the base that a kind gives. */
+  readonly kindTargets: number;
+}
+
+/** This function gives the parts of the rung of `goal` targets. With no `kind`, the rung has no target kind of its own. */
+export function rungParts(whole: Ontology, goal: number, seed: string, kind = true): RungParts {
+  const base = rungBase(whole);
+  const extra = kind ? rungKindRecords() : [];
+  const keyedTo = keyedToRelations(base.grammar);
+  const withKind = { ...base, records: [...base.records, ...loadedOf(extra)] };
+  const targets = targetsOf(withKind);
+  const plan = rungPlan(goal, targets.length, targetsOfOneCopy(withKind, seed, keyedTo));
+  return { base, extra, keyedTo, plan, kindTargets: targets.filter((target) => target.id.startsWith("target.kind.")).length };
+}
+
+/** This function gives the ontology of a rung in memory: the same records that the command `grow` writes into a clone. */
+export function rungOntology({ base, extra, keyedTo, plan }: RungParts, seed: string): Ontology {
+  const records = base.records.map((loaded) => loaded.record);
+  return { ...base, records: [...base.records, ...loadedOf(extra), ...loadedOf(copyRecords(records, plan.copies, seed, keyedTo))] };
+}
+
+/** This function gives each record with the path of its file. */
+function loadedOf(records: Iterable<EntityRecord>): LoadedRecord[] {
+  return Array.from(records, (record) => ({ path: pathOfId(record.id), record }));
 }
 
 /**
@@ -324,7 +359,7 @@ function bytesText(bytes: number): string {
 /** This function gives the text of a fact by the end of its name: `Bytes` as a size, `Ms` in seconds, and else a count. */
 export function factText(name: string, value: number): string {
   if (name.endsWith("Bytes")) return bytesText(value);
-  if (name.endsWith("Ms")) return `${(value / 1000).toFixed(2)} s`;
+  if (name.endsWith("Ms")) return value < 10 ? `${value.toFixed(2)} ms` : `${(value / 1000).toFixed(2)} s`;
   return Math.round(value).toLocaleString("en-US");
 }
 

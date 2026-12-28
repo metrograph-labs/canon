@@ -47,6 +47,11 @@ export interface OutputDigest {
 export interface KeptOutput {
   /** The place of the output for the runner, for example the path of a file. */
   readonly spool: string;
+  /**
+   * The largest count of the first bytes that the command gets. The text ends after its last full line. A text with no
+   * line end in these bytes ends at this count. With no value, the command gets the full output.
+   */
+  readonly firstBytes?: number | undefined;
 }
 
 /** The outcome of one command. */
@@ -100,9 +105,9 @@ export interface Runner {
 export interface ResultVerdict {
   readonly id: string;
   /**
-   * `verified`: the output has the hash and the size of the record, and the check command passes. `differs`: the
-   * output has another hash or size. `failed`: the checkout, the setup, the run or the check failed. `timed-out`: a
-   * command passed the time limit.
+   * `verified`: the output has the hash and the size of the record, and the check command passes and refuses the first
+   * half of the output. `differs`: the output has another hash or size. `failed`: the checkout, the setup, the run or the
+   * check failed, or the check accepts half of the output. `timed-out`: a command passed the time limit.
    */
   readonly verdict: "verified" | "differs" | "failed" | "timed-out";
   /** One sentence for the report. */
@@ -247,6 +252,10 @@ function lowerFirst(text: string): string {
  * the record has a check command, the check gets the kept output on its standard input. It gets the time that is left.
  * The result is verified only when the check gives the exit code 0.
  *
+ * Then the check gets the first half of the output, and it must refuse it. A check that accepts each input proves no
+ * claim. A check that accepts half of a ledger does not examine the full range of the scope. The half has only full
+ * lines, so a check that reads each line and not the last value accepts it.
+ *
  * For a record with a certificate, the gate does not start the run. It reads the published output, compares its hash and
  * starts only the check. Thus the search uses the runner of the contributor, and the gate uses the time of the check.
  *
@@ -300,12 +309,16 @@ async function verdictOf(record: ResultRecord, runner: Runner): Promise<ResultVe
     if (record.check === undefined) return { id, verdict: "verified", detail: `${same}.`, got };
     const what = `The check (${words(record.check)})`;
     const timeoutMs = left();
-    if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${same}, but ${what.toLowerCase()} did not start: the time limit of ${String(record.limitSeconds)} s ended.`, got };
-    if (run.kept === undefined) return { id, verdict: "failed", detail: `${same}, but the runner did not keep the output for ${what.toLowerCase()}.`, got };
+    if (timeoutMs <= 0) return { id, verdict: "timed-out", detail: `${same}, but ${lowerFirst(what)} did not start: the time limit of ${String(record.limitSeconds)} s ended.`, got };
+    if (run.kept === undefined) return { id, verdict: "failed", detail: `${same}, but the runner did not keep the output for ${lowerFirst(what)}.`, got };
     const check = await runner.run({ argv: record.check, cwd, input: run.kept, env, timeoutMs });
     const failure = failureOf(check, what, record.limitSeconds);
     if (failure !== undefined) return { id, verdict: failure.verdict, detail: `${same}, but ${lowerFirst(failure.detail)}`, got };
-    return { id, verdict: "verified", detail: `${same}, and ${what.toLowerCase()} passes.`, got };
+    // An empty output has no half that differs from it
+    if (got.bytes === 0) return { id, verdict: "verified", detail: `${same}, and ${lowerFirst(what)} passes.`, got };
+    const weak = await halfProblem(record, run.kept, { runner, cwd, env, timeoutMs: left(), what });
+    if (weak !== undefined) return { id, verdict: weak.verdict, detail: `${same}, but ${lowerFirst(weak.detail)}`, got };
+    return { id, verdict: "verified", detail: `${same}, and ${lowerFirst(what)} passes and refuses half of it.`, got };
   }
   return {
     id,
@@ -313,6 +326,32 @@ async function verdictOf(record: ResultRecord, runner: Runner): Promise<ResultVe
     detail: `The output has the hash ${got.sha256} and ${String(got.bytes)} bytes. The record has ${record.output.sha256} and ${String(record.output.bytes)} bytes.`,
     got,
   };
+}
+
+/** The parts of the start of a check on half of an output. */
+interface HalfCheck {
+  readonly runner: Runner;
+  readonly cwd: string;
+  readonly env: Readonly<Record<string, string>>;
+  readonly timeoutMs: number;
+  /** The name of the check for a sentence. */
+  readonly what: string;
+}
+
+/**
+ * This function gives the check of a record the first half of the output, and gives a problem when the check accepts it.
+ * An exit code that is not 0 is the correct answer. A check that did not start or passed a limit gives no answer, so it
+ * is a problem too.
+ */
+async function halfProblem(record: ResultRecord, kept: KeptOutput, half: HalfCheck): Promise<Pick<ResultVerdict, "verdict" | "detail"> | undefined> {
+  const what = `${half.what} on half of the output`;
+  if (half.timeoutMs <= 0) return { verdict: "timed-out", detail: `${what} did not start: the time limit of ${String(record.limitSeconds)} s ended.` };
+  const firstBytes = Math.floor(record.output.bytes / 2);
+  const outcome = await half.runner.run({ argv: record.check ?? [], cwd: half.cwd, input: { ...kept, firstBytes }, env: half.env, timeoutMs: half.timeoutMs });
+  if (outcome.exitCode === 0 && !outcome.timedOut && !outcome.overLimit && outcome.error === undefined) {
+    return { verdict: "failed", detail: `${half.what} also accepts the first half of it, so the check does not prove the claim.` };
+  }
+  return failureOf({ ...outcome, exitCode: 0 }, what, record.limitSeconds);
 }
 
 /** This function gives the sentence of the cost of a result with a certificate, or an empty text. */

@@ -18,11 +18,17 @@ function outcome(stdout: string | Uint8Array, more: Partial<CommandOutcome> = {}
   return { exitCode: 0, output: { sha256: sha(bytes), bytes: bytes.length }, bytes, stderr: "", timedOut: false, overLimit: false, ...more };
 }
 
+/** This function gives the count of the first bytes that a check gets, or `undefined` for each other request. */
+function halfOf(request: CommandRequest): number | undefined {
+  return typeof request.input === "object" ? request.input.firstBytes : undefined;
+}
+
 /**
  * A fake runner: each command takes `stepMs` on the clock, and `answer` gives its outcome. A request with `keepOutput`
- * gets a kept output, and `spools` holds its bytes.
+ * gets a kept output, and `spools` holds its bytes. `half` gives the outcome of a check on half of the output. By
+ * default, the check refuses it.
  */
-function fakeRunner(answer: (request: CommandRequest) => FakeOutcome, options: { stepMs?: number; checkout?: () => string; home?: () => string } = {}): Runner & { requests: CommandRequest[]; spools: Map<string, Uint8Array> } {
+function fakeRunner(answer: (request: CommandRequest) => FakeOutcome, options: { stepMs?: number; checkout?: () => string; home?: () => string; half?: () => FakeOutcome } = {}): Runner & { requests: CommandRequest[]; spools: Map<string, Uint8Array> } {
   let clock = 0;
   let homes = 0;
   const requests: CommandRequest[] = [];
@@ -36,7 +42,8 @@ function fakeRunner(answer: (request: CommandRequest) => FakeOutcome, options: {
     run(request) {
       requests.push(request);
       clock += options.stepMs ?? 10;
-      const { bytes, ...result } = answer(request);
+      const half = options.half ?? (() => outcome("", { exitCode: 1, stderr: "The ledger ends too soon." }));
+      const { bytes, ...result } = halfOf(request) === undefined ? answer(request) : half();
       if (request.keepOutput !== true) return Promise.resolve(result);
       const spool = `/spool/${String(spools.size + 1)}`;
       spools.set(spool, bytes);
@@ -70,10 +77,10 @@ describe("a result with a certificate", () => {
   it("reads the certificate, compares its hash and starts the check, but not the run", async () => {
     const runner = fakeRunner(() => outcome("the ledger"), { stepMs: 13_000 });
     const verdict = await verifyResult(long, runner);
-    expect(runner.requests.map((request) => request.argv)).toEqual([["pnpm", "install"], certificateArgv(certificate.url), ["node", "check.js"]]);
+    expect(runner.requests.map((request) => request.argv)).toEqual([["pnpm", "install"], certificateArgv(certificate.url), ["node", "check.js"], ["node", "check.js"]]);
     expect(new TextDecoder().decode(runner.spools.get("/spool/1"))).toBe("the ledger");
-    expect(verdict).toMatchObject({ verdict: "verified", cost: { gateSeconds: 39, searchSeconds: 551 } });
-    expect(reportOfResults([verdict])).toContain("The gate took 39.0 s, and the run took 551.0 s on the runner of the contributor.");
+    expect(verdict).toMatchObject({ verdict: "verified", cost: { gateSeconds: 52, searchSeconds: 551 } });
+    expect(reportOfResults([verdict])).toContain("The gate took 52.0 s, and the run took 551.0 s on the runner of the contributor.");
   });
 
   it("refuses a certificate with different bytes, and a certificate that the check refuses", async () => {
@@ -293,6 +300,34 @@ describe("verifyResult with a check command", () => {
     const runner = fakeRunner((r) => (isCheck(r) ? outcome("") : outcome("other")));
     expect((await verifyResult(checked(), runner)).verdict).toBe("differs");
     expect(runner.requests.some(isCheck)).toBe(false);
+  });
+
+  it("gives the check the first half of the output too, and verifies only a check that refuses it", async () => {
+    const good = fakeRunner(() => outcome(output));
+    const verdict = await verifyResult(checked(), good);
+    expect(good.requests.map(halfOf)).toEqual([undefined, undefined, 2]);
+    expect(good.requests[2]).toMatchObject({ argv: ["node", "check.js", "--strict"], input: { spool: "/spool/1", firstBytes: 2 } });
+    expect(verdict).toMatchObject({ verdict: "verified", detail: expect.stringContaining("refuses half of it") as string });
+    const vacuous = await verifyResult(checked(), fakeRunner(() => outcome(output), { half: () => outcome("") }));
+    expect(vacuous).toMatchObject({ verdict: "failed", detail: expect.stringContaining("also accepts the first half of it, so the check does not prove the claim") as string });
+    // An empty output has no half, so the check starts one time.
+    const empty = fakeRunner(() => outcome(""), { half: () => outcome("") });
+    expect((await verifyResult(record("", { check: ["node", "check.js"] }), empty)).verdict).toBe("verified");
+    expect(empty.requests.filter(isCheck)).toHaveLength(1);
+  });
+
+  it("does not take a check that gives no answer on half of the output as a refusal", async () => {
+    const verdictOf = async (half: Partial<CommandOutcome>): Promise<string> => {
+      const { verdict, detail } = await verifyResult(checked(), fakeRunner(() => outcome(output), { half: () => outcome("", { exitCode: 1, ...half }) }));
+      return `${verdict}: ${detail}`;
+    };
+    expect(await verdictOf({ timedOut: true })).toMatch(/^timed-out: .*on half of the output passed the time limit/);
+    expect(await verdictOf({ error: "spawn node ENOENT" })).toMatch(/^failed: .*did not start: spawn node ENOENT/);
+    expect(await verdictOf({ overLimit: true })).toMatch(/^failed: .*wrote more than the output limit/);
+    // The run and the first check take 2 s of a limit of 2 s, so the check on half does not start.
+    const late = fakeRunner(() => outcome(output), { stepMs: 1000 });
+    expect((await verifyResult(checked({ limitSeconds: 2 }), late)).verdict).toBe("timed-out");
+    expect(late.requests).toHaveLength(2);
   });
 
   it("gives the check only the time that the run leaves", async () => {

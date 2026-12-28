@@ -3,15 +3,21 @@
 // Usage: node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> cli <canon args...>
 //        node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> board
 //        node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> mcp
-import { planBoard, readOntology, runCli, targetsOf } from "@mark1russell7/canon-ontology";
+//        node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> reads
+//        node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> calls
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { ontologyReader, planBoard, readOntology, recordText, runCli, targetsOf } from "@mark1russell7/canon-ontology";
 import { createMcpServer } from "@mark1russell7/canon-mcp";
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { callsOf, changedClaim, changedRecord, type IndexStore, readFacts, readsOf } from "./rung-reads.ts";
 import { rungFacts } from "./rung-report.ts";
 
-const USAGE = "Usage: node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> <cli <canon args...> | board | mcp>";
+const USAGE = "Usage: node --import ./packages/gates/src/rung-report.ts packages/gates/src/rung-step.ts <root> <cli <canon args...> | board | mcp | reads | calls>";
 
 /** This function gives the time of `work` in milliseconds, and its value. */
 async function timed<T>(work: () => T | Promise<T>): Promise<[number, T]> {
@@ -87,12 +93,73 @@ async function mcpStep(root: string): Promise<number> {
   }
 }
 
+/** The `calls` step: the count of the function calls of the target query. The count of the calls makes the query slower, so its time is no measure. */
+function callsStep(root: string): number {
+  const ontology = readOntology(root, { derivedTargets: false });
+  const { value, calls } = callsOf(() => targetsOf(ontology));
+  rungFacts({ targets: value.length, queryCalls: calls });
+  return 0;
+}
+
+/** This function makes a store of an index in a folder, as the site has it. */
+function folderStore(folder: string): IndexStore {
+  return {
+    write: (path, text) => {
+      mkdirSync(dirname(join(folder, path)), { recursive: true });
+      writeFileSync(join(folder, path), text);
+    },
+    read: (path) => {
+      try {
+        return readFileSync(join(folder, path), "utf8");
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+        throw error;
+      }
+    },
+    paths: () => readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((name) => name.endsWith(".json")).map((name) => name.replaceAll("\\", "/")),
+  };
+}
+
+/**
+ * The `reads` step: each read of the target index in a folder, and a change of one claim in the records. The change has
+ * two costs: the read of the ontology after it, and the files of the index that differ. The step puts the record back.
+ */
+async function readsStep(root: string): Promise<number> {
+  const read = ontologyReader(root);
+  const [firstMs, first] = await timed(read);
+  const [againMs, again] = await timed(read);
+  const change = changedRecord(first.ontology.records);
+  if (change === undefined) throw new Error("the ontology has no function");
+  const file = join(root, change.path);
+  const before = readFileSync(file);
+  let claimMs: number;
+  let claimFiles: number;
+  try {
+    writeFileSync(file, recordText(changedClaim(change.record)));
+    const [ms, changed] = await timed(read);
+    claimMs = ms;
+    claimFiles = changed.filesRead;
+  } finally {
+    writeFileSync(file, before);
+  }
+  const folder = mkdtempSync(join(tmpdir(), "rung-index-"));
+  try {
+    const reads = await readsOf(first.ontology, { store: folderStore(folder) });
+    rungFacts({ firstMs, firstFiles: first.filesRead, againMs, againFiles: again.filesRead, claimMs, claimFiles, ...readFacts(reads) });
+    return 0;
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
 const [root, step, ...rest] = process.argv.slice(2);
 try {
   if (root === undefined || step === undefined) throw new Error(USAGE);
   if (step === "cli") process.exitCode = await cliStep(root, rest);
   else if (step === "board") process.exitCode = await boardStep(root);
   else if (step === "mcp") process.exitCode = await mcpStep(root);
+  else if (step === "reads") process.exitCode = await readsStep(root);
+  else if (step === "calls") process.exitCode = callsStep(root);
   else throw new Error(USAGE);
 } catch (error) {
   process.stderr.write(`rung-step: ${errorMessage(error)}\n`);

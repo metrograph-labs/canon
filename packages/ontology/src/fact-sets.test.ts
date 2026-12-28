@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { modPow } from "@mark1russell7/integer";
 import { app, lit, rec, ref, serialize } from "@mark1russell7/vex";
 import { type Random, random } from "@mark1russell7/rigor-generators";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -9,7 +10,7 @@ import { ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type Atlas } from "./atlas.ts
 import { checkOntology } from "./check.ts";
 import { findRoot, runCli } from "./cli.ts";
 import { cutFactSet, FACT_ROW_LIMIT, FACT_SET_KIND, type FactRow, type FactSetInput, factRecordsOf, factSetProblems, factSetRecord, nextFactSet, readFactRows } from "./fact-sets.ts";
-import { cloneFacts, cloneFactSet, computationFacts, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
+import { cloneFacts, cloneFactSet, COMPUTATION_PLANS, computationFacts, type ComputationPlan, exportedFunctions, exportFacts, exportFactSet, isCovered, rangesOf, settledClones, unsettledCloneSet } from "./fact-sources.ts";
 import { pathOfId } from "./ids.ts";
 import { KIND_DRAFTS, kindRecordOf } from "./kind-drafts.ts";
 import { readOntology } from "./load.ts";
@@ -158,6 +159,8 @@ describe("cloneFacts", () => {
     classes: [{ nodes: 300, areas, members }],
   });
 
+  const at = (repo: string, file: string, name: string, line = 1): Atlas["classes"][number]["members"][number] => ({ repo, file, line, name });
+
   it("gives a row for each repository with a copy of a class with a home, and none for the home", () => {
     const rows = cloneFacts(atlas(["statistics"], member("rigor"), member("app"), member("site")), records);
     expect(rows.map((item) => item.facts["repository"])).toEqual(["acme/app", "acme/site"]);
@@ -183,7 +186,7 @@ describe("cloneFacts", () => {
   });
 
   it("gives no row for a class with no home that a live proposal or finding settles", () => {
-    const two: Atlas = { ...atlas([]), classes: [{ nodes: 300, areas: [], members: [member("app"), member("site")] }, { nodes: 300, areas: [], members: [member("app", "sum", 5), member("site", "sum", 5)] }] };
+    const two: Atlas = { ...atlas([]), classes: [{ nodes: 300, areas: [], members: [member("app"), member("site")] }, { nodes: 300, areas: [], members: [at("app", "src/b.ts", "sum"), at("site", "src/c.ts", "sum")] }] };
     const [first, second] = cloneFacts(two, records);
     const settled = [`fact.clone-classes.${first?.key ?? ""}`];
     expect(first?.key).toMatch(/^no-home\./u);
@@ -193,6 +196,106 @@ describe("cloneFacts", () => {
     }
     // A record of another kind with the same attribute settles nothing.
     expect(settledClones([{ ...proposalOf(settled), kind: "function" }]).size).toBe(0);
+  });
+
+  const copyRecord = (id: string, name: string, summary = ""): EntityRecord => ({ id: `function.acme.${id}`, kind: "function", attrs: { name, summary }, edges: [{ type: "holds-copy", to: "area.statistics" }, { type: "part-of", to: "repository.acme.app" }] });
+  const classesOf = (...classes: readonly Atlas["classes"][number]["members"][]): Atlas => ({ ...atlas([]), classes: classes.map((members) => ({ nodes: 300, areas: [], members })) });
+
+  it("gives no row for a known copy: the record names its folder, or its file and its function", () => {
+    const forked = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/rigor/src/median.ts", "median")]);
+    expect(cloneFacts(forked, records)).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, copyRecord("fork", "the statistics of tools/rigor")])).toEqual([]);
+    expect(cloneFacts(forked, [...records, copyRecord("file", "median of the app", "A copy in tools/rigor/src/median.ts.")])).toEqual([]);
+    // A record of another function of the file, of another folder, or of an old state covers nothing.
+    expect(cloneFacts(forked, [...records, copyRecord("other", "mean of tools/rigor/src/median.ts")])).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, copyRecord("near", "the statistics of tools/rig")])).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, { ...copyRecord("old", "the statistics of tools/rigor"), envelope: { retired_from: "source.hand" } }])).toHaveLength(1);
+  });
+
+  it("asks each other repository for a move when a record of a known copy names the home of the class", () => {
+    const three = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/rigor/src/median.ts", "median"), at("site", "lib/median.ts", "median")]);
+    const rows = cloneFacts(three, [...records, copyRecord("fork", "the statistics of tools/rigor")]);
+    expect(rows.map((item) => item.facts)).toMatchObject([{ homed: true, home: "acme/rigor", repository: "acme/site", places: "`median` at `lib/median.ts:1` of acme/site" }]);
+  });
+
+  it("gives one row for the functions of files that move together", () => {
+    const unit = [
+      [at("app", "scripts/walk.ts", "walk"), at("site", "bench/walk.ts", "walk"), at("rigor", "ci/walk.ts", "walk")],
+      [at("app", "scripts/walk.ts", "cut", 9), at("site", "bench/walk.ts", "cut", 12)],
+      [at("app", "scripts/plan.ts", "main"), at("site", "bench/plan.ts", "main"), at("rigor", "ci/plan.ts", "main")],
+    ] as const;
+    const apart = [at("app", "scripts/other.ts", "sum"), at("site", "bench/total.ts", "sum")];
+    const rows = cloneFacts(classesOf(...unit, apart), records);
+    expect(rows).toHaveLength(2);
+    const joined = rows.find((item) => String(item.facts["name"]).includes("walk"));
+    expect(joined?.facts).toMatchObject({ name: "cut, main and walk", nodes: 900, copies: 8, homed: false, repositories: "acme/app, acme/rigor and acme/site" });
+    expect(joined?.facts["places"]).toBe("`scripts/plan.ts` of acme/app, `scripts/walk.ts` of acme/app, `ci/plan.ts` of acme/rigor, `ci/walk.ts` of acme/rigor, `bench/plan.ts` of acme/site and `bench/walk.ts` of acme/site");
+    // The order of the atlas does not change the rows.
+    expect(new Set(cloneFacts(classesOf(apart, ...[...unit].reverse()), records).map((item) => item.key))).toEqual(new Set(rows.map((item) => item.key)));
+    // One decision closes the full row, also its files that have no function with the settled one.
+    expect(cloneFacts(classesOf(...unit, apart), [...records, findingOf([`fact.clone-classes.${joined?.key ?? ""}`])]).map((item) => item.facts["name"])).toEqual(["sum"]);
+  });
+
+  it("does not join two files of one folder that only two repositories have, and a settled function removes its file only", () => {
+    const walk = [at("app", "src/walk.ts", "walk"), at("site", "src/walk.ts", "walk")];
+    const cut = [at("app", "src/walk.ts", "cut", 9), at("site", "src/walk.ts", "cut", 12)];
+    const retry = [at("app", "src/retry.ts", "retry"), at("site", "src/retry.ts", "retry")];
+    const [alone] = cloneFacts(classesOf(walk), records);
+    expect(cloneFacts(classesOf(walk, cut, retry), records).map((item) => item.facts["name"]).sort()).toEqual(["cut and walk", "retry"]);
+    const rest = cloneFacts(classesOf(walk, cut, retry), [...records, findingOf([`fact.clone-classes.${alone?.key ?? ""}`])]);
+    expect(rest.map((item) => item.facts["name"])).toEqual(["retry"]);
+  });
+
+  it("takes no home from the record of a folder when the home has no copy of the function", () => {
+    const helper = classesOf([at("app", "tools/lint/src/cli.ts", "parseArgs"), at("site", "scripts/a.ts", "parseArgs"), at("other", "scripts/b.ts", "parseArgs")]);
+    const four: Atlas = { ...helper, repositories: ["rigor", "app", "site", "other"].map((repo) => ({ repo, owner: "acme", commit: "a".repeat(40) })) };
+    const all = [...records, repository("acme", "other")];
+    const folder = copyRecord("lint", "the statistics of tools/lint");
+    expect(cloneFacts(four, [...all, folder]).map((item) => item.facts)).toMatchObject([{ homed: false, name: "parseArgs", copies: 3 }]);
+    // A record that names the function gives its home. When a record names each copy, no copy is open.
+    const named = cloneFacts(four, [...all, folder, copyRecord("args", "parseArgs of tools/lint/src/cli.ts")]);
+    expect(named.map((item) => [item.facts["homed"], item.facts["repository"]])).toEqual([[true, "acme/other"], [true, "acme/site"]]);
+    const inSite: EntityRecord = { ...copyRecord("site", "the statistics of tools/args"), edges: [{ type: "holds-copy", to: "area.statistics" }, { type: "part-of", to: "repository.acme.site" }] };
+    const two = classesOf([at("app", "tools/lint/src/cli.ts", "parseArgs"), at("site", "tools/args/a.ts", "parseArgs")]);
+    expect(cloneFacts(two, [...records, folder, inSite])).toEqual([]);
+  });
+
+  it("gives a row for a copy of one area in the folder of a known copy of another area", () => {
+    const both = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/lint/src/median.ts", "median")]);
+    const known: EntityRecord = { ...copyRecord("lint", "the linter of tools/lint"), edges: [{ type: "holds-copy", to: "area.prose" }, { type: "part-of", to: "repository.acme.app" }] };
+    const homed = { ...both, classes: both.classes.map((found) => ({ ...found, areas: ["statistics"] })) };
+    expect(cloneFacts(homed, [...records, known]).map((item) => item.facts)).toMatchObject([{ homed: true, areaTitle: "Statistics", repository: "acme/app" }]);
+    expect(cloneFacts(homed, [...records, copyRecord("fork", "the statistics of tools/lint")])).toEqual([]);
+  });
+
+  it("gives the 2 rows of round 2 of the review for the 38 classes of 2026-12-25", () => {
+    const input = JSON.parse(readFileSync(join(repositoryRoot, "packages/ontology/test/clone-classes-2026-12-25.json"), "utf8")) as { readonly atlas: Atlas; readonly records: readonly EntityRecord[] };
+    const review = JSON.parse(readFileSync(join(repositoryRoot, "packages/gates/data/kind-reviews/clone-classes-2.json"), "utf8")) as { readonly set: { readonly sha256: string }; readonly population: readonly string[] };
+    expect(input.atlas.classes).toHaveLength(38);
+    const rows = cloneFacts(input.atlas, input.records);
+    expect(rows.map((item) => item.key).sort()).toEqual(review.population);
+    expect(factSetRecord({ name: "clone-classes", title: "T", sources: ["source.codeatlas"], rows }).attrs["sha256"]).toBe(review.set.sha256);
+  });
+
+  it("has each function of a class with no home in one row only, in each order of the atlas", () => {
+    const rng = random("clone-units");
+    for (let index = 0; index < CASES; index += 1) {
+      const classes = Array.from({ length: rng.int(1, 8) }, (_, place) =>
+        ["app", "site", "rigor"].slice(rng.int(0, 1)).map((repo) => at(repo, `d${String(rng.int(0, 2))}/f${String(rng.int(0, 2))}.ts`, `fn${String(place)}`)),
+      );
+      const rows = cloneFacts(classesOf(...classes), records);
+      const names = rows.flatMap((item) => String(item.facts["name"]).split(/, | and /u));
+      const shown = rows.every((item) => !String(item.facts["name"]).includes(" more"));
+      if (shown) expect([...names].sort()).toEqual(classes.map((_, place) => `fn${String(place)}`));
+      expect(rows.reduce((sum, item) => sum + Number(item.facts["nodes"]), 0)).toBe(300 * classes.length);
+      const byKey = (items: readonly FactRow[]): readonly FactRow[] => [...items].sort((x, y) => (x.key < y.key ? -1 : 1));
+      expect(byKey(cloneFacts(classesOf(...[...classes].reverse()), records))).toEqual(byKey(rows));
+    }
+  });
+
+  it("gives no row for a class with no home in which no function has a name", () => {
+    expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "<anonymous>")]), records)).toEqual([]);
+    expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "row")]), records)).toHaveLength(1);
   });
 
   it("removes a settled row from the written set with no read of the atlas, and keeps the time of the last read", () => {
@@ -324,10 +427,74 @@ describe("computationFacts", () => {
     expect(seen.size).toBe(2);
   });
 
-  it("has no row for the range that the results of the repository settle, and the next range is open", () => {
-    const keys = computationFacts(base.records.map(({ record }) => record)).map((item) => item.key);
-    expect(keys).not.toContain("erdos-problems-242.erdos-242.n-3-10000000");
-    expect(keys).toContain("erdos-problems-242.erdos-242.n-10000001-20000000");
+  // The kind started with these plans. The ranges of the test have no public check here, so each one is open at first.
+  const unknown = { to: 0, source: "https://example.com" };
+  const FIRST_PLANS: readonly ComputationPlan[] = [
+    { problem: "problem.formal-conjectures.erdos-problems-242.erdos-242", variable: "n", from: 3, to: 500_000_000, step: 10_000_000, known: unknown },
+    { problem: "problem.formal-conjectures.wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture", variable: "n", from: 2, to: 500_000_000, step: 10_000_000, known: unknown },
+  ];
+
+  // The test names its results, so a later result of a contributor does not change it
+  it("has no range that a result settles, and a result removes only the ranges that it settles", () => {
+    const planned = FIRST_PLANS.flatMap((plan) => rangesOf(plan).map(({ from, to }) => `${plan.problem.split(".").slice(2).join(".")}.${plan.variable}-${String(from)}-${String(to)}`));
+    const statements = new Set(FIRST_PLANS.map(({ problem }) => problem));
+    const problems = base.records.map(({ record }) => record).filter(({ id }) => statements.has(id)).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const settledBy = (names: readonly string[]): readonly string[] => {
+      const results = base.records.map(({ record }) => record).filter(({ id }) => names.includes(id.replace("result.mark1russell7.algebra.", "")));
+      expect(results).toHaveLength(names.length);
+      const open = new Set(computationFacts([...problems, ...results], FIRST_PLANS).map((item) => item.key));
+      return planned.filter((key) => !open.has(key));
+    };
+    expect(planned).toHaveLength(100);
+    expect(settledBy([])).toEqual([]);
+    // The kind started with the four results of this list.
+    const start = ["erdos-straus-cover-840", "erdos-straus-ledger-840-10000000", "sierpinski-cover-840", "sierpinski-ledger-840-10000000"];
+    const first = ["erdos-problems-242.erdos-242.n-3-10000000", "wikipedia-sierpinski-egyptian-fraction-conjecture.sierpinski-egyptian-fraction-conjecture.n-2-10000000"];
+    expect(settledBy(start)).toEqual(first);
+    // A ledger of the open classes settles no range without the cover of the other classes.
+    expect(settledBy(["erdos-straus-ledger-840-20000000"])).toEqual([]);
+    expect(settledBy([...start, "erdos-straus-ledger-840-20000000"])).toEqual([first[0], "erdos-problems-242.erdos-242.n-10000001-20000000", first[1]]);
+  });
+
+  it("gives no range with a value that a public check has, and each row names the check", () => {
+    const [plan] = FIRST_PLANS;
+    if (plan === undefined) throw new Error("There is no plan.");
+    const problems = base.records.map(({ record }) => record).filter(({ id }) => id === plan.problem).map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const known = (to: number): readonly FactRow[] => computationFacts(problems, [{ ...plan, from: 1, to: 100, step: 10, known: { to, source: "https://example.com/check" } }]);
+    expect(known(0)).toHaveLength(10);
+    // The range from 21 to 30 has some known values and some new ones. Its new part becomes the first range.
+    expect(known(25).map((item) => [item.facts["from"], item.facts["to"]])).toEqual([["26", "30"], ["31", "40"], ["41", "50"], ["51", "60"], ["61", "70"], ["71", "80"], ["81", "90"], ["91", "100"]]);
+    expect(known(25)[0]?.facts).toMatchObject({ known: "n to 25", knownSource: "https://example.com/check" });
+    expect(known(100)).toEqual([]);
+  });
+
+  it("has 150 ranges of 3 statements, each one after the public check of its statement and with exact ends", () => {
+    const problems = base.records.map(({ record }) => record).filter(({ kind }) => kind === "problem").map((record) => ({ ...record, attrs: { ...record.attrs, status: "open" } }));
+    const rows = computationFacts(problems);
+    expect(rows).toHaveLength(150);
+    expect(new Set(rows.map((item) => item.facts["problem"])).size).toBe(3);
+    // The largest values of the public checks that the review of the kind found on 2026-12-28. See docs/KIND-REVIEWS.md.
+    const least = new Map([["oeis-34693", 1e9], ["wikipedia-pollocks-conjecture", 4e10], ["wikipedia-grimm", 1e15]]);
+    for (const item of rows) {
+      const [, , source = ""] = String(item.facts["problem"]).split(".");
+      expect(Number(item.facts["from"]), item.key).toBeGreaterThan(least.get(source) ?? Infinity);
+      expect(Number.isSafeInteger(Number(item.facts["to"]))).toBe(true);
+    }
+  });
+
+  it("has no plan for oeis-157237, because one odd number makes the statement false", () => {
+    const value = 667_623_212_539_751n;
+    // A number that fails the test of Fermat for one base is not a prime. Thus each number with no factor here is proven composite.
+    const canBePrime = (n: bigint): boolean => n > 1n && [2n, 3n, 5n, 7n].every((a) => n % a === 0n ? n === a : modPow(a, n - 1n, n) === 1n);
+    const ways = (sum: bigint): number => {
+      let count = 0;
+      for (let a = 2n; a < sum; a *= 2n) for (let b = 22n; a + b < sum; b *= 2n) if ((sum - a - b) % 6n === 1n && canBePrime(sum - a - b)) count += 1;
+      return count;
+    };
+    expect(value % 2n).toBe(1n);
+    expect(ways(value)).toBe(0);
+    expect(ways(value + 2n)).toBeGreaterThan(0);
+    expect(COMPUTATION_PLANS.some(({ problem }) => problem.includes("oeis-157237"))).toBe(false);
   });
 
   it("gives the rows of the fact set of the repository", () => {
@@ -362,7 +529,7 @@ describe("the drafts of the kinds", () => {
     rows: [],
     classes: [
       { nodes: 300, areas: ["statistics"], members: [{ repo: "rigor", file: "a.ts", line: 1, name: "median" }, { repo: "app", file: "b.ts", line: 2, name: "median" }] },
-      { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "<anonymous>" }] },
+      { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "row" }] },
     ],
   };
   const inputs: Readonly<Record<string, readonly FactRow[]>> = {

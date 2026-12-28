@@ -1,11 +1,11 @@
 // The real effects of the verify gate: the checkout, a new HOME and the start of each command with no shell. The
 // runner reads each output as a stream. It hashes the bytes as they come, and it spools a kept output to a file.
-import { createReadStream, createWriteStream, mkdtempSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, mkdtempSync, openSync, readSync } from "node:fs";
 import { join } from "node:path";
-import { Writable } from "node:stream";
+import { Readable, Writable } from "node:stream";
 import { createSha256 } from "@mark1russell7/rigor-generators";
 import { runCommand } from "@procedures/shell/command";
-import type { CommandOutcome, CommandRequest, OutputDigest, Runner } from "./verify.ts";
+import type { CommandOutcome, CommandRequest, KeptOutput, OutputDigest, Runner } from "./verify.ts";
 
 /** The limit of standard error of one command (64 MiB). The runner keeps standard error in memory. */
 export const OUTPUT_LIMIT_BYTES: number = 64 * 1024 * 1024;
@@ -31,6 +31,37 @@ export interface RunnerOptions {
 function lastLine(text: string): string {
   const lines = text.trim().split(/\r?\n/);
   return lines[lines.length - 1] ?? "";
+}
+
+/** The count of bytes of one read of `lineCut`. */
+const CUT_CHUNK_BYTES = 64 * 1024;
+
+/**
+ * This function gives the count of bytes up to the last line end in the first `limit` bytes of a file, with the line
+ * end. It gives `limit` when these bytes have no line end. It reads the file from `limit` to its start in chunks, so a
+ * large output does not come into memory.
+ */
+function lineCut(path: string, limit: number): number {
+  const file = openSync(path, "r");
+  try {
+    const chunk = Buffer.alloc(CUT_CHUNK_BYTES);
+    for (let end = limit; end > 0; end -= CUT_CHUNK_BYTES) {
+      const start = Math.max(0, end - CUT_CHUNK_BYTES);
+      const at = chunk.subarray(0, readSync(file, chunk, 0, end - start, start)).lastIndexOf("\n");
+      if (at >= 0) return start + at + 1;
+    }
+    return limit;
+  } finally {
+    closeSync(file);
+  }
+}
+
+/** This function gives a kept output as a stream: all of its bytes, or its full lines in the first `firstBytes`. */
+function spoolStream({ spool, firstBytes }: KeptOutput): Readable {
+  if (firstBytes === undefined) return createReadStream(spool);
+  const bytes = lineCut(spool, firstBytes);
+  // The end of a read stream is the last byte that it reads, so it cannot give an empty text
+  return bytes === 0 ? Readable.from([]) : createReadStream(spool, { end: bytes - 1 });
 }
 
 /** A stream that hashes and counts the bytes of an output, and writes them to `spool` when it has a path. */
@@ -94,7 +125,7 @@ export function createRunner(options: RunnerOptions): Runner {
       const [program, ...args] = request.argv;
       const spool = request.keepOutput === true ? join(options.temp, `canon-output-${String(process.pid)}-${String(++spools)}.bin`) : undefined;
       const out = digestSink(spool);
-      const input = request.input === undefined || typeof request.input === "string" ? request.input : createReadStream(request.input.spool);
+      const input = request.input === undefined || typeof request.input === "string" ? request.input : spoolStream(request.input);
       try {
         const result = await runCommand(program ?? "", {
           args,
