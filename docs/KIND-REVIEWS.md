@@ -206,3 +206,54 @@ This plan is from 2026-12-28, after the repair and before the judgments of round
 - **Possible**: one program settles the range, and a certificate for the range is less than 100 MB. The time of the program is not a part of the measure, because this machine has other load.
 - **The prediction**: 12 to 15 good targets, and the verdict `keep`. The predicted main fault is `known-range`.
 - **The case against the kind**: a range adds 1% or less to the public bound. A good target can thus have little worth.
+
+### Round 2 of the computations
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `oeis-34693.exists-k-stronger.n-1390000001-1400000000` | yes | yes | yes | none |
+| `oeis-34693.exists-k-stronger.n-1160000001-1170000000` | yes | yes | yes | none |
+| `oeis-34693.exists-k-stronger.n-1410000001-1420000000` | yes | yes | yes | none |
+| `oeis-34693.exists-k-stronger.n-1050000001-1060000000` | yes | yes | yes | none |
+| `oeis-34693.exists-k-stronger.n-1230000001-1240000000` | yes | yes | yes | none |
+| `wikipedia-grimm.grimm-conjecture.n-1000000320000001-1000000330000000` | yes | yes | yes | none |
+| `wikipedia-grimm.grimm-conjecture.n-1000000440000001-1000000450000000` | yes | yes | yes | none |
+| `wikipedia-grimm.grimm-conjecture.n-1000000140000001-1000000150000000` | yes | yes | yes | none |
+| `wikipedia-grimm.grimm-conjecture.n-1000000310000001-1000000320000000` | yes | yes | yes | none |
+| `wikipedia-grimm.grimm-conjecture.n-1000000480000001-1000000490000000` | yes | yes | yes | none |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40420000001-40440000000` | yes | yes | yes | none |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40180000001-40200000000` | yes | yes | yes | none |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40080000001-40100000000` | yes | yes | yes | none |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40660000001-40680000000` | yes | yes | yes | none |
+| `wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40380000001-40400000000` | yes | yes | yes | none |
+
+**Verdict of round 2: keep.** 15 of 15 targets are good. The interval is 80% to 100%, and the floor is 50%. Faults: none.
+
+The verdict and the count are as the plan predicts. The evidence of each judgment is in `computation-ranges-2.json`:
+
+| Statement | What a program did for each sampled range | Size of the certificate |
+| --- | --- | --- |
+| `oeis-34693` | A sieve gave the least k of each n. The largest one is 336, and the limit is above 5,800,000. | 25 MB: one k for each n |
+| `grimm-conjecture` | A segmented factoring gave the largest prime factor of each composite. In each run, these primes are different. | 69 MB: one cofactor for each composite |
+| `pollock-tetrahedral-salzer-levine` | A set of the sums of three numbers settled each value. | 40 MB: the first of the four numbers for each value |
+
+The programs have controls:
+
+- **`oeis-34693`**: for n from 1,000,000 to 1,100,000, a simple division test gives the same largest k and the same size.
+- **`pollock-tetrahedral-salzer-levine`**: for the values from 343,800 to 343,900, the program finds one exception. The values from 343,868 to 1,000,000 have none.
+- **`grimm-conjecture`**: from 3,000 to 5,000,000, two composites of one run have the same largest prime factor in 111 runs. The search for a full matching settled each one.
+
+These programs were tools of the review, and they are not results of canon. A result needs its program in a home, and its certificate through the verify gate.
+
+### The verdict of the computations
+
+The last verdict is **`keep`** for the kind with the repaired ranges. The verdict of the first ranges was `drop`, with 0 good targets of 14.
+
+The limits of this verdict are these:
+
+- **One program settles 50 ranges.** The 15 targets need 3 programs. With the rule of the clone classes, where one decision counts one time, 3 of 15 targets are good. That gives `drop`: the high end of the interval is 45%. The plan did not have that rule for the computations, so the verdict stays.
+- **The worth is small.** A range adds 1% or less to a public bound. The measure asks if a target is right, new and possible, and it does not ask for its worth.
+- **The bounds are from search texts.** Nobody opened each paper. A larger check that the search did not find makes a row a known range.
+- **A bound gets old.** The field `known` has no date of its last look, and no gate reads its source again.
+
+The next change of the kind is thus one target for each statement, with a larger range. A larger step in the plan does it with no change of the program of the kind.
