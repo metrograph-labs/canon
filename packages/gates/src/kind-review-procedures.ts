@@ -1,5 +1,5 @@
 // The procedures of the review of a target kind. A program with an OpenTelemetry SDK gets a span and a point of the
-// duration for each call, a log record for each verdict, and an error record for each problem of a review.
+// duration for each call, a log record for its result, and an error record for each problem of a review.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { diagnostics } from "@mark1russell7/otel-ts/log";
@@ -77,7 +77,9 @@ export const kindReviewProcedures: KindReviewProcedures = {
       const rows = readFactRows(record);
       if (typeof rows === "string") throw new Error(rows);
       const population = rows.map((row) => row.key);
-      return Promise.resolve({ set: { id: set, sha256: String(record.attrs["sha256"]) }, population, sample: drawSample({ population, seed, size, grouped }) });
+      const sample = drawSample({ population, seed, size, grouped });
+      log.info("the draw of a review", { set, seed, rows: population.length, drawn: sample.length });
+      return Promise.resolve({ set: { id: set, sha256: String(record.attrs["sha256"]) }, population, sample });
     },
   ),
   verdict: readProcedure(

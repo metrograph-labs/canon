@@ -220,28 +220,44 @@ describe("cloneFacts", () => {
 
   it("gives one row for the functions of files that move together", () => {
     const unit = [
-      [at("app", "scripts/walk.ts", "walk"), at("site", "bench/walk.ts", "walk")],
+      [at("app", "scripts/walk.ts", "walk"), at("site", "bench/walk.ts", "walk"), at("rigor", "ci/walk.ts", "walk")],
       [at("app", "scripts/walk.ts", "cut", 9), at("site", "bench/walk.ts", "cut", 12)],
-      [at("app", "scripts/plan.ts", "main"), at("site", "bench/plan.ts", "main")],
+      [at("app", "scripts/plan.ts", "main"), at("site", "bench/plan.ts", "main"), at("rigor", "ci/plan.ts", "main")],
     ] as const;
     const apart = [at("app", "scripts/other.ts", "sum"), at("site", "bench/total.ts", "sum")];
     const rows = cloneFacts(classesOf(...unit, apart), records);
     expect(rows).toHaveLength(2);
     const joined = rows.find((item) => String(item.facts["name"]).includes("walk"));
-    expect(joined?.facts).toMatchObject({ name: "cut, main and walk", nodes: 900, copies: 6, homed: false, repositories: "acme/app and acme/site" });
-    expect(joined?.facts["places"]).toBe("`scripts/plan.ts` of acme/app, `scripts/walk.ts` of acme/app, `bench/plan.ts` of acme/site and `bench/walk.ts` of acme/site");
+    expect(joined?.facts).toMatchObject({ name: "cut, main and walk", nodes: 900, copies: 8, homed: false, repositories: "acme/app, acme/rigor and acme/site" });
+    expect(joined?.facts["places"]).toBe("`scripts/plan.ts` of acme/app, `scripts/walk.ts` of acme/app, `ci/plan.ts` of acme/rigor, `ci/walk.ts` of acme/rigor, `bench/plan.ts` of acme/site and `bench/walk.ts` of acme/site");
     // The order of the atlas does not change the rows.
     expect(new Set(cloneFacts(classesOf(apart, ...[...unit].reverse()), records).map((item) => item.key))).toEqual(new Set(rows.map((item) => item.key)));
+    // One decision closes the full row, also its files that have no function with the settled one.
+    expect(cloneFacts(classesOf(...unit, apart), [...records, findingOf([`fact.clone-classes.${joined?.key ?? ""}`])]).map((item) => item.facts["name"])).toEqual(["sum"]);
   });
 
-  it("removes the functions of one file with a settled function, and keeps the other files of the folder", () => {
+  it("does not join two files of one folder that only two repositories have, and a settled function removes its file only", () => {
     const walk = [at("app", "src/walk.ts", "walk"), at("site", "src/walk.ts", "walk")];
     const cut = [at("app", "src/walk.ts", "cut", 9), at("site", "src/walk.ts", "cut", 12)];
     const retry = [at("app", "src/retry.ts", "retry"), at("site", "src/retry.ts", "retry")];
     const [alone] = cloneFacts(classesOf(walk), records);
-    expect(cloneFacts(classesOf(walk, cut, retry), records)).toHaveLength(1);
+    expect(cloneFacts(classesOf(walk, cut, retry), records).map((item) => item.facts["name"]).sort()).toEqual(["cut and walk", "retry"]);
     const rest = cloneFacts(classesOf(walk, cut, retry), [...records, findingOf([`fact.clone-classes.${alone?.key ?? ""}`])]);
     expect(rest.map((item) => item.facts["name"])).toEqual(["retry"]);
+  });
+
+  it("takes no home from the record of a folder when the home has no copy of the function", () => {
+    const helper = classesOf([at("app", "tools/lint/src/cli.ts", "parseArgs"), at("site", "scripts/a.ts", "parseArgs"), at("other", "scripts/b.ts", "parseArgs")]);
+    const four: Atlas = { ...helper, repositories: ["rigor", "app", "site", "other"].map((repo) => ({ repo, owner: "acme", commit: "a".repeat(40) })) };
+    const all = [...records, repository("acme", "other")];
+    const folder = copyRecord("lint", "the statistics of tools/lint");
+    expect(cloneFacts(four, [...all, folder]).map((item) => item.facts)).toMatchObject([{ homed: false, name: "parseArgs", copies: 3 }]);
+    // A record that names the function gives its home. When a record names each copy, no copy is open.
+    const named = cloneFacts(four, [...all, folder, copyRecord("args", "parseArgs of tools/lint/src/cli.ts")]);
+    expect(named.map((item) => [item.facts["homed"], item.facts["repository"]])).toEqual([[true, "acme/other"], [true, "acme/site"]]);
+    const inSite: EntityRecord = { ...copyRecord("site", "the statistics of tools/args"), edges: [{ type: "holds-copy", to: "area.statistics" }, { type: "part-of", to: "repository.acme.site" }] };
+    const two = classesOf([at("app", "tools/lint/src/cli.ts", "parseArgs"), at("site", "tools/args/a.ts", "parseArgs")]);
+    expect(cloneFacts(two, [...records, folder, inSite])).toEqual([]);
   });
 
   it("gives a row for a copy of one area in the folder of a known copy of another area", () => {

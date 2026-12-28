@@ -92,8 +92,8 @@ Each class of fault has one cause in the generator of the rows:
 
 The function `cloneFacts` in `packages/ontology/src/fact-sources.ts` has a repair for each cause:
 
-1. A copy that a live `function` record names gives no row. The record names a folder, or a file and its function. The edge `holds-copy` of the record also gives the home of the class, so each other copy gives a target for a move.
-2. Classes of files that move together give one row. Files move together when they have the same names in the same folders of two repositories, or when they are the same two files. A record that settles a function also settles its file, and the other files keep their row.
+1. A copy that a live `function` record names gives no row. The record names a folder, or a file and its function. The edge `holds-copy` of the record also gives the home of the class, so each other copy gives a target for a move. The record of a folder gives the home only when the home has the function too.
+2. Classes of files that move together give one row. Files move together when they are the same two files. They also do when they have the same names in the same folders of three repositories or more. A record that settles a row closes the full row, because the row is one decision.
 3. A class with no home gives no row when no function in it has a name.
 
 The repaired function read the 38 rows again, from the places that each row names. It gives 2 rows, and a test holds these 2 rows equal to the population of round 2. The committed set does not change here: the next daily import writes it from the atlas.
@@ -124,12 +124,13 @@ The verdict is as the plan predicts, because each count of 2 targets gives it. T
 
 ### The verdict of the kind
 
-The last verdict is **`change`**, and it is a weak one: 2 targets cannot decide. No target of the two samples is good, in 17 judgments.
+The last verdict is **`change`**, and it is a weak one. The limits give `change` for each count of 2 targets, so round 2 is no evidence for the kind or against it. The evidence is in round 1 and in the faults of the 2 rows. The trial record of the kind stays open. No target of the two samples is good, in 17 judgments.
 
 - **What the repair does**: 38 rows become 2 rows. For 26 of the other rows, a record has the decision. For 8 rows, another row asks for the same decision. The last 2 rows are callbacks with no name.
 - **What the kind still does wrong**: it does not say that copies are different. It also does not see a home whose code has another shape. The rows of the atlas do not have these facts.
-- **What can go wrong**: two files with the same names in two common folders, for example `src`, can have nothing in common. They still give one row.
-- **What to do next**: the kind stays in its trial with the repaired rows. The five samples of the trial go away at the next import, because their rows are gone. When a later set has 15 rows or more, a third review with a new seed can decide.
+- **What can go wrong**: two files in three common folders, for example `src`, can have nothing in common. They still give one row, and one record closes it. A new class that joins a closed row is closed too.
+- **What to do next**: the kind stays in its trial with the repaired rows. At the next import, the five samples of the trial get the outcome `gone`, because their rows are gone. They stay in the count of the 20 samples that a trial can draw, so 15 samples are left.
+- **When the kind can go live**: not with 2 rows. Two closed samples of two give a low end of 34%, and the floor is 50%. When a later set has 15 rows or more, a third review with a new seed can decide.
 
 ## The computations
 

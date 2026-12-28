@@ -120,7 +120,7 @@ describe("the reviews of the repository", () => {
 });
 
 describe("the procedures of a review", () => {
-  it("give a span and a duration for each call, a log record of the verdict, and an error record for a problem", async () => {
+  it("give a span and a duration for each call, a log record of its result, and an error record for a problem", async () => {
     const capture = captureTelemetry();
     const done = (): Promise<void> => Promise.resolve();
     const toCapture = { onStart: () => undefined, onEnd: (span: Parameters<typeof capture.spanExporter.export>[0][number]) => capture.spanExporter.export([span], () => undefined), forceFlush: done, shutdown: done };
@@ -133,11 +133,23 @@ describe("the procedures of a review", () => {
       writeFileSync(file, JSON.stringify({ ...reviewOf(5, 0), seed: "other" }));
       expect((await runProcedure(kindReviewProcedures.verdict, { file })).problems).toHaveLength(1);
       await expect(runProcedure(kindReviewProcedures.verdict, { file: join(folder, "none.json") })).rejects.toThrow();
-      const spans = (await capture.spans()).filter((span) => span.name === "kindReviews.verdict");
-      expect(spans.map((span) => span.status.code === 2)).toEqual([false, false, true]);
-      expect((await capture.metricPoints()).some((point) => point.attributes["rpc.method"] === "kindReviews.verdict" && point.name.endsWith("duration"))).toBe(true);
+      await runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.computation-ranges", seed: "s", size: 1, grouped: true });
+      await expect(runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.none", seed: "s", size: 1, grouped: true })).rejects.toThrow("no record");
+      await runProcedure(kindReviewProcedures.range, { key: "wikipedia-grimm.grimm-conjecture.n-3000-3100" });
+      await expect(runProcedure(kindReviewProcedures.range, { key: "none.n-1001-2000" })).rejects.toThrow("No program");
+      const spans = await capture.spans();
+      const points = await capture.metricPoints();
       const logs = await capture.logRecords();
-      expect(logs.filter((record) => record.body === "the verdict of a review")).toHaveLength(2);
+      for (const [name, failed, body, count] of [
+        ["verdict", [false, false, true], "the verdict of a review", 2],
+        ["draw", [false, true], "the draw of a review", 1],
+        ["range", [false, true], "the check of a range", 1],
+      ] as const) {
+        const own = spans.filter((span) => span.name === `kindReviews.${name}`);
+        expect(own.map((span) => span.status.code === 2), name).toEqual(failed);
+        expect(points.some((point) => point.attributes["rpc.method"] === `kindReviews.${name}` && point.name.endsWith("duration")), name).toBe(true);
+        expect(logs.filter((record) => record.body === body), name).toHaveLength(count);
+      }
       expect(logs.filter((record) => record.severityText === "ERROR")).toHaveLength(1);
     } finally {
       await context.shutdown();

@@ -72,5 +72,10 @@ describe("the program of a range", () => {
     expect(() => checkRange("oeis-157237.conjecture.n-1001-2000")).toThrow("No program settles the range");
     expect(() => checkRange(`${GRIMM}.n-2000-1500`)).toThrow("not in order");
     expect(() => checkRange(`${GRIMM}.n-4-1500`)).toThrow("not in order");
+    expect(() => checkRange(`${GRIMM}.n-1000-60000000`)).toThrow("more than 50000000 values");
+  });
+
+  it("refuses to go past the exact integers, and gives no false result", () => {
+    expect(() => checkRange(`${MULTIPLIER}.n-3000000000000001-3000000000001000`)).toThrow("past the exact integers");
   });
 });

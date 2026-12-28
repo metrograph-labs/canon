@@ -2,6 +2,7 @@
 // Each one is a tool of the review: it tells if a target is right and how large its certificate is. A result of canon
 // comes from a program of a home, through the verify gate. The home `@mark1russell7/integer` plans a sieve. When it has
 // one, the list of primes of this file goes.
+import { modInverse } from "@mark1russell7/integer";
 
 /** The result of a program for one range. */
 export interface RangeCheck {
@@ -29,8 +30,19 @@ const LONGEST_GAP = 1_476;
 /** The most sums of three tetrahedral numbers that the program keeps, as one bit for each value. */
 const SUM_WINDOW = 1_600_000_000;
 
+/** The most values of a range. The programs keep some bytes for each value, and the largest range of the fact set has 20,000,000. */
+const MOST_VALUES = 50_000_000;
+
 /** With fewer open values than this count, a division test of each value is faster than the next sieve. */
 const FEW_OPEN = 20_000;
+
+/** The first list of primes of `leastMultipliers` is enough for each `k` to this value. */
+const FIRST_MULTIPLIERS = 64;
+
+/** This function throws when `to * k + 1` is not an exact number. */
+function needExact(to: number, k: number): void {
+  if (to * k + 1 > Number.MAX_SAFE_INTEGER) throw new Error(`The value ${String(to)} * ${String(k)} + 1 is past the exact integers of a number.`);
+}
 
 /** This function gives the primes to `limit`, in their order. */
 function primesTo(limit: number): Uint32Array {
@@ -44,26 +56,17 @@ function primesTo(limit: number): Uint32Array {
   return Uint32Array.from(found);
 }
 
-/** This function gives the `x` from 1 to `p - 1` with `a * x = 1` modulo the prime `p`. The prime does not divide `a`. */
-function inverseOf(a: number, p: number): number {
-  let [low, high, u, v] = [a % p, p, 1, 0];
-  while (low > 1) {
-    const quotient = Math.floor(high / low);
-    [low, high, u, v] = [high - quotient * low, low, v - quotient * u, u];
-  }
-  return ((u % p) + p) % p;
-}
-
 /**
  * This program finds the least `k` with `n * k + 1` prime for each `n`, and the statement needs `k < 1 + n^0.75`. For
  * each `k`, a sieve with each prime to the root marks the composites. The last open values get a division test.
  */
 const leastMultipliers: RangeProgram = (from, to) => {
+  needExact(to, FIRST_MULTIPLIERS);
   const count = to - from + 1;
   const limit = 1 + from ** 0.75;
   const done = new Uint8Array(count);
   const mark = new Uint8Array(count);
-  let primes = primesTo(Math.floor(Math.sqrt(to * 64 + 1)) + 1);
+  let primes = primesTo(Math.floor(Math.sqrt(to * FIRST_MULTIPLIERS + 1)) + 1);
   let open = count;
   let certificateBytes = 0;
   let largest = 0;
@@ -75,6 +78,7 @@ const leastMultipliers: RangeProgram = (from, to) => {
     if (k > largest) [largest, largestAt] = [k, from + index];
   };
   for (let k = 1; open > 0; k += 1) {
+    needExact(to, k);
     if (k >= limit) return { holds: false, failsAt: from + done.indexOf(0), settled: count - open, certificateBytes, detail: { largest, largestAt } };
     const root = Math.floor(Math.sqrt(to * k + 1));
     if ((primes.at(-1) ?? 0) < root) primes = primesTo(root * 2);
@@ -96,7 +100,7 @@ const leastMultipliers: RangeProgram = (from, to) => {
       if (p > root) break;
       if (k % p === 0) continue;
       // n * k + 1 = 0 modulo p, so n = -1/k modulo p.
-      const residue = p - inverseOf(k, p);
+      const residue = p - Number(modInverse(BigInt(k), BigInt(p)));
       for (let index = (((residue - (from % p)) % p) + p) % p; index < count; index += p) if ((from + index) * k + 1 !== p) mark[index] = 1;
     }
     for (let index = 0; index < count; index += 1) if (done[index] === 0 && mark[index] === 0) settle(index, k);
@@ -259,5 +263,6 @@ export function checkRange(key: string): RangeCheck {
   const to = Number(parts?.[3]);
   if (program === undefined) throw new Error(`No program settles the range ${key}.`);
   if (from < 1_000 || to < from || to > 4e15) throw new Error(`The range ${key} is not in order, or it is not from 1,000 to 4 * 10^15.`);
+  if (to - from >= MOST_VALUES) throw new Error(`The range ${key} has more than ${String(MOST_VALUES)} values.`);
   return program(from, to);
 }
