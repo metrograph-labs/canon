@@ -23,11 +23,11 @@
   "edges": [
     {
       "type": "about",
-      "to": "repository.metrograph-labs.ireko"
+      "to": "repository.metrograph-labs.vex"
     },
     {
       "type": "about",
-      "to": "repository.metrograph-labs.vex"
+      "to": "repository.metrograph-labs.ireko"
     }
   ]
 }
