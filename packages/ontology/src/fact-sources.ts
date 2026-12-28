@@ -68,14 +68,125 @@ export function settledClones(records: readonly EntityRecord[]): ReadonlySet<str
   return new Set(named.filter((id) => id.startsWith(start)).map((id) => id.slice(start.length)));
 }
 
+/** A copy of a repository that a live record of kind `function` names. */
+interface KnownCopy {
+  readonly repository: string;
+  readonly area: string;
+  /** The folders of the name of the record. The record covers each function of these folders. */
+  readonly folders: readonly string[];
+  /** The files of the name and the summary of the record. The record covers a function of these files that its name has. */
+  readonly files: ReadonlySet<string>;
+  readonly functions: ReadonlySet<string>;
+}
+
+/** A path with one slash or more in the text of a record. */
+const PATH = /[\w@.-]+(?:\/[\w@.-]*\w)+/gu;
+
+/** This function tells if the last part of a path has an extension. */
+function isFilePath(path: string): boolean {
+  return /\.\w+$/u.test(path);
+}
+
+/** This function gives the known copies of the records: each live function that is part of a repository and holds a copy of an area. */
+function knownCopiesOf(records: readonly EntityRecord[]): readonly KnownCopy[] {
+  return records
+    .filter((record) => record.kind === "function" && isLive(record))
+    .flatMap((record) => {
+      const to = (type: string): readonly string[] => (record.edges ?? []).filter((edge) => edge.type === type).map((edge) => edge.to);
+      const name = textOf(record.attrs, "name") ?? "";
+      const inName = name.match(PATH) ?? [];
+      const files = new Set([...inName, ...((textOf(record.attrs, "summary") ?? "").match(PATH) ?? [])].filter(isFilePath));
+      const functions = new Set(name.replace(PATH, " ").match(/[A-Za-z_$][\w$]*/gu) ?? []);
+      return to("part-of").flatMap((repository) => to("holds-copy").map((area) => ({ repository, area, folders: inName.filter((path) => !isFilePath(path)), files, functions })));
+    });
+}
+
+/** A copy of a class: a function at a place of a repository. */
+interface ClonePlace {
+  readonly repository: string;
+  readonly slug: string;
+  readonly file: string;
+  readonly name: string;
+  readonly order: string;
+  readonly text: string;
+}
+
+/** A class with no home, before the join of the classes that move together. */
+interface HomelessClass {
+  readonly row: FactRow;
+  readonly nodes: number;
+  readonly names: readonly string[];
+  readonly places: readonly ClonePlace[];
+}
+
+/** This function gives the folder and the last name of a file path. */
+function pathParts(file: string): readonly [folder: string, base: string] {
+  const end = file.lastIndexOf("/");
+  return [file.slice(0, Math.max(end, 0)), file.slice(end + 1)];
+}
+
+/**
+ * This function gives the links of a class. Two classes with one equal link move together. A link is a pair of files in
+ * two repositories. For files with the same last name, it is the pair of their folders, because a person copies such
+ * files as a unit.
+ */
+function linksOf(places: readonly ClonePlace[]): readonly string[] {
+  return places.flatMap((a, index) =>
+    places.slice(index + 1).flatMap((b) => {
+      if (a.repository === b.repository) return [];
+      const [folderA, baseA] = pathParts(a.file);
+      const [folderB, baseB] = pathParts(b.file);
+      return [baseA === baseB ? ["folder", a.repository, folderA, b.repository, folderB].join("\n") : ["file", a.repository, a.file, b.repository, b.file].join("\n")];
+    }),
+  );
+}
+
+/** This function joins the classes that move together: classes with one equal link are in one group. */
+function unitsOf(classes: readonly HomelessClass[]): readonly (readonly HomelessClass[])[] {
+  let units: { readonly links: ReadonlySet<string>; readonly members: readonly HomelessClass[] }[] = [];
+  for (const found of classes) {
+    const links = linksOf(found.places);
+    const near = units.filter((unit) => links.some((link) => unit.links.has(link)));
+    units = [...units.filter((unit) => !near.includes(unit)), { links: new Set([...links, ...near.flatMap((unit) => [...unit.links])]), members: [...near.flatMap((unit) => unit.members), found] }];
+  }
+  return units.map((unit) => [...unit.members].sort((a, b) => compareCodeUnits(a.row.key, b.row.key)));
+}
+
+/** This function gives the row of a unit. A unit of one class has the row of the class. The key is the first key of its classes. */
+function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
+  const [first, second] = unit;
+  if (first === undefined) return [];
+  if (second === undefined) return [first.row];
+  const places = unit.flatMap((found) => found.places);
+  const sorted = (values: readonly string[]): readonly string[] => [...new Set(values)].sort(compareCodeUnits);
+  const files = new Map(places.map((place) => [`${place.repository}\n${place.file}`, `\`${place.file}\` of ${place.slug}`]));
+  return [
+    {
+      key: first.row.key,
+      facts: {
+        name: placesText(sorted(unit.flatMap((found) => found.names))),
+        nodes: unit.reduce((sum, found) => sum + found.nodes, 0),
+        copies: places.length,
+        places: placesText([...files].sort(([a], [b]) => compareCodeUnits(a, b)).map(([, text]) => text)),
+        homed: false,
+        repositories: listOf(sorted(places.map((place) => place.slug))),
+      },
+    },
+  ];
+}
+
 /**
  * This function gives the rows of the clone classes with `floor` or more copied syntax nodes.
  *
- * - A class with an area gives one row for each repository that has a copy outside the home. Its pull request goes to
- *   that repository. A pair of a repository and an area with a candidate record or a relation `holds-copy` gives no
- *   row. The target query has a target for that pair.
- * - A class with no area and copies in two or more repositories gives one row. Its work is the choice of a home. A
- *   class that a proposal or a finding of `records` settles gives no row.
+ * - A class with a home gives one row for each repository that has a copy outside the home. Its pull request goes to
+ *   that repository. The class has a home when the atlas finds its area. It also has one when a live record of kind
+ *   `function` names one of its copies.
+ * - A copy that such a record names gives no row, because the target query has a target for it. A pair of a repository
+ *   and an area with a candidate record or a relation `holds-copy` also gives no row.
+ * - A class with no home and copies in two or more repositories gives one row. Its work is the choice of a home. Classes
+ *   of files that move together give one row, because they need one decision. A class in which no function has a name
+ *   gives no row, because it is a part of another function.
+ * - A proposal or a finding of `records` that settles one class of a row removes the row.
  */
 export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor: number = CLONE_FLOOR): readonly FactRow[] {
   const find = repositoryFinder(atlas, publicRepositoriesOf(records));
@@ -93,16 +204,21 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     const about = (record.edges ?? []).filter((edge) => edge.type === "about").map((edge) => edge.to);
     for (const repository of about.filter((id) => slugs.has(id))) for (const area of about.filter((id) => areas.has(id))) known.add(`${repository} ${area}`);
   }
+  const copies = knownCopiesOf(records);
+  const recordOf = ({ repository, file, name }: ClonePlace): KnownCopy | undefined =>
+    copies.find((copy) => copy.repository === repository && (copy.folders.some((folder) => file.startsWith(`${folder}/`)) || (copy.files.has(file) && copy.functions.has(name))));
   const rows: FactRow[] = [];
+  const homeless: HomelessClass[] = [];
   for (const found of atlas.classes) {
-    const places = new Map<string, { readonly repository: string; readonly text: string; readonly name: string; readonly order: string }>();
+    const places = new Map<string, ClonePlace>();
     for (const copy of found.members) {
       const place = find(copy.repo);
       if ("why" in place) continue;
       const repository = repositoryId(place.repository.owner, place.repository.name);
+      const slug = slugs.get(repository) ?? repository;
       const order = `${repository}\n${copy.file}\n${String(copy.line).padStart(9, "0")}`;
       const name = copy.name === "<anonymous>" ? "a function with no name" : `\`${copy.name}\``;
-      places.set(`${order}\n${copy.name}`, { repository, name: copy.name, order, text: `${name} at \`${copy.file}:${String(copy.line)}\` of ${slugs.get(repository) ?? repository}` });
+      places.set(`${order}\n${copy.name}`, { repository, slug, file: copy.file, name: copy.name, order, text: `${name} at \`${copy.file}:${String(copy.line)}\` of ${slug}` });
     }
     const members = [...places.values()].sort((a, b) => compareCodeUnits(a.order, b.order));
     const first = members[0];
@@ -111,27 +227,37 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     const named = members.find((member) => member.name !== "<anonymous>");
     const name = named?.name ?? "a function with no name";
     // The line of a function changes often, so the hash of the key reads the file and the name only.
-    const key = `${keyPart(name)}-${sha256Hex(`${first.repository}\n${first.order.split("\n")[1] ?? ""}\n${first.name}`).slice(0, 8)}`;
+    const key = `${keyPart(name)}-${sha256Hex(`${first.repository}\n${first.file}\n${first.name}`).slice(0, 8)}`;
     const common = { name, nodes: found.nodes, copies: members.length, places: placesText(members.map((member) => member.text)) };
-    if (found.areas.length === 0) {
+    const recorded = new Map<ClonePlace, string>();
+    for (const member of members) {
+      const copy = recordOf(member);
+      if (copy !== undefined) recorded.set(member, copy.area);
+    }
+    const area = (found.areas.length === 0 ? [...recorded.values()] : found.areas.map((id) => makeId("area", id))).find((id) => homes.has(id));
+    if (area === undefined) {
       const repositories = [...new Set(members.map((member) => member.repository))];
-      if (repositories.length > 1) rows.push({ key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } });
+      if (found.areas.length > 0 || named === undefined || repositories.length < 2) continue;
+      const row = { key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } };
+      homeless.push({ row, nodes: found.nodes, names: [...new Set(members.map((member) => member.name))].filter((name) => name !== "<anonymous>"), places: members });
       continue;
     }
-    const area = found.areas.map((name) => makeId("area", name)).find((id) => homes.has(id));
-    if (area === undefined) continue;
     for (const repository of [...new Set(members.map((member) => member.repository))]) {
       if (own.get(area)?.has(repository) === true || known.has(`${repository} ${area}`)) continue;
-      const copies = members.filter((member) => member.repository === repository);
+      const open = members.filter((member) => member.repository === repository && !recorded.has(member));
+      if (open.length === 0) continue;
       rows.push({
         key: `homed.${key}.${repository.slice("repository.".length)}`,
-        facts: { ...common, homed: true, area, areaTitle: areas.get(area) ?? area, home: slugs.get(homes.get(area) ?? "") ?? "", repository: slugs.get(repository) ?? "", places: placesText(copies.map((member) => member.text)) },
+        facts: { ...common, homed: true, area, areaTitle: areas.get(area) ?? area, home: slugs.get(homes.get(area) ?? "") ?? "", repository: slugs.get(repository) ?? "", places: placesText(open.map((member) => member.text)) },
       });
     }
   }
   const settled = settledClones(records);
-  // The keys are unique before the filter, so a settled row does not change the key of another row.
-  return uniqueRows(rows).filter((row) => !settled.has(row.key));
+  // The keys are unique before the join, so a settled row does not change the key of another row.
+  const unique = uniqueRows([...rows, ...homeless.map((found) => found.row)]);
+  const alone = homeless.map((found, index) => ({ ...found, row: unique[rows.length + index] ?? found.row }));
+  const open = unitsOf(alone).filter((unit) => !unit.some((found) => settled.has(found.row.key)));
+  return [...unique.slice(0, rows.length), ...open.flatMap(unitRow)];
 }
 
 /**

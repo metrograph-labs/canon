@@ -158,6 +158,8 @@ describe("cloneFacts", () => {
     classes: [{ nodes: 300, areas, members }],
   });
 
+  const at = (repo: string, file: string, name: string, line = 1): Atlas["classes"][number]["members"][number] => ({ repo, file, line, name });
+
   it("gives a row for each repository with a copy of a class with a home, and none for the home", () => {
     const rows = cloneFacts(atlas(["statistics"], member("rigor"), member("app"), member("site")), records);
     expect(rows.map((item) => item.facts["repository"])).toEqual(["acme/app", "acme/site"]);
@@ -183,7 +185,7 @@ describe("cloneFacts", () => {
   });
 
   it("gives no row for a class with no home that a live proposal or finding settles", () => {
-    const two: Atlas = { ...atlas([]), classes: [{ nodes: 300, areas: [], members: [member("app"), member("site")] }, { nodes: 300, areas: [], members: [member("app", "sum", 5), member("site", "sum", 5)] }] };
+    const two: Atlas = { ...atlas([]), classes: [{ nodes: 300, areas: [], members: [member("app"), member("site")] }, { nodes: 300, areas: [], members: [at("app", "src/b.ts", "sum"), at("site", "src/c.ts", "sum")] }] };
     const [first, second] = cloneFacts(two, records);
     const settled = [`fact.clone-classes.${first?.key ?? ""}`];
     expect(first?.key).toMatch(/^no-home\./u);
@@ -193,6 +195,67 @@ describe("cloneFacts", () => {
     }
     // A record of another kind with the same attribute settles nothing.
     expect(settledClones([{ ...proposalOf(settled), kind: "function" }]).size).toBe(0);
+  });
+
+  const copyRecord = (id: string, name: string, summary = ""): EntityRecord => ({ id: `function.acme.${id}`, kind: "function", attrs: { name, summary }, edges: [{ type: "holds-copy", to: "area.statistics" }, { type: "part-of", to: "repository.acme.app" }] });
+  const classesOf = (...classes: readonly Atlas["classes"][number]["members"][]): Atlas => ({ ...atlas([]), classes: classes.map((members) => ({ nodes: 300, areas: [], members })) });
+
+  it("gives no row for a known copy: the record names its folder, or its file and its function", () => {
+    const forked = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/rigor/src/median.ts", "median")]);
+    expect(cloneFacts(forked, records)).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, copyRecord("fork", "the statistics of tools/rigor")])).toEqual([]);
+    expect(cloneFacts(forked, [...records, copyRecord("file", "median of the app", "A copy in tools/rigor/src/median.ts.")])).toEqual([]);
+    // A record of another function of the file, of another folder, or of an old state covers nothing.
+    expect(cloneFacts(forked, [...records, copyRecord("other", "mean of tools/rigor/src/median.ts")])).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, copyRecord("near", "the statistics of tools/rig")])).toHaveLength(1);
+    expect(cloneFacts(forked, [...records, { ...copyRecord("old", "the statistics of tools/rigor"), envelope: { retired_from: "source.hand" } }])).toHaveLength(1);
+  });
+
+  it("asks each other repository for a move when a record of a known copy names the home of the class", () => {
+    const three = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/rigor/src/median.ts", "median"), at("site", "lib/median.ts", "median")]);
+    const rows = cloneFacts(three, [...records, copyRecord("fork", "the statistics of tools/rigor")]);
+    expect(rows.map((item) => item.facts)).toMatchObject([{ homed: true, home: "acme/rigor", repository: "acme/site", places: "`median` at `lib/median.ts:1` of acme/site" }]);
+  });
+
+  it("gives one row for the functions of files that move together", () => {
+    const unit = [
+      [at("app", "scripts/walk.ts", "walk"), at("site", "bench/walk.ts", "walk")],
+      [at("app", "scripts/walk.ts", "cut", 9), at("site", "bench/walk.ts", "cut", 12)],
+      [at("app", "scripts/plan.ts", "main"), at("site", "bench/plan.ts", "main")],
+    ] as const;
+    const apart = [at("app", "scripts/other.ts", "sum"), at("site", "bench/total.ts", "sum")];
+    const rows = cloneFacts(classesOf(...unit, apart), records);
+    expect(rows).toHaveLength(2);
+    const joined = rows.find((item) => String(item.facts["name"]).includes("walk"));
+    expect(joined?.facts).toMatchObject({ name: "cut, main and walk", nodes: 900, copies: 6, homed: false, repositories: "acme/app and acme/site" });
+    expect(joined?.facts["places"]).toBe("`scripts/plan.ts` of acme/app, `scripts/walk.ts` of acme/app, `bench/plan.ts` of acme/site and `bench/walk.ts` of acme/site");
+    // The order of the atlas does not change the rows, and a record that settles one function settles the unit.
+    expect(new Set(cloneFacts(classesOf(apart, ...[...unit].reverse()), records).map((item) => item.key))).toEqual(new Set(rows.map((item) => item.key)));
+    for (const members of unit) {
+      const [alone] = cloneFacts(classesOf(members), records);
+      expect(cloneFacts(classesOf(...unit, apart), [...records, findingOf([`fact.clone-classes.${alone?.key ?? ""}`])])).toHaveLength(1);
+    }
+  });
+
+  it("has each function of a class with no home in one row only, in each order of the atlas", () => {
+    const rng = random("clone-units");
+    for (let index = 0; index < CASES; index += 1) {
+      const classes = Array.from({ length: rng.int(1, 8) }, (_, place) =>
+        ["app", "site", "rigor"].slice(rng.int(0, 1)).map((repo) => at(repo, `d${String(rng.int(0, 2))}/f${String(rng.int(0, 2))}.ts`, `fn${String(place)}`)),
+      );
+      const rows = cloneFacts(classesOf(...classes), records);
+      const names = rows.flatMap((item) => String(item.facts["name"]).split(/, | and /u));
+      const shown = rows.every((item) => !String(item.facts["name"]).includes(" more"));
+      if (shown) expect([...names].sort()).toEqual(classes.map((_, place) => `fn${String(place)}`));
+      expect(rows.reduce((sum, item) => sum + Number(item.facts["nodes"]), 0)).toBe(300 * classes.length);
+      const byKey = (items: readonly FactRow[]): readonly FactRow[] => [...items].sort((x, y) => (x.key < y.key ? -1 : 1));
+      expect(byKey(cloneFacts(classesOf(...[...classes].reverse()), records))).toEqual(byKey(rows));
+    }
+  });
+
+  it("gives no row for a class with no home in which no function has a name", () => {
+    expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "<anonymous>")]), records)).toEqual([]);
+    expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "row")]), records)).toHaveLength(1);
   });
 
   it("removes a settled row from the written set with no read of the atlas, and keeps the time of the last read", () => {
@@ -379,7 +442,7 @@ describe("the drafts of the kinds", () => {
     rows: [],
     classes: [
       { nodes: 300, areas: ["statistics"], members: [{ repo: "rigor", file: "a.ts", line: 1, name: "median" }, { repo: "app", file: "b.ts", line: 2, name: "median" }] },
-      { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "<anonymous>" }] },
+      { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "row" }] },
     ],
   };
   const inputs: Readonly<Record<string, readonly FactRow[]>> = {

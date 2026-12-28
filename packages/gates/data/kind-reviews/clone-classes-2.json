@@ -1,0 +1,29 @@
+{
+  "kind": "target-kind.mark1russell7.clone-classes",
+  "round": 2,
+  "planned": "2026-12-28",
+  "set": {
+    "id": "fact-set.clone-classes",
+    "sha256": "f6adf975b1cfee71c461d5e64899b44d51ff596ecb06a6b041ebc354f5af1407"
+  },
+  "seed": "kind-review/clone-classes/2",
+  "size": 15,
+  "grouped": false,
+  "floor": 0.5,
+  "prediction": {
+    "least": 1,
+    "most": 2,
+    "verdict": "change",
+    "fault": "has-home",
+    "against": "The repair leaves 2 of 38 rows, so the kind has almost no work. No result of 2 targets can reach a limit, and 1 of the 2 has functions that round 1 read."
+  },
+  "population": [
+    "no-home.closure-of-0ae84910",
+    "no-home.instruments-of-0caffc6e"
+  ],
+  "sample": [
+    "no-home.closure-of-0ae84910",
+    "no-home.instruments-of-0caffc6e"
+  ],
+  "judgments": []
+}

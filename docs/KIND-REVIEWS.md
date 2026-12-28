@@ -87,3 +87,23 @@ Each class of fault has one cause in the generator of the rows:
 - **`has-home`**: canon has a live record of each copy, with the edge `holds-copy` and the path of the copy in its text. The generator read these records only for a class with a home, and it compared the wrong id.
 - **`one-decision`**: the generator gave one row for each function, and the decision is for a file or a folder.
 - **`shape-only`**: the generator took a function with no name as a function that a home can have.
+
+### The repair
+
+The function `cloneFacts` in `packages/ontology/src/fact-sources.ts` has a repair for each cause:
+
+1. A copy that a live `function` record names gives no row. The record names a folder, or a file and its function. The edge `holds-copy` of the record also gives the home of the class, so each other copy gives a target for a move.
+2. Classes of files that move together give one row. Files move together when they have the same names in the same folders of two repositories, or when they are the same two files.
+3. A class with no home gives no row when no function in it has a name.
+
+The repaired function read the 38 rows again, from the places that each row names. It gives 2 rows. The committed set does not change here: the next daily import writes it from the atlas.
+
+### The plan of round 2
+
+This plan is from 2026-12-28, after the repair and before the judgments of round 2. Its file is `clone-classes-2.json`, and its seed is `kind-review/clone-classes/2`.
+
+- **The sample**: the set has only 2 rows, so the sample is the full set.
+- **The limit**: the limits stay as they are. For 2 targets, each count gives `change`: the interval is 34% to 100% for 2 good targets, and 0% to 66% for none. The sample is too small to decide.
+- **The prediction**: 1 or 2 good targets, and the verdict `change`.
+- **The case against the kind**: the kind has almost no work after the repair.
+- **A weak point**: the row `no-home.closure-of-0ae84910` joins classes of round 1, so it is not a new target. Only `no-home.instruments-of-0caffc6e` is new to the review.
