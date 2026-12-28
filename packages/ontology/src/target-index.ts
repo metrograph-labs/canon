@@ -315,7 +315,13 @@ export async function openTargetIndex(read: (path: string) => Promise<string | u
       const value = filters[facet];
       if (value !== undefined) keep(await checked(facetPath(facet)), value);
     }
-    for (const word of searchWords(words)) keep(await bucketOf("words", word), word);
+    // Two words of one query can be in one bucket, and the query gets that file one time
+    const buckets = Map.groupBy(searchWords(words), (word) => (index.buckets ? fnv1a32(word) % index.buckets : 0));
+    for (const [first, ...rest] of buckets.values()) {
+      if (first === undefined) continue;
+      const postings = await bucketOf("words", first);
+      for (const word of [first, ...rest]) keep(postings, word);
+    }
     return ranges;
   };
   const targetsIn = async (ranges: readonly IntegerRange[]): Promise<readonly TargetRecord[]> => {

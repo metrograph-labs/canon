@@ -164,6 +164,15 @@ describe("openTargetIndex", () => {
     expect(plan.map(({ path }) => path)).toEqual([expect.stringMatching(/^words\//)]);
   });
 
+  it("gets each file of words one time in a query with many words", async () => {
+    const { index, plan } = await open();
+    const words = targets.map((target) => [...targetWords(target)]).reduce((most, own) => (own.length > most.length ? own : most));
+    expect(words.length).toBeGreaterThan(index.index.buckets ?? 0);
+    expect(await index.count({ words: words.join(" ") })).toBeGreaterThan(0);
+    const paths = plan.map(({ path }) => path);
+    expect(paths).toEqual([...new Set(paths)]);
+  });
+
   it("gets two chunks at most for a page of a chunk, at each offset", async () => {
     const { index, plan } = await open();
     for (let offset = 0; offset < targets.length; offset += 7) {
