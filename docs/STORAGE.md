@@ -95,7 +95,7 @@ The plan is the list of files that a read gets. No read gets all chunks, so no r
 
 One more count on the same day had 299,957 targets. One target needs 2 files and 994 rows there, and the search needs 12 files and 586 rows. The query has 79,282,769 calls, which is again the power 1.00. No count has 1,000,000 targets: the driver needs approximately 16 GB of memory there, and the shared computer did not have it.
 
-Each read has a limit of files, and of rows for each chunk. The calls have a limit of 1.15 for their growth. The tests of the package `gates` start the rungs of 1,000 and 10,000 targets on each request. Each rung of `rungs.yml` has the same counts in the steps `reads` and `calls`, with the time of each read.
+Each read has a limit of files, and of rows for each chunk. The calls have a limit of 1.15 for their growth. The tests of the package `gates` start the rungs of 1,000 and 10,000 targets on each request. Each rung of `rungs.yml` has the same counts in the steps `reads` and `calls`, with the time of each read. These two steps only measure. So their own time and memory have no law, and they are no first stop.
 
 ### The predictions
 
@@ -217,7 +217,7 @@ The newest laws are from the run of 2026-12-27. At 1,000,000 targets, the first 
 
 The facets are the gap, the home, the area, the size, the state, the target kind and `after`. The facet `after` is the graph of the targets: its value is a target that comes first. `readTargetIndex` gets only the facets of its filters and the chunks of its answer. It compares the hash of each file, so files of two builds give an error and not a wrong answer.
 
-`openTargetIndex` opens an index one time, and then it gives a count, a page of a list, or one target. A page can have filters and words. A target agrees with a search when it has each word. The answer has the order of the target query and no rank. For a rank, `@mark1russell7/text/bm25` ranks the texts of the chunks with no server.
+`openTargetIndex` opens an index one time, and then it gives a count, a page of a list, or one target. A page can have filters and words. A target agrees with a search when it has each word. An id gives one word for each part between its signs. A text with signs only finds no target. The answer has the order of the target query and no rank. For a rank, `@mark1russell7/text/bm25` ranks the texts of the chunks with no server.
 
 ## The options
 

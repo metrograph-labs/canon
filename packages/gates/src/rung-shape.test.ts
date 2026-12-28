@@ -6,6 +6,8 @@ import { type OntologyShape, shapeOf, shapeProblems } from "./rung-shape.ts";
 import { rungOntology, type RungParts, rungParts } from "./rungs.ts";
 
 const ROOT = join(import.meta.dirname, "..", "..", "..");
+/** The most that the average of a record can go from the data file before the command `shape` writes the file again. */
+const MOST_OFF_FILE = 1.5;
 const loaded = (records: readonly EntityRecord[]): Pick<Ontology, "records"> => ({ records: records.map((record) => ({ path: pathOfId(record.id), record })) });
 
 describe("the shape of the ontology", () => {
@@ -47,7 +49,15 @@ describe("the shape of the ontology", () => {
 
   it("has the kinds of the data file, so the file is the shape of these records", () => {
     const { kinds } = JSON.parse(readFileSync(join(ROOT, "packages", "gates", "data", "ontology-shape.json"), "utf8")) as { kinds: OntologyShape };
-    // The records change each day, so the test compares the kinds and not the counts
-    expect(Object.keys(real).filter((kind) => kinds[kind] === undefined && (real[kind]?.records ?? 0) > 10)).toEqual([]);
+    // The records change each day, so the test compares the averages of a record and not the counts
+    const large = Object.entries(real).filter(([, shape]) => shape.records > 10);
+    const off = large.flatMap(([kind, shape]) =>
+      (["attrs", "bytes"] as const).filter((field) => {
+        const ratio = (kinds[kind]?.[field] ?? 0) / (kinds[kind]?.records ?? 0) / (shape[field] / shape.records);
+        return !(ratio > 1 / MOST_OFF_FILE && ratio < MOST_OFF_FILE);
+      }).map((field) => `${kind}: ${field}`),
+    );
+    expect(large.length).toBeGreaterThan(5);
+    expect(off).toEqual([]);
   });
 });

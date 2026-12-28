@@ -164,6 +164,17 @@ describe("openTargetIndex", () => {
     expect(plan.map(({ path }) => path)).toEqual([expect.stringMatching(/^words\//)]);
   });
 
+  it("finds no target for a text with signs only, and each target for an empty text", async () => {
+    const { index } = await open();
+    expect(await index.count({ words: "->" })).toBe(0);
+    expect(await index.count({ words: " " })).toBe(targets.length);
+  });
+
+  it("divides an id at each sign, and compares the search keys of the words", () => {
+    expect(searchWords("function.is-record Is")).toEqual(["function", "is", "record"]);
+    expect(searchWords("Cafe\u0301")).toEqual(searchWords("caf\u00e9"));
+  });
+
   it("gets each file of words one time in a query with many words", async () => {
     const { index, plan } = await open();
     const words = targets.map((target) => [...targetWords(target)]).reduce((most, own) => (own.length > most.length ? own : most));

@@ -93,6 +93,7 @@ describe("the MCP server of canon", () => {
     expect(found.total).toBe(wanted.length);
     expect(found.targets.map(({ id }) => id)).toEqual(wanted.slice(0, 100).map(({ id }) => id));
     expect(await call(client, "list_targets", { words: "no-such-word-in-any-target" })).toEqual({ total: 0, targets: [] });
+    expect(await call(client, "list_targets", { words: "->" })).toEqual({ total: 0, targets: [] });
   });
 
   it("lists the targets of the target query, with the filters", async () => {

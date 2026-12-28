@@ -42,6 +42,12 @@ export interface OntologyStamp {
   readonly changedMs: number;
 }
 
+/** This function gives the stamp of one file from its size, its inode and its times, and the time of its last change. */
+function fileStamp(file: string): { readonly text: string; readonly changedMs: number } {
+  const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
+  return { text: `${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}`, changedMs: Number(ctimeNs / 1_000_000n) };
+}
+
 /**
  * This function gives the stamp of the files that `readOntology` reads. The stamp has the path, the size, the inode and
  * the times of each file. The function reads no contents. Two equal stamps tell that no file changed between them. A
@@ -54,9 +60,9 @@ export function ontologyStamp(root: string): OntologyStamp {
   const bytes = new TextEncoder();
   let changedMs = 0;
   for (const file of [join(root, GRAMMAR_FILE), join(root, RECORD_SCHEMA_FILE), ...recordFiles(root)]) {
-    const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
-    hash.update(bytes.encode(`${file} ${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}\n`));
-    changedMs = Math.max(changedMs, Number(ctimeNs / 1_000_000n));
+    const stamp = fileStamp(file);
+    hash.update(bytes.encode(`${file} ${stamp.text}\n`));
+    changedMs = Math.max(changedMs, stamp.changedMs);
   }
   return { text: hash.digest(), changedMs };
 }
@@ -79,12 +85,6 @@ export interface OntologyRead {
 interface KeptFile {
   readonly stamp: string;
   readonly loaded: LoadedRecord;
-}
-
-/** This function gives the stamp of one file from its size, its inode and its times, and the time of its last change. */
-function fileStamp(file: string): { readonly text: string; readonly changedMs: number } {
-  const { size, ino, mtimeNs, ctimeNs } = statSync(file, { bigint: true });
-  return { text: `${String(size)} ${String(ino)} ${String(mtimeNs)} ${String(ctimeNs)}`, changedMs: Number(ctimeNs / 1_000_000n) };
 }
 
 /**

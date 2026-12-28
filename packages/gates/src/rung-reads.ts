@@ -264,15 +264,19 @@ export function readProblems(rungs: readonly RungCount[], chunk: number = TARGET
       if (read.rows > files * MOST_ROWS * chunk) problems.push(`${op}: ${String(read.rows)} rows ${at}. The limit is ${String(files * MOST_ROWS * chunk)}. ${plan}`);
     }
   }
-  const sorted = [...rungs].sort((a, b) => a.targets - b.targets);
-  for (const [index, to] of sorted.entries()) {
-    const from = sorted[index - 1];
-    if (from === undefined) continue;
-    const growth = growthExponent(from.records, from.calls, to.records, to.calls);
-    if (growth === undefined) problems.push(`the target query: no growth of its calls from ${String(from.records)} to ${String(to.records)} records.`);
-    else if (growth > MOST_CALL_GROWTH) problems.push(`the target query: its calls grow with the power ${growth.toFixed(2)} of the records, from ${String(from.records)} to ${String(to.records)} records. The limit is ${String(MOST_CALL_GROWTH)}.`);
-  }
-  return problems;
+  return [...problems, ...callProblems(rungs.map(({ records, calls }) => ({ size: records, calls })), "records")];
+}
+
+/** This function gives one line for each step between two rungs where the calls grow faster than `MOST_CALL_GROWTH`. */
+function callProblems(points: readonly { readonly size: number; readonly calls: number }[], unit: "records" | "targets"): readonly string[] {
+  const sorted = [...points].sort((a, b) => a.size - b.size);
+  return sorted.slice(1).flatMap((to, index) => {
+    const from = sorted[index] ?? to;
+    const growth = growthExponent(from.size, from.calls, to.size, to.calls);
+    const range = `from ${String(from.size)} to ${String(to.size)} ${unit}`;
+    if (growth === undefined) return [`the target query: no growth of its calls ${range}.`];
+    return growth > MOST_CALL_GROWTH ? [`the target query: its calls grow with the power ${growth.toFixed(2)} of the ${unit}, ${range}. The limit is ${String(MOST_CALL_GROWTH)}.`] : [];
+  });
 }
 
 /** This function gives the name of the facts of a read, for example `last-page`. The step `reads` of a rung writes them. */
@@ -300,7 +304,7 @@ export function readFacts({ targets, records, reads }: RungReads): Readonly<Reco
 
 /**
  * This function is the gate of the counts for the lines of the rungs of CI, also for the large rungs. The limits are the
- * limits of `readProblems`. A change of one record gets the contents of that record only. A rung with no line of the step
+ * limits of `readProblems`, also the limit of the growth of the calls. A change of one record gets the contents of that record only. A rung with no line of the step
  * `reads` gives no problem here, because the table shows its fault.
  */
 export function factProblems(lines: readonly RungLine[]): readonly string[] {
@@ -322,7 +326,8 @@ export function factProblems(lines: readonly RungLine[]): readonly string[] {
       else if (value > limit) problems.push(`reads: ${name} is ${factText("", value)} ${at}. The limit is ${factText("", limit)}.`);
     }
   }
-  return [...new Set(problems)];
+  const calls = new Map(lines.flatMap(({ rung, facts }) => (facts?.["queryCalls"] === undefined ? [] : [[rung, facts["queryCalls"]] as const])));
+  return [...new Set([...problems, ...callProblems([...calls].map(([rung, count]) => ({ size: targetsOfRung(lines, rung), calls: count })), "targets")])];
 }
 
 /** This function gives the table of the counts in Markdown: the files, the rows and the size of each read at each rung. */

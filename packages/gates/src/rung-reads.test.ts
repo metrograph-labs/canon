@@ -74,6 +74,12 @@ describe("the counts of the reads", () => {
     expect(factProblems([])).toEqual([]);
   });
 
+  it("holds the growth of the calls between the lines of two rungs of CI", () => {
+    const line = (rung: number, queryCalls: number): RungLine => ({ format: RUNG_FORMAT, rung, step: "calls", round: 1, facts: { targets: rung, queryCalls } });
+    expect(factProblems([line(1000, 1000), line(10_000, 10 ** 4.1)])).toEqual([]);
+    expect(factProblems([line(10_000, 10 ** 4.25), line(1000, 1000)])).toEqual(["the target query: its calls grow with the power 1.25 of the targets, from 1000 to 10000 targets. The limit is 1.15."]);
+  });
+
   it("lets a search get one file for each word and one chunk for each target of its page, and no more", () => {
     const search = (files: number, most: number): RungReads => ({ ...good, reads: good.reads.map((read) => (read.op === "search" ? { ...read, files, most } : read)) });
     expect(readProblems(twoRungs(search(27, 27)), CHUNK)).toEqual([]);

@@ -7,6 +7,7 @@
 // - The same records give the same bytes. So a gate builds the index again and compares it, as it does for a result.
 import { type IntegerRange, intersectRanges, planChunks, rangeLength } from "@mark1russell7/collections";
 import { canonicalHash, createSha256, fnv1a32, sha256Hex } from "@mark1russell7/rigor-generators";
+import { searchKey } from "@mark1russell7/text/search";
 import { isDerivedTarget } from "./grammar.ts";
 import { type TargetRecord, targetsOf } from "./targets.ts";
 import type { Ontology } from "./types.ts";
@@ -77,9 +78,13 @@ function bucketPath(folder: "ids" | "words", bucket: number): string {
   return `${folder}/${String(bucket).padStart(5, "0")}.json`;
 }
 
-/** This function gives the words of a text in lower case: each run of letters and digits. */
+/**
+ * This function gives the words of a text: each run of letters, marks and digits of its search key. The word segments of
+ * Unicode keep `function.is` as one word, and then a search for a part of an id finds nothing. So this function divides
+ * the text at each other character.
+ */
 function wordsOfText(text: string): readonly string[] {
-  return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  return searchKey(text).match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
 }
 
 /** This function gives the words that a search finds a target by: the words of its id, its title and its home, each one time. */
@@ -87,9 +92,15 @@ export function targetWords(target: TargetRecord): ReadonlySet<string> {
   return new Set(wordsOfText(`${target.id} ${target.attrs.title} ${target.attrs.home}`));
 }
 
-/** This function gives the words of a search, each one time. A target agrees with the search when it has all of the words. */
+/**
+ * This function gives the words of a search, each one time. A target agrees with the search when it has all of the words.
+ * An empty text gives no word, so each target agrees. A text with signs only gives these signs as one word, and no target
+ * has that word.
+ */
 export function searchWords(text: string): readonly string[] {
-  return [...new Set(wordsOfText(text))];
+  const words = new Set(wordsOfText(text));
+  const signs = text.trim();
+  return words.size === 0 && signs !== "" ? [signs] : [...words];
 }
 
 /**
