@@ -114,10 +114,10 @@ const PLAN_STEPS: readonly string[] = ["grow"];
 /** The facts that are no cost: the time inside the time of a step, and the disk that is left. */
 const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes"];
 
-/** This function tells if a fact is a cost: a size, a time of the page, or the count of records or of files. */
+/** This function tells if a fact is a cost: a size, a time of the page, or the count of records, of files or of rows. */
 function isCostFact(line: RungLine, name: string): boolean {
   if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
-  return name.endsWith("Bytes") || name.endsWith("Ms") || name === "records" || name === "files";
+  return ["Bytes", "Ms", "Rows", "Files", "Calls"].some((end) => name.endsWith(end)) || name === "records" || name === "files";
 }
 
 /**
