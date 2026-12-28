@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { diagnostics } from "@mark1russell7/otel-ts/log";
 import { readFactRows, readOntology } from "@mark1russell7/canon-ontology";
 import { z } from "zod";
+import { checkRange } from "./range-checks.ts";
 import { drawSample, readReview, reviewProblems, reviewTable, scoreOf } from "./kind-review.ts";
 import { readProcedure, type TypedProcedure } from "./typed-procedure.ts";
 
@@ -42,12 +43,24 @@ export interface VerdictOutput {
   readonly problems: readonly string[];
 }
 
+/** The result of the program of a range. */
+export interface RangeOutput {
+  readonly holds: boolean;
+  /** The first value with no witness, when `holds` is `false`. */
+  readonly failsAt?: number | undefined;
+  readonly settled: number;
+  readonly certificateBytes: number;
+  readonly detail: Readonly<Record<string, number>>;
+}
+
 /** The procedures of the review of a target kind. */
 export interface KindReviewProcedures {
   /** This procedure draws the sample of a review from the rows of a fact set. */
   readonly draw: TypedProcedure<DrawInput, DrawOutput>;
   /** This procedure gives the verdict of the file of a review. */
   readonly verdict: TypedProcedure<{ readonly file: string }, VerdictOutput>;
+  /** This procedure settles the range of a row of the fact set `computation-ranges` with the program of its statement. */
+  readonly range: TypedProcedure<{ readonly key: string }, RangeOutput>;
 }
 
 /** The procedures of the review of a target kind. */
@@ -82,6 +95,18 @@ export const kindReviewProcedures: KindReviewProcedures = {
       const { verdict, good, judged, predicted } = scoreOf(review);
       log.info("the verdict of a review", { kind, round, verdict, good, judged });
       return Promise.resolve({ kind, round, verdict, good, judged, predicted, table: reviewTable(review), problems });
+    },
+  ),
+  range: readProcedure(
+    "kindReviews",
+    "range",
+    "Settles the range of a row of the fact set computation-ranges, and gives the size of a certificate.",
+    z.object({ key: z.string().min(1) }),
+    z.object({ holds: z.boolean(), failsAt: z.number().optional(), settled: z.number(), certificateBytes: z.number(), detail: z.record(z.string(), z.number()) }),
+    ({ key }) => {
+      const check = checkRange(key);
+      log.info("the check of a range", { key, holds: check.holds, settled: check.settled });
+      return Promise.resolve(check);
     },
   ),
 };

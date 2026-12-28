@@ -230,12 +230,35 @@ describe("cloneFacts", () => {
     const joined = rows.find((item) => String(item.facts["name"]).includes("walk"));
     expect(joined?.facts).toMatchObject({ name: "cut, main and walk", nodes: 900, copies: 6, homed: false, repositories: "acme/app and acme/site" });
     expect(joined?.facts["places"]).toBe("`scripts/plan.ts` of acme/app, `scripts/walk.ts` of acme/app, `bench/plan.ts` of acme/site and `bench/walk.ts` of acme/site");
-    // The order of the atlas does not change the rows, and a record that settles one function settles the unit.
+    // The order of the atlas does not change the rows.
     expect(new Set(cloneFacts(classesOf(apart, ...[...unit].reverse()), records).map((item) => item.key))).toEqual(new Set(rows.map((item) => item.key)));
-    for (const members of unit) {
-      const [alone] = cloneFacts(classesOf(members), records);
-      expect(cloneFacts(classesOf(...unit, apart), [...records, findingOf([`fact.clone-classes.${alone?.key ?? ""}`])])).toHaveLength(1);
-    }
+  });
+
+  it("removes the functions of one file with a settled function, and keeps the other files of the folder", () => {
+    const walk = [at("app", "src/walk.ts", "walk"), at("site", "src/walk.ts", "walk")];
+    const cut = [at("app", "src/walk.ts", "cut", 9), at("site", "src/walk.ts", "cut", 12)];
+    const retry = [at("app", "src/retry.ts", "retry"), at("site", "src/retry.ts", "retry")];
+    const [alone] = cloneFacts(classesOf(walk), records);
+    expect(cloneFacts(classesOf(walk, cut, retry), records)).toHaveLength(1);
+    const rest = cloneFacts(classesOf(walk, cut, retry), [...records, findingOf([`fact.clone-classes.${alone?.key ?? ""}`])]);
+    expect(rest.map((item) => item.facts["name"])).toEqual(["retry"]);
+  });
+
+  it("gives a row for a copy of one area in the folder of a known copy of another area", () => {
+    const both = classesOf([at("rigor", "src/median.ts", "median"), at("app", "tools/lint/src/median.ts", "median")]);
+    const known: EntityRecord = { ...copyRecord("lint", "the linter of tools/lint"), edges: [{ type: "holds-copy", to: "area.prose" }, { type: "part-of", to: "repository.acme.app" }] };
+    const homed = { ...both, classes: both.classes.map((found) => ({ ...found, areas: ["statistics"] })) };
+    expect(cloneFacts(homed, [...records, known]).map((item) => item.facts)).toMatchObject([{ homed: true, areaTitle: "Statistics", repository: "acme/app" }]);
+    expect(cloneFacts(homed, [...records, copyRecord("fork", "the statistics of tools/lint")])).toEqual([]);
+  });
+
+  it("gives the 2 rows of round 2 of the review for the 38 classes of 2026-12-25", () => {
+    const input = JSON.parse(readFileSync(join(repositoryRoot, "packages/ontology/test/clone-classes-2026-12-25.json"), "utf8")) as { readonly atlas: Atlas; readonly records: readonly EntityRecord[] };
+    const review = JSON.parse(readFileSync(join(repositoryRoot, "packages/gates/data/kind-reviews/clone-classes-2.json"), "utf8")) as { readonly set: { readonly sha256: string }; readonly population: readonly string[] };
+    expect(input.atlas.classes).toHaveLength(38);
+    const rows = cloneFacts(input.atlas, input.records);
+    expect(rows.map((item) => item.key).sort()).toEqual(review.population);
+    expect(factSetRecord({ name: "clone-classes", title: "T", sources: ["source.codeatlas"], rows }).attrs["sha256"]).toBe(review.set.sha256);
   });
 
   it("has each function of a class with no home in one row only, in each order of the atlas", () => {

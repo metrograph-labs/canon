@@ -2,7 +2,7 @@
 
 A review tells if the targets of a kind are good. An agent of the proposer opens a sample of the targets and judges each one. The numbers of the sample give the verdict: `keep`, `change` or `drop`.
 
-A review is not the trial record of the kind. In `ontology/trial/`, other people close samples, and only the daily import writes that state. A review changes no trial record, and it makes no kind live. It tells if the work of the trial is worth the time of other people.
+A review is not the trial record of the kind. In `ontology/trial/`, other people close samples, and only the daily import writes that state. Those trials have no verdict at this time. A review changes no trial record, and it makes no kind live. It tells if the work of the trial is worth the time of other people.
 
 ## The plan
 
@@ -93,10 +93,10 @@ Each class of fault has one cause in the generator of the rows:
 The function `cloneFacts` in `packages/ontology/src/fact-sources.ts` has a repair for each cause:
 
 1. A copy that a live `function` record names gives no row. The record names a folder, or a file and its function. The edge `holds-copy` of the record also gives the home of the class, so each other copy gives a target for a move.
-2. Classes of files that move together give one row. Files move together when they have the same names in the same folders of two repositories, or when they are the same two files.
+2. Classes of files that move together give one row. Files move together when they have the same names in the same folders of two repositories, or when they are the same two files. A record that settles a function also settles its file, and the other files keep their row.
 3. A class with no home gives no row when no function in it has a name.
 
-The repaired function read the 38 rows again, from the places that each row names. It gives 2 rows. The committed set does not change here: the next daily import writes it from the atlas.
+The repaired function read the 38 rows again, from the places that each row names. It gives 2 rows, and a test holds these 2 rows equal to the population of round 2. The committed set does not change here: the next daily import writes it from the atlas.
 
 ### The plan of round 2
 
@@ -128,6 +128,7 @@ The last verdict is **`change`**, and it is a weak one: 2 targets cannot decide.
 
 - **What the repair does**: 38 rows become 2 rows. For 26 of the other rows, a record has the decision. For 8 rows, another row asks for the same decision. The last 2 rows are callbacks with no name.
 - **What the kind still does wrong**: it does not say that copies are different. It also does not see a home whose code has another shape. The rows of the atlas do not have these facts.
+- **What can go wrong**: two files with the same names in two common folders, for example `src`, can have nothing in common. They still give one row.
 - **What to do next**: the kind stays in its trial with the repaired rows. The five samples of the trial go away at the next import, because their rows are gone. When a later set has 15 rows or more, a third review with a new seed can decide.
 
 ## The computations
@@ -237,13 +238,19 @@ The verdict and the count are as the plan predicts. The evidence of each judgmen
 | `grimm-conjecture` | A segmented factoring gave the largest prime factor of each composite. In each run, these primes are different. | 69 MB: one cofactor for each composite |
 | `pollock-tetrahedral-salzer-levine` | A set of the sums of three numbers settled each value. | 40 MB: the first of the four numbers for each value |
 
-The programs have controls:
+The programs are in `packages/gates/src/range-checks.ts`. This command settles a row again and writes its numbers:
 
-- **`oeis-34693`**: for n from 1,000,000 to 1,100,000, a simple division test gives the same largest k and the same size.
-- **`pollock-tetrahedral-salzer-levine`**: for the values from 343,800 to 343,900, the program finds one exception. The values from 343,868 to 1,000,000 have none.
-- **`grimm-conjecture`**: from 3,000 to 5,000,000, two composites of one run have the same largest prime factor in 111 runs. The search for a full matching settled each one.
+```sh
+node packages/gates/src/kind-review-main.ts range oeis-34693.exists-k-stronger.n-1390000001-1400000000
+```
 
-These programs were tools of the review, and they are not results of canon. A result needs its program in a home, and its certificate through the verify gate.
+The tests of the programs are these:
+
+- **`oeis-34693`**: for n from 1,000 to 3,000 and from 100,000 to 130,000, a simple division test gives the same numbers.
+- **`pollock-tetrahedral-salzer-levine`**: for the values from 343,800 to 343,900, the program finds one exception, 343,867.
+- **`grimm-conjecture`**: from 3,000 to 20,000, some runs have two composites with the same largest prime factor. The search for a full matching settles each one.
+
+These programs are tools of the review, and their output is not a result of canon. A result needs its program in a home, and its certificate through the verify gate.
 
 ### The verdict of the computations
 

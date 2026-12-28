@@ -127,8 +127,8 @@ function pathParts(file: string): readonly [folder: string, base: string] {
 
 /**
  * This function gives the links of a class. Two classes with one equal link move together. A link is a pair of files in
- * two repositories. For files with the same last name, it is the pair of their folders, because a person copies such
- * files as a unit.
+ * two repositories. Files with the same last name also have a link of their folders, because a person copies such files
+ * as a unit.
  */
 function linksOf(places: readonly ClonePlace[]): readonly string[] {
   return places.flatMap((a, index) =>
@@ -136,9 +136,20 @@ function linksOf(places: readonly ClonePlace[]): readonly string[] {
       if (a.repository === b.repository) return [];
       const [folderA, baseA] = pathParts(a.file);
       const [folderB, baseB] = pathParts(b.file);
-      return [baseA === baseB ? ["folder", a.repository, folderA, b.repository, folderB].join("\n") : ["file", a.repository, a.file, b.repository, b.file].join("\n")];
+      const files = ["file", a.repository, a.file, b.repository, b.file].join("\n");
+      return baseA === baseB ? [files, ["folder", a.repository, folderA, b.repository, folderB].join("\n")] : [files];
     }),
   );
+}
+
+/**
+ * This function gives the classes that no record settles. A settled class also settles each other class of its pair of
+ * files. It does not settle another file of the folder, because that file can have nothing in common with it.
+ */
+function openClasses(classes: readonly HomelessClass[], settled: ReadonlySet<string>): readonly HomelessClass[] {
+  const filesOf = (found: HomelessClass): readonly string[] => linksOf(found.places).filter((link) => link.startsWith("file\n"));
+  const closed = new Set(classes.filter((found) => settled.has(found.row.key)).flatMap(filesOf));
+  return classes.filter((found) => !settled.has(found.row.key) && !filesOf(found).some((link) => closed.has(link)));
 }
 
 /** This function joins the classes that move together: classes with one equal link are in one group. */
@@ -186,7 +197,8 @@ function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
  * - A class with no home and copies in two or more repositories gives one row. Its work is the choice of a home. Classes
  *   of files that move together give one row, because they need one decision. A class in which no function has a name
  *   gives no row, because it is a part of another function.
- * - A proposal or a finding of `records` that settles one class of a row removes the row.
+ * - A proposal or a finding of `records` that settles a class removes it, and each class of the same files. The other
+ *   files of its row stay.
  */
 export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor: number = CLONE_FLOOR): readonly FactRow[] {
   const find = repositoryFinder(atlas, publicRepositoriesOf(records));
@@ -205,8 +217,9 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     for (const repository of about.filter((id) => slugs.has(id))) for (const area of about.filter((id) => areas.has(id))) known.add(`${repository} ${area}`);
   }
   const copies = knownCopiesOf(records);
-  const knownCopyOf = ({ repository, file, name }: ClonePlace): KnownCopy | undefined =>
-    copies.find((copy) => copy.repository === repository && (copy.folders.some((folder) => file.startsWith(`${folder}/`)) || (copy.files.has(file) && copy.functions.has(name))));
+  // A copy of one area can be in a folder that is a known copy of another area. The record tells nothing about it.
+  const knownCopyOf = ({ repository, file, name }: ClonePlace, classAreas: readonly string[]): KnownCopy | undefined =>
+    copies.find((copy) => copy.repository === repository && (classAreas.length === 0 || classAreas.includes(copy.area)) && (copy.folders.some((folder) => file.startsWith(`${folder}/`)) || (copy.files.has(file) && copy.functions.has(name))));
   const rows: FactRow[] = [];
   const homeless: HomelessClass[] = [];
   for (const found of atlas.classes) {
@@ -229,12 +242,13 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     // The line of a function changes often, so the hash of the key reads the file and the name only.
     const key = `${keyPart(name)}-${sha256Hex(`${first.repository}\n${first.file}\n${first.name}`).slice(0, 8)}`;
     const common = { name, nodes: found.nodes, copies: members.length, places: placesText(members.map((member) => member.text)) };
+    const classAreas = found.areas.map((id) => makeId("area", id));
     const recorded = new Map<ClonePlace, string>();
     for (const member of members) {
-      const copy = knownCopyOf(member);
+      const copy = knownCopyOf(member, classAreas);
       if (copy !== undefined) recorded.set(member, copy.area);
     }
-    const area = (found.areas.length === 0 ? [...recorded.values()] : found.areas.map((id) => makeId("area", id))).find((id) => homes.has(id));
+    const area = (classAreas.length === 0 ? [...recorded.values()] : classAreas).find((id) => homes.has(id));
     if (area === undefined) {
       const repositories = [...new Set(members.map((member) => member.repository))];
       if (found.areas.length > 0 || named === undefined || repositories.length < 2) continue;
@@ -256,8 +270,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   // The keys are unique before the join, so a settled row does not change the key of another row.
   const unique = uniqueRows([...rows, ...homeless.map((found) => found.row)]);
   const alone = homeless.map((found, index) => ({ ...found, row: unique[rows.length + index] ?? found.row }));
-  const open = unitsOf(alone).filter((unit) => !unit.some((found) => settled.has(found.row.key)));
-  return [...unique.slice(0, rows.length), ...open.flatMap(unitRow)];
+  return [...unique.slice(0, rows.length), ...unitsOf(openClasses(alone, settled)).flatMap(unitRow)];
 }
 
 /**

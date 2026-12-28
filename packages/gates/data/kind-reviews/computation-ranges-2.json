@@ -192,105 +192,105 @@
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A sieve settled each of the 10,000,000 values of n. The largest least k is 302, at n = 1,392,627,041, and the limit is above 7,198,816. A ledger with one k for each n has 25,019,141 bytes. Two more searches found no check past 10^9."
+      "evidence": "The program settled each of the 10,000,000 values of n. The largest least k is 302, at n = 1,392,627,041, and the limit is above 5,800,000. A ledger with one k for each n has 25,019,141 bytes. Two more searches found no check past 10^9."
     },
     {
       "key": "oeis-34693.exists-k-stronger.n-1160000001-1170000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A sieve settled each of the 10,000,000 values of n. The largest least k is 336, at n = 1,162,678,981, and the limit is above 6,285,552. A ledger with one k for each n has 24,990,561 bytes. Two more searches found no check past 10^9."
+      "evidence": "The program settled each of the 10,000,000 values of n. The largest least k is 336, at n = 1,162,678,981, and the limit is above 5,800,000. A ledger with one k for each n has 24,990,561 bytes. Two more searches found no check past 10^9."
     },
     {
       "key": "oeis-34693.exists-k-stronger.n-1410000001-1420000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A sieve settled each of the 10,000,000 values of n. The largest least k is 330, at n = 1,413,948,637, and the limit is above 7,276,362. A ledger with one k for each n has 25,021,849 bytes. Two more searches found no check past 10^9."
+      "evidence": "The program settled each of the 10,000,000 values of n. The largest least k is 330, at n = 1,413,948,637, and the limit is above 5,800,000. A ledger with one k for each n has 25,021,849 bytes. Two more searches found no check past 10^9."
     },
     {
       "key": "oeis-34693.exists-k-stronger.n-1050000001-1060000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A sieve settled each of the 10,000,000 values of n. The largest least k is 312, at n = 1,050,309,409, and the limit is above 5,832,999. A ledger with one k for each n has 24,972,548 bytes. Two more searches found no check past 10^9."
+      "evidence": "The program settled each of the 10,000,000 values of n. The largest least k is 312, at n = 1,050,309,409, and the limit is above 5,800,000. A ledger with one k for each n has 24,972,548 bytes. Two more searches found no check past 10^9."
     },
     {
       "key": "oeis-34693.exists-k-stronger.n-1230000001-1240000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A sieve settled each of the 10,000,000 values of n. The largest least k is 330, at n = 1,233,045,053, and the limit is above 6,567,934. A ledger with one k for each n has 24,998,871 bytes. Two more searches found no check past 10^9."
+      "evidence": "The program settled each of the 10,000,000 values of n. The largest least k is 330, at n = 1,233,045,053, and the limit is above 5,800,000. A ledger with one k for each n has 24,998,871 bytes. Two more searches found no check past 10^9."
     },
     {
       "key": "wikipedia-grimm.grimm-conjecture.n-1000000320000001-1000000330000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A segmented factoring settled each of the 289,618 runs of composites that have a value of the range. The longest prime gap is 358. In each run, the largest prime factors are different, so they are the 9,710,416 primes of the statement. A ledger with one cofactor for each composite has 69,379,281 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
+      "evidence": "The program settled the 9,710,383 composites of the range, in 289,618 runs. The longest prime gap is 358. In each run, the largest prime factors are different, so they are the primes of the statement. A ledger with one cofactor for each composite has 69,379,281 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
     },
     {
       "key": "wikipedia-grimm.grimm-conjecture.n-1000000440000001-1000000450000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A segmented factoring settled each of the 289,622 runs of composites that have a value of the range. The longest prime gap is 414. In each run, the largest prime factors are different, so they are the 9,710,422 primes of the statement. A ledger with one cofactor for each composite has 69,378,655 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
+      "evidence": "The program settled the 9,710,379 composites of the range, in 289,622 runs. The longest prime gap is 414. In each run, the largest prime factors are different, so they are the primes of the statement. A ledger with one cofactor for each composite has 69,378,655 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
     },
     {
       "key": "wikipedia-grimm.grimm-conjecture.n-1000000140000001-1000000150000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A segmented factoring settled each of the 289,215 runs of composites that have a value of the range. The longest prime gap is 410. In each run, the largest prime factors are different, so they are the 9,710,789 primes of the statement. A ledger with one cofactor for each composite has 69,372,132 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
+      "evidence": "The program settled the 9,710,786 composites of the range, in 289,215 runs. The longest prime gap is 410. In each run, the largest prime factors are different, so they are the primes of the statement. A ledger with one cofactor for each composite has 69,372,132 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
     },
     {
       "key": "wikipedia-grimm.grimm-conjecture.n-1000000310000001-1000000320000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A segmented factoring settled each of the 289,269 runs of composites that have a value of the range. The longest prime gap is 444. In each run, the largest prime factors are different, so they are the 9,710,781 primes of the statement. A ledger with one cofactor for each composite has 69,378,510 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
+      "evidence": "The program settled the 9,710,732 composites of the range, in 289,269 runs. The longest prime gap is 444. In each run, the largest prime factors are different, so they are the primes of the statement. A ledger with one cofactor for each composite has 69,378,510 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
     },
     {
       "key": "wikipedia-grimm.grimm-conjecture.n-1000000480000001-1000000490000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "A segmented factoring settled each of the 289,656 runs of composites that have a value of the range. The longest prime gap is 394. In each run, the largest prime factors are different, so they are the 9,710,364 primes of the statement. A ledger with one cofactor for each composite has 69,372,639 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
+      "evidence": "The program settled the 9,710,344 composites of the range, in 289,656 runs. The longest prime gap is 394. In each run, the largest prime factors are different, so they are the primes of the statement. A ledger with one cofactor for each composite has 69,372,639 bytes. Two more searches found no check past 10^15. The claims with no bound are about short runs only."
     },
     {
       "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40420000001-40440000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "Each of the 20,000,000 values is a tetrahedral number plus a sum of three, with 59 choices of the first number. For 200 of the values, a second method gave the four numbers. A ledger with the first number for each value has 40,560,118 bytes. Three more searches found no check past 40,000,000,000."
+      "evidence": "The program settled each of the 20,000,000 values: a tetrahedral number plus a sum of three, with 59 choices of the first number. A ledger with the first number for each value has 40,560,118 bytes. Three more searches found no check past 40,000,000,000."
     },
     {
       "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40180000001-40200000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "Each of the 20,000,000 values is a tetrahedral number plus a sum of three, with 57 choices of the first number. For 200 of the values, a second method gave the four numbers. A ledger with the first number for each value has 40,315,108 bytes. Three more searches found no check past 40,000,000,000."
+      "evidence": "The program settled each of the 20,000,000 values: a tetrahedral number plus a sum of three, with 57 choices of the first number. A ledger with the first number for each value has 40,315,108 bytes. Three more searches found no check past 40,000,000,000."
     },
     {
       "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40080000001-40100000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "Each of the 20,000,000 values is a tetrahedral number plus a sum of three, with 54 choices of the first number. For 200 of the values, a second method gave the four numbers. A ledger with the first number for each value has 40,310,409 bytes. Three more searches found no check past 40,000,000,000."
+      "evidence": "The program settled each of the 20,000,000 values: a tetrahedral number plus a sum of three, with 54 choices of the first number. A ledger with the first number for each value has 40,310,409 bytes. Three more searches found no check past 40,000,000,000."
     },
     {
       "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40660000001-40680000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "Each of the 20,000,000 values is a tetrahedral number plus a sum of three, with 52 choices of the first number. For 200 of the values, a second method gave the four numbers. A ledger with the first number for each value has 40,352,860 bytes. Three more searches found no check past 40,000,000,000."
+      "evidence": "The program settled each of the 20,000,000 values: a tetrahedral number plus a sum of three, with 52 choices of the first number. A ledger with the first number for each value has 40,352,860 bytes. Three more searches found no check past 40,000,000,000."
     },
     {
       "key": "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40380000001-40400000000",
       "right": true,
       "new": true,
       "possible": true,
-      "evidence": "Each of the 20,000,000 values is a tetrahedral number plus a sum of three, with 56 choices of the first number. For 200 of the values, a second method gave the four numbers. A ledger with the first number for each value has 40,375,980 bytes. Three more searches found no check past 40,000,000,000."
+      "evidence": "The program settled each of the 20,000,000 values: a tetrahedral number plus a sum of three, with 56 choices of the first number. A ledger with the first number for each value has 40,375,980 bytes. Three more searches found no check past 40,000,000,000."
     }
   ]
 }

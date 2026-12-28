@@ -125,6 +125,15 @@ export function readReview(text: string): KindReview {
 }
 
 /**
+ * This function gives a problem when the population of a review is not the keys of its fact set. A set with another hash
+ * is a later set, so it tells nothing about the review.
+ */
+export function populationProblems(review: Pick<KindReview, "set" | "population">, set: { readonly id: string; readonly sha256: string; readonly keys: readonly string[] }): readonly string[] {
+  if (review.set.id !== set.id || review.set.sha256 !== set.sha256) return [];
+  return [...review.population].sort().join("\n") === [...set.keys].sort().join("\n") ? [] : [`The population is not the keys of ${set.id} with the hash ${set.sha256}.`];
+}
+
+/**
  * This function gives the problems of a review. The sample is the draw of the seed. The judgments are none, or one for
  * each key of the sample in its order. A target has a class of fault only when it is not good.
  */

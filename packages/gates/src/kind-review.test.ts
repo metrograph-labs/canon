@@ -4,10 +4,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
+import { readFactRows, readOntology } from "@mark1russell7/canon-ontology";
+import { seedOf } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { drawSample, groupOf, type Judgment, type KindReview, readReview, reviewProblems, reviewTable, scoreOf } from "./kind-review.ts";
+import { drawSample, groupOf, type Judgment, type KindReview, populationProblems, readReview, reviewProblems, reviewTable, scoreOf } from "./kind-review.ts";
 import { kindReviewProcedures, REVIEW_FOLDER } from "./kind-review-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
 
@@ -51,7 +53,7 @@ describe("the draw of a review", () => {
         for (const key of population) groups.set(groupOf(key), (groups.get(groupOf(key)) ?? 0) + 1);
         expect(sample).toHaveLength(grouped ? [...groups.values()].reduce((sum, count) => sum + Math.min(size, count), 0) : Math.min(size, population.length));
       }),
-      { seed: 98 },
+      { seed: seedOf("kind-review/draw") },
     );
   });
 
@@ -89,6 +91,22 @@ describe("the verdict of a review", () => {
 describe("the reviews of the repository", () => {
   it.each(FILES)("%s has the draw of its seed and one judgment for each target", (name) => {
     expect(reviewProblems(readReview(readFileSync(join(FOLDER, name), "utf8")))).toEqual([]);
+  });
+
+  it("each population is the keys of its fact set, while the set has the hash of the review", () => {
+    const sets = readOntology(ROOT, { derivedTargets: false }).records.flatMap(({ record }) => {
+      const rows = record.kind === "fact-set" ? readFactRows(record) : [];
+      return typeof rows === "string" || rows.length === 0 ? [] : [{ id: record.id, sha256: String(record.attrs["sha256"]), keys: rows.map((row) => row.key) }];
+    });
+    for (const name of FILES) {
+      const review = readReview(readFileSync(join(FOLDER, name), "utf8"));
+      expect(sets.flatMap((set) => populationProblems(review, set))).toEqual([]);
+    }
+    const [set] = sets;
+    if (set === undefined) throw new Error("The ontology has no fact set.");
+    // A population with one key less is the fault that this gate must catch.
+    expect(populationProblems({ set, population: set.keys.slice(1) }, set)).toHaveLength(1);
+    expect(populationProblems({ set: { ...set, sha256: "0".repeat(64) }, population: [] }, set)).toEqual([]);
   });
 
   it("docs/KIND-REVIEWS.md has the table and the verdict that the judgments give", () => {
@@ -131,6 +149,24 @@ describe("the procedures of a review", () => {
     const draw = await runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.computation-ranges", seed: "s", size: 1, grouped: true });
     expect(draw.sample).toEqual(drawSample({ population: draw.population, seed: "s", size: 1, grouped: true }));
     await expect(runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.none", seed: "s", size: 2, grouped: false })).rejects.toThrow("no record");
+  });
+
+  it("range settles the range of a row, and a statement with no program is an error", async () => {
+    const key = "wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-343800-343900";
+    expect(await runProcedure(kindReviewProcedures.range, { key })).toMatchObject({ holds: false, failsAt: 343_867 });
+    await expect(runProcedure(kindReviewProcedures.range, { key: "oeis-157237.conjecture.n-1001-2000" })).rejects.toThrow("No program");
+  });
+
+  it("the command shows each other file when one file is not there", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "kind-review-"));
+    try {
+      const file = join(folder, "b-1.json");
+      writeFileSync(file, JSON.stringify(reviewOf(5, 0)));
+      const failed = promisify(execFile)(process.execPath, [MAIN, "verdict", join(folder, "none.json"), file]);
+      await expect(failed).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining("## target-kind.octocat.a, round 1") as string, stderr: expect.stringContaining("none.json") as string });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 
   it("the command exits with 1 for a review with another sample", async () => {

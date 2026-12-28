@@ -1,8 +1,10 @@
-// The command of the review of a target kind: the CLI face of the procedures kindReviews.draw and kindReviews.verdict.
+// The command of the review of a target kind: the CLI face of the procedures of the group kindReviews.
 // - draw: it writes the set, the population and the sample of a new review as JSON.
 // - verdict: it writes the table and the verdict of each file. It exits with 1 when a file has a problem.
+// - range: it settles the range of each row and writes what the program saw. It exits with 1 when a range does not hold.
 // Usage: node packages/gates/src/kind-review-main.ts draw <root> --set <id> --seed <text> --size <count> [--grouped]
 //        node packages/gates/src/kind-review-main.ts verdict <file> [<file> ...]
+//        node packages/gates/src/kind-review-main.ts range <key> [<key> ...]
 import { parseArgs } from "node:util";
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
@@ -13,6 +15,7 @@ const printer = createPrinter({ out: process.stdout, err: process.stderr });
 const USAGE = [
   "Usage: node packages/gates/src/kind-review-main.ts draw <root> --set <id> --seed <text> --size <count> [--grouped]",
   "       node packages/gates/src/kind-review-main.ts verdict <file> [<file> ...]",
+  "       node packages/gates/src/kind-review-main.ts range <key> [<key> ...]",
 ].join("\n");
 
 /** This function runs one command. It gives the exit code. */
@@ -25,19 +28,37 @@ async function main(argv: string[]): Promise<number> {
     printer.line(JSON.stringify(draw, undefined, 2));
     return 0;
   }
-  if (command !== "verdict" || root === undefined) {
+  if ((command !== "verdict" && command !== "range") || root === undefined) {
     printer.error(USAGE);
     return 2;
   }
+  // A file or a range with an error does not stop the others.
   let code = 0;
-  for (const file of paths) {
-    const result = await runProcedure(kindReviewProcedures.verdict, { file });
-    printer.line(`## ${result.kind}, round ${String(result.round)}\n`);
-    printer.line(result.verdict === "planned" ? "The review has a plan and no judgment.\n" : `${result.table}\n`);
-    for (const problem of result.problems) printer.error(`${file}: ${problem}`);
-    if (result.problems.length > 0) code = 1;
+  for (const path of paths) {
+    try {
+      if (!(await (command === "range" ? showRange(path) : showVerdict(path)))) code = 1;
+    } catch (error) {
+      printer.error(`${path}: ${errorMessage(error)}`);
+      code = 1;
+    }
   }
   return code;
+}
+
+/** This function writes the table and the problems of the file of a review. It tells if the file has no problem. */
+async function showVerdict(file: string): Promise<boolean> {
+  const result = await runProcedure(kindReviewProcedures.verdict, { file });
+  printer.line(`## ${result.kind}, round ${String(result.round)}\n`);
+  printer.line(result.verdict === "planned" ? "The review has a plan and no judgment.\n" : `${result.table}\n`);
+  for (const problem of result.problems) printer.error(`${file}: ${problem}`);
+  return result.problems.length === 0;
+}
+
+/** This function writes the check of a range as one line of JSON. It tells if the range holds. */
+async function showRange(key: string): Promise<boolean> {
+  const check = await runProcedure(kindReviewProcedures.range, { key });
+  printer.line(JSON.stringify({ key, ...check }));
+  return check.holds;
 }
 
 try {
