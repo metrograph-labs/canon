@@ -9,7 +9,7 @@ import { findRoot, runCli } from "./cli.ts";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "./fixtures/small-ontology.ts";
 import { isDerivedTarget } from "./grammar.ts";
 import { pathOfId } from "./ids.ts";
-import { ontologyStamp, readOntology } from "./load.ts";
+import { OntologyReadError, ontologyReader, ontologyStamp, readOntology, SETTLE_MS } from "./load.ts";
 import { sourceHashOf } from "./target-index.ts";
 import { targetsOf } from "./targets.ts";
 import { recordText } from "./write.ts";
@@ -168,5 +168,33 @@ describe("the stamp of the files", () => {
     expect(ontologyStamp(root).text).not.toBe(text);
     rmSync(file);
     expect(ontologyStamp(root).text).toBe(text);
+  });
+});
+
+describe("the reader of the ontology", () => {
+  it("gets only the contents of the files that changed, and gives the ontology of a full read", () => {
+    const copy = proposalOntology(root, "canon-load-reader");
+    const now = vi.spyOn(Date, "now").mockReturnValue(Date.now() + 10 * SETTLE_MS);
+    try {
+      const count = readOntology(copy).records.length + 2;
+      const read = ontologyReader(copy);
+      const first = read();
+      expect(first.filesRead).toBe(count);
+      expect(read()).toEqual({ ontology: first.ontology, filesRead: 0 });
+      expect(read().ontology).toBe(first.ontology);
+      const file = join(copy, pathOfId(`${FIXTURE_PROPOSAL.id}-new`));
+      writeFileSync(file, recordText({ ...FIXTURE_PROPOSAL, id: `${FIXTURE_PROPOSAL.id}-new` }));
+      expect(read()).toEqual({ ontology: readOntology(copy), filesRead: 1 });
+      writeFileSync(file, "{");
+      expect(read).toThrow(OntologyReadError);
+      rmSync(file);
+      expect(read()).toEqual({ ontology: first.ontology, filesRead: 0 });
+      now.mockReturnValue(0);
+      writeFileSync(file, recordText({ ...FIXTURE_PROPOSAL, id: `${FIXTURE_PROPOSAL.id}-new` }));
+      expect([read().filesRead, read().filesRead]).toEqual([1, 1]);
+    } finally {
+      now.mockRestore();
+      rmSync(copy, { recursive: true, force: true });
+    }
   });
 });

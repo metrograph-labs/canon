@@ -11,6 +11,7 @@ import {
   readOntology,
   targetId,
   targetsOf,
+  targetWords,
 } from "@mark1russell7/canon-ontology";
 import { FIXTURE_PROPOSAL, proposalOntology, smallOntology } from "@mark1russell7/canon-ontology/fixtures";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
@@ -79,6 +80,18 @@ describe("the MCP server of canon", () => {
     expect(client.getServerVersion()).toMatchObject({ name: "canon", version: VERSION });
     expect(tools.find((tool) => tool.name === "claim")?.annotations).toMatchObject({ readOnlyHint: false });
     expect(tools.find((tool) => tool.name === "list_targets")?.annotations).toMatchObject({ readOnlyHint: true });
+  });
+
+  it("list_targets gives the pages of a list, and the targets with each word of a search", async () => {
+    const client = await connect();
+    const pages: unknown[] = [];
+    for (let offset = 0; offset < 30; offset += 10) pages.push(...((await call(client, "list_targets", { offset, limit: 10 })) as { targets: unknown[] }).targets);
+    expect(pages).toEqual(((await call(client, "list_targets", { limit: 30 })) as { targets: unknown[] }).targets);
+    const wanted = targets.filter((target) => ["find", "copy"].every((word) => targetWords(target).has(word)));
+    const found = (await call(client, "list_targets", { words: "Copy find", limit: 100 })) as { total: number; targets: { id: string }[] };
+    expect(found.total).toBe(wanted.length);
+    expect(found.targets.map(({ id }) => id)).toEqual(wanted.slice(0, 100).map(({ id }) => id));
+    expect(await call(client, "list_targets", { words: "no-such-word-in-any-target" })).toEqual({ total: 0, targets: [] });
   });
 
   it("lists the targets of the target query, with the filters", async () => {
