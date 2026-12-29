@@ -184,16 +184,18 @@ describe("the procedures of a review", () => {
     await expect(runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.none", seed: "s", size: 2, grouped: false })).rejects.toThrow("no record");
   });
 
-  it("dryRun counts one target for each row of a fact set, and shows a draw of the seed", async () => {
-    const ontology = readOntology(ROOT, { derivedTargets: false });
-    for (const [name, set] of [["property-tests", "exports-without-property"], ["clone-classes", "clone-classes"], ["computation-ranges", "computation-ranges"]]) {
-      const kind = `target-kind.mark1russell7.${String(name)}`;
-      const rows = ontology.records.find(({ record }) => record.id === `fact-set.${String(set)}`)?.record.attrs["rows"] as readonly unknown[];
-      const run = await runProcedure(kindReviewProcedures.dryRun, { root: ROOT, kind, seed: "s", size: 2 });
-      expect(run).toMatchObject({ kind, targets: rows.length, failed: 0 });
-      expect(new Set(run.examples.map((example) => example.id)).size).toBe(Math.min(2, rows.length));
-      expect(run.examples.every((example) => example.id.startsWith("target.") && example.title !== "" && example.acceptance !== "")).toBe(true);
-    }
+  // Each kind has its own test, because a dry run reads the whole ontology. Three of them in one test took 76 % of its CPU budget in CI.
+  it.each([
+    ["property-tests", "exports-without-property"],
+    ["clone-classes", "clone-classes"],
+    ["computation-ranges", "computation-ranges"],
+  ])("dryRun of %s counts one target for each row of its fact set, and shows a draw of the seed", async (name, set) => {
+    const kind = `target-kind.mark1russell7.${name}`;
+    const rows = readOntology(ROOT, { derivedTargets: false }).records.find(({ record }) => record.id === `fact-set.${set}`)?.record.attrs["rows"] as readonly unknown[];
+    const run = await runProcedure(kindReviewProcedures.dryRun, { root: ROOT, kind, seed: "s", size: 2 });
+    expect(run).toMatchObject({ kind, targets: rows.length, failed: 0 });
+    expect(new Set(run.examples.map((example) => example.id)).size).toBe(Math.min(2, rows.length));
+    expect(run.examples.every((example) => example.id.startsWith("target.") && example.title !== "" && example.acceptance !== "")).toBe(true);
   });
 
   it("range settles the range of a row, and a statement with no program is an error", async () => {
