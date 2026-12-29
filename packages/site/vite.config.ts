@@ -7,16 +7,20 @@ import { defineConfig, type Plugin } from "vite";
 import { type KindData, kindDataOf, siteRecordsOf } from "./scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "./scripts/site-data.ts";
 import { countedTargets } from "./scripts/points-data.ts";
+import { storedFile, storeOf } from "./scripts/site-store.ts";
 import { skyOf } from "./scripts/sky-data.ts";
 import { EMPTY_SKY } from "./src/globe-data.ts";
 import { type Canon, canonOf } from "./src/model.ts";
 import { RUNS_FILE } from "./src/runs-file.ts";
 import { type BuiltScene, buildScene } from "./src/scene.ts";
-import { TARGETS_FOLDER } from "./src/site-files.ts";
+import { storedPath, TARGETS_FOLDER } from "./src/site-files.ts";
 import { STILL_THEMES, stillCss, stillFile, stillOf } from "./src/still.ts";
 
 // The Pages workflow sets SITE_BASE to "/canon". A local build uses the root.
 const site = process.env["SITE_BASE"];
+
+/** The store of the records and the rows (docs/STORAGE.md). */
+const store = storeOf(process.env);
 
 /**
  * This function gives the commit of the build: its full id and its time. The page shows the age of the map from it
@@ -78,7 +82,8 @@ const MODULES: ReadonlySet<string> = new Set([MAP_MODULE, SUMMARY_MODULE, SKY_MO
  *
  * The plugin also derives the targets of each target kind (roadmap C110). A target of a kind has no file in the ontology.
  *
- * The records and the rows of the targets go into data files, which a page reads on demand (roadmap C122). The module
+ * The records and the rows of the targets go into data files, which a page reads on demand (roadmap C122). The store of
+ * the build packs these files with gzip (`site-store.ts`). The module
  * `virtual:canon-summary` has only their counts. The build also writes the target index for a reader with no clone.
  *
  * The module `virtual:canon-sky` gives the sky of the globe (roadmap C113). A build reads its runs from GitHub. The dev
@@ -110,7 +115,7 @@ function mapScene(): Plugin {
     return scene;
   };
   const dataOf = (): SiteData => {
-    data ??= siteDataOf(modelOf(), sceneOf(), kindsOf().kinds);
+    data ??= siteDataOf(modelOf(), sceneOf(), kindsOf().kinds, store);
     return data;
   };
   // The four stills by the names of their files: wide and tall, light and dark.
@@ -129,10 +134,11 @@ function mapScene(): Plugin {
     },
     configureServer(server) {
       server.middlewares.use((request, response, next) => {
-        const file = dataOf().files.get(/\/(data\/[\w/.-]+\.json)$/.exec(request.url ?? "")?.[1] ?? "");
-        if (file !== undefined) {
-          response.setHeader("Content-Type", "application/json");
-          response.end(file);
+        const [, path = "", end] = /\/(data\/[\w/.-]+\.json)(\.gz)?$/.exec(request.url ?? "") ?? [];
+        const file = dataOf().files.get(path);
+        if (file !== undefined && storedPath(path, store) === `${path}${end ?? ""}`) {
+          response.setHeader("Content-Type", end === undefined ? "application/json" : "application/gzip");
+          response.end(storedFile(path, file, store).source);
           return;
         }
         const name = /\/map\/(still[\w-]*\.svg)$/.exec(request.url ?? "")?.[1];
@@ -162,7 +168,7 @@ function mapScene(): Plugin {
     },
     generateBundle() {
       for (const [name, still] of stillsOf()) this.emitFile({ type: "asset", fileName: `map/${name}`, source: still.svg });
-      for (const [fileName, source] of dataOf().files) this.emitFile({ type: "asset", fileName, source });
+      for (const [path, text] of dataOf().files) this.emitFile({ type: "asset", ...storedFile(path, text, store) });
       for (const [name, source] of buildTargetIndex(ontologyOf())) this.emitFile({ type: "asset", fileName: `${TARGETS_FOLDER}/${name}`, source });
     },
   };

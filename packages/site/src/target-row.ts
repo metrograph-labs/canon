@@ -7,6 +7,7 @@
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import type { TargetRow, TargetWork } from "./model.ts";
+import { readFault } from "./site-files.ts";
 
 /** This function gives the parts of an open row: the work, the checks, the why and the partial results. */
 function workParts(work: TargetWork): HTMLElement[] {
@@ -42,9 +43,9 @@ export function targetRow(row: TargetRow, read: (id: string) => Promise<TargetWo
         state = "shown";
         work.replaceChildren(...workParts(found));
       },
-    ).catch(() => {
+    ).catch((error: unknown) => {
       state = "none";
-      work.replaceChildren(h("p", { class: "quiet" }, "The page did not get the text of this target. Close the row and open it to try again."));
+      work.replaceChildren(h("p", { class: "quiet" }, readFault(error, "The page did not get the text of this target. Close the row and open it to try again.")));
     });
   });
   return h(

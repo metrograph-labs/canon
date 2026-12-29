@@ -8,8 +8,10 @@ import { parseHTML } from "linkedom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
+import { storedFile } from "../scripts/site-store.ts";
 import { type Canon, canonOf } from "./model.ts";
 import { type BuiltScene, buildScene } from "./scene.ts";
+import type { SiteStore } from "./site-files.ts";
 
 const ontology = readOntology(fileURLToPath(new URL("../../../", import.meta.url)));
 const kinds = kindDataOf(ontology);
@@ -49,16 +51,24 @@ let refuse = false;
 
 const { document: page, window, Event: PageEvent } = parseHTML("<html><body></body></html>");
 
-/** This function starts the panel with the data of `site`, as a new page does. */
-async function open(site: Site): Promise<{ readonly panel: typeof import("./scene-panel.ts"); readonly records: typeof import("./record-panel.ts") }> {
+/** This function gives the file of a path as the site holds it, or `undefined` when the site has no such file. */
+function fileOf(site: Site, path: string, store: SiteStore): string | Uint8Array | undefined {
+  const plain = path.replace(/\.gz$/, "");
+  const text = site.data.files.get(plain);
+  const file = text === undefined ? undefined : storedFile(plain, text, store);
+  return file?.fileName === path ? file.source : undefined;
+}
+
+/** This function starts the panel with the data of `site` in a store, as a new page does. */
+async function open(site: Site, store: SiteStore = "compact"): Promise<{ readonly panel: typeof import("./scene-panel.ts"); readonly records: typeof import("./record-panel.ts") }> {
   vi.resetModules();
   vi.doMock("virtual:canon-map", () => ({ scene: site.data.scene }));
-  vi.doMock("virtual:canon-summary", () => ({ summary: site.data.summary }));
+  vi.doMock("virtual:canon-summary", () => ({ summary: { ...site.data.summary, store } }));
   vi.stubGlobal("fetch", (url: string) => {
     const path = url.replace(/^\//, "");
     read.push(path);
-    const text = refuse ? undefined : site.data.files.get(path);
-    return Promise.resolve(text === undefined ? new Response("", { status: 503 }) : new Response(text));
+    const file = refuse ? undefined : fileOf(site, path, store);
+    return Promise.resolve(file === undefined ? new Response("", { status: 503 }) : new Response(file as BodyInit));
   });
   return { panel: await import("./scene-panel.ts"), records: await import("./record-panel.ts") };
 }
@@ -203,6 +213,36 @@ describe("the view of a record", () => {
     expect(shownText(".record-id code")).toBe(id);
     expect(read).toHaveLength(1);
     expect(location.hash).toBe(`#${id}`);
+  });
+
+  it("shows the same record and the same list at the same link from each store of the site", async () => {
+    const id = site.canon.ofKind.get("package")?.[0]?.id ?? "";
+    const views: string[] = [];
+    for (const store of ["compact", "plain"] as const) {
+      page.body.replaceChildren();
+      read = [];
+      const { panel, records } = await open(site, store);
+      location.hash = `#${id}`;
+      await records.showLinked(id);
+      const record = page.querySelector("aside.panel")?.textContent ?? "";
+      expect(record).toContain(id);
+      panel.showBoard();
+      await vi.waitFor(() => expect(rows().length).toBe(site.built.rows.length));
+      expect(read.every((path) => path.endsWith(store === "compact" ? ".json.gz" : ".json")), store).toBe(true);
+      views.push(`${record}\n${rows()[0]?.textContent ?? ""}`);
+    }
+    expect(views[0]).toBe(views[1]);
+  });
+
+  it("tells the visitor of an old browser that a new load does not help", async () => {
+    const { panel, records } = await open(site);
+    vi.stubGlobal("DecompressionStream", undefined);
+    const id = site.canon.ofKind.get("package")?.[0]?.id ?? "";
+    location.hash = `#${id}`;
+    await records.showLinked(id);
+    expect(page.querySelector("aside.panel")?.textContent).toContain("This browser cannot open the files of the map.");
+    panel.showBoard();
+    await vi.waitFor(() => expect(shownText(".empty")).toContain("This browser cannot open the files of the map."));
   });
 
   it("shows the last link when the read of an older link ends later", async () => {

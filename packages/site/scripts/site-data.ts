@@ -8,7 +8,7 @@ import { sha256Hex } from "@mark1russell7/rigor-generators";
 import { type Canon, detailOf, rowOf, workOf } from "../src/model.ts";
 import type { PointKind } from "../src/points.ts";
 import type { BuiltScene } from "../src/scene.ts";
-import { POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, rowPath, ROWS_PER_FILE, type SiteSummary, SPACES_FILE } from "../src/site-files.ts";
+import { POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, rowPath, ROWS_PER_FILE, type SiteStore, type SiteSummary, SPACES_FILE } from "../src/site-files.ts";
 import { dataOfScene, type SceneData } from "../src/stack.ts";
 import { pointsOf } from "./points-data.ts";
 
@@ -55,8 +55,11 @@ function ownersOf(canon: Canon): string[] {
   return [...new Set((canon.ofKind.get("repository") ?? []).flatMap((record) => (typeof record.attrs["owner"] === "string" ? [record.attrs["owner"]] : [])))].sort();
 }
 
-/** This function gives the data of the site from the model, its scene and the target kinds that give points. */
-export function siteDataOf(canon: Canon, built: BuiltScene, kinds: readonly PointKind[]): SiteData {
+/**
+ * This function gives the data of the site from the model, its scene and the target kinds that give points. The files have
+ * their JSON and their plain paths. The function `storedFile` of `site-store.ts` packs them for the store `store`.
+ */
+export function siteDataOf(canon: Canon, built: BuiltScene, kinds: readonly PointKind[], store: SiteStore = "compact"): SiteData {
   const { count, files } = recordFilesOf(canon);
   const rows = built.rows.map(rowOf);
   const folder = sha256Hex(JSON.stringify(rows)).slice(0, 12);
@@ -67,5 +70,5 @@ export function siteDataOf(canon: Canon, built: BuiltScene, kinds: readonly Poin
   files.set(SPACES_FILE, JSON.stringify(importPoliciesOf({ records: loaded })));
   const { total, claimable } = countTargets(canon.targets);
   const counts = Object.fromEntries([...canon.ofKind].map(([kind, records]) => [kind, records.length]));
-  return { scene: dataOfScene(built, folder), summary: { recordFiles: count, counts, targets: { total, claimable }, closed: points.closed }, files };
+  return { scene: dataOfScene(built, folder), summary: { recordFiles: count, store, counts, targets: { total, claimable }, closed: points.closed }, files };
 }
