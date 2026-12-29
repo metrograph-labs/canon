@@ -9,7 +9,8 @@ import {
   limitsRead,
   readOntology,
   targetSpansOf,
-  TRIAL_LIMITS,
+  trialLimits,
+  type TrialLimits,
   type TrialPlan,
   trialPlanOf,
   withMergers,
@@ -39,7 +40,7 @@ const shareSchema = z.object({ days: z.number(), share: z.number(), low: z.numbe
 const limitsSchema = z.object({ wave: whole, most: whole, days: z.number(), floor: z.number() });
 const planSchema = z.object({ limits: limitsSchema, closes: whole, needed: whole, decides: z.boolean(), power: z.number(), wrong: z.number() });
 const classesSchema = z.object({ owner: whole, person: whole, bot: whole, agent: whole });
-const rowSchema = z.object({ repository: z.string(), claimable: whole, sampled: whole, closed: classesSchema, other: z.object({ noPull: whole, unknown: whole }), source: z.string() });
+const rowSchema = z.object({ repository: z.string(), claimable: whole, sampled: whole, skipped: whole.optional(), closed: classesSchema, other: z.object({ noPull: whole, unknown: whole }), source: z.string() });
 const sampleSchema = z.object({ frame: z.string(), framed: whole, labels: texts, day, days: z.number(), seed: z.string(), each: whole, read: day, rows: z.array(rowSchema).readonly() });
 const samplePlanSchema = z.object({ frame: z.string(), labels: texts, day, days: z.number().positive(), seed: z.string().min(1), repositories: whole, each: whole });
 
@@ -70,7 +71,7 @@ export interface RateOutput {
   readonly latest: CloseShare;
   /** The plan of a trial at the share of the window. */
   readonly plan?: TrialPlan | undefined;
-  readonly now: typeof TRIAL_LIMITS;
+  readonly now: TrialLimits;
   readonly read: "agree" | "disagree" | "no read";
 }
 
@@ -127,15 +128,15 @@ export function closeProcedures(client: Pick<RestClient, "request"> | undefined,
             ? undefined
             : await readTargetCloses(
                 spans,
-                { search: githubPullSearch(client, signal, mapOwnersOf(mapRepositoriesOf(readOntology(root, { derivedTargets: false })))), mergers: (all) => withMergers(client, signal, all) },
+                { search: githubPullSearch(client, signal, mapOwnersOf(mapRepositoriesOf(readOntology(root, { derivedTargets: false })))), mergers: (all) => withMergers(client, signal, all, "no merger") },
                 now,
               );
         const rate = closeRateOf(spans, { now, days, ...(closes === undefined ? {} : { isClose: (target: string) => closes.closed.has(target) }) });
         if (rate === undefined) throw new Error("The history has no claimable target.");
-        const read = limitsRead(TRIAL_LIMITS, rate.window);
+        const read = limitsRead(trialLimits(), rate.window);
         log.info("the measured rate of closes", { targets: rate.targets, closed: rate.closed, read });
         if (read === "disagree") log.error("the limits of a trial do not agree with the share", new Error("The limits of a trial do not agree with the measured share."), { share: rate.window?.share ?? 0 });
-        return { targets: rate.targets, closed: rate.closed, classes: closes?.classes, window: rate.window, latest: rate.latest, plan: rate.window === undefined ? undefined : trialPlanOf(rate.window), now: TRIAL_LIMITS, read };
+        return { targets: rate.targets, closed: rate.closed, classes: closes?.classes, window: rate.window, latest: rate.latest, plan: rate.window === undefined ? undefined : trialPlanOf(rate.window), now: trialLimits(), read };
       },
       NETWORK,
     ),

@@ -121,8 +121,16 @@ export function trialPlanOfSample(closes: CloseSample): TrialPlan {
   return plan;
 }
 
-/** The limits of each trial at this time. They come from `CLOSE_SAMPLE`. */
-export const TRIAL_LIMITS: TrialLimits = /* @__PURE__ */ trialPlanOfSample(CLOSE_SAMPLE).limits;
+let limitsOfToday: TrialLimits | undefined;
+
+/**
+ * This function gives the limits of each trial at this time. They come from `CLOSE_SAMPLE`. The first call reads the
+ * record. So a record that is not valid stops a trial, and it does not stop the command that writes a new record.
+ */
+export function trialLimits(): TrialLimits {
+  limitsOfToday ??= trialPlanOfSample(CLOSE_SAMPLE).limits;
+  return limitsOfToday;
+}
 
 /** The chances of a trial at one share of closes. */
 export interface TrialChances {

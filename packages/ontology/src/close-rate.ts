@@ -3,7 +3,7 @@
 // an open target counts only for the days that it was open.
 import { kaplanMeier, survivalAt, survivalBand, wilson } from "@mark1russell7/rigor-statistics";
 import type { CloseShare } from "./close-sample.ts";
-import { TRIAL_LIMITS } from "./trial-limits.ts";
+import { trialLimits } from "./trial-limits.ts";
 
 /** The milliseconds of one day. */
 const DAY_MS = 86_400_000;
@@ -55,7 +55,7 @@ export interface CloseRate {
 export interface CloseRateOptions {
   /** The end of the measure, in milliseconds since 1970. */
   readonly now: number;
-  /** The days of the window. The default is the days of `TRIAL_LIMITS`. */
+  /** The days of the window. The default is the days of `trialLimits`. */
   readonly days?: number;
   /**
    * This function tells if the end of a target is a close, for example when a merged pull request names the target. For
@@ -78,7 +78,7 @@ function shareAt(times: readonly { readonly time: number; readonly event: boolea
 /** This function gives the measured rate of closes from the spans of the targets, or undefined when there is no span. */
 export function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined {
   if (spans.length === 0) return undefined;
-  const days = options.days ?? TRIAL_LIMITS.days;
+  const days = options.days ?? trialLimits().days;
   const times = spans.map((span) => ({
     time: Math.max(0, ((span.end ?? options.now) - span.start) / DAY_MS),
     event: span.end !== undefined && (options.isClose?.(span.target) ?? true),

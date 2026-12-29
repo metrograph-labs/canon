@@ -16,11 +16,11 @@ import {
   type TrialTarget,
 } from "./trials.ts";
 import { TEAM } from "./team.ts";
-import { TRIAL_LIMITS, trialChances, type TrialLimits } from "./trial-limits.ts";
+import { trialLimits, trialChances, type TrialLimits } from "./trial-limits.ts";
 import type { EntityRecord } from "./types.ts";
 
 /** The count of closes that takes a kind live with the limits of today. */
-const CLOSES = trialChances(TRIAL_LIMITS, 0.5).closes ?? 0;
+const CLOSES = trialChances(trialLimits(), 0.5).closes ?? 0;
 const KIND = "target-kind.someone.entries";
 const COMMIT = "c".repeat(40);
 
@@ -38,7 +38,7 @@ function sample(target: string, outcome: TrialSample["outcome"] = "pending", dra
 }
 
 function input(more: Partial<TrialInput> = {}): TrialInput {
-  return { kind: kindRecord(), trial: undefined, targets: targets(2 * TRIAL_LIMITS.wave), closes: [], others: 100, date: "2026-12-01", commit: COMMIT, ...more };
+  return { kind: kindRecord(), trial: undefined, targets: targets(2 * trialLimits().wave), closes: [], others: 100, date: "2026-12-01", commit: COMMIT, ...more };
 }
 
 function trialOf(samples: readonly TrialSample[], state: Trial["state"] = "trial"): Trial {
@@ -91,13 +91,13 @@ describe("decideTrial", () => {
   it("makes a kind live only at the count of closes of the limits, so an early wave with one close does not", () => {
     expect(CLOSES).toBeGreaterThan(1);
     expect(decideTrial(many(CLOSES, "closed")).state).toBe("live");
-    expect(decideTrial([...many(CLOSES, "closed"), ...many(TRIAL_LIMITS.most - CLOSES, "time")]).state).toBe("live");
+    expect(decideTrial([...many(CLOSES, "closed"), ...many(trialLimits().most - CLOSES, "time")]).state).toBe("live");
     expect(decideTrial(many(CLOSES - 1, "closed")).state).toBe("trial");
     expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(1, "pending")]).state).toBe("trial");
   });
 
   it("refuses a kind when the floor is not possible, also if each sample that is left closes", () => {
-    const last = TRIAL_LIMITS.most - CLOSES;
+    const last = trialLimits().most - CLOSES;
     expect(decideTrial(many(last, "time")).state).toBe("trial");
     const refused = decideTrial(many(last + 1, "time"));
     expect(refused.state).toBe("refused");
@@ -106,9 +106,9 @@ describe("decideTrial", () => {
 
   it("does not let gone samples lower the closes that a kind needs", () => {
     expect(decideTrial([...many(CLOSES, "closed"), ...many(10, "gone")]).state).toBe("live");
-    expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(TRIAL_LIMITS.most - CLOSES, "gone")]).state).toBe("trial");
-    expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(TRIAL_LIMITS.most - CLOSES + 1, "gone")]).state).toBe("refused");
-    expect(decideTrial(many(TRIAL_LIMITS.most, "gone")).state).toBe("refused");
+    expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(trialLimits().most - CLOSES, "gone")]).state).toBe("trial");
+    expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(trialLimits().most - CLOSES + 1, "gone")]).state).toBe("refused");
+    expect(decideTrial(many(trialLimits().most, "gone")).state).toBe("refused");
   });
 
   it("reads the floor and the count of the limits that it gets", () => {
@@ -137,9 +137,9 @@ describe("mergeCounts", () => {
 describe("planTrial", () => {
   it("draws the first wave of samples from the targets with a home, with one result for one commit", () => {
     const first = planTrial(input());
-    expect(first.samples).toHaveLength(TRIAL_LIMITS.wave);
+    expect(first.samples).toHaveLength(trialLimits().wave);
     expect(first.samples.every((one) => one.outcome === "pending" && one.drawn === "2026-12-01" && one.commit === COMMIT)).toBe(true);
-    expect(new Set(first.samples.map((one) => one.target)).size).toBe(TRIAL_LIMITS.wave);
+    expect(new Set(first.samples.map((one) => one.target)).size).toBe(trialLimits().wave);
     expect(first).toMatchObject({ kind: KIND, started: "2026-12-01", state: "trial" });
     expect(planTrial(input())).toEqual(first);
     expect(planTrial(input({ commit: "d".repeat(40) })).samples.map((one) => one.target)).not.toEqual(first.samples.map((one) => one.target));
@@ -165,7 +165,7 @@ describe("planTrial", () => {
   it("closes a sample only for a merged pull request of another person in its home, in its days, when the kind does not give it now", () => {
     const target = "target.kind.someone.entries.x0";
     const settle = (closes: readonly TargetClose[], present = false): TrialSample | undefined => {
-      const left = targets(2 * TRIAL_LIMITS.wave).filter((one) => present || one.id !== target);
+      const left = targets(2 * trialLimits().wave).filter((one) => present || one.id !== target);
       return planTrial(input({ trial: trialOf([sample(target)]), targets: left, closes, date: "2026-12-12" })).samples.find((one) => one.target === target);
     };
     expect(settle([close(target)])).toMatchObject({ outcome: "closed", decided: "2026-12-10", author: "octocat", pr: "https://github.com/acme/r0/pull/1" });
@@ -202,20 +202,20 @@ describe("planTrial", () => {
   it("times out a sample after its days, and refills the wave up to the most samples", () => {
     const target = "target.kind.someone.entries.x0";
     const late = planTrial(input({ trial: trialOf([sample(target)]), date: "2027-01-01" }));
-    expect(TRIAL_LIMITS.days).toBe(30);
+    expect(trialLimits().days).toBe(30);
     expect(late.samples.find((one) => one.target === target)).toMatchObject({ outcome: "time", decided: "2027-01-01" });
-    expect(late.samples.filter((one) => one.outcome === "pending")).toHaveLength(TRIAL_LIMITS.wave);
-    const gone = Array.from({ length: TRIAL_LIMITS.most - TRIAL_LIMITS.wave }, (_, i) => sample(`target.kind.someone.entries.old${String(i)}`, "gone"));
+    expect(late.samples.filter((one) => one.outcome === "pending")).toHaveLength(trialLimits().wave);
+    const gone = Array.from({ length: trialLimits().most - trialLimits().wave }, (_, i) => sample(`target.kind.someone.entries.old${String(i)}`, "gone"));
     const full = planTrial(input({ trial: trialOf(gone) }));
-    expect(full.samples).toHaveLength(TRIAL_LIMITS.most);
-    expect(planTrial(input({ trial: full })).samples).toHaveLength(TRIAL_LIMITS.most);
+    expect(full.samples).toHaveLength(trialLimits().most);
+    expect(planTrial(input({ trial: full })).samples).toHaveLength(trialLimits().most);
   });
 
   it("refuses a kind when the samples that are left cannot reach the floor", () => {
-    const gone = Array.from({ length: TRIAL_LIMITS.most - 1 }, (_, i) => sample(`target.kind.someone.entries.old${String(i)}`, "gone"));
+    const gone = Array.from({ length: trialLimits().most - 1 }, (_, i) => sample(`target.kind.someone.entries.old${String(i)}`, "gone"));
     const refused = planTrial(input({ trial: trialOf(gone) }));
     expect(refused.state).toBe("refused");
-    expect(refused.samples).toHaveLength(TRIAL_LIMITS.most - 1);
+    expect(refused.samples).toHaveLength(trialLimits().most - 1);
   });
 
   it("makes a kind live on its closes, and then keeps the trial as it is", () => {

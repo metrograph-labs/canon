@@ -7,6 +7,7 @@ const row = (index: number, more: Partial<CloseSampleRow> = {}): CloseSampleRow 
   repository: `acme/r${String(index)}`,
   claimable: 30,
   sampled: 10,
+  skipped: 0,
   closed: { owner: 1, person: 2, bot: 1, agent: 3 },
   other: { noPull: 1, unknown: 0 },
   source: "https://github.com/search",

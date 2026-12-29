@@ -5,7 +5,7 @@
 // the share of the window. A window with no read is not a fault.
 // Usage: node packages/gates/src/close-rate-main.ts [--ref <ref>] [--days <n>] [--json] [--check]
 // With no GITHUB_TOKEN, each target that leaves the list counts as closed.
-import { findRoot, TRIAL_LIMITS } from "@mark1russell7/canon-ontology";
+import { findRoot, trialLimits } from "@mark1russell7/canon-ontology";
 import { errorMessage } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
@@ -21,7 +21,7 @@ function flagOf(name: string): string | undefined {
 }
 
 async function main(): Promise<void> {
-  const days = Number(flagOf("--days") ?? TRIAL_LIMITS.days);
+  const days = Number(flagOf("--days") ?? trialLimits().days);
   if (!Number.isFinite(days) || days <= 0) throw new Error("--days needs a number of days above 0.");
   const root = findRoot(import.meta.dirname);
   if (root === undefined) throw new Error("The root of canon is not a parent of this program.");

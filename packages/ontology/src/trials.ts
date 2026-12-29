@@ -6,7 +6,7 @@ import { wilson } from "@mark1russell7/rigor-statistics";
 import { isLive } from "./grammar.ts";
 import { mergeCloses, mergerClassOf } from "./merger.ts";
 import { TEAM } from "./team.ts";
-import { TRIAL_LIMITS, type TrialLimits } from "./trial-limits.ts";
+import { trialLimits, type TrialLimits } from "./trial-limits.ts";
 import type { EntityRecord } from "./types.ts";
 
 /**
@@ -102,7 +102,7 @@ export interface TrialInput {
   readonly date: string;
   /** The commit of main: the seed of the draws. */
   readonly commit: string;
-  /** The limits of the trial. The default is `TRIAL_LIMITS`. */
+  /** The limits of the trial. The default is `trialLimits`. */
   readonly limits?: TrialLimits | undefined;
 }
 
@@ -213,7 +213,7 @@ export interface TrialDecision {
  * each draw that is left closes. A gone sample is no close, but it keeps its place in the count. So gone samples do not
  * lower the closes that a kind needs, and a trial whose samples are all gone is refused.
  */
-export function decideTrial(samples: readonly TrialSample[], { most, floor }: Pick<TrialLimits, "most" | "floor"> = TRIAL_LIMITS): TrialDecision {
+export function decideTrial(samples: readonly TrialSample[], { most, floor }: Pick<TrialLimits, "most" | "floor"> = trialLimits()): TrialDecision {
   const closed = samples.filter((sample) => sample.outcome === "closed").length;
   const failed = samples.filter((sample) => sample.outcome === "time").length;
   const pending = samples.filter((sample) => sample.outcome === "pending").length;
@@ -291,7 +291,7 @@ function draw(candidates: readonly TrialTarget[], count: number, kindId: string,
  * A kind that takes the count past `LIVE_COUNT_LIMIT` stays in the state trial, with no new draw.
  */
 export function planTrial(input: TrialInput): Trial {
-  const limits = input.limits ?? TRIAL_LIMITS;
+  const limits = input.limits ?? trialLimits();
   const programHash = programHashOf(input.kind);
   const old = input.trial !== undefined && input.trial.kind === input.kind.id && input.trial.programHash === programHash ? input.trial : undefined;
   if (old !== undefined && old.state !== "trial") return old;

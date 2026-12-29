@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { deriveSeed, mulberry32, seedOf } from "@mark1russell7/rigor-generators";
-import { binomialTest, wilson } from "@mark1russell7/rigor-statistics";
+import { binomialTest, bootstrapClusters, wilson } from "@mark1russell7/rigor-statistics";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { type CloseSample, closeSampleProblems, type CloseShare, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
-import { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, TRIAL_LIMITS, trialChances, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
+import { closesOfRow, type CloseSample, closeSampleProblems, type CloseShare, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
+import { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, trialLimits, trialChances, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
 import { decideTrial, type TrialSample } from "./trials.ts";
 
 const at = (share: number, days = 30): CloseShare => ({ days, share, low: share, high: share });
@@ -76,18 +76,35 @@ describe("the record of the closes", () => {
     expect(closeSampleProblems(CLOSE_SAMPLE)).toEqual([]);
     expect(CLOSE_SAMPLE.rows.reduce((sum, row) => sum + row.sampled, 0)).toBeGreaterThanOrEqual(SAMPLE_LEAST.targets);
     for (const row of CLOSE_SAMPLE.rows) {
-      expect(Object.keys(row).sort()).toEqual(["claimable", "closed", "other", "repository", "sampled", "source"]);
+      expect(Object.keys(row).filter((name) => name !== "skipped").sort()).toEqual(["claimable", "closed", "other", "repository", "sampled", "source"]);
       expect(Object.keys(row.closed).sort()).toEqual(["agent", "bot", "owner", "person"]);
       expect(new URL(row.source).searchParams.get("q")).toContain(`repo:${row.repository} is:issue`);
     }
   });
 
   it("gives the limits of each trial, so another record gives other limits", () => {
-    expect(TRIAL_LIMITS).toEqual(trialPlanOf(shareOfSample(CLOSE_SAMPLE), TRIAL_DESIGN)?.limits);
+    expect(trialLimits()).toEqual(trialPlanOf(shareOfSample(CLOSE_SAMPLE), TRIAL_DESIGN)?.limits);
     const other = trialPlanOfSample({ ...moreCloses(5), days: 20 }).limits;
     expect(other.days).toBe(20);
-    for (const name of ["wave", "most", "floor"] as const) expect(other[name], name).not.toBe(TRIAL_LIMITS[name]);
+    for (const name of ["wave", "most", "floor"] as const) expect(other[name], name).not.toBe(trialLimits()[name]);
     expect(() => trialPlanOfSample(moreCloses(0))).toThrow("No person closed");
+  });
+
+  it("gives the same limits when the issues of one repository are not independent", () => {
+    const shareOf = (rows: CloseSample["rows"]): number => rows.reduce((sum, row) => sum + closesOfRow(row), 0) / Math.max(1, rows.reduce((sum, row) => sum + row.sampled, 0));
+    const { low, high } = bootstrapClusters(CLOSE_SAMPLE.rows, (row) => row.repository, shareOf, { seed: deriveSeed(SEED, "clusters"), runs: 4000 });
+    const share = shareOfSample(CLOSE_SAMPLE);
+    expect(low).toBeLessThan(share.low);
+    // The largest trial is the limit at both low ends. The true power at the lower one is smaller.
+    expect(trialPlanOf({ ...share, low, high })?.limits).toEqual(trialLimits());
+  });
+
+  it("with a problem stops a trial, and does not stop the import of the package", () => {
+    const [first, ...rest] = CLOSE_SAMPLE.rows;
+    if (first === undefined) throw new Error("no row");
+    expect(() => trialPlanOfSample({ ...CLOSE_SAMPLE, rows: [{ ...first, sampled: first.sampled + 1 }, ...rest] })).toThrow(`The sample of the closes of ${CLOSE_SAMPLE.day} is not valid. The counts of ${first.repository}`);
+    // A constant would read the record at the import, and the command that writes a new record could not start
+    expect(readFileSync(new URL("trial-limits.ts", import.meta.url), "utf8")).not.toMatch(/^(?:export )?const .*trialPlanOfSample\(/mu);
   });
 
   it("is the only source of the limits: no module of a trial has a limit as a number", () => {
@@ -129,7 +146,7 @@ describe("limitsRead", () => {
   const window = (share: number, low: number, high: number): CloseShare => ({ days: 30, share, low, high });
 
   it("gives no read with no share of the window, so nobody changes the limits too early", () => {
-    expect(limitsRead(TRIAL_LIMITS, undefined)).toBe("no read");
+    expect(limitsRead(trialLimits(), undefined)).toBe("no read");
   });
 
   it("agrees with the limits that come from the same share, for each share that has a trial", () => {
@@ -141,9 +158,9 @@ describe("limitsRead", () => {
   });
 
   it("agrees with the limits of today at the interval of the record, and not at a share of 1 in 2", () => {
-    expect(limitsRead(TRIAL_LIMITS, shareOfSample(CLOSE_SAMPLE))).toBe("agree");
-    expect(limitsRead(TRIAL_LIMITS, at(0.5))).toBe("disagree");
-    expect(limitsRead(TRIAL_LIMITS, at(0.005))).toBe("disagree");
+    expect(limitsRead(trialLimits(), shareOfSample(CLOSE_SAMPLE))).toBe("agree");
+    expect(limitsRead(trialLimits(), at(0.5))).toBe("disagree");
+    expect(limitsRead(trialLimits(), at(0.005))).toBe("disagree");
   });
 
   it("finds limits that let a poor kind go live", () => {

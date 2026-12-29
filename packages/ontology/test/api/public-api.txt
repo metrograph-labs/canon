@@ -175,7 +175,6 @@ TARGET_INDEX_FILE: .#TARGET_INDEX_FILE
 TARGET_INDEX_FORMAT: .#TARGET_INDEX_FORMAT
 TARGET_LABEL: .#TARGET_LABEL
 TRIAL_DESIGN: .#TRIAL_DESIGN
-TRIAL_LIMITS: .#TRIAL_LIMITS
 type TargetAttrs: .#TargetAttrs
 type TargetClose: .#TargetClose
 type TargetCount: .#TargetCount
@@ -373,6 +372,7 @@ treeOf: .#treeOf
 treeUrl: .#treeUrl
 trialChances: .#trialChances
 trialIdOf: .#trialIdOf
+trialLimits: .#trialLimits
 trialPlanOf: .#trialPlanOf
 trialPlanOfSample: .#trialPlanOfSample
 trialRecord: .#trialRecord
@@ -684,6 +684,7 @@ export interface CloseSampleRow {
   readonly repository: string;
   readonly claimable: number;
   readonly sampled: number;
+  readonly skipped?: number | undefined;
   readonly closed: Readonly<Record<MergerClass, number>>;
   readonly other: {
     readonly noPull: number;
@@ -1410,9 +1411,6 @@ export declare const TARGET_LABEL = "target";
 
 ### .#TRIAL_DESIGN
 export declare const TRIAL_DESIGN: TrialDesign;
-
-### .#TRIAL_LIMITS
-export declare const TRIAL_LIMITS: TrialLimits;
 
 ### .#TargetAttrs
 export type TargetAttrs = {
@@ -2156,6 +2154,9 @@ export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">
 ### .#trialIdOf
 export declare function trialIdOf(kindId: string): string;
 
+### .#trialLimits
+export declare function trialLimits(): TrialLimits;
+
 ### .#trialPlanOf
 export declare function trialPlanOf({ days, low }: CloseShare, design?: TrialDesign): TrialPlan | undefined;
 
@@ -2178,7 +2179,7 @@ export declare function vetsOf(ontology: Pick<Ontology, "records">): readonly Ve
 export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];
 
 ### .#withMergers
-export declare function withMergers(client: Pick<RestClient, "request">, signal: AbortSignal, closes: readonly TargetClose[]): Promise<readonly TargetClose[]>;
+export declare function withMergers(client: Pick<RestClient, "request">, signal: AbortSignal, closes: readonly TargetClose[], missing?: "throw" | "no merger"): Promise<readonly TargetClose[]>;
 
 ### .#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];

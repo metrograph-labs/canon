@@ -45,7 +45,7 @@ const PAGE = { repositories: 100, issues: 50 } as const;
 /** The most results that a search of GitHub gives. */
 const SEARCH_MOST = 1_000;
 
-/** The most events of one issue that the read takes. An issue with more events gives no row, because its state is not known. */
+/** The most events of one issue that the read takes. The state of an issue with more events is not known, so the row counts it as skipped. */
 const EVENTS_MOST = 100;
 
 /** The part of the REST client that the sample needs. */
@@ -66,7 +66,10 @@ export async function readFrame(client: Client, frame: string, signal: AbortSign
   return [...new Set(names)].sort();
 }
 
-/** This function gives the text of the search of the issues that can be claimable on the day of the plan. */
+/**
+ * This function gives the text of the search of the issues that can be claimable on the day of the plan. The search reads
+ * the labels of today. So it does not find an issue that lost its label after the day.
+ */
 export function issueSearchOf(repository: string, { labels, day }: Pick<CloseSamplePlan, "labels" | "day">): string {
   return `repo:${repository} is:issue label:${labels.map((label) => `"${label}"`).join(",")} created:<${day} -closed:<${day}`;
 }
@@ -116,6 +119,8 @@ export interface SampledIssue {
   /** This field is `true` when the issue was open on the day, with a label of the plan and with no assignee. */
   readonly claimable: boolean;
   readonly end: IssueEnd;
+  /** This field is `true` when the issue has more events than the read takes. Its state on the day is not known. */
+  readonly skipped: boolean;
 }
 
 /** This function gives the login of an actor. The API gives the login of a bot with no suffix, so the function adds `[bot]`. */
@@ -133,12 +138,13 @@ function endOf(event: unknown): IssueEnd {
   return mergerClassOf({ author: loginOf(recordOf(pull, "author")), mergedBy: loginOf(recordOf(pull, "mergedBy")), owner }) ?? "unknown";
 }
 
-/** This function reads one issue of the query. It gives `undefined` for a node that is not an issue or that has too many events. */
+/** This function reads one issue of the query. It gives `undefined` for a node that is not an issue. */
 export function sampledIssueOf(node: unknown, { labels, day, days }: Pick<CloseSamplePlan, "labels" | "day" | "days">): SampledIssue | undefined {
   const number = numberOf(node, "number");
   const created = timeOf(node, "createdAt");
   const timeline = recordOf(node, "timelineItems");
-  if (number === undefined || created === undefined || (numberOf(timeline, "totalCount") ?? EVENTS_MOST + 1) > EVENTS_MOST) return undefined;
+  if (number === undefined || created === undefined) return undefined;
+  if ((numberOf(timeline, "totalCount") ?? EVENTS_MOST + 1) > EVENTS_MOST) return { number, claimable: false, end: "open", skipped: true };
   const start = Date.parse(`${day}T00:00:00Z`);
   const stop = start + days * DAY_MS;
   const wanted = new Set(labels.map((label) => label.toLowerCase()));
@@ -170,7 +176,7 @@ export function sampledIssueOf(node: unknown, { labels, day, days }: Pick<CloseS
     if (type === "ClosedEvent") [open, end] = [false, endOf(event)];
   }
   if (!settled) settle();
-  return { number, claimable, end };
+  return { number, claimable, end, skipped: false };
 }
 
 /** This function reads the issues of one search, page after page. */
@@ -203,6 +209,7 @@ export function rowOf(repository: string, issues: readonly SampledIssue[], plan:
     repository,
     claimable: claimable.size,
     sampled: drawn.length,
+    skipped: issues.filter((issue) => issue.skipped).length,
     closed: { owner: count("owner"), person: count("person"), bot: count("bot"), agent: count("agent") },
     other: { noPull: count("no-pull"), unknown: count("unknown") },
     source: sourceOf(issueSearchOf(repository, plan)),

@@ -22,6 +22,11 @@ export interface CloseSampleRow {
   readonly claimable: number;
   /** The count of these issues that the seed drew. */
   readonly sampled: number;
+  /**
+   * The issues of the search with too many events for the read. Their state on the day is not known, so the seed cannot
+   * draw them. With no value, the read did not count them.
+   */
+  readonly skipped?: number | undefined;
   /** The drawn issues that a merged pull request closed in the days of the sample, by the class of the merger. */
   readonly closed: Readonly<Record<MergerClass, number>>;
   /** The drawn issues that closed with no merged pull request, or with a merger that is not known. They do not count as closed. */
@@ -74,18 +79,22 @@ export function closeSampleProblems({ rows, day, days, read, each }: CloseSample
   if (repositories < SAMPLE_LEAST.repositories) problems.push(`The sample has issues of ${String(repositories)} repositories, fewer than ${String(SAMPLE_LEAST.repositories)}.`);
   if (new Set(rows.map((row) => row.repository.toLowerCase())).size !== rows.length) problems.push("A repository has two rows.");
   if (!(Date.parse(read) >= Date.parse(day) + days * 86_400_000)) problems.push(`The read of ${read} is before the end of the ${String(days)} days.`);
-  for (const { repository, claimable, sampled, closed, other } of rows) {
-    const counts = [claimable, sampled, ...Object.values(closed), ...Object.values(other)];
+  for (const { repository, claimable, sampled, skipped, closed, other } of rows) {
+    const counts = [claimable, sampled, skipped ?? 0, ...Object.values(closed), ...Object.values(other)];
     const ends = [...Object.values(closed), ...Object.values(other)].reduce((sum, count) => sum + count, 0);
     if (!counts.every((count) => Number.isSafeInteger(count) && count >= 0) || sampled !== Math.min(claimable, each) || ends > sampled) problems.push(`The counts of ${repository} do not agree.`);
   }
   return problems;
 }
 
-/** This function gives the share of the drawn issues that a person closed, with its Wilson interval. A sample with a problem throws an error. */
+/**
+ * This function gives the share of the drawn issues that a person closed, with its Wilson interval. The interval treats
+ * each issue as independent. The issues of one repository are not, so the true interval is wider. A sample with a problem
+ * throws an error.
+ */
 export function shareOfSample(sample: CloseSample): CloseShare {
   const [problem] = closeSampleProblems(sample);
-  if (problem !== undefined) throw new Error(problem);
+  if (problem !== undefined) throw new Error(`The sample of the closes of ${sample.day} is not valid. ${problem}`);
   const targets = sampledOf(sample.rows);
   let closed = 0;
   for (const row of sample.rows) closed += closesOfRow(row);

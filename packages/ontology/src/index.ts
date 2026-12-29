@@ -5,7 +5,7 @@ export { actionComment, applyBoard, type BoardAction, type BoardInput, type Boar
 export { closeRateOf, type CloseRate, type CloseRateOptions, targetSpansOf, type TargetSnapshot, type TargetSpan } from "./close-rate.ts";
 export { closeSampleProblems, type CloseSample, type CloseSampleRow, type CloseShare, closesOfRow, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
 export { type MergeAccounts, mergeCloses, type MergerClass, mergerClassOf } from "./merger.ts";
-export { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, TRIAL_LIMITS, trialChances, type TrialChances, type TrialDesign, type TrialLimits, type TrialPlan, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
+export { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, trialLimits, trialChances, type TrialChances, type TrialDesign, type TrialLimits, type TrialPlan, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { CLOSED_KIND, closedByTeam, closedIdOf, closedRecord, type ClosedTarget, closedTargetsOf, type LedgerInput, type MapChange, type MergedPull, newClosedTargets, type PastTarget, readClosed } from "./closed.ts";

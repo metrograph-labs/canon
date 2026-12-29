@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { type MergedPull, type TargetClose, TRIAL_LIMITS } from "@mark1russell7/canon-ontology";
+import { type MergedPull, type TargetClose, trialLimits } from "@mark1russell7/canon-ontology";
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import type { RestClient } from "@procedures/gh";
@@ -85,7 +85,7 @@ describe("the procedures of the closes", () => {
     try {
       const rateOf = (closes: number, merger: string): Promise<RateOutput> => runProcedure(closeProcedures(githubWith(closes, () => merger).client, () => gitWith(closes)).rate, input);
       const good = await rateOf(8, "bob");
-      expect(good).toMatchObject({ targets: TARGETS, closed: 8, classes: { person: 8, agent: 0 }, now: TRIAL_LIMITS, read: "agree" });
+      expect(good).toMatchObject({ targets: TARGETS, closed: 8, classes: { person: 8, agent: 0 }, now: trialLimits(), read: "agree" });
       expect(await rateOf(8, "ann")).toMatchObject({ closed: 0, classes: { person: 0, agent: 8 }, read: "disagree" });
       await expect(runProcedure(closeProcedures(undefined).sample, { read: "2026-12-29" })).rejects.toThrow("GITHUB_TOKEN");
       const empty = { request: () => Promise.resolve({ status: 200, headers: {}, body: { total_count: 0, items: [] } }) } as unknown as Pick<RestClient, "request">;

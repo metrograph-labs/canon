@@ -12,6 +12,7 @@ export const limitsText = ({ wave, most, days, floor }: TrialLimits): string => 
 
 /** This function gives a plan as a text. A trial that is too small for its power tells it. */
 export function planText({ limits, closes, needed, decides }: TrialPlan): string {
-  const text = `The limits that come from the share: ${limitsText(limits)}. ${String(closes)} closes make a kind live.`;
-  return decides ? text : `${text} The design needs ${String(needed)} samples, more than the ${String(RATE_MOST)} of the largest trial, so the trial has less power than the design.`;
+  const lines = [`The limits that come from the share: ${limitsText(limits)}.`, `${String(closes)} closes make a kind live.`];
+  if (!decides) lines.push(`The design needs ${String(needed)} samples, more than the ${String(RATE_MOST)} of the largest trial, so the trial has less power than the design.`);
+  return lines.join(" ");
 }

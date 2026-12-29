@@ -69,8 +69,8 @@ describe("sampledIssueOf", () => {
     expect(readOf(labeled("2026-10-02"), closed("2026-11-05", merged), event("Reopened", "2026-11-06"))).toMatchObject({ claimable: true, end: "open" });
   });
 
-  it("gives nothing for an issue with more events than one read has", () => {
-    expect(sampledIssueOf({ ...issue(1), timelineItems: { totalCount: 101, nodes: [] } }, PLAN)).toBeUndefined();
+  it("marks an issue with more events than one read has, and gives nothing for a node that is not an issue", () => {
+    expect(sampledIssueOf({ ...issue(1), timelineItems: { totalCount: 101, nodes: [] } }, PLAN)).toEqual({ number: 1, claimable: false, end: "open", skipped: true });
     expect(sampledIssueOf({}, PLAN)).toBeUndefined();
   });
 });
@@ -78,9 +78,9 @@ describe("sampledIssueOf", () => {
 describe("rowOf", () => {
   it("draws at most the count of the plan, and counts each end one time", () => {
     const ends: readonly IssueEnd[] = ["person", "agent", "bot", "owner", "no-pull", "unknown", "open"];
-    const issues = [...ends.map((end, index) => ({ number: index, claimable: true, end })), { number: 99, claimable: false, end: "person" as const }];
+    const issues = [...ends.map((end, index) => ({ number: index, claimable: true, end, skipped: false })), { number: 99, claimable: false, end: "person" as const, skipped: false }, { number: 100, claimable: false, end: "open" as const, skipped: true }];
     const search = sourceOf(issueSearchOf("acme/a", PLAN));
-    expect(rowOf("acme/a", issues, { ...PLAN, each: 20 })).toEqual({ repository: "acme/a", claimable: 7, sampled: 7, closed: { owner: 1, person: 1, bot: 1, agent: 1 }, other: { noPull: 1, unknown: 1 }, source: search });
+    expect(rowOf("acme/a", issues, { ...PLAN, each: 20 })).toEqual({ repository: "acme/a", claimable: 7, sampled: 7, skipped: 1, closed: { owner: 1, person: 1, bot: 1, agent: 1 }, other: { noPull: 1, unknown: 1 }, source: search });
     expect(rowOf("acme/a", issues, PLAN)).toMatchObject({ claimable: 7, sampled: 3 });
     expect(rowOf("acme/a", [...issues].reverse(), PLAN)).toEqual(rowOf("acme/a", issues, PLAN));
   });
