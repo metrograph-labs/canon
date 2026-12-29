@@ -75,26 +75,25 @@ describe("the split files of a large site", () => {
     }
   });
 
-  it("give each relation of each record, in the groups and the order of the view", () => {
-    // The test reads each split record, and the other records of the large rung in even steps: they have one form
-    for (const [{ data, canon }, step] of [[small, 1], [large, 20]] as const) {
-      const seen = new Set<string>();
-      let split = 0;
-      for (const [path, text] of data.files) {
-        if (!path.startsWith("data/records/")) continue;
-        for (const [id, entry] of Object.entries((JSON.parse(text) as RecordFile).records)) {
-          seen.add(id);
-          if (entry.more !== undefined) split += 1;
-          else if (seen.size % step !== 0) continue;
-          const { relations, ...facts } = JSON.parse(JSON.stringify(detailOf(canon, id))) as Detail;
-          const { relations: read, ...rest } = wholeDetail(data.files, entry);
-          expect(rest, id).toEqual(facts);
-          expect(JSON.stringify(groupsOf(read)), id).toBe(JSON.stringify(groupsOf(relations)));
-        }
+  // The test reads each split record, and the other records of the large rung in even steps: they have one form
+  it.each([["small", 1], ["large", 20]] as const)("give each relation of each record of the %s rung, in the groups and the order of the view", (rung, step) => {
+    const { data, canon } = rung === "small" ? small : large;
+    const seen = new Set<string>();
+    let split = 0;
+    for (const [path, text] of data.files) {
+      if (!path.startsWith("data/records/")) continue;
+      for (const [id, entry] of Object.entries((JSON.parse(text) as RecordFile).records)) {
+        seen.add(id);
+        if (entry.more !== undefined) split += 1;
+        else if (seen.size % step !== 0) continue;
+        const { relations, ...facts } = JSON.parse(JSON.stringify(detailOf(canon, id))) as Detail;
+        const { relations: read, ...rest } = wholeDetail(data.files, entry);
+        expect(rest, id).toEqual(facts);
+        expect(JSON.stringify(groupsOf(read)), id).toBe(JSON.stringify(groupsOf(relations)));
       }
-      expect(seen.size).toBe(canon.byId.size);
-      expect(split).toBeGreaterThan(0);
     }
+    expect(seen.size).toBe(canon.byId.size);
+    expect(split).toBeGreaterThan(0);
   });
 
   it("mark each record that is a box of the map", () => {
