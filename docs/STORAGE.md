@@ -197,7 +197,7 @@ The laws of the times are weak in that run. The computer of the smallest rung wa
 
 The laws also tell which step stops first at 1,000,000 targets. They compare each cost with the limits of the runner of the run. A step has 30 minutes, a heap of three quarters of the memory, and the free disk. The step `grow` measures the memory, the free disk and the free count of files.
 
-GitHub promises 14 GiB of disk, and older texts of this page used that number. The runners of the run of 2026-12-29 had 85 GiB of free disk. Thus the disk is no stop for `git clone` or for the build of the site.
+GitHub promises 14 GiB of disk, and older texts of this page used that number. The runners of the run of 2026-12-29 had 85 GiB of free disk. With that disk, `git clone` and the build of the site do not stop. Another runner can have less. So the driver reads the free disk before each clone, and a clone with too little disk gives a line with its reason.
 
 The driver has a time budget. A step with a fault does not start again in the next round. A step with no time or no disk left gives a line with its reason. Thus a rung of 1,000,000 targets gives a line for each step.
 

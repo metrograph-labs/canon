@@ -66,6 +66,13 @@ describe("the shape of the ontology", () => {
     expect(shapeProblems(parts.base, short, parts.plan.copies, parts.keyedTo).some((problem) => problem.startsWith("repository: the prose of the rung has"))).toBe(true);
   });
 
+  it("finds a rung whose texts have the same sum and other lengths", () => {
+    const texts = (lengths: readonly number[]): Pick<Ontology, "records"> => loaded(lengths.map((length, index): EntityRecord => ({ id: `function.f${String(index)}`, kind: "function", attrs: { name: "a", summary: "a ".repeat(length).slice(0, length) } })));
+    const equal = texts([100, 100, 100, 100]);
+    expect(shapeProblems(equal, equal, 1)).toEqual([]);
+    expect(shapeProblems(equal, texts([40, 40, 160, 160]), 1).some((problem) => problem.startsWith("function: the p90 length of the prose"))).toBe(true);
+  });
+
   it("gives a rung the shape of the real records, with a count of each repeated kind for each copy", () => {
     expect(parts.plan.copies).toBeGreaterThan(2);
     expect(shapeProblems(parts.base, rung, parts.plan.copies, parts.keyedTo)).toEqual([]);

@@ -178,9 +178,9 @@ export function limitText(laws: readonly CostLaw[], targets: number, limits: Run
     ...(open.length === 0 ? [] : [`The laws cannot decide: ${open.map((read) => `\`${read.step}\` (${read.what})`).join(", ")}.`]),
   ];
   const how = new Set(stops.map((read) => (["disk", "count of files", "memory"].includes(read.what) ? "A larger runner measures the steps with too little memory or disk." : read.what.startsWith("time") ? "One round with fewer steps measures the steps that keep to the time." : "A Pages site cannot hold these files. The site needs a different store for them.")));
-  const near = reads.filter((read) => (read.cost.high ?? read.cost.value) > read.limit / 2);
+  const near = reads.filter((read) => !((read.cost.high ?? read.cost.value) <= read.limit / 2));
   const rows = near.map((read) => {
-    const text = (value: number): string => costText(read.unit, value);
+    const text = (value: number): string => (Number.isFinite(value) ? costText(read.unit, value) : "not known");
     const range = read.cost.low === undefined || read.cost.high === undefined ? "" : ` (${text(read.cost.low)} to ${text(read.cost.high)})`;
     return `| ${read.step} | ${read.what} | ${text(read.cost.value)}${range} | ${text(read.limit)} | ${read.verdict} |`;
   });

@@ -116,6 +116,9 @@ export function shapeProblems(base: Pick<Ontology, "records">, rung: Pick<Ontolo
     if (a.prose.texts > 0 && Math.abs(b.prose.characters / (a.prose.characters * copies) - 1) > MOST_OFF_SHAPE) {
       problems.push(`${kind}: the prose of the rung has ${String(b.prose.characters)} characters, and ${String(copies)} copies have ${String(a.prose.characters * copies)}.`);
     }
+    for (const name of ["median", "p90"] as const) {
+      if (a.prose.texts > 0 && Math.abs(b.prose[name] / a.prose[name] - 1) > MOST_OFF_SHAPE) problems.push(`${kind}: the ${name} length of the prose of the rung is ${String(b.prose[name])}, and the base has ${String(a.prose[name])}.`);
+    }
   }
   return problems;
 }

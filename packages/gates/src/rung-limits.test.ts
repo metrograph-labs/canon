@@ -43,6 +43,12 @@ describe("limitReads", () => {
     expect(limitText([], 10_000)).toBe("No law tells the costs of 10,000 targets.");
   });
 
+  it("shows a cost whose law has no known error, and does not call it a pass", () => {
+    const open = laws.map((law) => (law.measure === "check: peak" ? { ...law, heldOut: Number.NaN } : law));
+    expect(limitReads(open, 1_000_000).find((read) => read.step === "check" && read.what === "memory")?.verdict).toBe("cannot decide");
+    expect(limitText(open, 1_000_000)).toMatch(/\| check \| memory \| [^|]+\(not known to not known\) \| [^|]+ \| cannot decide \|/);
+  });
+
   it("says that the laws do not tell when only the high end is over the limit", () => {
     const peak = limitReads(laws, 1_000_000).find((read) => read.step === "check" && read.what === "time");
     const between = ((peak?.cost.value ?? 0) + (peak?.cost.high ?? 0)) / 2;
