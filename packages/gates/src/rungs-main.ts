@@ -28,13 +28,14 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
-import { costLaws, HEAP_STEP, lawTable } from "./rung-laws.ts";
+import { costLaws, HEAP_STEP, lawTable, PROFILE_STEP } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
 import { cutByBudget, faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
+import { ownTimes, profileFlags, profileTable, readProfiles } from "./rung-profile.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
 import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
@@ -292,6 +293,17 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
   if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
+
+  // The profile of the build shows the function that grows, when the law of the build is over the limit. Its files go into
+  // a folder of their own, so a fault of this step leaves the site for the timing of the page.
+  const profiles = mkdtempSync(join(tmpdir(), "rung-profiles-"));
+  await step(rung, `${PROFILE_STEP}site build`, 1, [vite, "build", "--outDir", join(profiles, "dist")], { cwd: site, flags: profileFlags(profiles), plain: "site build" });
+  const times = ownTimes(readProfiles(profiles));
+  rmSync(profiles, { recursive: true, force: true });
+  if (times.length > 0) {
+    writeFileSync(join(dirname(out), "site-build-profile.json"), `${JSON.stringify(times, null, 2)}\n`);
+    process.stdout.write(`\n${profileTable(times)}\n\n`);
+  }
 
   // The live heap of each read comes last: these steps only measure, so they get only the time that the steps of the read path leave
   const heapSteps: typeof READ_STEPS = [...READ_STEPS.filter(([name]) => !NO_HEAP.includes(name)), ...(existsSync(index) ? [["index --check", ["cli", "index", "--check", index]] as const] : [])];

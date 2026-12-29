@@ -140,9 +140,12 @@ const INSTRUMENT_STEPS: readonly string[] = ["reads", "calls"];
 /** The start of the name of a step that measures the live heap of a read step. The rest is the name of the read step. */
 export const HEAP_STEP = "heap: ";
 
-/** This function tells if a step only measures. The steps of `HEAP_STEP` start with a flag of V8 that makes them slower. */
+/** The start of the name of a step that starts with the profiler of V8. The rest is the name of the step that it measures again. */
+export const PROFILE_STEP = "profile: ";
+
+/** This function tells if a step only measures. The steps of `HEAP_STEP` and `PROFILE_STEP` start with a flag of V8 that makes them slower. */
 function isInstrument(step: string): boolean {
-  return INSTRUMENT_STEPS.includes(step) || step.startsWith(HEAP_STEP);
+  return INSTRUMENT_STEPS.includes(step) || step.startsWith(HEAP_STEP) || step.startsWith(PROFILE_STEP);
 }
 
 /** This function tells if a fact is a cost: a size, a time, or the count of records, files, rows or calls. */
