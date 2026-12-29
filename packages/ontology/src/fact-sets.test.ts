@@ -294,6 +294,48 @@ describe("cloneFacts", () => {
     }
   });
 
+  it("gives one row, with the repository as its home, for one function in two files of one repository", () => {
+    const rows = cloneFacts(classesOf([at("app", "src/a.ts", "walk", 4), at("app", "test/b.ts", "walk", 9)]), records);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.key).toMatch(/^one-repository\.walk-[0-9a-f]{8}$/u);
+    expect(rows[0]?.facts).toEqual({ name: "walk", nodes: 300, copies: 2, places: "`walk` at `src/a.ts:4` of acme/app and `walk` at `test/b.ts:9` of acme/app", homed: true, home: "acme/app", repository: "acme/app" });
+    // Two declarations with one shape have different names. They are not copies.
+    expect(cloneFacts(classesOf([at("app", "src/a.ts", "users"), at("app", "src/b.ts", "orders")]), records)).toEqual([]);
+    expect(cloneFacts(classesOf([at("app", "src/a.ts", "<anonymous>"), at("app", "src/b.ts", "<anonymous>")]), records)).toEqual([]);
+    expect(cloneFacts(classesOf([at("app", "src/a.ts", "walk"), at("app", "src/b.ts", "walk")]), records, 301)).toEqual([]);
+  });
+
+  it("joins the classes of one repository that have the same two files or the same name, in each order of the atlas", () => {
+    const rng = random("clone-units-of-one-repository");
+    for (let index = 0; index < CASES; index += 1) {
+      const classes = Array.from({ length: rng.int(1, 7) }, () => {
+        const [repo, name, first] = [["app", "site"][rng.int(0, 1)] ?? "", `fn${String(rng.int(0, 3))}`, rng.int(0, 4)];
+        return [at(repo, `src/f${String(first)}.ts`, name), at(repo, `src/f${String(first + 1)}.ts`, name)];
+      });
+      const rows = cloneFacts(classesOf(...classes), records);
+      expect(rows.reduce((sum, item) => sum + Number(item.facts["nodes"]), 0)).toBe(300 * classes.length);
+      // A name of a repository is in one row only, and a pair of files too.
+      const places = rows.map((item) => String(item.facts["repository"]));
+      const names = rows.flatMap((item, place) => String(item.facts["name"]).split(/, | and /u).map((name) => `${places[place] ?? ""} ${name}`));
+      expect(new Set(names).size).toBe(names.length);
+      const pairs = new Map(classes.map(([a, b]) => [`${a?.repo ?? ""} ${a?.file ?? ""} ${b?.file ?? ""}`, new Set<string>()]));
+      for (const [a, b] of classes) pairs.get(`${a?.repo ?? ""} ${a?.file ?? ""} ${b?.file ?? ""}`)?.add(`acme/${a?.repo ?? ""} ${a?.name ?? ""}`);
+      for (const together of pairs.values()) expect(rows.filter((item, place) => String(item.facts["name"]).split(/, | and /u).some((name) => together.has(`${places[place] ?? ""} ${name}`)))).toHaveLength(1);
+      const sorted = (items: readonly FactRow[]): readonly string[] => items.map((item) => JSON.stringify(item)).sort();
+      expect(sorted(cloneFacts(classesOf(...[...classes].reverse()), records))).toEqual(sorted(rows));
+    }
+  });
+
+  it("reads an atlas of 32 MiB, the size limit, in a heap of 192 MB, and refuses one more character", () => {
+    const run = (extra: string): unknown => {
+      const child = spawnSync(process.execPath, ["--max-old-space-size=192", join(import.meta.dirname, "atlas-memory.fixture.ts"), extra], { encoding: "utf8" });
+      expect(child.stderr).toBe("");
+      return JSON.parse(child.stdout);
+    };
+    expect(run("0")).toEqual({ characters: 32 * 1024 * 1024, classes: 104_670, read: 104_670, rows: 20 });
+    expect(run("1")).toMatchObject({ read: "The atlas has more than 33554432 characters.", rows: 0 });
+  });
+
   it("gives no row for a class with no home in which no function has a name", () => {
     expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "<anonymous>")]), records)).toEqual([]);
     expect(cloneFacts(classesOf([at("app", "src/a.tsx", "<anonymous>"), at("site", "src/b.tsx", "row")]), records)).toHaveLength(1);
@@ -560,6 +602,7 @@ describe("the drafts of the kinds", () => {
     classes: [
       { nodes: 300, areas: ["statistics"], members: [{ repo: "rigor", file: "a.ts", line: 1, name: "median" }, { repo: "app", file: "b.ts", line: 2, name: "median" }] },
       { nodes: 500, areas: [], members: [{ repo: "site", file: "a.ts", line: 1, name: "<anonymous>" }, { repo: "app", file: "b.ts", line: 9, name: "row" }] },
+      { nodes: 400, areas: [], members: [{ repo: "site", file: "c.ts", line: 1, name: "walk" }, { repo: "site", file: "d.ts", line: 9, name: "walk" }] },
     ],
   };
   const inputs: Readonly<Record<string, readonly FactRow[]>> = {

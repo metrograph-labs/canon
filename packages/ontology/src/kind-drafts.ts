@@ -26,21 +26,36 @@ const text = (...parts: readonly (string | Expr)[]): Expr => parts.map((part) =>
 /** This function gives an expression for the size of a move: S for a small class, else M. */
 const sizeOfNodes: Expr = app("if", app("lt", fact("nodes"), lit(400)), lit("S"), lit("M"));
 
+/** The work of a class with a home in another repository. */
+const homedCloneWork: Expr = rec({
+  title: text("Replace the copy of `", "@name", "` in ", "@repository", " with the code of the home ", "@home"),
+  home: fact("repository"),
+  area: fact("area"),
+  size: sizeOfNodes,
+  acceptance: rec({
+    text: text("@repository", " keeps no copy of `", "@name", "`: ", "@places", ". It uses the home ", "@home", "."),
+    checks: lit(["The duplication atlas gives no copy of the class in the repository.", "The tests of the repository pass with the code of the home."]),
+  }),
+  why: text("The duplication atlas finds the same code in the home of the area \"", "@areaTitle", "\". The home fixes a fault one time for each user."),
+});
+
+/** The work of a class with all copies in one repository. */
+const innerCloneWork: Expr = rec({
+  title: text("Keep one copy of `", "@name", "` in ", "@repository"),
+  home: fact("repository"),
+  size: sizeOfNodes,
+  acceptance: rec({
+    text: text("One file of ", "@repository", " has the code of `", "@name", "`, and the other files import it. The copies are at these places: ", "@places", "."),
+    checks: lit(["The duplication atlas gives no class with two of these copies.", "The tests of the repository pass."]),
+  }),
+  why: text("The duplication atlas finds more than one copy of this code in ", "@repository", ". A fix in one copy does not go to the others."),
+});
+
 /** The program of the clone classes. A fact that only one branch reads is safe, because Vex evaluates only the branch that it takes. */
 const cloneProgram: Expr = app(
   "if",
   fact("homed"),
-  rec({
-    title: text("Replace the copy of `", "@name", "` in ", "@repository", " with the code of the home ", "@home"),
-    home: fact("repository"),
-    area: fact("area"),
-    size: sizeOfNodes,
-    acceptance: rec({
-      text: text("@repository", " keeps no copy of `", "@name", "`: ", "@places", ". It uses the home ", "@home", "."),
-      checks: lit(["The duplication atlas gives no copy of the class in the repository.", "The tests of the repository pass with the code of the home."]),
-    }),
-    why: text("The duplication atlas finds the same code in the home of the area \"", "@areaTitle", "\". The home fixes a fault one time for each user."),
-  }),
+  app("if", app("eq", fact("repository"), fact("home")), innerCloneWork, homedCloneWork),
   rec({
     title: text("Choose a home for the cloned code of `", "@name", "` in ", "@repositories"),
     home: lit(ONTOLOGY_REPOSITORY),

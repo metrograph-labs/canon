@@ -143,15 +143,31 @@ function linksOf(places: readonly ClonePlace[]): readonly string[] {
   return [...files, ["folder", ...[...folders].sort(compareCodeUnits)].join("\n")];
 }
 
+/**
+ * This function gives the links of a class with all copies in one repository: each pair of its files, and the name of its
+ * function. Two classes with one name are variants of one function, so one change of the repository settles the two.
+ */
+function innerLinksOf(places: readonly ClonePlace[]): readonly string[] {
+  const files = [...new Set(places.map((place) => `${place.repository}\n${place.file}`))].sort(compareCodeUnits);
+  return [...files.flatMap((a, index) => files.slice(index + 1).map((b) => ["file", a, b].join("\n"))), ...places.slice(0, 1).map((place) => ["name", place.repository, place.name].join("\n"))];
+}
+
 /** This function joins the classes that move together: classes with one equal link are in one group. */
-function unitsOf(classes: readonly HomelessClass[]): readonly (readonly HomelessClass[])[] {
+function unitsOf(classes: readonly HomelessClass[], linksOfPlaces: (places: readonly ClonePlace[]) => readonly string[]): readonly (readonly HomelessClass[])[] {
   let units: { readonly links: ReadonlySet<string>; readonly members: readonly HomelessClass[] }[] = [];
   for (const found of classes) {
-    const links = linksOf(found.places);
+    const links = linksOfPlaces(found.places);
     const near = units.filter((unit) => links.some((link) => unit.links.has(link)));
     units = [...units.filter((unit) => !near.includes(unit)), { links: new Set([...links, ...near.flatMap((unit) => [...unit.links])]), members: [...near.flatMap((unit) => unit.members), found] }];
   }
   return units.map((unit) => [...unit.members].sort((a, b) => compareCodeUnits(a.row.key, b.row.key)));
+}
+
+/** This function gives the facts of the work of a unit. A unit of one repository has that repository as its home. */
+function workOf(places: readonly ClonePlace[]): FactRow["facts"] {
+  const slugs = [...new Set(places.map((place) => place.slug))].sort(compareCodeUnits);
+  const [only = ""] = slugs;
+  return slugs.length === 1 ? { homed: true, home: only, repository: only } : { homed: false, repositories: listOf(slugs) };
 }
 
 /** This function gives the row of a unit. A unit of one class has the row of the class. The key is the first key of its classes. */
@@ -170,8 +186,7 @@ function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
         nodes: unit.reduce((sum, found) => sum + found.nodes, 0),
         copies: places.length,
         places: placesText([...files].sort(([a], [b]) => compareCodeUnits(a, b)).map(([, text]) => text)),
-        homed: false,
-        repositories: listOf(sorted(places.map((place) => place.slug))),
+        ...workOf(places),
       },
     },
   ];
@@ -189,6 +204,9 @@ function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
  * - A class with no home and copies in two or more repositories gives one row. Its work is the choice of a home. Classes
  *   of files that move together give one row, because they need one decision. A class in which no function has a name
  *   gives no row, because it is a part of another function.
+ * - A class with no home and all copies in one repository gives one row when each copy has the same function name. Its
+ *   work is one function in that repository, so `home` and `repository` are equal. Copies with different names often
+ *   have only the same shape, for example two declarations of a table, and they give no row.
  * - A proposal or a finding of `records` that settles a class removes the full row of that class, because the row is one
  *   decision.
  */
@@ -217,6 +235,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   };
   const rows: FactRow[] = [];
   const homeless: HomelessClass[] = [];
+  const inner: HomelessClass[] = [];
   for (const found of atlas.classes) {
     const places = new Map<string, ClonePlace>();
     for (const copy of found.members) {
@@ -251,9 +270,14 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     const area = (classAreas.length === 0 ? recordAreas : classAreas).find((id) => homes.has(id));
     if (area === undefined) {
       const repositories = [...new Set(members.map((member) => member.repository))];
-      if (found.areas.length > 0 || named === undefined || repositories.length < 2 || recorded.size === members.length) continue;
-      const row = { key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } };
-      homeless.push({ row, nodes: found.nodes, names: [...new Set(members.map((member) => member.name))].filter((name) => name !== "<anonymous>"), places: members });
+      if (found.areas.length > 0 || named === undefined || recorded.size === members.length) continue;
+      const names = [...new Set(members.map((member) => member.name))];
+      const alike = { nodes: found.nodes, names: names.filter((one) => one !== "<anonymous>"), places: members };
+      if (repositories.length > 1) {
+        homeless.push({ ...alike, row: { key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } } });
+      } else if (names.length === 1 && new Set(members.map((member) => member.file)).size > 1) {
+        inner.push({ ...alike, row: { key: `one-repository.${key}`, facts: { ...common, ...workOf(members) } } });
+      }
       continue;
     }
     for (const repository of [...new Set(members.map((member) => member.repository))]) {
@@ -270,7 +294,11 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   // The keys are unique before the join, so a settled row does not change the key of another row.
   const unique = uniqueRows([...rows, ...homeless.map((found) => found.row)]);
   const alone = homeless.map((found, index) => ({ ...found, row: unique[rows.length + index] ?? found.row }));
-  return [...unique.slice(0, rows.length), ...unitsOf(alone).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow)];
+  return [
+    ...unique.slice(0, rows.length),
+    ...unitsOf(alone, linksOf).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow),
+    ...uniqueRows(unitsOf(inner, innerLinksOf).flatMap(unitRow)),
+  ];
 }
 
 /**

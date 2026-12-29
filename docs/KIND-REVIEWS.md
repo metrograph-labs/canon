@@ -132,6 +132,20 @@ The last verdict is **`change`**, and it is a weak one. The limits give `change`
 - **What to do next**: the kind stays in its trial with the repaired rows. At the next import, the five samples of the trial get the outcome `gone`, because their rows are gone. They stay in the count of the 20 samples that a trial can draw, so 15 samples are left.
 - **When the kind can go live**: not with 2 rows. Two closed samples of two give a low end of 34%, and the floor is 50%. When a later set has 15 rows or more, a third review with a new seed can decide.
 
+### The plan of round 3
+
+This plan is from 2026-12-29. The commit of the plan has no judgment. Its file is `clone-classes-3.json`, and its seed is `kind-review/clone-classes/3`.
+
+- **Why there is a third round**: the reader gives a new type of row. A class with all copies in one repository gave no row. It gives one row when each copy has the same function name. The copies must also be in two files or more.
+- **The sample**: a dry run on 58 of the 67 public repositories gives 7 rows, and the sample is all 7. Two rows have no home, and five rows are of one repository.
+- **The limits**: they stay as they are. For 7 targets, only 7 good targets give `keep`, and only 0 good targets give `drop`.
+- **Right**: the copies do the same work, and no text of the repository tells that they are separate on purpose.
+- **New**: no record, issue or roadmap row asks for the same work.
+- **Possible**: one pull request in one repository closes the target, and a machine check tells the end.
+- **The prediction**: 3 to 5 good targets, and the verdict `change`. The predicted main fault is `shape-only`.
+- **The case against the kind**: copies in one repository can be deliberate, for example the two arms of a test.
+- **A weak point**: the two rows with no home are known from round 2, and the names of the other rows were visible at the plan.
+
 ## The computations
 
 ### Round 1

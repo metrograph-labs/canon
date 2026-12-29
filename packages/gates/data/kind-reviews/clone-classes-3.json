@@ -1,0 +1,39 @@
+{
+ "kind": "target-kind.mark1russell7.clone-classes",
+ "round": 3,
+ "planned": "2026-12-29",
+ "set": {
+  "id": "fact-set.clone-classes",
+  "sha256": "2dfe1e4a00c790fa49cf0bfaaf38bbd2d429273b9148c0290e3dab3f7f6c020a"
+ },
+ "seed": "kind-review/clone-classes/3",
+ "size": 7,
+ "grouped": false,
+ "floor": 0.5,
+ "prediction": {
+  "least": 3,
+  "most": 5,
+  "verdict": "change",
+  "fault": "shape-only",
+  "against": "The rows are few, so 6 good targets of 7 do not reach keep. The names of the functions and their places were visible at the plan. Copies in one repository can be deliberate, for example the arms of a test."
+ },
+ "population": [
+  "no-home.closure-of-0ae84910",
+  "no-home.instruments-of-0caffc6e",
+  "one-repository.all-3c9c282b",
+  "one-repository.changelog-section-7414108d",
+  "one-repository.check-canary-06e093b5",
+  "one-repository.dropped-so-far-65869832",
+  "one-repository.variant-854cf77c"
+ ],
+ "sample": [
+  "one-repository.changelog-section-7414108d",
+  "no-home.closure-of-0ae84910",
+  "one-repository.variant-854cf77c",
+  "one-repository.all-3c9c282b",
+  "no-home.instruments-of-0caffc6e",
+  "one-repository.check-canary-06e093b5",
+  "one-repository.dropped-so-far-65869832"
+ ],
+ "judgments": []
+}
