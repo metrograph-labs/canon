@@ -73,7 +73,7 @@ export function readProfiles(folder: string): ReadProfiles {
   return { profiles, broken };
 }
 
-/** This function gives the text of the profiles for the log: the table of the functions, each broken file, and a sentence when no profile has a time. */
+/** This function gives the text of the profiles for the log: the table of the functions and each broken file. A sentence tells when no profile has a time. */
 export function profileText({ profiles, broken }: ReadProfiles): string {
   const times = ownTimes(profiles);
   return [
