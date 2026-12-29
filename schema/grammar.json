@@ -589,7 +589,7 @@
               "holds-copy",
               "one-home"
             ],
-            "description": "The claim that the read examined. holds-copy: a repository has a copy of the code of an area. one-home: the copies of a class of cloned code with no home go to one home. The relations about of the finding give the ends of the claim."
+            "description": "The claim that the read examined. holds-copy: a repository has a copy of the code of an area. one-home: the copies of a class of cloned code go to one home, or to one file of their repository. The relations about of the finding give the ends of the claim."
           },
           "result": {
             "enum": [
@@ -623,7 +623,7 @@
             "uniqueItems": true,
             "items": {
               "type": "string",
-              "pattern": "^fact\\.clone-classes\\.no-home\\.[a-z0-9][a-z0-9-]*$"
+              "pattern": "^fact\\.clone-classes\\.(no-home|one-repository)\\.[a-z0-9][a-z0-9-]*$"
             },
             "description": "The rows of fact-set.clone-classes whose copies stay. A finding with this attribute refutes the claim one-home, and the set has no such row at its next write."
           }

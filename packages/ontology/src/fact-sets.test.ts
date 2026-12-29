@@ -278,6 +278,23 @@ describe("cloneFacts", () => {
     expect(factSetRecord({ name: "clone-classes", title: "T", sources: ["source.codeatlas"], rows }).attrs["sha256"]).toBe(review.set.sha256);
   });
 
+  it("gives the 7 rows of round 3 of the review from the atlas of 2026-12-29", () => {
+    const input = JSON.parse(readFileSync(join(repositoryRoot, "packages/ontology/test/clone-classes-2026-12-29.json"), "utf8")) as { readonly atlas: Atlas; readonly records: readonly EntityRecord[] };
+    const review = JSON.parse(readFileSync(join(repositoryRoot, "packages/gates/data/kind-reviews/clone-classes-3.json"), "utf8")) as { readonly set: { readonly sha256: string }; readonly population: readonly string[] };
+    const rows = cloneFacts(input.atlas, input.records);
+    expect(rows.map((item) => item.key).sort()).toEqual(review.population);
+    expect(factSetRecord({ name: "clone-classes", title: "T", sources: ["source.codeatlas"], rows }).attrs["sha256"]).toBe(review.set.sha256);
+  });
+
+  it("gives no row for the copies of one repository that a finding settles, and settles the full row of files that go together", () => {
+    const two = classesOf([at("app", "src/a.ts", "walk"), at("app", "src/b.ts", "walk")], [at("app", "src/a.ts", "cut"), at("app", "src/b.ts", "cut")], [at("app", "src/c.ts", "row"), at("app", "src/d.ts", "row")]);
+    const keys = cloneFacts(two, records).map((item) => item.key);
+    expect(keys).toHaveLength(2);
+    const settled = findingOf([`fact.clone-classes.${keys[0] ?? ""}`]);
+    expect(cloneFacts(two, [...records, settled]).map((item) => item.key)).toEqual(keys.slice(1));
+    expect(checkOntology(ontologyOf([...records, settled]))).toEqual([]);
+  });
+
   it("has each function of a class with no home in one row only, in each order of the atlas", () => {
     const rng = random("clone-units");
     for (let index = 0; index < CASES; index += 1) {
@@ -331,7 +348,7 @@ describe("cloneFacts", () => {
   it("reads an atlas of 32 MiB, the size limit, in a heap of 192 MB, and refuses one more character", () => {
     const run = (extra: string): unknown => {
       const child = spawnSync(process.execPath, ["--max-old-space-size=192", join(import.meta.dirname, "atlas-memory.fixture.ts"), extra], { encoding: "utf8" });
-      expect(child.stderr).toBe("");
+      expect(child.status, child.stderr).toBe(0);
       return JSON.parse(child.stdout);
     };
     expect(run("0")).toEqual({ characters: 32 * 1024 * 1024, classes: 104_670, read: 104_670, rows: 20 });
@@ -366,6 +383,7 @@ describe("the check of a record that settles a class", () => {
     expect(messages(canon, proposalOf(id, "metrograph-labs/canon")).join()).toContain("its home is the repository that gets the code");
     expect(messages(proposalOf(["fact.computation-ranges.a"])).join()).toContain("must match pattern");
     expect(messages(proposalOf(["fact.clone-classes.homed.median-12345678.acme.app"])).join()).toContain("must match pattern");
+    expect(messages(proposalOf(["fact.clone-classes.one-repository.median-12345678"])).join()).toContain("must match pattern");
   });
 
   it("refuses a finding whose claim, result and settles do not agree", () => {
@@ -414,11 +432,12 @@ describe("exportFacts", () => {
   });
 
   it("finds a constant with a function type and a name of another declaration, and no value, type, default or outside name", () => {
-    const names = ["cmp", "pairs", "pick", "table", "either", "list", "LIMIT", "renamed", "default", "outside"];
+    const names = ["cmp", "pairs", "pick", "split", "table", "either", "list", "LIMIT", "renamed", "default", "outside"];
     const declarations = {
       cmp: "export declare const cmp: (a: Rational, b: Rational) => -1 | 0 | 1;",
       pairs: "declare const pairs: <T extends Record<string, () => void>>(\n  values: readonly T[],\n) => T[];",
       pick: "export declare const pick: (key: (row: Row) => string) => (row: Row) => string;",
+      split: 'export declare const split: (separator: "(" | \'}\' | "\\"<") => string[];',
       table: "export declare const table: {\n  readonly run: (a: number) => number;\n};",
       either: "export declare const either: string | ((a: number) => number);",
       list: "export declare const list: ((a: number) => number)[];",
@@ -428,7 +447,7 @@ describe("exportFacts", () => {
     };
     const target: Readonly<Record<string, string>> = { renamed: "a.d.ts#inner", default: "a.d.ts#inner", outside: "(external) other#outside" };
     const report = ["# The public API of @acme/stats", "", "## . (a.d.ts): names", "", ...names.map((name) => `${name}: ${target[name] ?? `a.d.ts#${name}`}`), "", "## a.d.ts: declarations", "", ...Object.entries(declarations).flatMap(([name, text]) => [`### a.d.ts#${name}`, "", text])].join("\n");
-    expect(exportedFunctions(report).map((item) => item.name)).toEqual(["cmp", "pairs", "pick", "renamed"]);
+    expect(exportedFunctions(report).map((item) => item.name)).toEqual(["cmp", "pairs", "pick", "split", "renamed"]);
   });
 
   it("reads the report of this package, with functions that the package exports", () => {
@@ -448,7 +467,7 @@ describe("exportFacts", () => {
   it("reads files of 192 MB in a heap of 48 MB, because it holds one file at a time", () => {
     const script = join(import.meta.dirname, "export-memory.fixture.ts");
     const run = spawnSync(process.execPath, ["--max-old-space-size=48", script], { encoding: "utf8" });
-    expect(run.stderr).toBe("");
+    expect(run.status, run.stderr).toBe(0);
     expect(JSON.parse(run.stdout)).toEqual({ files: 193, rows: 48 });
   });
 

@@ -45,7 +45,7 @@ const innerCloneWork: Expr = rec({
   home: fact("repository"),
   size: sizeOfNodes,
   acceptance: rec({
-    text: text("One file of ", "@repository", " has the code of `", "@name", "`, and the other files import it. The copies are at these places: ", "@places", "."),
+    text: text("One file of ", "@repository", " has the code of `", "@name", "`, and the other files import it. The copies are at these places: ", "@places", ". When a copy must stay, a finding of canon tells why, and its attribute `settles` has the id `", ref(["id"]), "`."),
     checks: lit(["The duplication atlas gives no class with two of these copies.", "The tests of the repository pass."]),
   }),
   why: text("The duplication atlas finds more than one copy of this code in ", "@repository", ". A fix in one copy does not go to the others."),

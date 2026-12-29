@@ -60,7 +60,7 @@ function slugsOf(records: readonly EntityRecord[]): ReadonlyMap<string, string> 
 
 /**
  * This function gives the key of each row of the clone classes that a live record settles. A proposal settles a class
- * with no home when it names the home of its code. A finding settles it when it tells why the copies stay.
+ * with no home when it names the home of its code. A finding settles a class when it tells why the copies stay.
  */
 export function settledClones(records: readonly EntityRecord[]): ReadonlySet<string> {
   const start = `${FACT_KIND}.${CLONE_FACTS}.`;
@@ -297,7 +297,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   return [
     ...unique.slice(0, rows.length),
     ...unitsOf(alone, linksOf).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow),
-    ...uniqueRows(unitsOf(inner, innerLinksOf).flatMap(unitRow)),
+    ...uniqueRows(unitsOf(inner, innerLinksOf).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow)),
   ];
 }
 
@@ -337,8 +337,12 @@ export interface ExportedFunction {
   readonly entry: string;
 }
 
-/** This function gives the index after the bracket that closes the bracket at `start`, or -1. The `>` of an arrow closes nothing. */
-function closeOf(text: string, start: number): number {
+/**
+ * This function gives the index after the bracket that closes the bracket at `start`, or -1. The `>` of an arrow closes
+ * nothing. A bracket in a string type, for example `"("`, does not count.
+ */
+function closeOf(type: string, start: number): number {
+  const text = type.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/gu, (literal) => " ".repeat(literal.length));
   let depth = 0;
   for (let at = start; at < text.length; at++) {
     const letter = text.charAt(at);

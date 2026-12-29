@@ -162,7 +162,7 @@ This plan is from 2026-12-29. The commit of the plan has no judgment. Its file i
 
 The count and the verdict are as the plan predicts. The predicted main fault is wrong: no target has the fault `shape-only`, and each of the three faults occurs one time.
 
-- **`one-repository.changelog-section-7414108d`**: a comment tells that the release script cannot import the package, and a test compares the two copies. The atlas does not read comments.
+- **`one-repository.changelog-section-7414108d`**: a comment tells that the release script cannot import the package, and a test compares the two copies. The atlas does not read comments. Before this round, no record could close such a row.
 - **`no-home.closure-of-0ae84910` and `no-home.instruments-of-0caffc6e`**: they have the same faults as in round 2.
 - **The four good targets**: 17 scripts of `highways`, 7 files of the harness of `systems`, 4 files of its cells and 6 sources of `alerts`.
 
@@ -172,7 +172,7 @@ The measure of the first rounds is more strict: the functions must do the same f
 
 The last verdict is **`change`**. The five rows of one repository are better than the rows of round 1: 4 of 5 are good.
 
-- **What the kind still does wrong**: it does not see a copy that is deliberate. A live record of kind `function` for each of the copies, with the edge `holds-copy`, removes the row.
+- **What the kind still does wrong**: it does not see a copy that is deliberate. A finding of canon can close such a row: since this round, its attribute `settles` accepts a row of one repository.
 - **The number of targets**: 7 in the dry run. The atlas of the dry run has 58 repositories, so the next daily import can give more rows.
 - **The end of the trial**: with only the 2 rows of round 2, the trial has no end. Its five old samples get the outcome `gone`, both rows go into the sample one time, and no other row is left. After 2027-01-29 no sample is open, and the state stays `trial`. The new program starts a new trial, and a simulation with the 7 rows and no close ends it with `refused` on 2027-03-01.
 - **When the kind can go live**: four closed samples of four give a low end of 51%, which is more than the floor. A sample closes only when a pull request of another person merges.
@@ -373,7 +373,7 @@ The limits of this verdict are these:
 
 ### The functions that the read did not find
 
-A dry run on 2026-12-29 read the clones of 37 homes. The read found only the declarations with `declare function`. It did not find 1,271 other exported functions: constants with a function type, and functions with an exported name of their own. For example, `cmp` of `@mark1russell7/rational` is a constant.
+A dry run on 2026-12-29 read the clones of 37 homes. The set in the repository has 5,554 rows. The old read of these clones gives 5,627, because the homes have new functions since the last import. The old read found only the declarations with `declare function`. It does not find 1,271 other exported functions: constants with a function type, and functions with an exported name of their own. For example, `cmp` of `@mark1russell7/rational` is a constant.
 
 | Measure | Before | After |
 | --- | --- | --- |
@@ -381,7 +381,7 @@ A dry run on 2026-12-29 read the clones of 37 homes. The read found only the dec
 | Of these, functions with no property test | 5,173 | 5,820 |
 | Rows of the set, with the old rows of the other homes | 5,627 | 6,274 |
 
-No row of before is lost, so the samples of the trial stay. The next daily import writes the new rows.
+No row of before is lost, so the samples of the trial stay. The next daily import writes the new rows. The review of round 1 took its sample from the 5,554 rows of the old read. No judgment examines one of the new types of functions, so the verdict `keep` does not include them.
 
 The read also held all files of one home in memory at one time. The new read holds one file at a time. A test reads 192 MB of files in a heap of 48 MB, and the old read stops there with no memory.
 

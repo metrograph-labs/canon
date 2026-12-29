@@ -6,7 +6,7 @@
            node packages/ontology/src/main.ts import
 -          node packages/ontology/src/main.ts facts --write --exports "$RUNNER_TEMP/homes"
 -          node packages/ontology/src/main.ts trials --write --commit "$GITHUB_SHA"
-+          # The read of the homes holds one file at a time, so a small heap is sufficient. A test holds this limit.
++          # The read of the homes holds one file at a time, so a small heap is sufficient. On 2026-12-29 a heap of 96 MB was sufficient.
 +          node --max-old-space-size=256 packages/ontology/src/main.ts facts --write --exports "$RUNNER_TEMP/homes"
 +          # The trials read GitHub. One fault of the name service stopped the full import on 2026-12-28.
 +          for try in 1 2 3; do

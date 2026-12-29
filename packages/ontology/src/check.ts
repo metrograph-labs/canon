@@ -334,9 +334,9 @@ function checkKinds(ontology: Ontology, problems: Problem[]): void {
 }
 
 /**
- * This function examines the records that settle a class of cloned code with no home. A proposal names a home of the
- * map, not canon: a proposal with the home canon moves the choice and does not make it. A finding refutes the claim
- * `one-home`, and only a finding about that claim has the attribute `settles`.
+ * This function examines the records that settle a class of cloned code. A proposal names a home of the map for a class
+ * with no home. The home is not canon: a proposal with the home canon moves the choice and does not make it. A finding
+ * refutes the claim `one-home`, and only a finding about that claim has the attribute `settles`.
  */
 function checkSettles(ontology: Ontology, problems: Problem[]): void {
   for (const { path, record } of ontology.records) {

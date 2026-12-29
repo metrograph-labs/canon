@@ -14,6 +14,9 @@ const log = diagnostics("@canon/gates");
 
 const names = z.array(z.string()).readonly();
 
+/** The most failures of one dry run that get a log record. */
+const SHOWN_FAILURES = 5;
+
 /** The input of the draw. */
 export interface DrawInput {
   readonly root: string;
@@ -112,23 +115,24 @@ export const kindReviewProcedures: KindReviewProcedures = {
   dryRun: readProcedure(
     "kindReviews",
     "dryRun",
-    "Counts the targets of a kind on the records of a folder, and shows examples. The seed and the targets give the examples.",
+    "Counts the targets of a kind on the records of a folder, and shows examples. The seed and the targets give the examples. A record where the program fails has no target, and its count is `failed`.",
     z.object({ root: z.string(), kind: z.string().min(1), seed: z.string().min(1), size: z.number().int().positive() }),
-    z.object({ kind: z.string(), targets: z.number(), examples: z.array(z.object({ id: z.string(), title: z.string(), acceptance: z.string() })).readonly() }),
+    z.object({ kind: z.string(), targets: z.number(), failed: z.number(), examples: z.array(z.object({ id: z.string(), title: z.string(), acceptance: z.string() })).readonly() }),
     ({ root, kind, seed, size }) => {
       const ontology = readOntology(root, { derivedTargets: false });
       const record = ontology.records.find(({ record: one }) => one.id === kind && one.kind === "target-kind")?.record;
       if (record === undefined) throw new Error(`The ontology has no target kind ${kind}.`);
       const { targets, failures } = kindTargetsOf(ontology, { kinds: [record], ignoreTrials: true });
-      const [failure] = failures;
-      if (failure !== undefined) throw new Error(`The program of ${kind} fails: ${failure.reason}`);
+      const whole = failures.find((failure) => failure.subject === undefined);
+      if (whole !== undefined) throw new Error(`The program of ${kind} fails: ${whole.reason}`);
+      for (const failure of failures.slice(0, SHOWN_FAILURES)) log.error("the program of a kind fails at a record", new Error(failure.reason), { kind, record: failure.subject ?? "" });
       const byId = new Map(targets.map((target) => [target.id, target]));
       const examples = drawSample({ population: [...byId.keys()], seed, size, grouped: false }).flatMap((id) => {
         const attrs = byId.get(id)?.attrs;
         return attrs === undefined ? [] : [{ id, title: attrs.title, acceptance: attrs.acceptance.text }];
       });
-      log.info("the dry run of a kind", { kind, targets: targets.length, shown: examples.length });
-      return Promise.resolve({ kind, targets: targets.length, examples });
+      log.info("the dry run of a kind", { kind, targets: targets.length, failed: failures.length, shown: examples.length });
+      return Promise.resolve({ kind, targets: targets.length, failed: failures.length, examples });
     },
   ),
   verdict: readProcedure(

@@ -1,6 +1,6 @@
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -539,9 +539,9 @@ Give the id of the set as the subject, for example `fact-set.computation-ranges`
+@@ -539,9 +539,9 @@
  
  | Fact set | Its rows | Who writes it |
  | --- | --- | --- |
@@ -12,3 +12,12 @@
  
  - `pnpm canon facts` shows the count of the rows of each set. `pnpm canon facts --write` writes the ranges again from the result records. It also removes each clone class that a record settles.
  - `pnpm canon kinds --draft computation-ranges --proposer octocat` prints the record of a kind for one of these sets. Put your login in the place of `octocat`. The other names are `clone-classes` and `property-tests`.
+@@ -554,7 +554,7 @@
+ The copies of such a class are in two or more repositories, and no area of the map of homes covers them. The work is a decision. Make one record with the attribute `settles`, which has the id of the row:
+ 
+ - **The code gets a home.** Add a record of kind `proposal` whose `home` is the repository that gets the code. The home is not canon. Section 6 tells how to write a proposal.
+-- **The copies stay.** Add a record of kind `finding` with the claim `one-home` and the result `refuted`. Its `summary` tells why the copies stay.
++- **The copies stay.** Add a record of kind `finding` with the claim `one-home` and the result `refuted`. Its `summary` tells why the copies stay. The copies of a class in one repository can also stay. For them, `settles` has a row whose id starts with `fact.clone-classes.one-repository.`.
+ 
+ This is a record of copies that stay. Its file is `ontology/finding/acme.tools.annotate-diff.json`:
+ 
