@@ -228,6 +228,13 @@ describe("the lines and the table", () => {
     ];
     expect(pageFacts(rounds)).toEqual({ rounds: 3, firstPaintMs: 1000, openToSceneMs: 3000, kernelBytes: 10, sceneBytes: 20, errorRounds: 1 });
   });
+
+  it("counts a round that keeps the still picture as an error, and takes no time of a scene from it", () => {
+    const live = { round: 1, openToSceneMs: 9000, mode: "live", errors: [] };
+    const still = { round: 2, openToSceneMs: 500, mode: "still", errors: [] };
+    expect(pageFacts([live, still])).toEqual({ rounds: 2, openToSceneMs: 9000, errorRounds: 1 });
+    expect(pageFacts([still])).toEqual({ rounds: 1, errorRounds: 1 });
+  });
 });
 
 describe("the target query at 10,000 targets", () => {

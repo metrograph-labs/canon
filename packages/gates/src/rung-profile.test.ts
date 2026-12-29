@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { type CpuProfile, ownTimes, profileFile, profileFlags, profileTable, readProfiles } from "./rung-profile.ts";
+import { type CpuProfile, ownTimes, profileFile, profileFlags, profileTable, profileText, readProfiles } from "./rung-profile.ts";
 
 const frame = (id: number, functionName: string, url: string): CpuProfile["nodes"][number] => ({ id, callFrame: { functionName, url } });
 
@@ -32,9 +32,17 @@ describe("the profile of a step", () => {
     try {
       const script = join(folder, "busy.mjs");
       writeFileSync(script, "function busy() { const end = performance.now() + 60; while (performance.now() < end); }\nbusy();\n");
-      expect(readProfiles(folder)).toEqual([]);
+      const none = readProfiles(folder);
+      expect(none).toEqual({ profiles: [], broken: [] });
+      expect(profileText(none)).toBe("The profile has no time of a function, so the rung has no profile file.");
       execFileSync(process.execPath, [...profileFlags(folder), script]);
-      expect(ownTimes(readProfiles(folder)).find((time) => time.name === "busy")?.ms).toBeGreaterThan(0);
+      expect(ownTimes(readProfiles(folder).profiles).find((time) => time.name === "busy")?.ms).toBeGreaterThan(0);
+      // A step that stops leaves half of a file. The other profiles still count.
+      writeFileSync(join(folder, "half.cpuprofile"), '{"nodes":[');
+      const read = readProfiles(folder);
+      expect(read.broken).toEqual(["half.cpuprofile"]);
+      expect(profileText(read)).toContain("| `busy` |");
+      expect(profileText(read)).toContain("The file half.cpuprofile is not a full profile.");
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }

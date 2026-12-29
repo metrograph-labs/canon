@@ -53,11 +53,33 @@ export function ownTimes(profiles: readonly CpuProfile[], most: number = PROFILE
   return [...times.values()].filter((time) => time.name !== "(idle)").sort((a, b) => b.ms - a.ms).slice(0, most);
 }
 
-/** This function reads the profiles of a folder. A folder with no profile gives an empty list. */
-export function readProfiles(folder: string): readonly CpuProfile[] {
-  return readdirSync(folder)
-    .filter((name) => name.endsWith(".cpuprofile"))
-    .map((name) => JSON.parse(readFileSync(join(folder, name), "utf8")) as CpuProfile);
+/** The profiles of a folder, and the names of the files that are no profile. */
+export interface ReadProfiles {
+  readonly profiles: readonly CpuProfile[];
+  readonly broken: readonly string[];
+}
+
+/** This function reads the profiles of a folder. A step that stops can leave a file with half of a profile, so a broken file gives its name and no error. */
+export function readProfiles(folder: string): ReadProfiles {
+  const profiles: CpuProfile[] = [];
+  const broken: string[] = [];
+  for (const name of readdirSync(folder).filter((file) => file.endsWith(".cpuprofile")).sort()) {
+    try {
+      profiles.push(JSON.parse(readFileSync(join(folder, name), "utf8")) as CpuProfile);
+    } catch {
+      broken.push(name);
+    }
+  }
+  return { profiles, broken };
+}
+
+/** This function gives the text of the profiles for the log: the table of the functions, each broken file, and a sentence when no profile has a time. */
+export function profileText({ profiles, broken }: ReadProfiles): string {
+  const times = ownTimes(profiles);
+  return [
+    times.length === 0 ? "The profile has no time of a function, so the rung has no profile file." : profileTable(times),
+    ...broken.map((name) => `The file ${name} is not a full profile.`),
+  ].join("\n\n");
 }
 
 /** This function gives the table of the functions as Markdown text. */

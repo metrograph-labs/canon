@@ -35,7 +35,7 @@ import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
-import { ownTimes, profileFlags, profileTable, readProfiles } from "./rung-profile.ts";
+import { ownTimes, profileFlags, profileText, readProfiles } from "./rung-profile.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
 import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
@@ -298,12 +298,11 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // a folder of their own, so a fault of this step leaves the site for the timing of the page.
   const profiles = mkdtempSync(join(tmpdir(), "rung-profiles-"));
   await step(rung, `${PROFILE_STEP}site build`, 1, [vite, "build", "--outDir", join(profiles, "dist")], { cwd: site, flags: profileFlags(profiles), plain: "site build" });
-  const times = ownTimes(readProfiles(profiles));
+  const read = readProfiles(profiles);
   rmSync(profiles, { recursive: true, force: true });
-  if (times.length > 0) {
-    writeFileSync(join(dirname(out), "site-build-profile.json"), `${JSON.stringify(times, null, 2)}\n`);
-    process.stdout.write(`\n${profileTable(times)}\n\n`);
-  }
+  const times = ownTimes(read.profiles);
+  if (times.length > 0) writeFileSync(join(dirname(out), "site-build-profile.json"), `${JSON.stringify(times, null, 2)}\n`);
+  process.stdout.write(`\n${profileText(read)}\n\n`);
 
   // The live heap of each read comes last: these steps only measure, so they get only the time that the steps of the read path leave
   const heapSteps: typeof READ_STEPS = [...READ_STEPS.filter(([name]) => !NO_HEAP.includes(name)), ...(existsSync(index) ? [["index --check", ["cli", "index", "--check", index]] as const] : [])];
