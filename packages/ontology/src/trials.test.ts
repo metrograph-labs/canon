@@ -219,11 +219,13 @@ describe("planTrial", () => {
   });
 
   it("ends the trial of a kind with no close as refused, when the second wave times out", () => {
+    // these limits refuse a kind after 10 samples with no close, so the trial ends before all samples are drawn
+    const limits: TrialLimits = { wave: 5, most: 20, days: 30, floor: 0.5 };
     let trial: Trial | undefined;
     const changes: string[] = [];
     for (let day = 0; day < 100; day++) {
       const date = new Date(Date.UTC(2026, 11, 24 + day)).toISOString().slice(0, 10);
-      const next = planTrial(input({ trial, targets: targets(40), date }));
+      const next = planTrial(input({ limits, trial, targets: targets(40), date }));
       const failed = next.samples.filter((one) => one.outcome === "time").length;
       if (next.samples.length !== trial?.samples.length || next.state !== trial.state) changes.push(`${date} ${next.state} ${String(failed)}/${String(next.samples.length)}`);
       trial = next;
