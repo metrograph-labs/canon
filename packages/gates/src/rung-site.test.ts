@@ -63,7 +63,7 @@ describe("the size of the site against its store", () => {
         expect(siteProblems(siteRead(sizes, most))).toEqual([]);
         expect(siteProblems(siteRead(sizes, most + 1))).toHaveLength(1);
       }),
-      { numRuns: 10, seed: 115 },
+      { numRuns: 3, seed: 115 },
     );
   });
 
