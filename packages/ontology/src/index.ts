@@ -2,7 +2,9 @@
 // scopes of the claims, the target query and the add-on of the ontology engine.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
-export { closeRateOf, type CloseRate, type CloseRateOptions, type CloseShare, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialChances, type TrialChances, trialLimitsOf } from "./close-rate.ts";
+export { closeRateOf, type CloseRate, type CloseRateOptions, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialChances, type TrialChances, trialLimitsOf } from "./close-rate.ts";
+export { closeSampleProblems, type CloseSample, type CloseSampleRow, type CloseShare, closesOfRow, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
+export { type MergeAccounts, mergeCloses, type MergerClass, mergerClassOf } from "./merger.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { CLOSED_KIND, closedByTeam, closedIdOf, closedRecord, type ClosedTarget, closedTargetsOf, type LedgerInput, type MapChange, type MergedPull, newClosedTargets, type PastTarget, readClosed } from "./closed.ts";
