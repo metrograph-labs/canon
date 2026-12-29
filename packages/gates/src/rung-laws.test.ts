@@ -18,14 +18,14 @@ describe("costMeasures", () => {
   it("gives the time, the memory peak and the sizes, and it reads the measured count of targets", () => {
     const lines: readonly RungLine[] = [
       { format: RUNG_FORMAT, rung: 1000, step: "grow", round: 0, wallMs: 9, facts: { copies: 3, writtenBytes: 4 } },
-      { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: 0, wallMs: 500, peakMiB: 90, facts: { workMs: 400, liveHeapBytes: 70 } },
-      { format: RUNG_FORMAT, rung: 1000, step: "calls", round: 1, exit: 0, wallMs: 500, peakMiB: 90, facts: { liveHeapBytes: 80 } },
+      { format: RUNG_FORMAT, rung: 1000, step: "check", round: 1, exit: 0, wallMs: 500, peakMiB: 90, facts: { workMs: 400 } },
+      { format: RUNG_FORMAT, rung: 1000, step: "heap: check", round: 1, exit: 0, wallMs: 900, peakMiB: 95, facts: { workMs: 800, outBytes: 7, liveHeapBytes: 70 } },
       { format: RUNG_FORMAT, rung: 1000, step: "sizes", round: 0, facts: { targets: 1012, records: 700, packBytes: 2048, freeDiskBytes: 9 } },
     ];
     expect(costMeasures(lines)).toEqual([
       { id: "check", unit: "ms", points: [{ targets: 1012, value: 500 }], faults: [] },
       { id: "check: peak", unit: "MiB", points: [{ targets: 1012, value: 90 }], faults: [] },
-      { id: "check: liveHeapBytes", unit: "bytes", points: [{ targets: 1012, value: 70 }], faults: [] },
+      { id: "heap: check: liveHeapBytes", unit: "bytes", points: [{ targets: 1012, value: 70 }], faults: [] },
       { id: "sizes: records", unit: "count", points: [{ targets: 1012, value: 700 }], faults: [] },
       { id: "sizes: packBytes", unit: "bytes", points: [{ targets: 1012, value: 2048 }], faults: [] },
     ]);

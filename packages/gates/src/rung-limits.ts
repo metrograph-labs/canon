@@ -2,7 +2,7 @@
 // first at a count of targets that no run measured. The driver then skips a step that has no time or disk left, so a
 // large rung gives a line for each step and does not stop with no answer.
 import { totalmem } from "node:os";
-import { type CostLaw, type CostRange, costBeyond, costText, type CostUnit, LIVE_HEAP_FACT, type Verdict, verdictOf } from "./rung-laws.ts";
+import { type CostLaw, type CostRange, costBeyond, costText, type CostUnit, HEAP_STEP, type Verdict, verdictOf } from "./rung-laws.ts";
 import type { RungLine } from "./rungs.ts";
 
 const MINUTE = 60_000;
@@ -61,9 +61,9 @@ export function heapMiB(memoryMiB: number): number {
   return Math.floor(memoryMiB * HEAP_SHARE);
 }
 
-/** This function gives the arguments of Node.js that start a step with the reporter and with the heap of the computer. */
-export function stepArgv(reporter: string, argv: readonly string[], memoryMiB: number): readonly string[] {
-  return [process.execPath, `--max-old-space-size=${String(heapMiB(memoryMiB))}`, "--import", reporter, ...argv];
+/** This function gives the arguments of Node.js that start a step with the reporter, with the heap of the computer and with more `flags`. */
+export function stepArgv(reporter: string, argv: readonly string[], memoryMiB: number, flags: readonly string[] = []): readonly string[] {
+  return [process.execPath, `--max-old-space-size=${String(heapMiB(memoryMiB))}`, ...flags, "--import", reporter, ...argv];
 }
 
 /** This function gives the memory that this process can use, in MiB. A container can have a limit under the memory of the computer. */
@@ -97,6 +97,20 @@ function sumOf(ranges: readonly CostRange[]): CostRange {
   return { value: sum((range) => range.value), low: sum((range) => range.low ?? range.value), high: sum((range) => range.high ?? range.value) };
 }
 
+/**
+ * The most heap that a step needs, as a multiple of its live heap. V8 stops a step whose collections free too little, so a
+ * step needs some more than its live heap. At 9,958 targets the smallest heap of five steps was 0.98 to 1.12 times their
+ * live heap (docs/STORAGE.md). The factor has room for a larger rung.
+ */
+export const HEAP_ROOM = 1.5;
+
+/** This function gives the need of memory of a step, in MiB, from its memory peak and from its live heap in bytes. */
+function needOf(peak: CostRange, live: CostRange | undefined): CostRange {
+  if (live === undefined) return peak;
+  const mib = (bytes: number): number => bytes / 2 ** 20;
+  return { value: mib(live.value), low: mib(live.low ?? live.value), high: Math.max(mib(live.value), Math.min(peak.high ?? peak.value, mib(live.high ?? live.value) * HEAP_ROOM)) };
+}
+
 /** The part of the name of a law that follows the name of its step. */
 const PEAK = ": peak";
 
@@ -105,8 +119,8 @@ const PEAK = ": peak";
  * totals: the time of one round, the disk with one clone and one build, and the size of the site. Each cost over the
  * largest rung has the error of its law in its interval.
  *
- * The memory that a step needs is between its live heap and its memory peak. So the low end of the memory comes from the law of
- * the live heap when the lines have one. The high end comes from the law of the peak.
+ * The memory of a step is its need when a step of `HEAP_STEP` measured its live heap: from the live heap to `HEAP_ROOM` times
+ * that heap, and no more than the memory peak. Else it is the memory peak.
  */
 export function limitReads(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): readonly LimitRead[] {
   const reads: LimitRead[] = [];
@@ -123,9 +137,7 @@ export function limitReads(laws: readonly CostLaw[], targets: number, limits: Ru
       reads.push(readOf(law.measure, "time", "ms", cost, limits.stepMs));
     } else if (law.measure.endsWith(PEAK)) {
       const step = law.measure.slice(0, -PEAK.length);
-      const live = at(`${step}: ${LIVE_HEAP_FACT}`);
-      const need = live === undefined ? cost : { ...cost, low: Math.min(cost.value, (live.low ?? live.value) / 2 ** 20) };
-      reads.push(readOf(step, "memory", "MiB", need, heapMiB(limits.memoryMiB)));
+      reads.push(readOf(step, "memory", "MiB", needOf(cost, at(`${HEAP_STEP}${step}: liveHeapBytes`)), heapMiB(limits.memoryMiB)));
     }
   }
   if (times.length > 0) reads.push(readOf("all steps", "time of one round", "ms", sumOf(times), limits.jobMs));

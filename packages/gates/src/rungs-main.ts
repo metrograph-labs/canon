@@ -28,9 +28,10 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
-import { costLaws, lawTable } from "./rung-laws.ts";
+import { costLaws, HEAP_STEP, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
 import { faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
@@ -91,7 +92,7 @@ function freeDisk(folder: string): number {
  * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
  * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
  */
-async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number } = {}): Promise<Readonly<Record<string, number>>> {
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[] } = {}): Promise<Readonly<Record<string, number>>> {
   const last = rung.last.get(name);
   const elapsedMs = performance.now() - rung.start;
   const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
@@ -104,7 +105,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
   const start = performance.now();
-  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB()) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
   let fault = exit.timedOut === true ? "time limit" : exit.error;
   if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${faultReason(exit.stderr)}`;
@@ -212,6 +213,9 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["reads", ["reads"]],
 ];
 
+/** The read steps with no measure of their live heap: the step that only measures, and a step that does not read the targets. */
+const NO_HEAP: readonly string[] = ["reads", "results --json"];
+
 /** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
   const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
@@ -279,6 +283,9 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
   if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
+  // The live heap of each read. These steps come last, because a large rung can use its full time budget before them.
+  for (const [name, args] of READ_STEPS) if (!NO_HEAP.includes(name)) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG] });
+  if (existsSync(index)) await step(rung, `${HEAP_STEP}index --check`, 1, [STEP, root, "cli", "index", "--check", index], { flags: [HEAP_FLAG] });
 }
 
 /**

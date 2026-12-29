@@ -135,20 +135,25 @@ const RECORD_READ_FACTS: readonly string[] = ["firstMs", "againMs", "claimMs"];
  */
 const INSTRUMENT_STEPS: readonly string[] = ["reads", "calls"];
 
-/** The fact of the live heap of a step: the most memory in use directly after a full collection of V8. */
-export const LIVE_HEAP_FACT = "liveHeapBytes";
+/** The start of the name of a step that measures the live heap of a read step. The rest is the name of the read step. */
+export const HEAP_STEP = "heap: ";
+
+/** This function tells if a step only measures. The steps of `HEAP_STEP` start with a flag of V8 that makes them slower. */
+function isInstrument(step: string): boolean {
+  return INSTRUMENT_STEPS.includes(step) || step.startsWith(HEAP_STEP);
+}
 
 /** This function tells if a fact is a cost: a size, a time, or the count of records, files, rows or calls. */
 function isCostFact(line: RungLine, name: string): boolean {
   if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
   if (line.step === "reads") return RECORD_READ_FACTS.includes(name);
-  if (name === LIVE_HEAP_FACT && INSTRUMENT_STEPS.includes(line.step)) return false;
+  if (line.step.startsWith(HEAP_STEP)) return name === "liveHeapBytes";
   return ["Bytes", "Ms", "Rows", "Files", "Calls"].some((end) => name.endsWith(end)) || name === "records" || name === "files";
 }
 
 /**
  * This function gives each measure of the lines: the time and the memory peak of each step, and each fact that is a
- * cost. A step of `INSTRUMENT_STEPS` has only its facts. A round with a fault gives no point. It gives the reason in
+ * cost. A step that only measures has only its facts. A round with a fault gives no point. It gives the reason in
  * `faults`.
  */
 export function costMeasures(lines: readonly RungLine[]): readonly CostMeasure[] {
@@ -165,7 +170,7 @@ export function costMeasures(lines: readonly RungLine[]): readonly CostMeasure[]
       at(line.step, "ms").faults.push({ targets, reason: fault });
       continue;
     }
-    const timed = line.round > 0 && !INSTRUMENT_STEPS.includes(line.step);
+    const timed = line.round > 0 && !isInstrument(line.step);
     if (timed && line.wallMs !== undefined) at(line.step, "ms").points.push({ targets, value: line.wallMs });
     if (timed && line.peakMiB !== undefined) at(`${line.step}: peak`, "MiB").points.push({ targets, value: line.peakMiB });
     for (const [name, value] of Object.entries(line.facts ?? {})) {

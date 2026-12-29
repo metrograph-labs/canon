@@ -6,6 +6,7 @@ import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
 import { faultReason, heapMiB, limitReads, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { HEAP_FLAG } from "./rung-report.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
 const RUNGS = [1000, 3000, 10_000, 30_000];
@@ -73,31 +74,45 @@ describe("the heap of a step", () => {
 describe("the need of memory of a step", () => {
   /** This function gives the lines of a check with a peak and a live heap for each target, in MiB. */
   const withHeap = (peak: number, live: number): readonly RungLine[] =>
-    RUNGS.flatMap((rung) => [1, 2].map((round): RungLine => ({ format: RUNG_FORMAT, rung, step: "check", round, exit: 0, wallMs: 100 + round, peakMiB: 200 + peak * rung + round, facts: { liveHeapBytes: (30 + live * rung + round) * 2 ** 20 } })));
+    RUNGS.flatMap((rung) => [
+      ...[1, 2].map((round): RungLine => ({ format: RUNG_FORMAT, rung, step: "check", round, exit: 0, wallMs: 100 + round, peakMiB: 200 + peak * rung + round })),
+      { format: RUNG_FORMAT, rung, step: "heap: check", round: 1, exit: 0, wallMs: 900, peakMiB: 900, facts: { liveHeapBytes: (30 + live * rung) * 2 ** 20 } },
+    ]);
   const verdict = (peak: number, live: number): string | undefined => limitReads(costLaws(withHeap(peak, live), [], RUNS).laws, 1_000_000).find((read) => read.what === "memory")?.verdict;
 
-  it("is between the live heap and the memory peak, so a peak over the heap limit is no stop on its own", () => {
-    expect(verdict(0.005, 0.003)).toBe("within");
-    expect(verdict(0.02, 0.006)).toBe("cannot decide");
+  it("comes from the live heap, so a memory peak over the heap limit is no stop on its own", () => {
+    expect(verdict(0.02, 0.006)).toBe("within");
+    expect(verdict(0.02, 0.01)).toBe("cannot decide");
     expect(verdict(0.03, 0.02)).toBe("above");
+    // The need is no more than the peak
+    expect(verdict(0.011, 0.01)).toBe("within");
+  });
+
+  it("has a law, and the time and the peak of the step that measures it have none", () => {
+    expect(costLaws(withHeap(0.02, 0.006), [], RUNS).laws.map((law) => law.measure)).toEqual(["check", "check: peak", "heap: check: liveHeapBytes"]);
   });
 
   it("comes from the report of a real step: the live heap holds the kept memory, and not the freed memory", () => {
     const folder = mkdtempSync(join(tmpdir(), "rung-report-"));
     try {
       const file = join(folder, "report.json");
-      // 20 MiB stay in use, and approximately 200 MiB are freed
-      const program = "const list = (n) => Array.from({ length: n * 131072 }, (_, i) => i + 0.5); globalThis.kept = list(20); for (let i = 0; i < 10; i += 1) list(20); gc();";
+      // 20 MiB stay in use, and approximately 80 MiB are freed
+      const program = "const list = (n) => Array.from({ length: n * 131072 }, (_, i) => i + 0.5); globalThis.kept = list(20); for (let i = 0; i < 8; i += 1) list(10);";
       const reporter = join(import.meta.dirname, "rung-report.ts");
-      const run = spawnSync(process.execPath, ["--expose-gc", "--import", reporter, "-e", program], { encoding: "utf8", env: { ...process.env, RUNG_REPORT: file } });
-      expect(run.stderr).toBe("");
-      const { facts } = JSON.parse(readFileSync(file, "utf8")) as { facts: { liveHeapBytes: number } };
-      expect(facts.liveHeapBytes).toBeGreaterThan(20 * 2 ** 20);
-      expect(facts.liveHeapBytes).toBeLessThan(120 * 2 ** 20);
+      const factsWith = (...flags: string[]): { readonly liveHeapBytes?: number } => {
+        const [command = "", ...args] = stepArgv(reporter, ["-e", program], 4096, flags);
+        const run = spawnSync(command, args, { encoding: "utf8", env: { ...process.env, RUNG_REPORT: file } });
+        expect(run.stderr).toBe("");
+        return (JSON.parse(readFileSync(file, "utf8")) as { facts: { liveHeapBytes?: number } }).facts;
+      };
+      const live = factsWith(HEAP_FLAG).liveHeapBytes ?? 0;
+      expect(live).toBeGreaterThan(20 * 2 ** 20);
+      expect(live).toBeLessThan(100 * 2 ** 20);
+      expect(factsWith().liveHeapBytes).toBeUndefined();
     } finally {
       rmSync(folder, { recursive: true, force: true });
     }
-  });
+  }, 30_000);
 });
 
 describe("runnerLimits", () => {
