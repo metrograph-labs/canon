@@ -80,7 +80,7 @@ const ACTOR = "__typename login";
 const PULL = `mergedAt author { ${ACTOR} } mergedBy { ${ACTOR} } repository { owner { login } }`;
 
 /** The query of one page of the issues, each with the events that give its state on a day. */
-export const ISSUES_QUERY = `query($q: String!, $after: String) {
+export const ISSUES_QUERY: string = `query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: ${String(PAGE.issues)}, after: $after) {
     issueCount
     pageInfo { hasNextPage endCursor }
