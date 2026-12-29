@@ -1,0 +1,19 @@
+--- a/.github/workflows/import.yml
++++ b/.github/workflows/import.yml
+@@ -78,8 +78,14 @@ jobs:
+           GITHUB_TOKEN: ${{ github.token }}
+         run: |
+           node packages/ontology/src/main.ts import
+-          node packages/ontology/src/main.ts facts --write --exports "$RUNNER_TEMP/homes"
+-          node packages/ontology/src/main.ts trials --write --commit "$GITHUB_SHA"
++          # The read of the homes holds one file at a time, so a small heap is sufficient. A test holds this limit.
++          node --max-old-space-size=256 packages/ontology/src/main.ts facts --write --exports "$RUNNER_TEMP/homes"
++          # The trials read GitHub. One fault of the name service stopped the full import on 2026-12-28.
++          for try in 1 2 3; do
++            node packages/ontology/src/main.ts trials --write --commit "$GITHUB_SHA" && break
++            if [ "$try" = 3 ]; then exit 1; fi
++            sleep 60
++          done
+           node packages/ontology/src/main.ts targets --write
+           node packages/gates/src/ledger-main.ts --write --before "$RUNNER_TEMP/before" --commit "$GITHUB_SHA"
+           node packages/ontology/src/main.ts count --write --commit "$GITHUB_SHA"

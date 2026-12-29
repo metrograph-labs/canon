@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -348,7 +349,11 @@ rank: build/rank.d.ts#rank
 
 ## build/index.d.ts: declarations
 
+### build/index.d.ts#LIMIT
+
 export declare const LIMIT = 3;
+### build/index.d.ts#median
+
 export declare function median(values: readonly number[]): number;
 ### build/rank.d.ts#rank
 
@@ -364,6 +369,24 @@ describe("exportFacts", () => {
     expect(exportedFunctions("median: x")).toEqual([]);
   });
 
+  it("finds a constant with a function type and a name of another declaration, and no value, type, default or outside name", () => {
+    const names = ["cmp", "pairs", "pick", "table", "either", "list", "LIMIT", "renamed", "default", "outside"];
+    const declarations = {
+      cmp: "export declare const cmp: (a: Rational, b: Rational) => -1 | 0 | 1;",
+      pairs: "declare const pairs: <T extends Record<string, () => void>>(\n  values: readonly T[],\n) => T[];",
+      pick: "export declare const pick: (key: (row: Row) => string) => (row: Row) => string;",
+      table: "export declare const table: {\n  readonly run: (a: number) => number;\n};",
+      either: "export declare const either: string | ((a: number) => number);",
+      list: "export declare const list: ((a: number) => number)[];",
+      LIMIT: "export declare const LIMIT = 3;",
+      inner: "declare function inner(a: number): number;",
+      whole: "export default function whole(): void;",
+    };
+    const target: Readonly<Record<string, string>> = { renamed: "a.d.ts#inner", default: "a.d.ts#inner", outside: "(external) other#outside" };
+    const report = ["# The public API of @acme/stats", "", "## . (a.d.ts): names", "", ...names.map((name) => `${name}: ${target[name] ?? `a.d.ts#${name}`}`), "", "## a.d.ts: declarations", "", ...Object.entries(declarations).flatMap(([name, text]) => [`### a.d.ts#${name}`, "", text])].join("\n");
+    expect(exportedFunctions(report).map((item) => item.name)).toEqual(["cmp", "pairs", "pick", "renamed"]);
+  });
+
   it("reads the report of this package, with functions that the package exports", () => {
     const own = exportedFunctions(readFileSync(join(import.meta.dirname, "../test/api/public-api.txt"), "utf8"));
     expect(own.map((item) => item.name)).toEqual(expect.arrayContaining(["targetsOf", "checkOntology"]));
@@ -371,11 +394,18 @@ describe("exportFacts", () => {
   });
 
   it("gives a row for a function that only an example test names", () => {
-    const files = (test: string): ReadonlyMap<string, string> => new Map([["packages/stats/test/api/public-api.txt", REPORT], ["src/a.test.ts", test]]);
-    const names = (test: string): readonly unknown[] => exportFacts("acme/rigor", files(test)).map((item) => item.facts["name"]);
+    // The test file comes before the report, as in the order of the paths.
+    const names = (test: string): readonly unknown[] => exportFacts("acme/rigor", ["src/a.test.ts", "test/api/public-api.txt"], (path) => (path === "src/a.test.ts" ? test : REPORT)).map((item) => item.facts["name"]);
     expect(names(`expect(median([1])).toBe(1)`)).toEqual(["median", "rank"]);
     expect(names(`import fc from "fast-check"; median(x)`)).toEqual(["rank"]);
     expect(names(`import { arrays } from "@mark1russell7/rigor-testkit/arrays"; rank(x); median(x)`)).toEqual([]);
+  });
+
+  it("reads files of 192 MB in a heap of 48 MB, because it holds one file at a time", () => {
+    const script = join(import.meta.dirname, "export-memory.fixture.ts");
+    const run = spawnSync(process.execPath, ["--max-old-space-size=48", script], { encoding: "utf8" });
+    expect(run.stderr).toBe("");
+    expect(JSON.parse(run.stdout)).toEqual({ files: 193, rows: 48 });
   });
 
   it("keeps the rows of a home with no clone, and removes the rows of a home with a new read", () => {
@@ -534,7 +564,7 @@ describe("the drafts of the kinds", () => {
   };
   const inputs: Readonly<Record<string, readonly FactRow[]>> = {
     "clone-classes": cloneFacts(atlas, records),
-    "property-tests": exportFacts("acme/rigor", new Map([["public-api.txt", REPORT]])),
+    "property-tests": exportFacts("acme/rigor", ["public-api.txt"], () => REPORT),
     "computation-ranges": computationFacts(base.records.map(({ record }) => record)),
   };
 

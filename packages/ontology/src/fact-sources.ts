@@ -309,17 +309,59 @@ export interface ExportedFunction {
   readonly entry: string;
 }
 
-/** This function reads the exported functions of an API report of `@mark1russell7/api-report`. A text of another form gives none. */
+/** This function gives the index after the bracket that closes the bracket at `start`, or -1. The `>` of an arrow closes nothing. */
+function closeOf(text: string, start: number): number {
+  let depth = 0;
+  for (let at = start; at < text.length; at++) {
+    const letter = text.charAt(at);
+    if ("([{<".includes(letter)) depth++;
+    else if (")]}".includes(letter) || (letter === ">" && text.charAt(at - 1) !== "=")) depth--;
+    if (depth === 0) return at + 1;
+  }
+  return -1;
+}
+
+/** This function tells if a type is a function type, for example `<T>(a: T) => T`. An object, an array or a union of functions is not. */
+function isFunctionType(type: string): boolean {
+  let at = type.search(/\S/u);
+  if (type.charAt(at) === "<") {
+    at = closeOf(type, at);
+    if (at < 0) return false;
+    at += type.slice(at).search(/\S|$/u);
+  }
+  if (type.charAt(at) !== "(") return false;
+  const end = closeOf(type, at);
+  return end > 0 && /^\s*=>/u.test(type.slice(end));
+}
+
+/** This function tells if a declaration of an API report is a function: `declare function`, or a constant with a function type. */
+function isFunctionDeclaration(text: string): boolean {
+  if (/^(?:export )?declare function [\w$]+[(<]/u.test(text)) return true;
+  const constant = /^(?:export )?declare const [\w$]+: /u.exec(text)?.[0];
+  return constant !== undefined && isFunctionType(text.slice(constant.length));
+}
+
+/**
+ * This function reads the exported functions of an API report of `@mark1russell7/api-report`. A text of another form gives none.
+ *
+ * A name of the report points to the title of its declaration. So the function also finds a name that is not the name of
+ * the declaration. The report has no declaration of a name from another package, and that name gives no function. The
+ * name `default` gives none, because a test gives it another name.
+ */
 export function exportedFunctions(report: string): readonly ExportedFunction[] {
   const own = /^# The public API of (\S+)$/mu.exec(report)?.[1];
   if (own === undefined) return [];
-  const functions = new Set([...report.matchAll(/^(?:export )?declare function ([A-Za-z_$][\w$]*)[(<]/gmu)].map((match) => match[1] ?? ""));
+  const functions = new Set<string>();
+  for (const part of report.split(/^### /mu).slice(1)) {
+    const end = part.indexOf("\n");
+    if (end > 0 && isFunctionDeclaration(part.slice(end).split(/^## /mu, 1).join("").trim())) functions.add(part.slice(0, end).trim());
+  }
   const entries = new Map<string, string>();
   let entry: string | undefined;
   for (const line of report.split(/\r?\n/u)) {
     if (line.startsWith("## ")) entry = /^## \.(\S*) \(.*\): names$/u.exec(line)?.[1];
-    const name = entry === undefined ? undefined : /^([A-Za-z_$][\w$]*): /u.exec(line)?.[1];
-    if (name !== undefined && entry !== undefined && functions.has(name) && !entries.has(name)) entries.set(name, `${own}${entry}`);
+    const [, name, target] = (entry === undefined ? undefined : /^([A-Za-z_$][\w$]*): (.+)$/u.exec(line)) ?? [];
+    if (name !== undefined && name !== "default" && target !== undefined && functions.has(target) && !entries.has(name)) entries.set(name, `${own}${entry ?? ""}`);
   }
   return [...entries].map(([name, path]) => ({ name, package: own, entry: path }));
 }
@@ -330,19 +372,24 @@ function hasProperties(text: string): boolean {
 }
 
 /**
- * This function gives a row for each exported function of a repository that no property test names. `files` has the text
- * of each file by its path. A test file with an import of a property package holds each function that it names. So the
- * read can miss a function that a property test names and does not call.
+ * This function gives a row for each exported function of a repository that no property test names. `paths` has the path
+ * of each file, and `read` gives the text of one file. A test file with an import of a property package holds each
+ * function that it names. So the read can miss a function that a property test names and does not call.
+ *
+ * The function reads the reports first and then the tests, one file at a time. It keeps no text, so the memory is
+ * that of the largest file and of the rows, and not that of the repository.
  */
-export function exportFacts(repository: string, files: ReadonlyMap<string, string>): readonly FactRow[] {
-  const held = new Set<string>();
-  const found: ExportedFunction[] = [];
-  for (const [path, text] of files) {
-    if (path.endsWith("public-api.txt")) found.push(...exportedFunctions(text));
-    else if (hasProperties(text)) for (const match of text.matchAll(/[A-Za-z_$][\w$]*/gu)) held.add(match[0]);
+export function exportFacts(repository: string, paths: readonly string[], read: (path: string) => string): readonly FactRow[] {
+  const isReport = (path: string): boolean => path.endsWith("public-api.txt");
+  const found = paths.filter(isReport).flatMap((path) => exportedFunctions(read(path)));
+  const open = new Set(found.map(({ name }) => name));
+  for (const path of paths) {
+    if (isReport(path)) continue;
+    const text = read(path);
+    if (hasProperties(text)) for (const match of text.matchAll(/[A-Za-z_$][\w$]*/gu)) open.delete(match[0]);
   }
   const rows = found
-    .filter(({ name }) => !held.has(name))
+    .filter(({ name }) => open.has(name))
     .sort((a, b) => compareCodeUnits(a.entry, b.entry) || compareCodeUnits(a.name, b.name))
     .map(({ name, package: own, entry }) => ({ key: `${keyPart(own)}.${keyPart(name)}`, facts: { name, package: own, entry, repository } }));
   return uniqueRows(rows);

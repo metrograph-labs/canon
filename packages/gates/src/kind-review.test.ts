@@ -135,6 +135,9 @@ describe("the procedures of a review", () => {
       await expect(runProcedure(kindReviewProcedures.verdict, { file: join(folder, "none.json") })).rejects.toThrow();
       await runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.computation-ranges", seed: "s", size: 1, grouped: true });
       await expect(runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.none", seed: "s", size: 1, grouped: true })).rejects.toThrow("no record");
+      const kind = "target-kind.mark1russell7.computation-ranges";
+      await runProcedure(kindReviewProcedures.dryRun, { root: ROOT, kind, seed: "s", size: 1 });
+      await expect(runProcedure(kindReviewProcedures.dryRun, { root: ROOT, kind: "target-kind.none.a", seed: "s", size: 1 })).rejects.toThrow("no target kind");
       await runProcedure(kindReviewProcedures.range, { key: "wikipedia-grimm.grimm-conjecture.n-3000-3100" });
       await expect(runProcedure(kindReviewProcedures.range, { key: "none.n-1001-2000" })).rejects.toThrow("No program");
       const spans = await capture.spans();
@@ -143,6 +146,7 @@ describe("the procedures of a review", () => {
       for (const [name, failed, body, count] of [
         ["verdict", [false, false, true], "the verdict of a review", 2],
         ["draw", [false, true], "the draw of a review", 1],
+        ["dryRun", [false, true], "the dry run of a kind", 1],
         ["range", [false, true], "the check of a range", 1],
       ] as const) {
         const own = spans.filter((span) => span.name === `kindReviews.${name}`);
@@ -161,6 +165,18 @@ describe("the procedures of a review", () => {
     const draw = await runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.computation-ranges", seed: "s", size: 1, grouped: true });
     expect(draw.sample).toEqual(drawSample({ population: draw.population, seed: "s", size: 1, grouped: true }));
     await expect(runProcedure(kindReviewProcedures.draw, { root: ROOT, set: "fact-set.none", seed: "s", size: 2, grouped: false })).rejects.toThrow("no record");
+  });
+
+  it("dryRun counts one target for each row of a fact set, and shows a draw of the seed", async () => {
+    const ontology = readOntology(ROOT, { derivedTargets: false });
+    for (const [name, set] of [["property-tests", "exports-without-property"], ["clone-classes", "clone-classes"], ["computation-ranges", "computation-ranges"]]) {
+      const kind = `target-kind.mark1russell7.${String(name)}`;
+      const rows = ontology.records.find(({ record }) => record.id === `fact-set.${String(set)}`)?.record.attrs["rows"] as readonly unknown[];
+      const run = await runProcedure(kindReviewProcedures.dryRun, { root: ROOT, kind, seed: "s", size: 2 });
+      expect(run).toMatchObject({ kind, targets: rows.length });
+      expect(new Set(run.examples.map((example) => example.id)).size).toBe(Math.min(2, rows.length));
+      expect(run.examples.every((example) => example.id.startsWith("target.") && example.title !== "" && example.acceptance !== "")).toBe(true);
+    }
   });
 
   it("range settles the range of a row, and a statement with no program is an error", async () => {

@@ -265,3 +265,74 @@ The limits of this verdict are these:
 - **A bound gets old.** The field `known` has no date of its last look, and no gate reads its source again.
 
 The next change of the kind is thus one target for each statement, with a larger range. A larger step in the plan does it with no change of the program of the kind.
+
+## The exported functions
+
+### The plan of the property tests
+
+This plan is from 2026-12-29. The commit of the plan has no judgment. Its file is `property-tests-1.json`, and its seed is `kind-review/property-tests/1`.
+
+- **The sample**: 15 of the 5,554 rows of the set.
+- **The limits**: they stay as they are. For 15 targets, `keep` starts at 12 good targets, and `drop` ends at 3.
+- **Right**: the package exports the function, and no property test holds it.
+- **New**: no loop over seeded inputs in the tests holds the same law.
+- **Possible**: the function has a law or an oracle that does not repeat its code. One session is sufficient for the property.
+- **The prediction**: 5 to 9 good targets, and the verdict `change`. The predicted main fault is `no-law`.
+- **The case against the kind**: many functions give a request, a record or a constant, and a property of them repeats the code.
+
+### Round 1 of the property tests
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `mark1russell7-conventions.home-path-change-gate` | yes | yes | yes | none |
+| `procedures-splay.debounce-stream` | yes | yes | yes | none |
+| `mark1russell7-alerts.fetch-gap` | yes | yes | yes | none |
+| `procedures-mcp-server.is-module-file` | yes | yes | yes | none |
+| `mark1russell7-rigor-proxy.http-framers` | yes | yes | yes | none |
+| `mark1russell7-alerts.services-layer` | yes | yes | yes | none |
+| `mark1russell7-stack-spend.purchase-total` | yes | yes | yes | none |
+| `mark1russell7-stack-spend.capital-plan` | yes | yes | yes | none |
+| `mark1russell7-site-pages.parse-content-key` | yes | yes | yes | none |
+| `procedures-sink.sink-names` | yes | yes | no | `no-law` |
+| `mark1russell7-algebra.add-days` | yes | yes | yes | none |
+| `ireko.translate` | yes | yes | yes | none |
+| `mark1russell7-alerts.live-canary-limit` | yes | yes | yes | none |
+| `mark1russell7-guidebook-plans.phases-of` | no | no | no | `not-read` |
+| `mark1russell7-packing.compact-left` | yes | yes | yes | none |
+
+**Verdict of round 1: keep.** 13 of 15 targets are good. The interval is 62% to 96%, and the floor is 50%. Faults: `no-law` 1, `not-read` 1.
+
+The prediction was too low: 13 targets are good, and the most in the plan was 9. The verdict has one round, because it is `keep`.
+
+The two faults are these:
+
+- **`no-law`**: `sinkNames` passes its input to one request and gives the answer back. A property has nothing to hold.
+- **`not-read`**: the review had no copy of the source of `phasesOf`, so the judgment counts it as not good.
+
+The file has a law for each good target. A program started the law of 7 functions on 1,000 seeded inputs or on 100 streams, and each law held. The other 6 laws come from reading.
+
+The limits of this verdict are these:
+
+- **An agent of the proposer judged the sample.** The trial asks for closes by other people for that reason.
+- **The worth is not in the measure.** Some good targets are small, for example `translate`, which adds two numbers.
+- **A test can name a function and not call it.** The read closes the row of such a function, so the set can miss work. It does not add false work.
+
+### The functions that the read did not find
+
+A dry run on 2026-12-29 read the clones of 37 homes. The read found only the declarations with `declare function`. It did not find 1,271 other exported functions: constants with a function type, and functions with an exported name of their own. For example, `cmp` of `@mark1russell7/rational` is a constant.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Exported functions in the reports of 37 homes | 8,413 | 9,684 |
+| Of these, functions with no property test | 5,173 | 5,820 |
+| Rows of the set, with the old rows of the other homes | 5,627 | 6,274 |
+
+No row of before is lost, so the samples of the trial stay. The next daily import writes the new rows.
+
+The read also held all files of one home in memory at one time. The new read holds one file at a time. A test reads 192 MB of files in a heap of 48 MB, and the old read stops there with no memory.
+
+This command counts the targets of a kind and shows ten examples of a seed:
+
+```sh
+node packages/gates/src/kind-review-main.ts targets . --kind target-kind.mark1russell7.property-tests --seed examples --size 10
+```

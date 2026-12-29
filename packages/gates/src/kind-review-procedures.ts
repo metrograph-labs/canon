@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { diagnostics } from "@mark1russell7/otel-ts/log";
-import { readFactRows, readOntology } from "@mark1russell7/canon-ontology";
+import { kindTargetsOf, readFactRows, readOntology } from "@mark1russell7/canon-ontology";
 import { z } from "zod";
 import { checkRange } from "./range-checks.ts";
 import { drawSample, readReview, reviewProblems, reviewTable, scoreOf } from "./kind-review.ts";
@@ -29,6 +29,31 @@ export interface DrawOutput {
   readonly set: { readonly id: string; readonly sha256: string };
   readonly population: readonly string[];
   readonly sample: readonly string[];
+}
+
+/** The input of the dry run of a kind. */
+export interface DryRunInput {
+  readonly root: string;
+  /** The id of the target kind. */
+  readonly kind: string;
+  readonly seed: string;
+  /** The count of examples. */
+  readonly size: number;
+}
+
+/** A target that the dry run shows. */
+export interface DryRunExample {
+  readonly id: string;
+  readonly title: string;
+  /** The words that tell when the target is closed. */
+  readonly acceptance: string;
+}
+
+/** The result of the dry run: the count of all targets of the kind, and examples in the order of the draw. */
+export interface DryRunOutput {
+  readonly kind: string;
+  readonly targets: number;
+  readonly examples: readonly DryRunExample[];
 }
 
 /** The result of the read of a review: the verdict, the table and the problems. A review with no judgment has no verdict. */
@@ -57,6 +82,8 @@ export interface RangeOutput {
 export interface KindReviewProcedures {
   /** This procedure draws the sample of a review from the rows of a fact set. */
   readonly draw: TypedProcedure<DrawInput, DrawOutput>;
+  /** This procedure counts the targets that a kind gives on the records of a folder, and shows a seeded draw of them. */
+  readonly dryRun: TypedProcedure<DryRunInput, DryRunOutput>;
   /** This procedure gives the verdict of the file of a review. */
   readonly verdict: TypedProcedure<{ readonly file: string }, VerdictOutput>;
   /** This procedure settles the range of a row of the fact set `computation-ranges` with the program of its statement. */
@@ -80,6 +107,28 @@ export const kindReviewProcedures: KindReviewProcedures = {
       const sample = drawSample({ population, seed, size, grouped });
       log.info("the draw of a review", { set, seed, rows: population.length, drawn: sample.length });
       return Promise.resolve({ set: { id: set, sha256: String(record.attrs["sha256"]) }, population, sample });
+    },
+  ),
+  dryRun: readProcedure(
+    "kindReviews",
+    "dryRun",
+    "Counts the targets of a kind on the records of a folder, and shows examples. The seed and the targets give the examples.",
+    z.object({ root: z.string(), kind: z.string().min(1), seed: z.string().min(1), size: z.number().int().positive() }),
+    z.object({ kind: z.string(), targets: z.number(), examples: z.array(z.object({ id: z.string(), title: z.string(), acceptance: z.string() })).readonly() }),
+    ({ root, kind, seed, size }) => {
+      const ontology = readOntology(root, { derivedTargets: false });
+      const record = ontology.records.find(({ record: one }) => one.id === kind && one.kind === "target-kind")?.record;
+      if (record === undefined) throw new Error(`The ontology has no target kind ${kind}.`);
+      const { targets, failures } = kindTargetsOf(ontology, { kinds: [record], ignoreTrials: true });
+      const [failure] = failures;
+      if (failure !== undefined) throw new Error(`The program of ${kind} fails: ${failure.reason}`);
+      const byId = new Map(targets.map((target) => [target.id, target]));
+      const examples = drawSample({ population: [...byId.keys()], seed, size, grouped: false }).flatMap((id) => {
+        const attrs = byId.get(id)?.attrs;
+        return attrs === undefined ? [] : [{ id, title: attrs.title, acceptance: attrs.acceptance.text }];
+      });
+      log.info("the dry run of a kind", { kind, targets: targets.length, shown: examples.length });
+      return Promise.resolve({ kind, targets: targets.length, examples });
     },
   ),
   verdict: readProcedure(
