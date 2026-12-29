@@ -28,15 +28,22 @@ export interface Canon {
 /** The id of the box of the areas with no home repository. */
 export const NO_HOME = "group.no-home";
 
-/** This function makes the indexes of the records. */
+/** This function adds a value to the list of a key. It changes the list in place, so the cost of an index is linear. */
+function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
+  const list = lists.get(key);
+  if (list === undefined) lists.set(key, [value]);
+  else list.push(value);
+}
+
+/** This function makes the indexes of the records. Its cost is linear in the records and in their relations. */
 export function canonOf(records: readonly EntityRecord[]): Canon {
   const byId = new Map<string, EntityRecord>();
   const ofKind = new Map<string, EntityRecord[]>();
   const incoming = new Map<string, { from: string; type: string }[]>();
   for (const record of [...records].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     byId.set(record.id, record);
-    ofKind.set(record.kind, [...(ofKind.get(record.kind) ?? []), record]);
-    for (const edge of record.edges ?? []) incoming.set(edge.to, [...(incoming.get(edge.to) ?? []), { from: record.id, type: edge.type }]);
+    addTo(ofKind, record.kind, record);
+    for (const edge of record.edges ?? []) addTo(incoming, edge.to, { from: record.id, type: edge.type });
   }
   const targets = ((ofKind.get("target") ?? []) as TargetRecord[]).slice().sort(compareTargets);
   return { byId, ofKind, incoming, targets };
@@ -72,7 +79,7 @@ export function graphInput(canon: Canon): LayoutInput {
   const areas = canon.ofKind.get("area") ?? [];
   const packages = canon.ofKind.get("package") ?? [];
   const packagesOf = new Map<string, EntityRecord[]>();
-  for (const record of packages) for (const area of targetsOfEdge(record, "covers")) packagesOf.set(area, [...(packagesOf.get(area) ?? []), record]);
+  for (const record of packages) for (const area of targetsOfEdge(record, "covers")) addTo(packagesOf, area, record);
   const areaBox = (area: EntityRecord): NodeSpec => {
     const label = shortName(canon, area.id);
     const children = (packagesOf.get(area.id) ?? []).map((record): NodeSpec => {
@@ -88,7 +95,7 @@ export function graphInput(canon: Canon): LayoutInput {
   const groups = new Map<string, EntityRecord[]>();
   for (const area of areas) {
     const home = homeOf.get(area.id) ?? NO_HOME;
-    groups.set(home, [...(groups.get(home) ?? []), area]);
+    addTo(groups, home, area);
   }
   const homes = [...groups].sort(([a, x], [b, y]) => y.length - x.length || (a < b ? -1 : 1));
   const children = homes.map(([home, list]): NodeSpec => ({

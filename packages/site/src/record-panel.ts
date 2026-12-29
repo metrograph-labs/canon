@@ -51,7 +51,12 @@ function partsOf(detail: Detail): (Node | string)[] {
     parts.push(show);
   }
   const groups = new Map<string, Relation[]>();
-  for (const relation of detail.relations) groups.set(relation.words, [...(groups.get(relation.words) ?? []), relation]);
+  // A home can have thousands of relations of one type, so each list grows in place.
+  for (const relation of detail.relations) {
+    const list = groups.get(relation.words);
+    if (list === undefined) groups.set(relation.words, [relation]);
+    else list.push(relation);
+  }
   for (const [words, list] of groups) parts.push(h("h3", {}, `${words} (${String(list.length)})`), h("ul", { class: "relations" }, list.map(relationItem)));
   return parts;
 }
