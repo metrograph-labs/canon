@@ -1,6 +1,6 @@
 import type { RestAnswer, RestClient, RestRequest } from "@procedures/gh";
 import { describe, expect, it } from "vitest";
-import { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf } from "./github.ts";
+import { claimTimeOf, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf, withMergers } from "./github.ts";
 
 /** A fake REST client: it answers by `METHOD path`, and records each request. */
 function fakeClient(routes: Readonly<Record<string, (request: RestRequest) => RestAnswer>>): Pick<RestClient, "request"> & { readonly sent: RestRequest[] } {
@@ -141,6 +141,11 @@ describe("githubCloseSearch", () => {
   it("throws when GitHub refuses the read of a merger, and keeps a close with no account that merged it", async () => {
     const only = new Set(["target.kind.someone.entries.x"]);
     await expect(githubCloseSearch(search({ total_count: 1, items: [hit] }), signal)("target.kind.someone.entries.", only)).rejects.toThrow(/pull\/4 with the status 404/);
+    const [close] = await githubCloseSearch(search({ total_count: 1, items: [hit] }), signal)("target.kind.someone.entries.");
+    if (close === undefined) throw new Error("no close");
+    // A measure reads on without the merger. Each other refusal still throws.
+    expect(await withMergers(search({}), signal, [close], "no merger")).toEqual([close]);
+    await expect(withMergers(fakeClient({ "GET /repos/acme/rigor/pulls/4": () => ({ status: 403, body: {}, cached: false }) }), signal, [close], "no merger")).rejects.toThrow(/status 403/);
     const client = fakeClient({ "GET /search/issues": () => ok({ total_count: 1, items: [hit] }), "GET /repos/acme/rigor/pulls/4": () => ok({ merged_by: null }) });
     expect((await githubCloseSearch(client, signal)("target.kind.someone.entries.", only))[0]).not.toHaveProperty("mergedBy");
   });

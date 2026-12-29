@@ -1027,7 +1027,7 @@
           },
           "samples": {
             "type": "array",
-            "maxItems": 20,
+            "maxItems": 100,
             "description": "The targets that the trial drew, in the order of the draws.",
             "items": {
               "type": "object",

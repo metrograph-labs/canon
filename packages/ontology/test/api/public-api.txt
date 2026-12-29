@@ -29,6 +29,7 @@ CLAIM_HOURS: .#CLAIM_HOURS
 CLAIM_STATUSES: .#CLAIM_STATUSES
 CLONE_FLOOR: .#CLONE_FLOOR
 CLOSED_KIND: .#CLOSED_KIND
+CLOSE_SAMPLE: .#CLOSE_SAMPLE
 CORE_SPACE_ID: .#CORE_SPACE_ID
 type ClaimCommand: .#ClaimCommand
 type ClaimDecision: .#ClaimDecision
@@ -40,6 +41,8 @@ type CloneGroup: .#CloneGroup
 type CloneMember: .#CloneMember
 type CloseRate: .#CloseRate
 type CloseRateOptions: .#CloseRateOptions
+type CloseSample: .#CloseSample
+type CloseSampleRow: .#CloseSampleRow
 type CloseSearch: .#CloseSearch
 type CloseShare: .#CloseShare
 type ClosedTarget: .#ClosedTarget
@@ -111,8 +114,10 @@ MAP_SOURCE_ID: .#MAP_SOURCE_ID
 MERGE_RULES: .#MERGE_RULES
 MUTATION_LANE: .#MUTATION_LANE
 type MapChange: .#MapChange
+type MergeAccounts: .#MergeAccounts
 type MergeRule: .#MergeRule
 type MergedPull: .#MergedPull
+type MergerClass: .#MergerClass
 NECESSARY_GATES: .#NECESSARY_GATES
 NO_SUBJECT_KINDS: .#NO_SUBJECT_KINDS
 type Name: .#Name
@@ -153,6 +158,7 @@ type ReadOntologyOptions: .#ReadOntologyOptions
 type RelationKindDef: .#RelationKindDef
 type ResultClaim: .#ResultClaim
 type ResultTrust: .#ResultTrust
+SAMPLE_LEAST: .#SAMPLE_LEAST
 SCOPE_MODULUS_LIMIT: .#SCOPE_MODULUS_LIMIT
 SETTLE_MS: .#SETTLE_MS
 SIZES: .#SIZES
@@ -168,11 +174,7 @@ TARGET_INDEX_CHUNK: .#TARGET_INDEX_CHUNK
 TARGET_INDEX_FILE: .#TARGET_INDEX_FILE
 TARGET_INDEX_FORMAT: .#TARGET_INDEX_FORMAT
 TARGET_LABEL: .#TARGET_LABEL
-TRIAL_DAYS: .#TRIAL_DAYS
-TRIAL_FLOOR: .#TRIAL_FLOOR
-TRIAL_LIMITS: .#TRIAL_LIMITS
-TRIAL_MOST: .#TRIAL_MOST
-TRIAL_WAVE: .#TRIAL_WAVE
+TRIAL_DESIGN: .#TRIAL_DESIGN
 type TargetAttrs: .#TargetAttrs
 type TargetClose: .#TargetClose
 type TargetCount: .#TargetCount
@@ -196,8 +198,10 @@ type Tree: .#Tree
 type Trial: .#Trial
 type TrialChances: .#TrialChances
 type TrialDecision: .#TrialDecision
+type TrialDesign: .#TrialDesign
 type TrialInput: .#TrialInput
 type TrialLimits: .#TrialLimits
+type TrialPlan: .#TrialPlan
 type TrialSample: .#TrialSample
 type TrialState: .#TrialState
 type TrialStatus: .#TrialStatus
@@ -223,11 +227,13 @@ claimTimeOf: .#claimTimeOf
 cloneGroups: .#cloneGroups
 cloneReport: .#cloneReport
 closeRateOf: .#closeRateOf
+closeSampleProblems: .#closeSampleProblems
 closedByTeam: .#closedByTeam
 closedIdOf: .#closedIdOf
 closedRecord: .#closedRecord
 closedTargetsOf: .#closedTargetsOf
 closesOfItem: .#closesOfItem
+closesOfRow: .#closesOfRow
 commonGuards: .#commonGuards
 compareTargets: .#compareTargets
 conventionsVersion: .#conventionsVersion
@@ -291,9 +297,11 @@ limitsRead: .#limitsRead
 lineageOf: .#lineageOf
 loadIntoEngine: .#loadIntoEngine
 makeId: .#makeId
+mergeCloses: .#mergeCloses
 mergeCounts: .#mergeCounts
 mergeRuleOf: .#mergeRuleOf
 mergedPullOf: .#mergedPullOf
+mergerClassOf: .#mergerClassOf
 missingGuards: .#missingGuards
 namesOf: .#namesOf
 necessaryChecksOf: .#necessaryChecksOf
@@ -344,6 +352,7 @@ sameScope: .#sameScope
 scopeOf: .#scopeOf
 scopeText: .#scopeText
 searchWords: .#searchWords
+shareOfSample: .#shareOfSample
 sourceHashOf: .#sourceHashOf
 spaceOf: .#spaceOf
 spaceOfRepositories: .#spaceOfRepositories
@@ -363,12 +372,15 @@ treeOf: .#treeOf
 treeUrl: .#treeUrl
 trialChances: .#trialChances
 trialIdOf: .#trialIdOf
-trialLimitsOf: .#trialLimitsOf
+trialLimits: .#trialLimits
+trialPlanOf: .#trialPlanOf
+trialPlanOfSample: .#trialPlanOfSample
 trialRecord: .#trialRecord
 trialStatusOf: .#trialStatusOf
 uncoveredChecks: .#uncoveredChecks
 vetsOf: .#vetsOf
 waitLoops: .#waitLoops
+withMergers: .#withMergers
 withTestGates: .#withTestGates
 workKey: .#workKey
 
@@ -578,6 +590,9 @@ export declare const CLONE_FLOOR = 200;
 ### .#CLOSED_KIND
 export declare const CLOSED_KIND = "closed";
 
+### .#CLOSE_SAMPLE
+export declare const CLOSE_SAMPLE: CloseSample;
+
 ### .#CORE_SPACE_ID
 export declare const CORE_SPACE_ID = "space.core";
 
@@ -651,11 +666,38 @@ interface CloseRateOptions {
   readonly isClose?: (target: string) => boolean;
 }
 
+### .#CloseSample
+export interface CloseSample {
+  readonly frame: string;
+  readonly framed: number;
+  readonly labels: readonly string[];
+  readonly day: string;
+  readonly days: number;
+  readonly seed: string;
+  readonly each: number;
+  readonly read: string;
+  readonly rows: readonly CloseSampleRow[];
+}
+
+### .#CloseSampleRow
+export interface CloseSampleRow {
+  readonly repository: string;
+  readonly claimable: number;
+  readonly sampled: number;
+  readonly skipped?: number | undefined;
+  readonly closed: Readonly<Record<MergerClass, number>>;
+  readonly other: {
+    readonly noPull: number;
+    readonly unknown: number;
+  };
+  readonly source: string;
+}
+
 ### .#CloseSearch
 type CloseSearch = (prefix: string, targets?: ReadonlySet<string>) => Promise<readonly TargetClose[]>;
 
 ### .#CloseShare
-interface CloseShare {
+export interface CloseShare {
   readonly days: number;
   readonly share: number;
   readonly low: number;
@@ -1073,6 +1115,13 @@ interface MapChange {
   readonly at: string;
 }
 
+### .#MergeAccounts
+export interface MergeAccounts {
+  readonly author: string | undefined;
+  readonly mergedBy: string | undefined;
+  readonly owner: string;
+}
+
 ### .#MergeRule
 type MergeRule = "open" | "checks" | "review";
 
@@ -1086,6 +1135,9 @@ interface MergedPull {
   readonly url: string;
   readonly body: string;
 }
+
+### .#MergerClass
+export type MergerClass = "owner" | "person" | "bot" | "agent";
 
 ### .#NECESSARY_GATES
 export declare const NECESSARY_GATES: readonly NecessaryGate[];
@@ -1291,6 +1343,12 @@ interface ResultTrust {
   readonly outside: readonly string[];
 }
 
+### .#SAMPLE_LEAST
+export declare const SAMPLE_LEAST: {
+  readonly targets: 200;
+  readonly repositories: 20;
+};
+
 ### .#SCOPE_MODULUS_LIMIT
 export declare const SCOPE_MODULUS_LIMIT = 1e6;
 
@@ -1351,20 +1409,8 @@ export declare const TARGET_INDEX_FORMAT = "canon-target-index/1";
 ### .#TARGET_LABEL
 export declare const TARGET_LABEL = "target";
 
-### .#TRIAL_DAYS
-export declare const TRIAL_DAYS = 30;
-
-### .#TRIAL_FLOOR
-export declare const TRIAL_FLOOR = .5;
-
-### .#TRIAL_LIMITS
-export declare const TRIAL_LIMITS: TrialLimits;
-
-### .#TRIAL_MOST
-export declare const TRIAL_MOST = 20;
-
-### .#TRIAL_WAVE
-export declare const TRIAL_WAVE = 5;
+### .#TRIAL_DESIGN
+export declare const TRIAL_DESIGN: TrialDesign;
 
 ### .#TargetAttrs
 export type TargetAttrs = {
@@ -1514,7 +1560,7 @@ export interface Trial {
 }
 
 ### .#TrialChances
-interface TrialChances {
+export interface TrialChances {
   readonly closes: number | undefined;
   readonly live: number;
   readonly wrong: number;
@@ -1526,6 +1572,12 @@ export interface TrialDecision {
   readonly reason: string;
 }
 
+### .#TrialDesign
+export interface TrialDesign {
+  readonly power: number;
+  readonly wrong: number;
+}
+
 ### .#TrialInput
 export interface TrialInput {
   readonly kind: EntityRecord;
@@ -1535,6 +1587,7 @@ export interface TrialInput {
   readonly others: number;
   readonly date: string;
   readonly commit: string;
+  readonly limits?: TrialLimits | undefined;
 }
 
 ### .#TrialLimits
@@ -1543,6 +1596,16 @@ export interface TrialLimits {
   readonly most: number;
   readonly days: number;
   readonly floor: number;
+}
+
+### .#TrialPlan
+export interface TrialPlan {
+  readonly limits: TrialLimits;
+  readonly closes: number;
+  readonly needed: number;
+  readonly decides: boolean;
+  readonly power: number;
+  readonly wrong: number;
 }
 
 ### .#TrialSample
@@ -1647,6 +1710,9 @@ export declare function cloneReport(groups: readonly CloneGroup[], records: read
 ### .#closeRateOf
 export declare function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined;
 
+### .#closeSampleProblems
+export declare function closeSampleProblems({ rows, day, days, read, each }: CloseSample): readonly string[];
+
 ### .#closedByTeam
 export declare function closedByTeam(closed: Pick<ClosedTarget, "author" | "association">, team?: readonly string[]): boolean;
 
@@ -1661,6 +1727,9 @@ export declare function closedTargetsOf(records: readonly EntityRecord[]): reado
 
 ### .#closesOfItem
 export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
+
+### .#closesOfRow
+export declare function closesOfRow({ closed }: Pick<CloseSampleRow, "closed">): number;
 
 ### .#commonGuards
 export declare function commonGuards(lists: readonly (readonly Guard[])[]): readonly Guard[];
@@ -1684,7 +1753,7 @@ export declare function cutFactSet(record: EntityRecord, limit: number): EntityR
 export declare function decideClaim(input: ClaimInput): ClaimDecision;
 
 ### .#decideTrial
-export declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
+export declare function decideTrial(samples: readonly TrialSample[], { most, floor }?: Pick<TrialLimits, "most" | "floor">): TrialDecision;
 
 ### .#dependencyVerdict
 export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<Space, "guards"> | undefined, dependency: {
@@ -1858,14 +1927,20 @@ export declare function loadIntoEngine(registry: Registry, records: readonly Loa
 ### .#makeId
 export declare function makeId(kind: string, ...parts: readonly string[]): string;
 
+### .#mergeCloses
+export declare function mergeCloses(merger: MergerClass | undefined): boolean;
+
 ### .#mergeCounts
-export declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
+export declare function mergeCounts({ author, mergedBy, repository }: Pick<TargetClose, "author" | "mergedBy" | "repository">, proposer: string): boolean;
 
 ### .#mergeRuleOf
 export declare function mergeRuleOf(rules: HomeAnswer | undefined, branch: HomeAnswer | undefined): BranchMergeRule | NoRead;
 
 ### .#mergedPullOf
 export declare function mergedPullOf(item: unknown): MergedPull | undefined;
+
+### .#mergerClassOf
+export declare function mergerClassOf({ author, mergedBy, owner }: MergeAccounts): MergerClass | undefined;
 
 ### .#missingGuards
 export declare function missingGuards(needed: readonly Guard[], had: readonly Guard[]): readonly Guard[];
@@ -2019,6 +2094,9 @@ export declare function scopeText(scope: Scope): string;
 ### .#searchWords
 export declare function searchWords(text: string): readonly string[];
 
+### .#shareOfSample
+export declare function shareOfSample(sample: CloseSample): CloseShare;
+
 ### .#sourceHashOf
 export declare function sourceHashOf(ontology: Ontology): string;
 
@@ -2076,8 +2154,14 @@ export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">
 ### .#trialIdOf
 export declare function trialIdOf(kindId: string): string;
 
-### .#trialLimitsOf
-export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;
+### .#trialLimits
+export declare function trialLimits(): TrialLimits;
+
+### .#trialPlanOf
+export declare function trialPlanOf({ days, low }: CloseShare, design?: TrialDesign): TrialPlan | undefined;
+
+### .#trialPlanOfSample
+export declare function trialPlanOfSample(closes: CloseSample): TrialPlan;
 
 ### .#trialRecord
 export declare function trialRecord(trial: Trial): EntityRecord;
@@ -2093,6 +2177,9 @@ export declare function vetsOf(ontology: Pick<Ontology, "records">): readonly Ve
 
 ### .#waitLoops
 export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];
+
+### .#withMergers
+export declare function withMergers(client: Pick<RestClient, "request">, signal: AbortSignal, closes: readonly TargetClose[], missing?: "throw" | "no merger"): Promise<readonly TargetClose[]>;
 
 ### .#withTestGates
 export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];

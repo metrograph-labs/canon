@@ -1,0 +1,655 @@
+{
+  "frame": "stars:>=500 archived:false fork:false is:public language:TypeScript help-wanted-issues:>=10",
+  "framed": 214,
+  "labels": [
+    "help wanted",
+    "good first issue"
+  ],
+  "day": "2026-11-28",
+  "days": 30,
+  "seed": "close-sample/2026-11-28",
+  "each": 20,
+  "read": "2026-12-29",
+  "rows": [
+    {
+      "repository": "Akryum/vue-virtual-scroller",
+      "claimable": 18,
+      "sampled": 18,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AAkryum%2Fvue-virtual-scroller%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "Bitcoin-ABC/bitcoin-abc",
+      "claimable": 12,
+      "sampled": 12,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3ABitcoin-ABC%2Fbitcoin-abc%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "GoogleChromeLabs/squoosh",
+      "claimable": 25,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AGoogleChromeLabs%2Fsquoosh%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "Nano-Collective/nanocoder",
+      "claimable": 27,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 11,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 2,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3ANano-Collective%2Fnanocoder%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "OI-wiki/OI-wiki",
+      "claimable": 0,
+      "sampled": 0,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AOI-wiki%2FOI-wiki%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "TabularisDB/tabularis",
+      "claimable": 6,
+      "sampled": 6,
+      "closed": {
+        "owner": 0,
+        "person": 4,
+        "bot": 0,
+        "agent": 1
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3ATabularisDB%2Ftabularis%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "Unibeautify/unibeautify",
+      "claimable": 4,
+      "sampled": 4,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AUnibeautify%2Funibeautify%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "VSCodeVim/Vim",
+      "claimable": 41,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AVSCodeVim%2FVim%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "actualbudget/actual",
+      "claimable": 18,
+      "sampled": 18,
+      "closed": {
+        "owner": 0,
+        "person": 2,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 1,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Aactualbudget%2Factual%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "ajayyy/SponsorBlock",
+      "claimable": 19,
+      "sampled": 19,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Aajayyy%2FSponsorBlock%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "ant-design/ant-design",
+      "claimable": 122,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Aant-design%2Fant-design%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "cursorless-dev/cursorless",
+      "claimable": 49,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 1,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Acursorless-dev%2Fcursorless%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "danger/danger-js",
+      "claimable": 10,
+      "sampled": 10,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Adanger%2Fdanger-js%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "dotansimha/graphql-code-generator",
+      "claimable": 18,
+      "sampled": 18,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Adotansimha%2Fgraphql-code-generator%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "expo/examples",
+      "claimable": 25,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Aexpo%2Fexamples%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "fabiospampinato/vscode-todo-plus",
+      "claimable": 26,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Afabiospampinato%2Fvscode-todo-plus%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "getopenscreen/openscreen",
+      "claimable": 17,
+      "sampled": 17,
+      "closed": {
+        "owner": 0,
+        "person": 1,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 1,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Agetopenscreen%2Fopenscreen%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "ghostfolio/ghostfolio",
+      "claimable": 31,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 1,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Aghostfolio%2Fghostfolio%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "gitkraken/vscode-gitlens",
+      "claimable": 67,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 1,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Agitkraken%2Fvscode-gitlens%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "google-gemini/gemini-cli",
+      "claimable": 5,
+      "sampled": 5,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Agoogle-gemini%2Fgemini-cli%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "google/adk-js",
+      "claimable": 1,
+      "sampled": 1,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Agoogle%2Fadk-js%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "hediet/vscode-drawio",
+      "claimable": 26,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 1,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ahediet%2Fvscode-drawio%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "jestjs/jest",
+      "claimable": 27,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 2,
+        "bot": 0,
+        "agent": 1
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ajestjs%2Fjest%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "jspsych/jsPsych",
+      "claimable": 21,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ajspsych%2FjsPsych%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "jupyterlab/jupyterlab",
+      "claimable": 53,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 1
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ajupyterlab%2Fjupyterlab%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "nteract/hydrogen",
+      "claimable": 46,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Anteract%2Fhydrogen%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "pear-devs/pear-desktop",
+      "claimable": 34,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Apear-devs%2Fpear-desktop%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "pnp/cli-microsoft365",
+      "claimable": 42,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 9,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Apnp%2Fcli-microsoft365%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "pzavolinsky/ts-unused-exports",
+      "claimable": 19,
+      "sampled": 19,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Apzavolinsky%2Fts-unused-exports%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "react-figma/react-figma",
+      "claimable": 11,
+      "sampled": 11,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Areact-figma%2Freact-figma%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "rubickCenter/rubick",
+      "claimable": 36,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3ArubickCenter%2Frubick%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "scullyio/scully",
+      "claimable": 13,
+      "sampled": 13,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ascullyio%2Fscully%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "simonbengtsson/jsPDF-AutoTable",
+      "claimable": 26,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Asimonbengtsson%2FjsPDF-AutoTable%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "stoplightio/elements",
+      "claimable": 10,
+      "sampled": 10,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Astoplightio%2Felements%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "storybookjs/storybook",
+      "claimable": 131,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 1,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Astorybookjs%2Fstorybook%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "traceroot-ai/traceroot",
+      "claimable": 29,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Atraceroot-ai%2Ftraceroot%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "valor-software/ng2-file-upload",
+      "claimable": 22,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Avalor-software%2Fng2-file-upload%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "wulkano/Kap",
+      "claimable": 36,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Awulkano%2FKap%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "yWorks/svg2pdf.js",
+      "claimable": 15,
+      "sampled": 15,
+      "closed": {
+        "owner": 0,
+        "person": 1,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3AyWorks%2Fsvg2pdf.js%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    },
+    {
+      "repository": "yarnpkg/berry",
+      "claimable": 26,
+      "sampled": 20,
+      "closed": {
+        "owner": 0,
+        "person": 0,
+        "bot": 0,
+        "agent": 0
+      },
+      "other": {
+        "noPull": 0,
+        "unknown": 0
+      },
+      "source": "https://github.com/search?q=repo%3Ayarnpkg%2Fberry%20is%3Aissue%20label%3A%22help%20wanted%22%2C%22good%20first%20issue%22%20created%3A%3C2026-11-28%20-closed%3A%3C2026-11-28&type=issues"
+    }
+  ]
+}

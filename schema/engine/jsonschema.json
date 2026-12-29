@@ -2442,7 +2442,7 @@
           "description": "The reason of the state, in one sentence."
         },
         "samples": {
-          "maxItems": 20,
+          "maxItems": 100,
           "type": "array",
           "items": {
             "type": "object",
