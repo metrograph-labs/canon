@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
 import { STANDARD_RUNNER } from "./rung-limits.ts";
 import { rungProcedures } from "./rung-procedures.ts";
-import { largestByPart, SITE_FACTOR, siteDrift, siteProblems, siteRead, type SiteSizes, siteSizesOf, siteText } from "./rung-site.ts";
+import { largestByPart, SITE_FACTOR, siteDrift, siteProblems, siteRead, type SiteSizes, siteSizesOf, siteText, withRuns } from "./rung-site.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 import { runProcedure } from "./typed-procedure.ts";
 
@@ -35,7 +35,7 @@ function valueOf<T>(result: { readonly tag: "ok"; readonly value: T } | { readon
 
 describe("the size of the site against its store", () => {
   it("is within the limit for the real count of targets, from the file of the sizes", async () => {
-    const { today, read, problems } = await runProcedure(rungProcedures.site, { root: ROOT, sizes: FILE.sizes });
+    const { today, read, problems } = await runProcedure(rungProcedures.site, { root: ROOT, sizes: withRuns(FILE.sizes, FILE.runsBytes) });
     expect(problems).toEqual([]);
     expect(read?.targets).toBe(today * SITE_FACTOR);
     expect(read?.most).toBeGreaterThan(today * SITE_FACTOR);
@@ -71,6 +71,13 @@ describe("the size of the site against its store", () => {
     const lines = [payload(3000, { distBytes: 30 }), { ...payload(1000, { targets: 1089 }), step: "sizes" }, payload(1000, { distBytes: 10 }), payload(10_000, { scriptBytes: 5 })];
     expect(siteSizesOf(lines)).toEqual([{ targets: 1089, bytes: 10 }, { targets: 3000, bytes: 30 }]);
     expect(siteText(valueOf(siteRead(PLAIN, 60_000)))).toContain("so the answer is: within.");
+  });
+
+  it("does not count the runs of the pull requests as growth, because only a build with a token has them", () => {
+    const run = (runsBytes: number): readonly RungLine[] => FILE.sizes.flatMap(({ targets, bytes }) => payload(targets, { distBytes: bytes + runsBytes, runsBytes }));
+    expect(siteDrift(FILE.sizes, siteSizesOf(run(151)))).toEqual([]);
+    expect(siteDrift(FILE.sizes, siteSizesOf(run(FILE.runsBytes)))).toEqual([]);
+    expect(largestByPart([{ path: "runs.json", bytes: 770_000 }, { path: "index.html", bytes: 1 }])).toEqual({ "runs largestBytes": 770_000, "other largestBytes": 1 });
   });
 
   it("refuses a file of sizes that a run does not give", () => {

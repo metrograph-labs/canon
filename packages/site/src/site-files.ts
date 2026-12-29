@@ -38,12 +38,25 @@ export function storedPath(path: string, store: SiteStore): string {
   return store === "compact" && ON_DEMAND.some((folder) => path.startsWith(folder)) ? `${path}.gz` : path;
 }
 
+/** The error of a browser with no `DecompressionStream`. A new load does not help, so the page shows this text. */
+export class OldBrowserError extends Error {
+  constructor() {
+    super("This browser cannot open the files of the map. Use a browser from May 2023 or later.");
+  }
+}
+
+/** This function gives the text of a failed read: the reason for an old browser, or `other`. */
+export function readFault(error: unknown, other: string): string {
+  return error instanceof OldBrowserError ? error.message : other;
+}
+
 /**
  * This function gives the text of a file of the site. The first two bytes tell if the file has gzip. A server can unpack a
  * file with the end `.gz` before the page gets it, and then the bytes are the text.
  */
 export async function textOfStored(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
+  if (typeof DecompressionStream === "undefined") throw new OldBrowserError();
   return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
 

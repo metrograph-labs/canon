@@ -126,8 +126,9 @@ const PLAN_STEPS: readonly string[] = ["grow"];
  * The facts that are no cost: the time inside the time of a step, and the disk that is left. The largest file of the
  * full site also has no law. It is of one part of the site at a small rung, and of another part at a large rung.
  * That bend looks like growth. The largest file of each part has its own law (`largestByPart`).
+ * The file of the runs changes with the day and not with the targets.
  */
-const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes", "largestFileBytes"];
+const NO_COST_FACTS: readonly string[] = ["workMs", "freeDiskBytes", "largestFileBytes", "runsBytes"];
 
 /**
  * The facts of the step `reads` that have a law: the three reads of the records. The reads of the index have fixed limits

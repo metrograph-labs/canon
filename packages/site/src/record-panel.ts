@@ -9,10 +9,10 @@
  */
 import { copyText, h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder } from "@mark1russell7/visuals/slabs";
-import { type Detail, type Relation, targetPrompt } from "./model.ts";
+import { addTo, type Detail, type Relation, targetPrompt } from "./model.ts";
 import { scene } from "./page-scene.ts";
 import { addressWatch, closeRecordView, showTargets, showView } from "./scene-panel.ts";
-import type { RecordEntry } from "./site-files.ts";
+import { readFault, type RecordEntry } from "./site-files.ts";
 import { recordEntryOf } from "./site-data.ts";
 import { countWords, KIND_WORDS, labelOf } from "./stack.ts";
 
@@ -52,11 +52,7 @@ function partsOf(detail: Detail): (Node | string)[] {
   }
   const groups = new Map<string, Relation[]>();
   // A home can have thousands of relations of one type, so each list grows in place.
-  for (const relation of detail.relations) {
-    const list = groups.get(relation.words);
-    if (list === undefined) groups.set(relation.words, [relation]);
-    else list.push(relation);
-  }
+  for (const relation of detail.relations) addTo(groups, relation.words, relation);
   for (const [words, list] of groups) parts.push(h("h3", {}, `${words} (${String(list.length)})`), h("ul", { class: "relations" }, list.map(relationItem)));
   return parts;
 }
@@ -75,15 +71,15 @@ export async function showLinked(linked: string): Promise<void> {
   }
   const kept = addressWatch();
   let entry: RecordEntry | undefined;
-  let failed = false;
+  let fault: string | undefined;
   try {
     entry = await recordEntryOf(linked);
-  } catch {
-    failed = true;
+  } catch (error) {
+    fault = readFault(error, "The page did not get the record. Load the page again to try again.");
   }
   if (link !== links || !kept()) return;
-  if (failed) {
-    showView("No answer", "The page did not get the record. Load the page again to try again.", []);
+  if (fault !== undefined) {
+    showView("No answer", fault, []);
     return;
   }
   if (entry === undefined) {

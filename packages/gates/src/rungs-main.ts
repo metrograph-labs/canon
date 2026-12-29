@@ -39,7 +39,7 @@ import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungPart
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
-import { largestByPart, siteDrift, type SiteSize, type SiteSizes, siteSizesOf, siteText } from "./rung-site.ts";
+import { largestByPart, RUNS_FILE, siteDrift, type SiteSize, type SiteSizes, siteSizesOf, siteText, withRuns } from "./rung-site.ts";
 import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
 const USAGE = [
@@ -326,6 +326,7 @@ function payloadFacts(dist: string): Readonly<Record<string, number>> {
   facts["distBytes"] = folderSize(dist).bytes;
   facts["largestFileBytes"] = largest;
   facts["scriptBytes"] = scripts;
+  facts["runsBytes"] = files.find((file) => file.path === RUNS_FILE)?.bytes ?? 0;
   Object.assign(facts, largestByPart(files));
   for (const page of ["index.html", "map/index.html", "targets/index.html", "about/index.html"]) {
     const html = join(dist, page);
@@ -398,9 +399,9 @@ const LARGEST_RUNG = 1_000_000;
  * This function starts the gate of the site and gives its text and its problems. With the sizes of a run, it also compares
  * them with the file of the sizes, which the gate of each request reads.
  */
-async function siteGate(root: string, sizes: readonly SiteSize[], file: readonly SiteSize[] = []): Promise<{ readonly text: string; readonly problems: readonly string[] }> {
-  const { today, read, problems } = await runProcedure(rungProcedures.site, { root, sizes });
-  const all = [...problems, ...(file.length === 0 ? [] : siteDrift(file, sizes))];
+async function siteGate(root: string, file: SiteSizes, run?: readonly SiteSize[]): Promise<{ readonly text: string; readonly problems: readonly string[] }> {
+  const { today, read, problems } = await runProcedure(rungProcedures.site, { root, sizes: withRuns(run ?? file.sizes, file.runsBytes) });
+  const all = [...problems, ...(run === undefined ? [] : siteDrift(file.sizes, run))];
   const prediction = read === undefined ? "" : `${siteText(read)}\n`;
   return { text: `The site has ${today.toLocaleString("en-US")} targets today.\n${prediction}`, problems: all };
 }
@@ -412,7 +413,7 @@ function siteSizesOfFile(): SiteSizes {
 
 /** The command `site`: the gate of the size of the site, from the file of the sizes. */
 async function site(root: string, out: string | undefined): Promise<void> {
-  const { text, problems } = await siteGate(root, siteSizesOfFile().sizes);
+  const { text, problems } = await siteGate(root, siteSizesOfFile());
   const gate = problems.length === 0 ? "The gate of the site passes." : ["The gate of the site fails:", "", ...problems.map((problem) => `- ${problem}`)].join("\n");
   publish(`\n## The store of the site\n\n${gate}\n\n${text}`, out);
   if (problems.length > 0) process.exitCode = 1;
@@ -424,7 +425,7 @@ async function laws(folder: string, goals: readonly number[], out: string | unde
   const result = costLaws(lines, goals);
   const sizes = siteSizesOf(lines);
   // Fewer rungs give no law, so such a run does not decide the gate of the site. The gate of each request reads the file.
-  const store = sizes.length < LEAST_RUNGS ? { text: `${String(sizes.length)} rungs have a size of the site, and the gate needs ${String(LEAST_RUNGS)}.\n`, problems: [] } : await siteGate(REPOSITORY, sizes, siteSizesOfFile().sizes);
+  const store = sizes.length < LEAST_RUNGS ? { text: `${String(sizes.length)} rungs have a size of the site, and the gate needs ${String(LEAST_RUNGS)}.\n`, problems: [] } : await siteGate(REPOSITORY, siteSizesOfFile(), sizes);
   const all = [...result.problems, ...factProblems(lines), ...store.problems];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
   publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n\n## The store of the site\n\n${store.text}`, out);

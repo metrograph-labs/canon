@@ -2,8 +2,10 @@
  * The store of the records and the rows (docs/STORAGE.md, "The store of the pages"): the switch, the bytes of each store
  * and the read of a page.
  */
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { readOntology } from "@mark1russell7/canon-ontology";
+import { siteRead, type SiteSizes } from "@canon/gates";
+import { buildTargetIndex, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { siteDataOf } from "../scripts/site-data.ts";
@@ -48,6 +50,16 @@ describe("the store of the pages", () => {
       stored += bytesOf(path, text, data.summary.store).length;
     }
     expect(stored / plain).toBeLessThan(0.25);
+  });
+
+  it("keeps the real site under the law of its size, so the gate of the store does not read a law that is too low", () => {
+    const file = JSON.parse(readFileSync(fileURLToPath(new URL("../../gates/data/site-size.json", import.meta.url)), "utf8")) as SiteSizes;
+    const read = siteRead(file.sizes, targetsOf(ontology).length);
+    if (read.tag === "err") throw new Error(read.error);
+    let bytes = 0;
+    for (const [path, text] of data.files) bytes += bytesOf(path, text, data.summary.store).length;
+    for (const source of buildTargetIndex(ontology).values()) bytes += Buffer.byteLength(source);
+    expect(bytes).toBeLessThan(read.value.size.high);
   });
 
   it("gives a page the same text from each store, and also when the server unpacks the file", async () => {

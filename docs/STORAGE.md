@@ -192,7 +192,7 @@ The site had 6,019 targets on 2026-12-29. The columns of the cost are for the ta
 | GitHub Pages, plain JSON files | [1 GB for a site, 100 GB of traffic each month, 10 minutes for a deployment][pages] | $0 | $0 | Not possible: 3.2 GB | A deployment replaces all files. A cache keeps a file for 10 minutes. |
 | **GitHub Pages, files with gzip, a page made in the browser** | The same limits | $0 | $0 | Not possible: 1.4 GB | The same |
 | Cloudflare Pages | [20,000 files, or 100,000 files on a paid plan, and 25 MiB for a file][cf-pages] | $0 | $0 | [$5 or more][cf-price], for approximately 70,000 files | A deployment replaces all files |
-| Cloudflare R2, with a domain | [No limit near these sizes][r2] | $0, and the domain | $0, and the domain | $0, and the domain | [A cache keeps a file until its end or a purge][r2-public] |
+| Cloudflare R2, with a domain | [No limit near these sizes][r2] | [$1 for the domain][domain] | $1 for the domain | $1 for the domain | [A cache keeps a file until its end or a purge][r2-public] |
 | Backblaze B2 | [No limit near these sizes][b2] | $0 | $0 | $0 | A new upload replaces a file. A cache in front of it has its own time. |
 
 [pages]: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
@@ -200,17 +200,19 @@ The site had 6,019 targets on 2026-12-29. The columns of the cost are for the ta
 [cf-price]: https://developers.cloudflare.com/workers/platform/pricing/
 [r2]: https://developers.cloudflare.com/r2/pricing/
 [r2-public]: https://developers.cloudflare.com/r2/buckets/public-buckets/
+[domain]: https://porkbun.com/products/domains
 [b2]: https://www.backblaze.com/cloud-storage/pricing
 
-- **Cloudflare R2** gives 10 GB, one million writes and ten million reads free each month. More storage is $0.015 for each GB, and $0.0185 from 2027. Its free address is only for tests, so a public site needs a domain. Nobody read the price of a domain.
+- **Cloudflare R2** gives 10 GB, one million writes and ten million reads free each month. More storage is $0.015 for each GB, and $0.0185 from 2027. Its free address is only for tests, so a public site needs a domain. A `.org` domain costs $11.84 for each year at Porkbun, approximately $1 each month.
 - **Backblaze B2** gives 10 GB free. More storage is $6.95 for each TB. Its traffic is free up to three times the storage, and then $0.01 for each GB.
+- **An old browser.** The page unpacks the files with `DecompressionStream`, which each large browser has from May 2023. An older browser gets a text that tells the cause.
 - **The first byte.** Five requests from one computer to each of three files of the live site took 4 ms to 11 ms from the cache. The first request of each file took 29 ms to 165 ms. These are not measures of CI. The other stores need an account, so they have no measure.
 
 ### The choice
 
 GitHub Pages with gzip files costs nothing. It needs no new account, no key and no second deployment. The start of the page does not change, because a page reads these files only on demand. The start files have 8.3 KiB at each rung.
 
-At 30,049 targets, the files with gzip have 66.7 MB, and the plain files have 158.3 MB. These sizes come from one shared computer. A size does not change with the computer.
+At 30,049 targets, the files with gzip have 66.7 MB, and the plain files have 158.3 MB. These sizes come from one shared computer. The size of these files does not change with the computer. The file `runs.json` is different: it has 0.8 MB in a build of CI, and it is empty in a build with no token of GitHub.
 
 These facts change the choice:
 
@@ -230,15 +232,15 @@ A search engine does not read the part of a link after `#`. So no search engine 
 
 ### The gate of the size
 
-The file `packages/gates/data/site-size.json` has the size of the site at four rungs. A law of these sizes predicts the site at ten times the real targets of the commit. The gate fails when the upper end of that prediction is over the limit of the store. The tests of the package `gates` start this gate on each request:
+The file `packages/gates/data/site-size.json` has the size of the site at four rungs, and the size of `runs.json` apart. A law of these sizes predicts the site at ten times the real targets of the commit. The gate fails when the upper end of that prediction is over the limit of the store. The tests of the package `gates` start this gate on each request:
 
 ```sh
 node packages/gates/src/rungs-main.ts site .
 ```
 
-On 2026-12-29 the prediction is 128.3 MiB at 60,190 targets, from 127.6 to 129.1 MiB. The limit is 953.7 MiB, which is 1 GB. The site reaches it at approximately 428,000 targets. No rung measured that count.
+On 2026-12-29 the prediction is 129.1 MiB at 60,190 targets, from 128.5 to 129.7 MiB. The limit is 953.7 MiB, which is 1 GB. The site reaches it at approximately 428,000 targets. No rung measured that count.
 
-The command `laws` starts the same gate with the sizes of its run. It also fails when a size of the run is more than 10% away from the law of the file. Then the file is old, and a person writes the new sizes into it. A request does not build the rungs. So the gate of a request sees more targets, and the next run of the rungs sees larger files.
+The command `laws` starts the same gate with the sizes of its run. It also fails when a size of the run is more than 10% away from the law of the file. Then the file is old, and a person writes the new sizes into it. A request does not build the rungs. So a test of the site compares the real files of each request with the same law. The real site has 60% of the size that the law gives, because a rung is heavier. Thus that test finds files that are two times as large, and the next run of the rungs finds a smaller change.
 
 ## The ledger of the closed targets
 

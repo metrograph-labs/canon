@@ -29,7 +29,7 @@ export interface Canon {
 export const NO_HOME = "group.no-home";
 
 /** This function adds a value to the list of a key. It changes the list in place, so the cost of an index is linear. */
-function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
+export function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
   const list = lists.get(key);
   if (list === undefined) lists.set(key, [value]);
   else list.push(value);

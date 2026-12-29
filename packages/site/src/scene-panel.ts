@@ -18,6 +18,7 @@ import { copyText, h, setupTheme } from "@mark1russell7/site-pages/chrome";
 import { hasWords, rowText, targetPrompt } from "./model.ts";
 import { scene } from "./page-scene.ts";
 import { recordEntryOf, readRows, rowsAt } from "./site-data.ts";
+import { readFault } from "./site-files.ts";
 import { countWords, openTargets, targetGroups, waitWords, type SceneTarget, type TargetGroup } from "./stack.ts";
 import { targetRow } from "./target-row.ts";
 import "./scene-colors.css";
@@ -186,10 +187,10 @@ function readThenRender(made: Parts, targets: readonly SceneTarget[]): void {
     () => {
       if (turn === made.renders) render(made);
     },
-    () => {
+    (error: unknown) => {
       if (turn !== made.renders) return;
       made.list.removeAttribute("aria-busy");
-      made.list.replaceChildren(listLine("The page did not get the targets.", { words: "Read again", start: () => render(made) }));
+      made.list.replaceChildren(listLine(readFault(error, "The page did not get the targets."), { words: "Read again", start: () => render(made) }));
     },
   );
 }

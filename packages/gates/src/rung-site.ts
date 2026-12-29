@@ -11,6 +11,9 @@ export const SITE_FACTOR = 10;
 /** The most difference between a size that a run measures and the size of the file `site-size.json`, as a part of the size. */
 export const SITE_DRIFT = 0.1;
 
+/** The file of the runs in the build of the site. */
+export const RUNS_FILE = "runs.json";
+
 /** The size of the site at one count of targets. */
 export interface SiteSize {
   readonly targets: number;
@@ -21,6 +24,8 @@ export interface SiteSize {
 export interface SiteSizes {
   /** The commit of the build of each size. */
   readonly commit: string;
+  /** The size of the runs of the pull requests on the site. It changes with the day and not with the targets, so `sizes` do not have it. */
+  readonly runsBytes: number;
   readonly sizes: readonly SiteSize[];
 }
 
@@ -40,6 +45,7 @@ export interface SiteRead {
 
 /** This function gives the part of the site that a file is of, from its path in the build. */
 function partOf(path: string): string {
+  if (path === RUNS_FILE) return "runs";
   const [first = "", second = "", third] = path.replaceAll("\\", "/").split("/");
   if (first === "data" && second === "targets") return third?.endsWith(".json") === false ? `target index ${third}` : "target index";
   if (first === "data" && third !== undefined) return second;
@@ -64,12 +70,20 @@ export function largestByPart(files: readonly { readonly path: string; readonly 
 /** The largest count of targets that the search of `most` tries. */
 const MOST_TARGETS = 1e9;
 
-/** This function gives the size of the site at each rung of some lines, in the order of the targets. */
+/** This function adds the file of the runs to each size, because the store holds that file too. */
+export function withRuns(sizes: readonly SiteSize[], runsBytes: number): readonly SiteSize[] {
+  return sizes.map(({ targets, bytes }) => ({ targets, bytes: bytes + runsBytes }));
+}
+
+/**
+ * This function gives the size of the site at each rung of some lines, in the order of the targets. A build with no token of
+ * GitHub has an empty file of the runs, and a build of CI has a full one. So these sizes do not have that file.
+ */
 export function siteSizesOf(lines: readonly RungLine[]): readonly SiteSize[] {
   return lines
     .flatMap((line): readonly SiteSize[] => {
       const bytes = line.step === "payload" ? line.facts?.["distBytes"] : undefined;
-      return bytes === undefined ? [] : [{ targets: targetsOfRung(lines, line.rung), bytes }];
+      return bytes === undefined ? [] : [{ targets: targetsOfRung(lines, line.rung), bytes: bytes - (line.facts?.["runsBytes"] ?? 0) }];
     })
     .sort((a, b) => a.targets - b.targets);
 }

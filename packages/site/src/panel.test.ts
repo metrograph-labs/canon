@@ -234,6 +234,17 @@ describe("the view of a record", () => {
     expect(views[0]).toBe(views[1]);
   });
 
+  it("tells the visitor of an old browser that a new load does not help", async () => {
+    const { panel, records } = await open(site);
+    vi.stubGlobal("DecompressionStream", undefined);
+    const id = site.canon.ofKind.get("package")?.[0]?.id ?? "";
+    location.hash = `#${id}`;
+    await records.showLinked(id);
+    expect(page.querySelector("aside.panel")?.textContent).toContain("This browser cannot open the files of the map.");
+    panel.showBoard();
+    await vi.waitFor(() => expect(shownText(".empty")).toContain("This browser cannot open the files of the map."));
+  });
+
   it("shows the last link when the read of an older link ends later", async () => {
     const { records } = await open(site);
     const [first = "", second = ""] = (site.canon.ofKind.get("repository") ?? []).map((record) => record.id);
