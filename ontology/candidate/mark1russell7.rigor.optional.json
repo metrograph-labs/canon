@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.rigor.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "31b954bed82b6f455d2f2d9b814c71b4237dd8a8",
+    "commit": "739e2127978681cbd21e3a9035a9d18a72db6616",
     "places": [
       {
         "file": "packages/bench/src/gate-line-cli.ts",
@@ -31,7 +31,7 @@
       },
       {
         "file": "packages/testkit/src/metamorphic.ts",
-        "line": 153,
+        "line": 155,
         "name": "isPlainObject"
       }
     ]

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.lag.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "e1460bd2ee326774e163c369f0050549dff2e792",
+    "commit": "b76b502dd46e9f0619bcffa19f4055fb0da5b82c",
     "places": [
       {
         "file": "packages/load/src/rng.ts",

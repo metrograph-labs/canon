@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Composable graph and tree layout for TypeScript. Select a layout for each container, and get boxes and routed edges for SVG, Canvas, the DOM or React Flow.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-29T16:18:21Z",
       "branch": "main",
       "necessary_checks": [
         "Bench relax OK",
@@ -38,6 +38,7 @@
             "CI / *",
             "CI OK",
             "Git tag and GitHub release / *",
+            "Node.js floor / *",
             "Publish to npm",
             "Version pull request / *",
             "ci / *"

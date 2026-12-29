@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Plain text helpers: escapes for HTML, attributes, regular expressions and Markdown.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-29T16:18:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -49,8 +49,10 @@
         },
         "speed": {
           "exists": false,
+          "files": [
+            "packages/text/package.json"
+          ],
           "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
             "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
