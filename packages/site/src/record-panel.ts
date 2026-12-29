@@ -1,9 +1,10 @@
 /**
  * The records in the panel of the one page (roadmap C104). A link with the id of a record, `/#<id>`, shows the record in
  * the panel. The view gives its kind, its id, its facts, its open targets and its relations. Each relation is a link to
- * its record, so the back press of the browser goes to the record before. A long group of relations shows its first ones,
- * and a press reads and shows more of them (roadmap C115). The full Lean name of a problem also finds its record, as a
+ * its record, so the back press of the browser goes to the record before. The full Lean name of a problem also finds its record, as a
  * proof board gives it (roadmap C12). The tools of canon send such links (C105).
+ *
+ * A long group of relations shows its first ones, and a press reads and shows more of them (roadmap C115).
  *
  * The module reads the file of the record of the link (roadmap C122), and no other record. When the record is a box of the
  * map, the live map selects the box.

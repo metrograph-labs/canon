@@ -10,7 +10,8 @@
  * - A drag or the wheel on the word rolls the tube to the next view of the panel (`title-bar.ts`).
  * - The globe turns slowly one time, and it stops at the first input. With reduced motion, it does not turn.
  * - The boxes of the packages are in files, and the scene reads them before it starts (roadmap C115).
- * - With no WebGL 2, or when that read fails, the still and the plain word stay, and a press on the still opens the list of all open targets.
+ * - With no WebGL 2, or when that read fails, the still and the plain word stay. A press on the still then opens the list
+ *   of all open targets.
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
@@ -57,7 +58,7 @@ function keepStill(): false {
 
 /**
  * This function reads the boxes of the packages and starts the live scene over the still of the kernel. It gives false
- * and keeps the still when the page has no still, when a read of the boxes fails, or when the browser has no WebGL 2.
+ * when the page has no still. It also gives false, and keeps the still, when a read fails or with no WebGL 2.
  */
 export async function startScene(): Promise<boolean> {
   const frame = document.querySelector<HTMLElement>(".kernel .map");

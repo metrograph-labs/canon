@@ -29,8 +29,8 @@ export interface Canon {
 export const NO_HOME = "group.no-home";
 
 /**
- * This function puts a value at the end of the list of its key. It changes the list and makes no copy: a copy at each
- * value makes the time of a list grow with the square of its length (roadmap C115).
+ * This function puts a value at the end of the list of its key. It changes the list and makes no copy (roadmap C115).
+ * With a copy at each value, the time of a list grows with the square of its length.
  */
 function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
   const list = lists.get(key);
