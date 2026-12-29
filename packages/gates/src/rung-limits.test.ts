@@ -1,8 +1,11 @@
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
-import { heapMiB, limitReads, limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { faultReason, heapMiB, limitReads, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
 const RUNGS = [1000, 3000, 10_000, 30_000];
@@ -25,16 +28,16 @@ describe("limitReads", () => {
   const { laws } = costLaws(lines(0.1, 8000, 2000), [], RUNS);
 
   it("gives the memory of the build as the first stop, before the disk and the size of the site", () => {
-    const stops = limitReads(laws, 1_000_000).filter((read) => read.read === "stops");
+    const stops = limitReads(laws, 1_000_000).filter((read) => read.verdict === "above");
     expect(stops.map((read) => `${read.step}: ${read.what}`)).toEqual(["site build: memory", "git clone --depth 1: disk", "site: size on GitHub Pages"]);
     const text = limitText(laws, 1_000_000);
-    expect(text).toContain("The first stop at 1,000,000 targets on a standard runner is `site build`, because of its memory.");
+    expect(text).toContain("The first stop at 1,000,000 targets is `site build`, because of its memory.");
     expect(text).toContain("A larger runner measures the steps");
     expect(text).toContain("| site build | memory |");
   });
 
   it("finds no stop at a count that the rungs measured", () => {
-    expect(limitReads(laws, 10_000).filter((read) => read.read !== "passes")).toEqual([]);
+    expect(limitReads(laws, 10_000).filter((read) => read.verdict !== "within")).toEqual([]);
     expect(limitText(laws, 10_000)).toContain("The laws show no step that stops at 10,000 targets");
     expect(limitText([], 10_000)).toBe("No law tells the costs of 10,000 targets.");
   });
@@ -43,7 +46,7 @@ describe("limitReads", () => {
     const peak = limitReads(laws, 1_000_000).find((read) => read.step === "check" && read.what === "time");
     const between = ((peak?.cost.value ?? 0) + (peak?.cost.high ?? 0)) / 2;
     const read = limitReads(laws, 1_000_000, { ...STANDARD_RUNNER, stepMs: between }).find((other) => other.step === "check" && other.what === "time");
-    expect(read?.read).toBe("open");
+    expect(read?.verdict).toBe("cannot decide");
   });
 });
 
@@ -52,7 +55,7 @@ describe("the heap of a step", () => {
     const { laws } = costLaws(lines(0.0135, 8000, 2000), [], RUNS);
     const read = limitReads(laws, 1_000_000).find((other) => other.step === "site build" && other.what === "memory");
     expect(read?.cost.value).toBeLessThan(STANDARD_RUNNER.memoryMiB);
-    expect(read).toMatchObject({ limit: 12_288, read: "stops" });
+    expect(read).toMatchObject({ limit: 12_288, verdict: "above" });
   });
 
   it("starts the step with this heap, and not with the default of V8", () => {
@@ -64,6 +67,72 @@ describe("the heap of a step", () => {
   it("comes from no more than the memory that this process can use", () => {
     expect(usableMemoryMiB()).toBeGreaterThan(0);
     expect(heapMiB(usableMemoryMiB())).toBeLessThan(usableMemoryMiB());
+  });
+});
+
+describe("the need of memory of a step", () => {
+  /** This function gives the lines of a check with a peak and a live heap for each target, in MiB. */
+  const withHeap = (peak: number, live: number): readonly RungLine[] =>
+    RUNGS.flatMap((rung) => [1, 2].map((round): RungLine => ({ format: RUNG_FORMAT, rung, step: "check", round, exit: 0, wallMs: 100 + round, peakMiB: 200 + peak * rung + round, facts: { liveHeapBytes: (30 + live * rung + round) * 2 ** 20 } })));
+  const verdict = (peak: number, live: number): string | undefined => limitReads(costLaws(withHeap(peak, live), [], RUNS).laws, 1_000_000).find((read) => read.what === "memory")?.verdict;
+
+  it("is between the live heap and the memory peak, so a peak over the heap limit is no stop on its own", () => {
+    expect(verdict(0.005, 0.003)).toBe("within");
+    expect(verdict(0.02, 0.006)).toBe("cannot decide");
+    expect(verdict(0.03, 0.02)).toBe("above");
+  });
+
+  it("comes from the report of a real step: the live heap holds the kept memory, and not the freed memory", () => {
+    const folder = mkdtempSync(join(tmpdir(), "rung-report-"));
+    try {
+      const file = join(folder, "report.json");
+      // 20 MiB stay in use, and approximately 200 MiB are freed
+      const program = "const list = (n) => Array.from({ length: n * 131072 }, (_, i) => i + 0.5); globalThis.kept = list(20); for (let i = 0; i < 10; i += 1) list(20); gc();";
+      const reporter = join(import.meta.dirname, "rung-report.ts");
+      const run = spawnSync(process.execPath, ["--expose-gc", "--import", reporter, "-e", program], { encoding: "utf8", env: { ...process.env, RUNG_REPORT: file } });
+      expect(run.stderr).toBe("");
+      const { facts } = JSON.parse(readFileSync(file, "utf8")) as { facts: { liveHeapBytes: number } };
+      expect(facts.liveHeapBytes).toBeGreaterThan(20 * 2 ** 20);
+      expect(facts.liveHeapBytes).toBeLessThan(120 * 2 ** 20);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("runnerLimits", () => {
+  const grow = (rung: number, facts: Readonly<Record<string, number>>): RungLine => ({ format: RUNG_FORMAT, rung, step: "grow", round: 0, facts });
+
+  it("gives the least memory, disk and count of files of the runners of the rungs", () => {
+    const run = [grow(1000, { memoryMiB: 16_000, freeDiskBytes: 9e10, freeFiles: 5e6 }), grow(10_000, { memoryMiB: 15_990, freeDiskBytes: 9.1e10, freeFiles: 4e6 })];
+    expect(runnerLimits(run)).toEqual({ ...STANDARD_RUNNER, memoryMiB: 15_990, diskBytes: 9e10, diskFiles: 4e6 });
+    expect(runnerLimits([])).toEqual(STANDARD_RUNNER);
+  });
+
+  it("takes the free disk of the step `sizes` for the lines of an older run", () => {
+    expect(runnerLimits([grow(1000, {}), { format: RUNG_FORMAT, rung: 1000, step: "sizes", round: 0, facts: { freeDiskBytes: 8e10 } }]).diskBytes).toBe(8e10);
+  });
+
+  it("changes the answer of the disk, and adds the count of files", () => {
+    const { laws } = costLaws(RUNGS.flatMap((rung) => lines(0.001, 8000, 100).filter((line) => line.rung === rung).map((line): RungLine => (line.step === "sizes" ? { ...line, facts: { ...line.facts, records: 3 * rung } } : line))), [], RUNS);
+    const clone = (limits: Parameters<typeof limitReads>[2]): readonly string[] => limitReads(laws, 1_000_000, limits).filter((read) => read.step.startsWith("git clone") && read.what !== "time").map((read) => `${read.what}: ${read.verdict}`);
+    expect(clone(STANDARD_RUNNER)).toEqual(["disk: above"]);
+    expect(clone({ ...STANDARD_RUNNER, diskBytes: 9e10, diskFiles: 5e6 })).toEqual(["disk: within", "count of files: above"]);
+  });
+});
+
+describe("faultReason", () => {
+  it("gives the fatal error of a real step with no memory left, and not its last stack frame", () => {
+    const program = "const kept = []; for (;;) kept.push(new Array(1000).fill(0.5));";
+    const { stderr, status } = spawnSync(process.execPath, ["--max-old-space-size=20", "-e", program], { encoding: "utf8" });
+    expect(status).not.toBe(0);
+    expect(faultReason(stderr)).toMatch(/^FATAL ERROR: .*JavaScript heap out of memory/);
+  }, 30_000);
+
+  it("gives the last line of another fault, with 300 characters at most", () => {
+    expect(faultReason("a warning\nrung-step: the ontology has no function\n")).toBe("rung-step: the ontology has no function");
+    expect(faultReason("x".repeat(400))).toHaveLength(300);
+    expect(faultReason("")).toBe("");
   });
 });
 

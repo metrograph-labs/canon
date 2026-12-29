@@ -99,6 +99,15 @@ const PURE_POWER: CatalogForm = {
 /** The count of runs of the bootstrap of a law. An interval of 95% needs 40 values, and more runs give steadier ends. */
 export const LAW_RUNS = 200;
 
+/** The answer of a gate that compares a cost with a limit. A cost whose interval holds the limit gives no answer. */
+export type Verdict = "within" | "above" | "cannot decide";
+
+/** This function compares a cost with its limit. A cost with no interval has only its value. */
+export function verdictOf(cost: CostRange, limit: number): Verdict {
+  if ((cost.low ?? cost.value) > limit) return "above";
+  return (cost.high ?? cost.value) > limit ? "cannot decide" : "within";
+}
+
 /** The forms that compete for a law. Each cost of a read can stay constant, or it can grow with the count of targets. */
 export const COST_FORMS: readonly CatalogForm[] = [...["constant", "logarithm", "linear"].flatMap((id) => catalogForm(id) ?? []), PURE_POWER, ...(powerForm === undefined ? [] : [powerForm])];
 
@@ -126,10 +135,14 @@ const RECORD_READ_FACTS: readonly string[] = ["firstMs", "againMs", "claimMs"];
  */
 const INSTRUMENT_STEPS: readonly string[] = ["reads", "calls"];
 
+/** The fact of the live heap of a step: the most memory in use directly after a full collection of V8. */
+export const LIVE_HEAP_FACT = "liveHeapBytes";
+
 /** This function tells if a fact is a cost: a size, a time, or the count of records, files, rows or calls. */
 function isCostFact(line: RungLine, name: string): boolean {
   if (PLAN_STEPS.includes(line.step) || NO_COST_FACTS.includes(name)) return false;
   if (line.step === "reads") return RECORD_READ_FACTS.includes(name);
+  if (name === LIVE_HEAP_FACT && INSTRUMENT_STEPS.includes(line.step)) return false;
   return ["Bytes", "Ms", "Rows", "Files", "Calls"].some((end) => name.endsWith(end)) || name === "records" || name === "files";
 }
 
@@ -235,6 +248,27 @@ export function costAt(law: CostLaw, targets: number): CostRange | undefined {
   return value === undefined ? undefined : rangeOf(value, law.replicates.flatMap((row) => valueOf(row) ?? []));
 }
 
+/**
+ * This function gives the cost of a law at a count of targets, with an interval that also has the error of the law. The
+ * interval of `costAt` comes from the rounds only. A count over the largest rung is an extrapolation, and a law has an error at
+ * a rung that it did not see. So that error widens the interval there. A law with no interval gets one from its error.
+ */
+export function costBeyond(law: CostLaw, targets: number): CostRange | undefined {
+  const cost = costAt(law, targets);
+  if (cost === undefined || (targets <= law.to && targets >= law.from)) return cost;
+  return { value: cost.value, low: (cost.low ?? cost.value) * Math.max(0, 1 - law.heldOut), high: (cost.high ?? cost.value) * (1 + law.heldOut) };
+}
+
+/**
+ * This function compares the growth of a law with the limit of `mostGrowth`. A size and a count have no noise, so their value
+ * is an answer. A time or a memory peak with no interval can only be above the limit, or it gives no answer.
+ */
+export function growthVerdict(law: CostLaw): Verdict {
+  const verdict = verdictOf(law.growth, mostGrowth(law.unit, law.from, law.to));
+  const noisy = law.unit === "ms" || law.unit === "MiB";
+  return verdict === "within" && noisy && law.growth.high === undefined ? "cannot decide" : verdict;
+}
+
 /** The laws of the lines of some rungs, and each problem that the gate gives. */
 export interface CostLaws {
   readonly laws: readonly CostLaw[];
@@ -250,7 +284,8 @@ export interface CostLaws {
  * - the count of targets of a rung is not near its goal, because two rungs of one size give no law,
  * - no measure has a law with `LEAST_RUNGS` goals or more, so a gate that compares nothing does not pass,
  * - a step has a fault at `MOST_GATED` targets or fewer,
- * - the growth of a law is more than the limit of `mostGrowth`. With an interval, its low end is more than the limit.
+ * - the growth of a law is above the limit of `mostGrowth`. With an interval, its low end is more than the limit. A growth
+ *   whose interval holds the limit is no problem, and `lawTable` shows that the gate cannot decide it.
  *
  * `runs` is the count of runs of each bootstrap.
  */
@@ -273,7 +308,7 @@ export function costLaws(lines: readonly RungLine[], goals: readonly number[] = 
     laws.push(law.value);
     const least = law.value.growth.low ?? law.value.growth.value;
     const limit = mostGrowth(measure.unit, law.value.from, law.value.to);
-    if (least > limit) problems.push(`${measure.id}: the cost grows with the power ${least.toFixed(2)} of the targets or more. The limit is ${limit.toFixed(2)}.`);
+    if (growthVerdict(law.value) === "above") problems.push(`${measure.id}: the cost grows with the power ${least.toFixed(2)} of the targets or more. The limit is ${limit.toFixed(2)}.`);
   }
   if (laws.length === 0 && goals.length >= LEAST_RUNGS) problems.push(`No measure has a law, so the gate compared nothing. ${without[0]?.reason ?? "No rung has a line"}.`);
   return { laws, without, problems };
@@ -292,23 +327,25 @@ function rangeText(range: CostRange | undefined, text: (value: number) => string
 }
 
 /**
- * This function gives the table of the laws in Markdown. A row has the form, the growth at the largest rung, the error
- * at the unseen rungs and the cost at each count of `at`. A count outside the rungs of a law has the mark `*`.
+ * This function gives the table of the laws in Markdown. A row has the form, the growth at the largest rung, the answer
+ * of the gate, the error at the unseen rungs and the cost at each count of `at`. A count outside the rungs of a law has the mark `*`.
  */
 export function lawTable(result: CostLaws, at: readonly number[]): string {
   if (result.laws.length === 0) return `No measure has a law. ${result.without[0]?.reason ?? "No rung has a line"}.`;
-  const head = `| Measure | Form | Growth | Error at an unseen rung | ${at.map((count) => `At ${count.toLocaleString("en-US")} targets`).join(" | ")} |`;
-  const rule = `| --- | --- | --- | --- | ${at.map(() => "---").join(" | ")} |`;
+  const head = `| Measure | Form | Growth | Gate | Error at an unseen rung | ${at.map((count) => `At ${count.toLocaleString("en-US")} targets`).join(" | ")} |`;
+  const rule = `| --- | --- | --- | --- | --- | ${at.map(() => "---").join(" | ")} |`;
   const rows = result.laws.map((law) => {
     const costs = at.map((count) => `${rangeText(costAt(law, count), (value) => costText(law.unit, value))}${count < law.from || count > law.to ? " *" : ""}`);
-    return `| ${law.measure} | ${law.form} | ${rangeText(law.growth, (value) => value.toFixed(2))} | ${(law.heldOut * 100).toFixed(0)}% | ${costs.join(" | ")} |`;
+    return `| ${law.measure} | ${law.form} | ${rangeText(law.growth, (value) => value.toFixed(2))} | ${growthVerdict(law)} | ${(law.heldOut * 100).toFixed(0)}% | ${costs.join(" | ")} |`;
   });
+  const count = (verdict: Verdict): string => `${String(result.laws.filter((law) => growthVerdict(law) === verdict).length)} ${verdict}`;
   const others = result.without.map(({ measure, reason }) => `- ${measure}: ${reason}.`);
   return [
     head,
     rule,
     ...rows,
     "",
+    `The gate of the growth: ${count("within")}, ${count("above")}, ${count("cannot decide")}.`,
     `The growth is at the largest rung: 1 is linear, and 2 is quadratic. The mark \`*\` shows a count outside the rungs of the law. Each interval has the level ${String(LAW_LEVEL)}.`,
     ...(others.length === 0 ? [] : ["", "These measures have no law:", "", ...others]),
   ].join("\n");

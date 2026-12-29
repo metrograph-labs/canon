@@ -30,7 +30,7 @@ import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fr
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
-import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
@@ -63,12 +63,6 @@ function writeLine(out: string, line: RungLine): void {
   appendFileSync(out, `${JSON.stringify(line)}\n`);
   if (line.skipped !== undefined) process.stdout.write(`${line.step} ${String(line.round)}: skipped, ${line.skipped}\n`);
   else process.stdout.write(`${line.step} ${String(line.round)}: ${line.wallMs === undefined ? "" : `${(line.wallMs / 1000).toFixed(2)} s`}${line.fault === undefined ? "" : ` (${line.fault})`}\n`);
-}
-
-/** This function gives the last line of a text, with no more than 300 characters, for the reason of a fault. */
-function lastLine(text: string): string {
-  const lines = text.trim().split("\n");
-  return (lines[lines.length - 1] ?? "").slice(0, 300);
 }
 
 /** The context of the steps of one rung. */
@@ -113,7 +107,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB()) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
   let fault = exit.timedOut === true ? "time limit" : exit.error;
-  if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
+  if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${faultReason(exit.stderr)}`;
   let facts: Readonly<Record<string, number>> = {};
   let peakMiB: number | undefined;
   if (report) {
@@ -147,7 +141,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
 /** This function gives the stdout of a git command, or throws with its last error line. */
 async function git(root: string, args: readonly string[]): Promise<string> {
   const exit = await startProcess(["git", ...args], { timeoutMs: STEP_TIME_MS, maxBuffer: STEP_OUTPUT, cwd: root });
-  if (exit.code !== 0) throw new Error(`git ${args.join(" ")}: ${lastLine(exit.stderr)}`);
+  if (exit.code !== 0) throw new Error(`git ${args.join(" ")}: ${faultReason(exit.stderr)}`);
   return exit.stdout;
 }
 
@@ -170,6 +164,9 @@ function folderSize(folder: string): { readonly files: number; readonly bytes: n
 /** The command `grow`: the cut of the fact sets, the copies of the real records, and the target kind of the rung. */
 async function grow(root: string, goal: number, seed: string, out: string, kind: boolean): Promise<void> {
   const start = performance.now();
+  // The limits of this runner, from before the growth
+  const { bavail, bsize, ffree } = statfsSync(root);
+  const runner = { memoryMiB: usableMemoryMiB(), freeDiskBytes: bavail * bsize, freeFiles: ffree };
   const whole = readOntology(root);
   const { base, extra, keyedTo, plan, kindTargets } = rungParts(whole, goal, seed, kind);
   const folders = new Set<string>();
@@ -194,7 +191,7 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
     step: "grow",
     round: 0,
     wallMs: performance.now() - start,
-    facts: { ...plan, written, baseKindTargets: kindTargets },
+    facts: { ...plan, written, baseKindTargets: kindTargets, ...runner },
     seed,
     commit,
     env: { ...benchEnv() },
@@ -374,7 +371,7 @@ async function laws(folder: string, goals: readonly number[], out: string | unde
   const result = costLaws(lines, goals);
   const all = [...result.problems, ...factProblems(lines)];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
-  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG)}\n`, out);
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n`, out);
   const times = timeTable(predictionsOfFile(), lines);
   if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
   if (all.length > 0) process.exitCode = 1;
