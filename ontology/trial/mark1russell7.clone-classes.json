@@ -20,14 +20,16 @@
         "home": "metrograph-labs/canon",
         "drawn": "2026-12-24",
         "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
-        "outcome": "pending"
+        "outcome": "gone",
+        "decided": "2026-12-29"
       },
       {
         "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.inputs-of-b9c3ad21",
         "home": "metrograph-labs/canon",
         "drawn": "2026-12-24",
         "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
-        "outcome": "pending"
+        "outcome": "gone",
+        "decided": "2026-12-29"
       },
       {
         "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.annotate-diff-e3c25368",
@@ -41,6 +43,20 @@
         "home": "metrograph-labs/canon",
         "drawn": "2026-12-24",
         "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.find-passives-8bfd3694",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-29",
+        "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.split-words-21e748b8",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-29",
+        "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98",
         "outcome": "pending"
       }
     ]

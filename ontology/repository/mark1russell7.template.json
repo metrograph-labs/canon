@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/template",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-27T15:05:34Z",
+      "read_at": "2026-12-29T16:18:21Z",
       "branch": "main",
       "necessary_checks": [
         "Actions OK",
@@ -31,6 +31,7 @@
           "exists": true,
           "necessary": true,
           "files": [
+            "package.json",
             "packages/conventions/package.json",
             "packages/site-pages/package.json"
           ],

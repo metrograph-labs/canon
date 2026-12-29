@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A grammar of kinds and relations, a registry, claims under conditions, and the SQLite, DuckDB and JSON Schema of the kinds.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-29T16:18:21Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -27,9 +27,19 @@
           ]
         },
         "property": {
-          "exists": false,
-          "missing": [
-            "a package file that names `fast-check` or `@mark1russell7/rigor-testkit` in its dependencies"
+          "exists": true,
+          "necessary": true,
+          "files": [
+            "packages/ontology/package.json"
+          ],
+          "checks": [
+            "Build and pack / *",
+            "CI / *",
+            "CI OK",
+            "Git tag and GitHub release / *",
+            "Publish to npm",
+            "Version pull request / *",
+            "ci / *"
           ]
         },
         "speed": {

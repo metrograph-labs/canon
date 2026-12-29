@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.template.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "a55d71a690c38429fdaee0ec15e8863f1df45970",
+    "commit": "5ed5ba9613f48fce4c744bfbbced960d026438ac",
     "places": [
       {
         "file": "packages/api-report/src/run.ts",
-        "line": 176,
+        "line": 193,
         "name": "textOf"
       },
       {
@@ -16,12 +16,12 @@
       },
       {
         "file": "packages/conventions/src/rules/shared-docs.ts",
-        "line": 87,
+        "line": 94,
         "name": "isRecord"
       },
       {
         "file": "packages/conventions/src/workflow.ts",
-        "line": 689,
+        "line": 691,
         "name": "textOf"
       },
       {

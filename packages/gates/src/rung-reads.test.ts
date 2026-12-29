@@ -1,10 +1,12 @@
 import { execFile } from "node:child_process";
+import { cpSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { type Ontology, openTargetIndex, readOntology } from "@mark1russell7/canon-ontology";
+import { GRAMMAR_FILE, type Ontology, openTargetIndex, readOntology, RECORD_SCHEMA_FILE } from "@mark1russell7/canon-ontology";
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
-import { beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
 import { holds, type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
@@ -140,10 +142,19 @@ function telemetry(): { readonly capture: ReturnType<typeof captureTelemetry>; r
 }
 
 describe("the procedures of the rungs", () => {
+  /** A folder with the records of some kinds. The signals of a call do not change with the size, and the tests above count the real records. */
+  const small = mkdtempSync(join(tmpdir(), "rung-small-"));
+  beforeAll(() => {
+    for (const path of [GRAMMAR_FILE, RECORD_SCHEMA_FILE, ...["function", "area", "repository"].map((kind) => join("ontology", kind))]) cpSync(join(ROOT, path), join(small, path), { recursive: true });
+  });
+  afterAll(() => {
+    rmSync(small, { recursive: true, force: true });
+  });
+
   it("gives a span for each call and each read, a log record for each cost, and the duration as a metric", async () => {
     const { capture, stop } = telemetry();
     try {
-      const { rungs, problems } = await runProcedure(rungProcedures.count, { root: ROOT, goals: [1], seed: "reads" });
+      const { rungs, problems } = await runProcedure(rungProcedures.count, { root: small, goals: [1], seed: "reads" });
       expect(rungs).toHaveLength(1);
       expect(problems).toEqual(["The gate has 1 rungs, and it needs 2."]);
       const spans = await capture.spans();
