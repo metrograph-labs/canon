@@ -425,8 +425,8 @@ function readExports(folder: string, homes: readonly string[]): ReadonlyMap<stri
   for (const slug of homes) {
     const root = join(folder, ...slug.split("/"));
     if (!(statSync(root, { throwIfNoEntry: false })?.isDirectory() ?? false)) continue;
-    const files = findFiles({ root, include: [...EXPORT_FILES] });
-    reads.set(slug, exportFacts(slug, new Map(files.map((file) => [toPosix(relative(root, file)), readFileSync(file, "utf8")]))));
+    const paths = findFiles({ root, include: [...EXPORT_FILES] }).map((file) => toPosix(relative(root, file)));
+    reads.set(slug, exportFacts(slug, paths, (path) => readFileSync(join(root, path), "utf8")));
   }
   return reads;
 }

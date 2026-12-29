@@ -1,0 +1,2524 @@
+{
+ "note": "The classes of the duplication atlas of 2026-12-29 that give a row, with their repositories, and the parts of the records that the generator reads. The atlas read 58 of the 67 public repositories. The test of cloneFacts makes the population of round 3 from this file.",
+ "atlas": {
+  "repositories": [
+   {
+    "repo": "alerts",
+    "owner": "metrograph-labs",
+    "commit": "d7feda37d6ca4c06810a2bacec396de9ff5b80f4"
+   },
+   {
+    "repo": "board",
+    "owner": "mark1russell7",
+    "commit": "6db4476ab1b25ec96bb0a423cd5e02019ea6355f"
+   },
+   {
+    "repo": "cartography",
+    "owner": "mark1russell7",
+    "commit": "fd6a67912dd1c64002e65172e0309f2fe72b93c7"
+   },
+   {
+    "repo": "coeval",
+    "owner": "mark1russell7",
+    "commit": "ce071375e56cf81b9cc1b4527a563770c5833df8"
+   },
+   {
+    "repo": "highways",
+    "owner": "metrograph-labs",
+    "commit": "8c5e958c6809761e3db8b3ea447997847aee7fe5"
+   },
+   {
+    "repo": "otel-ts",
+    "owner": "mark1russell7",
+    "commit": "9ac9b43631e1d4a4a066ee1d5cae32721d823fa8"
+   },
+   {
+    "repo": "room-view",
+    "owner": "mark1russell7",
+    "commit": "a82afa5199698916d004369482caa2683fc4965f"
+   },
+   {
+    "repo": "sqlite",
+    "owner": "mark1russell7",
+    "commit": "b7d45d004386c0b2e99b778aa4d5cffc1c4cd1dd"
+   },
+   {
+    "repo": "systems",
+    "owner": "metrograph-labs",
+    "commit": "ee50b4d17ebbe0f26d45455c2e296c796218db24"
+   },
+   {
+    "repo": "template",
+    "owner": "mark1russell7",
+    "commit": "cbd0104d93686bd284534eb6cbedd17cfbbba329"
+   },
+   {
+    "repo": "vex",
+    "owner": "metrograph-labs",
+    "commit": "4a9e871e6e4d7a57e1a98d71756ddab409152292"
+   },
+   {
+    "repo": "visuals",
+    "owner": "mark1russell7",
+    "commit": "0a50350404a74bea1ed3fec41401c59c0747b49a"
+   }
+  ],
+  "rows": [],
+  "classes": [
+   {
+    "nodes": 236,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-plan.ts",
+      "line": 60,
+      "name": "main"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-plan.ts",
+      "line": 64,
+      "name": "main"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-plan.ts",
+      "line": 71,
+      "name": "main"
+     }
+    ]
+   },
+   {
+    "nodes": 466,
+    "areas": [],
+    "members": [
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 190,
+      "name": "closureOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 190,
+      "name": "closureOf"
+     }
+    ]
+   },
+   {
+    "nodes": 45,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w2b.ts",
+      "line": 13,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w2c.ts",
+      "line": 18,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3a.ts",
+      "line": 17,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3b.ts",
+      "line": 15,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3c.ts",
+      "line": 18,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3d.ts",
+      "line": 18,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3e.ts",
+      "line": 20,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3f.ts",
+      "line": 21,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w3g.ts",
+      "line": 17,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4a.ts",
+      "line": 13,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4b.ts",
+      "line": 10,
+      "name": "variant"
+     }
+    ]
+   },
+   {
+    "nodes": 218,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 223,
+      "name": "programsOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 240,
+      "name": "programsOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 240,
+      "name": "programsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 212,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 107,
+      "name": "membersOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 115,
+      "name": "membersOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 115,
+      "name": "membersOf"
+     }
+    ]
+   },
+   {
+    "nodes": 194,
+    "areas": [],
+    "members": [
+     {
+      "repo": "alerts",
+      "file": "packages/source-cert-feeds/src/check.ts",
+      "line": 28,
+      "name": "checkCanary"
+     },
+     {
+      "repo": "alerts",
+      "file": "packages/source-csaf/src/check.ts",
+      "line": 28,
+      "name": "checkCanary"
+     },
+     {
+      "repo": "alerts",
+      "file": "packages/source-osv/src/check.ts",
+      "line": 27,
+      "name": "checkCanary"
+     }
+    ]
+   },
+   {
+    "nodes": 119,
+    "areas": [],
+    "members": [
+     {
+      "repo": "alerts",
+      "file": "packages/testkit/src/gate-plan.ts",
+      "line": 293,
+      "name": "cut"
+     },
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 265,
+      "name": "cut"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 285,
+      "name": "cut"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 285,
+      "name": "cut"
+     }
+    ]
+   },
+   {
+    "nodes": 175,
+    "areas": [],
+    "members": [
+     {
+      "repo": "alerts",
+      "file": "packages/source-cisa-kev/src/check.ts",
+      "line": 32,
+      "name": "checkCanary"
+     },
+     {
+      "repo": "alerts",
+      "file": "packages/source-digitraffic-rail/src/check.ts",
+      "line": 19,
+      "name": "checkCanary"
+     },
+     {
+      "repo": "alerts",
+      "file": "packages/source-ndw/src/check.ts",
+      "line": 18,
+      "name": "checkCanary"
+     }
+    ]
+   },
+   {
+    "nodes": 167,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 322,
+      "name": "planOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 344,
+      "name": "planOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 344,
+      "name": "planOf"
+     }
+    ]
+   },
+   {
+    "nodes": 104,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/cluster.ts",
+      "line": 468,
+      "name": "settle"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/group.ts",
+      "line": 452,
+      "name": "settle"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/kafka.ts",
+      "line": 407,
+      "name": "settle"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/replset.ts",
+      "line": 456,
+      "name": "settle"
+     }
+    ]
+   },
+   {
+    "nodes": 74,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/cluster.ts",
+      "line": 392,
+      "name": "sysctl"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/etcd.ts",
+      "line": 329,
+      "name": "sysctl"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/group.ts",
+      "line": 367,
+      "name": "sysctl"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/kafka.ts",
+      "line": 305,
+      "name": "sysctl"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/replset.ts",
+      "line": 359,
+      "name": "sysctl"
+     }
+    ]
+   },
+   {
+    "nodes": 70,
+    "areas": [],
+    "members": [
+     {
+      "repo": "board",
+      "file": "packages/board/src/catalog-telemetry.ts",
+      "line": 151,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "cartography",
+      "file": "packages/cartography/src/catalog-telemetry.ts",
+      "line": 116,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "coeval",
+      "file": "packages/workflow-github/src/catalog/telemetry.ts",
+      "line": 125,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "room-view",
+      "file": "packages/room-view/src/catalog/telemetry.ts",
+      "line": 118,
+      "name": "instrumentsOf"
+     },
+     {
+      "repo": "visuals",
+      "file": "packages/visuals/src/charts/telemetry.ts",
+      "line": 118,
+      "name": "instrumentsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 69,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/cluster.ts",
+      "line": 238,
+      "name": "ipOf"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/etcd.ts",
+      "line": 213,
+      "name": "ipOf"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/group.ts",
+      "line": 238,
+      "name": "ipOf"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/kafka.ts",
+      "line": 199,
+      "name": "ipOf"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/replset.ts",
+      "line": 222,
+      "name": "ipOf"
+     }
+    ]
+   },
+   {
+    "nodes": 62,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/cluster.ts",
+      "line": 556,
+      "name": "waitFor"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/etcd.ts",
+      "line": 426,
+      "name": "waitFor"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/group.ts",
+      "line": 569,
+      "name": "waitFor"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/kafka.ts",
+      "line": 495,
+      "name": "waitFor"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/replset.ts",
+      "line": 545,
+      "name": "waitFor"
+     }
+    ]
+   },
+   {
+    "nodes": 49,
+    "areas": [],
+    "members": [
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4a-levels.ts",
+      "line": 8,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4b-levels.ts",
+      "line": 8,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4b-plugs.ts",
+      "line": 7,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w4d-plugs.ts",
+      "line": 7,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/build-w5-plugs.ts",
+      "line": 7,
+      "name": "variant"
+     },
+     {
+      "repo": "highways",
+      "file": "packages/core/scripts/screens/d23-physical-plugs.ts",
+      "line": 7,
+      "name": "variant"
+     }
+    ]
+   },
+   {
+    "nodes": 46,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/cluster.ts",
+      "line": 568,
+      "name": "droppedSoFar"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/group.ts",
+      "line": 592,
+      "name": "droppedSoFar"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/kafka.ts",
+      "line": 507,
+      "name": "droppedSoFar"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/replset.ts",
+      "line": 557,
+      "name": "droppedSoFar"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/run.ts",
+      "line": 57,
+      "name": "droppedSoFar"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/harness/src/standby.ts",
+      "line": 131,
+      "name": "droppedSoFar"
+     }
+    ]
+   },
+   {
+    "nodes": 223,
+    "areas": [],
+    "members": [
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 260,
+      "name": "inputsOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 260,
+      "name": "inputsOf"
+     }
+    ]
+   },
+   {
+    "nodes": 219,
+    "areas": [],
+    "members": [
+     {
+      "repo": "template",
+      "file": "packages/conventions/src/release-text.ts",
+      "line": 24,
+      "name": "changelogSection"
+     },
+     {
+      "repo": "template",
+      "file": "scripts/release/tags.ts",
+      "line": 60,
+      "name": "changelogSection"
+     }
+    ]
+   },
+   {
+    "nodes": 109,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 150,
+      "name": "entryOf"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 165,
+      "name": "entryOf"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 165,
+      "name": "entryOf"
+     }
+    ]
+   },
+   {
+    "nodes": 72,
+    "areas": [],
+    "members": [
+     {
+      "repo": "systems",
+      "file": "packages/cells/src/grpc/t01.ts",
+      "line": 222,
+      "name": "all"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/cells/src/pg/hikari.ts",
+      "line": 227,
+      "name": "all"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/cells/src/pg/t01.ts",
+      "line": 237,
+      "name": "all"
+     },
+     {
+      "repo": "systems",
+      "file": "packages/cells/src/rabbit/t01.ts",
+      "line": 157,
+      "name": "all"
+     }
+    ]
+   },
+   {
+    "nodes": 106,
+    "areas": [],
+    "members": [
+     {
+      "repo": "otel-ts",
+      "file": "bench/gate-walk.ts",
+      "line": 277,
+      "name": "lockReason"
+     },
+     {
+      "repo": "sqlite",
+      "file": "packages/sqlite/bench/gate-walk.ts",
+      "line": 297,
+      "name": "lockReason"
+     },
+     {
+      "repo": "vex",
+      "file": "scripts/gate-walk.ts",
+      "line": 297,
+      "name": "lockReason"
+     }
+    ]
+   }
+  ]
+ },
+ "records": [
+  {
+   "id": "area.3d-stages",
+   "kind": "area",
+   "attrs": {
+    "title": "3D stages and marks"
+   }
+  },
+  {
+   "id": "area.alerts",
+   "kind": "area",
+   "attrs": {
+    "title": "Alerts from many sources"
+   }
+  },
+  {
+   "id": "area.backups",
+   "kind": "area",
+   "attrs": {
+    "title": "Content-addressed storage and backups"
+   }
+  },
+  {
+   "id": "area.bench",
+   "kind": "area",
+   "attrs": {
+    "title": "Benchmarks and speed gates"
+   }
+  },
+  {
+   "id": "area.boards",
+   "kind": "area",
+   "attrs": {
+    "title": "Drawing boards"
+   }
+  },
+  {
+   "id": "area.browser-monitoring",
+   "kind": "area",
+   "attrs": {
+    "title": "Observability and context"
+   }
+  },
+  {
+   "id": "area.capacity",
+   "kind": "area",
+   "attrs": {
+    "title": "Performance and capacity models"
+   }
+  },
+  {
+   "id": "area.cartography",
+   "kind": "area",
+   "attrs": {
+    "title": "Maps for print and screen"
+   }
+  },
+  {
+   "id": "area.ci-runners",
+   "kind": "area",
+   "attrs": {
+    "title": "Self-hosted CI runners"
+   }
+  },
+  {
+   "id": "area.cli",
+   "kind": "area",
+   "attrs": {
+    "title": "Command-line arguments"
+   }
+  },
+  {
+   "id": "area.cluster-design",
+   "kind": "area",
+   "attrs": {
+    "title": "Computer cluster design"
+   }
+  },
+  {
+   "id": "area.data-structures",
+   "kind": "area",
+   "attrs": {
+    "title": "Collections and graphs of dependencies"
+   }
+  },
+  {
+   "id": "area.desktop",
+   "kind": "area",
+   "attrs": {
+    "title": "Desktop apps on Electron"
+   }
+  },
+  {
+   "id": "area.duplication",
+   "kind": "area",
+   "attrs": {
+    "title": "The duplication atlas"
+   }
+  },
+  {
+   "id": "area.edge-routing",
+   "kind": "area",
+   "attrs": {
+    "title": "Edge routing"
+   }
+  },
+  {
+   "id": "area.electrical",
+   "kind": "area",
+   "attrs": {
+    "title": "Electrical circuits and loads"
+   }
+  },
+  {
+   "id": "area.exact-math",
+   "kind": "area",
+   "attrs": {
+    "title": "Expressions and exact arithmetic"
+   }
+  },
+  {
+   "id": "area.external-solvers",
+   "kind": "area",
+   "attrs": {
+    "title": "External math solvers"
+   }
+  },
+  {
+   "id": "area.files",
+   "kind": "area",
+   "attrs": {
+    "title": "Paths and files on Node.js"
+   }
+  },
+  {
+   "id": "area.formulas",
+   "kind": "area",
+   "attrs": {
+    "title": "Formulas over records"
+   }
+  },
+  {
+   "id": "area.geography",
+   "kind": "area",
+   "attrs": {
+    "title": "Places on the Earth"
+   }
+  },
+  {
+   "id": "area.geometry",
+   "kind": "area",
+   "attrs": {
+    "title": "Geometry and layout records"
+   }
+  },
+  {
+   "id": "area.graph-layout",
+   "kind": "area",
+   "attrs": {
+    "title": "Graph and tree layout"
+   }
+  },
+  {
+   "id": "area.guidebook",
+   "kind": "area",
+   "attrs": {
+    "title": "Guidebooks of cited knowledge"
+   }
+  },
+  {
+   "id": "area.headless-browser",
+   "kind": "area",
+   "attrs": {
+    "title": "Headless browser runs"
+   }
+  },
+  {
+   "id": "area.kubernetes",
+   "kind": "area",
+   "attrs": {
+    "title": "Kubernetes operations and cluster watch"
+   }
+  },
+  {
+   "id": "area.language-kernel",
+   "kind": "area",
+   "attrs": {
+    "title": "Declarative languages"
+   }
+  },
+  {
+   "id": "area.language-models",
+   "kind": "area",
+   "attrs": {
+    "title": "Local language models"
+   }
+  },
+  {
+   "id": "area.local-database",
+   "kind": "area",
+   "attrs": {
+    "title": "Databases on one computer"
+   }
+  },
+  {
+   "id": "area.machine-resources",
+   "kind": "area",
+   "attrs": {
+    "title": "Memory and jobs on one computer"
+   }
+  },
+  {
+   "id": "area.market",
+   "kind": "area",
+   "attrs": {
+    "title": "Products, offers and price history"
+   }
+  },
+  {
+   "id": "area.media-documents",
+   "kind": "area",
+   "attrs": {
+    "title": "File uploads and media documents"
+   }
+  },
+  {
+   "id": "area.network-diagnosis",
+   "kind": "area",
+   "attrs": {
+    "title": "Network diagnosis"
+   }
+  },
+  {
+   "id": "area.network-labs",
+   "kind": "area",
+   "attrs": {
+    "title": "Network labs and fault injection"
+   }
+  },
+  {
+   "id": "area.network-names",
+   "kind": "area",
+   "attrs": {
+    "title": "Network names and addresses"
+   }
+  },
+  {
+   "id": "area.notifications",
+   "kind": "area",
+   "attrs": {
+    "title": "Push, text and voice notifications"
+   }
+  },
+  {
+   "id": "area.ocr",
+   "kind": "area",
+   "attrs": {
+    "title": "Text of scanned pages and images (OCR)"
+   }
+  },
+  {
+   "id": "area.ontology",
+   "kind": "area",
+   "attrs": {
+    "title": "Ontologies and claims"
+   }
+  },
+  {
+   "id": "area.optional",
+   "kind": "area",
+   "attrs": {
+    "title": "Optional values and results"
+   }
+  },
+  {
+   "id": "area.package-id",
+   "kind": "area",
+   "attrs": {
+    "title": "Package identities and versions"
+   }
+  },
+  {
+   "id": "area.packing",
+   "kind": "area",
+   "attrs": {
+    "title": "Rectangle packing"
+   }
+  },
+  {
+   "id": "area.plain-text",
+   "kind": "area",
+   "attrs": {
+    "title": "Plain text helpers"
+   }
+  },
+  {
+   "id": "area.procedures",
+   "kind": "area",
+   "attrs": {
+    "title": "Typed calls and MCP tools"
+   }
+  },
+  {
+   "id": "area.prose",
+   "kind": "area",
+   "attrs": {
+    "title": "Prose rules"
+   }
+  },
+  {
+   "id": "area.random",
+   "kind": "area",
+   "attrs": {
+    "title": "Seeded random and generated inputs"
+   }
+  },
+  {
+   "id": "area.reactive-ui",
+   "kind": "area",
+   "attrs": {
+    "title": "Reactive expressions and rendering by type"
+   }
+  },
+  {
+   "id": "area.releases",
+   "kind": "area",
+   "attrs": {
+    "title": "Release order of the packages"
+   }
+  },
+  {
+   "id": "area.repo-structure",
+   "kind": "area",
+   "attrs": {
+    "title": "Repository structure, CI and conventions"
+   }
+  },
+  {
+   "id": "area.room-view",
+   "kind": "area",
+   "attrs": {
+    "title": "3D room viewer"
+   }
+  },
+  {
+   "id": "area.search",
+   "kind": "area",
+   "attrs": {
+    "title": "Search and optimization over a space"
+   }
+  },
+  {
+   "id": "area.service",
+   "kind": "area",
+   "attrs": {
+    "title": "Services and servers"
+   }
+  },
+  {
+   "id": "area.state-machines",
+   "kind": "area",
+   "attrs": {
+    "title": "State machines and timers"
+   }
+  },
+  {
+   "id": "area.statistics",
+   "kind": "area",
+   "attrs": {
+    "title": "Statistics"
+   }
+  },
+  {
+   "id": "area.stock",
+   "kind": "area",
+   "attrs": {
+    "title": "Stock with due dates"
+   }
+  },
+  {
+   "id": "area.strategy-space",
+   "kind": "area",
+   "attrs": {
+    "title": "Strategy spaces and grammars"
+   }
+  },
+  {
+   "id": "area.system-io",
+   "kind": "area",
+   "attrs": {
+    "title": "Files, commands, git, GitHub and npm"
+   }
+  },
+  {
+   "id": "area.system-stack",
+   "kind": "area",
+   "attrs": {
+    "title": "System stacks, their risks, spend and copies"
+   }
+  },
+  {
+   "id": "area.test-generation",
+   "kind": "area",
+   "attrs": {
+    "title": "Test helpers and test generation"
+   }
+  },
+  {
+   "id": "area.text",
+   "kind": "area",
+   "attrs": {
+    "title": "Text measurement and line breaking"
+   }
+  },
+  {
+   "id": "area.units",
+   "kind": "area",
+   "attrs": {
+    "title": "Amounts with units"
+   }
+  },
+  {
+   "id": "area.vectors",
+   "kind": "area",
+   "attrs": {
+    "title": "Dense vectors and nearest-neighbour search"
+   }
+  },
+  {
+   "id": "area.web-crawling",
+   "kind": "area",
+   "attrs": {
+    "title": "Web crawling and API clients"
+   }
+  },
+  {
+   "id": "function.mark1russell7.template.changeset-glob",
+   "kind": "function",
+   "attrs": {
+    "name": "the glob of .github/actions/changeset-check/check.ts",
+    "summary": "A glob of its own in the changeset check, with **, * and ?. The action starts check.ts with node and no install. Unlike the home, it escapes { and }, and its a/** does not match a.",
+    "size": "S",
+    "acceptance": {
+     "text": "The changeset check takes globToRegExp of @mark1russell7/files/glob. The action starts a bundle that pnpm build:actions writes, as the bundles action does.",
+     "checks": [
+      "The tests of the changeset check pass.",
+      "Each glob of changeset-ignore and release-ignore in the tests matches the same paths as before."
+     ]
+    },
+    "state": "exists"
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of mark1russell7/template at e75b8323603b57c29456267b4dd5e9e3991ea3cb"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.files"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.mark1russell7.template"
+    }
+   ]
+  },
+  {
+   "id": "function.mark1russell7.template.electron-preset",
+   "kind": "function",
+   "attrs": {
+    "name": "CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile of the electron preset",
+    "summary": "The electron preset of the template CLI generates its own copy of the main-process defaults that @mark1russell7/desktop exports.",
+    "state": "exists",
+    "entry": "packages/cli/src/presets/electron",
+    "size": "S",
+    "acceptance": {
+     "text": "An app from the electron preset imports the main-process defaults from @mark1russell7/desktop, and keeps only its own messages.",
+     "checks": [
+      "The generated package.json has @mark1russell7/desktop ^0.1.8.",
+      "The generated index.ts defines none of CONTENT_SECURITY_POLICY, windowOptions, allowsNavigation and pageFile.",
+      "windowOptions(\"p\") gives webPreferences with sandbox true, contextIsolation true, nodeIntegration false and preload p.",
+      "The CI job that makes and checks a package of each preset passes."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.desktop"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.mark1russell7.template"
+    }
+   ]
+  },
+  {
+   "id": "function.mark1russell7.template.workspace-glob",
+   "kind": "function",
+   "attrs": {
+    "name": "the glob of packages/conventions/src/workspace.ts and its two bundles",
+    "summary": "A glob of its own in @mark1russell7/conventions. pnpm build:actions puts it in select.mjs (line 139) and private-names.mjs (line 88). select.ts imports the glob of @mark1russell7/files, so select.mjs holds both. source and alternatives of select.mjs are the code of the home in the bundle, not a copy.",
+    "size": "S",
+    "acceptance": {
+     "text": "workspace.ts of conventions takes globToRegExp from @mark1russell7/files/glob, which conventions gets as a dependency. After pnpm build:actions, the two bundles hold only the glob of the home.",
+     "checks": [
+      "The tests of conventions pass, and each workspace glob of the tests matches the same folders as before.",
+      "The home also matches a set such as [abc]. A test shows that no workspace glob of the template has one."
+     ]
+    },
+    "state": "exists"
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of mark1russell7/template at e75b8323603b57c29456267b4dd5e9e3991ea3cb"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.files"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.mark1russell7.template"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.ai-review",
+   "kind": "function",
+   "attrs": {
+    "name": "the AI review script in scripts/ai-review",
+    "summary": "scripts/ai-review/codex-review.ts is an older copy of the AI review script of mark1russell7/template, and codex-review.test.ts is its test. The shared workflow reusable-codex-review.yml of the template starts the script of its own commit (template#43, 2026-10-25), so no workflow starts this copy. highways has no workflow of the AI review, and only the script test:ai-review starts the test.",
+    "size": "XS",
+    "acceptance": {
+     "text": "highways has no copy of the AI review script: the folder scripts/ai-review and the script test:ai-review go.",
+     "checks": [
+      "The checks of CI pass, and no file of highways names codex-review."
+     ]
+    },
+    "state": "exists"
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/highways at 8e8c432ff86a5763c3ae25328e357a9430c0c3d3"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.repo-structure"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.hilbert-rank",
+   "kind": "function",
+   "attrs": {
+    "name": "hilbertRank of packages/core/src/highways/global-order/index.ts",
+    "summary": "A copy of hilbertIndex of @mark1russell7/layout-contract on a grid of side 65536. A probe found the same rank at 200,007 cells, the 4 corners included. Only hilbertRank floors and clamps its input. The other places of the candidate, boxesOverlap and segmentsCross, call the home.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+     "text": "hilbertRank of highways floors and clamps the cell, then gives hilbertIndex(x, y, 65536) of @mark1russell7/layout-contract. It has no Hilbert loop of its own.",
+     "checks": [
+      "A test gives the same rank as the old loop at 10,000 seeded cells, the 4 corners and cells outside the grid.",
+      "The tests of the strategy global-order pass with the code of the home."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.geometry"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.paired-harness",
+   "kind": "function",
+   "attrs": {
+    "name": "measureIsolated, armOrder, pairedEnv and runChild of packages/core/scripts/gates/paired.ts",
+    "summary": "A local bench harness of 468 lines with its own child processes and quantiles. time-gate.ts and pair-confirm.ts use it. The open pull request 268 also changes the file.",
+    "state": "exists",
+    "size": "M",
+    "acceptance": {
+     "text": "paired.ts is a thin adapter over the harness of @mark1russell7/rigor-bench.",
+     "checks": [
+      "paired.ts uses timeArmRounds, freshArms, armTimes and armOrder of @mark1russell7/rigor-bench.",
+      "The fields of the paired-time/1 record do not change: a test reads an existing record of scripts/data.",
+      "The arm order for 2, 3 and 4 arms over 6 rounds equals the order of rigor-bench.",
+      "An A/A run of the Sections gate gives a band that contains 1."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.bench"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.sample-curve",
+   "kind": "function",
+   "attrs": {
+    "name": "sampleCurve, cubicAt and toSvgPath of packages/core/src/curves/sample.ts",
+    "summary": "A copy of samplePath, cubicAt and toSvgPath of @mark1russell7/layout-contract. The bodies are equal except the names and the line breaks. CurveSegment has the same fields as PathSegment.",
+    "state": "exists",
+    "size": "XS",
+    "acceptance": {
+     "text": "The file curves/sample.ts of highways exports sampleCurve, cubicAt, toSvgPath and CurveSegment from @mark1russell7/layout-contract, and has no body of its own.",
+     "checks": [
+      "The API report of @mark1russell7/highways keeps the names sampleCurve, cubicAt, toSvgPath and CurveSegment.",
+      "The tests of packages/core pass with the code of the home."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.geometry"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.highways.strategy-options",
+   "kind": "function",
+   "attrs": {
+    "name": "rangeValues, declarationIssues and the option checks of packages/core/src/strategies/options.ts",
+    "summary": "A copy of strategy-options.ts of @mark1russell7/strategy-space. rangeValues is equal line for line, and declarationIssues differs only in one name. The home also has more option types.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+     "text": "strategies/options.ts of highways exports the option checks from @mark1russell7/strategy-space, which moves from devDependencies to dependencies.",
+     "checks": [
+      "The API report of @mark1russell7/highways shows each changed signature, and the version follows SemVer for that change.",
+      "The tests of the routers of packages/core pass with the checks of the home."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/highways at 2c0baf604c1b737c06103364b0622ca624bb88f0"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.strategy-space"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.highways"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.systems.command-line",
+   "kind": "function",
+   "attrs": {
+    "name": "commandLine of packages/cells/targets/socketio/lines.ts",
+    "summary": "A parser of the arguments of a lab program: positional values and --name value flags. client has the same function. Each folder of a target is a build context, so it keeps its own copy.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+     "text": "The program of the target socketio reads its arguments with the parser of the home of command-line arguments, and lines.ts has no commandLine.",
+     "checks": [
+      "The build context of the image installs the parser.",
+      "The lab cells of the target pass in CI."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/systems at 7d6625fe2bf6836f965bdfbf1e580e2b552abe6b"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.cli"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.systems"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.bench-processes",
+   "kind": "function",
+   "attrs": {
+    "name": "the spawnSync loops of packages/compiler/bench/places.ts and packages/pilots/bench/schema-cold.ts",
+    "summary": "Two benches start their child processes with their own spawnSync loops. The other benches of the repository use rigor-bench.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+     "text": "The two benches start each child process with startProcess of @mark1russell7/rigor-bench/fresh.",
+     "checks": [
+      "No spawnSync call remains in the two files.",
+      "The two benches give records with the same fields as before."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T06:00:00Z",
+    "attribution": "A read of the main branch of each repository and of npm"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.bench"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.ireko-layers",
+   "kind": "function",
+   "attrs": {
+    "name": "the layers code of packages/pilots/src/ireko-layers.ts",
+    "summary": "layersOf, orderOf and layersArrange copy the strategy layers of ireko, and the tests take them as the reference of LAYERS_PROGRAM. layersOf is equal except the names of the variables. The root of ireko 0.2.11 exports the strategy as layersStrategy.",
+    "size": "S",
+    "acceptance": {
+     "text": "The tests of the pilot compare LAYERS_PROGRAM with layersStrategy of ireko, which @vex/pilots gets as a devDependency. layersOf, orderOf and layersArrange go from the pilot.",
+     "checks": [
+      "The tests of the pilot pass, with the same bits as before.",
+      "The test of a sum that is not finite stays, with the result of ireko."
+     ]
+    },
+    "state": "exists"
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T21:13:55Z",
+    "attribution": "A read of metrograph-labs/vex at 293d6bdbdb8552a06f38513f53fb5f2da9a43f67"
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.graph-layout"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  },
+  {
+   "id": "function.metrograph-labs.vex.mutation-cut",
+   "kind": "function",
+   "attrs": {
+    "name": "lightestCut, cutByCost, endsOf and partEnds of tools/mutation/layout.ts",
+    "summary": "A copy of the cut by cost of @mark1russell7/rigor-mutation in the mutation lane of vex. lightestCut is equal except one comment. partEnds needs endsOf, which the home does not export.",
+    "state": "exists",
+    "size": "S",
+    "acceptance": {
+     "text": "The mutation lane of vex takes cutByCost and partEnds from @mark1russell7/rigor-mutation, and layout.ts has no cut of its own.",
+     "checks": [
+      "The lane cuts each file into the same parts as before.",
+      "The test mutation-lane.test.ts of packages/testkit passes with partEnds of the home."
+     ]
+    }
+   },
+   "envelope": {
+    "observed_at": "2026-12-03T14:31:24Z",
+    "attribution": "A read of metrograph-labs/vex at 19f2e3cb74164aff97302672fdf7a29be2dcefd8"
+   },
+   "edges": [
+    {
+     "type": "depends-on",
+     "to": "function.mark1russell7.rigor.mutation-part-ends"
+    },
+    {
+     "type": "holds-copy",
+     "to": "area.test-generation"
+    },
+    {
+     "type": "part-of",
+     "to": "repository.metrograph-labs.vex"
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.algebra",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "algebra",
+    "url": "https://github.com/mark1russell7/algebra",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.random"
+    },
+    {
+     "type": "holds-copy",
+     "to": "area.statistics"
+    },
+    {
+     "type": "home-of",
+     "to": "area.exact-math",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.backup",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "backup",
+    "url": "https://github.com/mark1russell7/backup",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.backups",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.board",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "board",
+    "url": "https://github.com/mark1russell7/board",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.boards",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.cartography",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "cartography",
+    "url": "https://github.com/mark1russell7/cartography",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.cartography",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.client",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "client",
+    "url": "https://github.com/mark1russell7/client",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.geography"
+    },
+    {
+     "type": "home-of",
+     "to": "area.cli",
+     "qualifiers": {
+      "state": "planned"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.external-solvers",
+     "qualifiers": {
+      "state": "planned"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.headless-browser",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.kubernetes",
+     "qualifiers": {
+      "state": "planned"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.language-models",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.media-documents",
+     "qualifiers": {
+      "state": "planned"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.notifications",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.ocr",
+     "qualifiers": {
+      "state": "planned"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.procedures",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.system-io",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.cluster-design",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "cluster-design",
+    "url": "https://github.com/mark1russell7/cluster-design",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.cluster-design",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.coeval",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "coeval",
+    "url": "https://github.com/mark1russell7/coeval",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.language-kernel",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.collections",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "collections",
+    "url": "https://github.com/mark1russell7/collections",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.data-structures",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.crawler",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "crawler",
+    "url": "https://github.com/mark1russell7/crawler",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.web-crawling",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.desktop",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "desktop",
+    "url": "https://github.com/mark1russell7/desktop",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.desktop",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.files",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "files",
+    "url": "https://github.com/mark1russell7/files",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.files",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.geo",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "geo",
+    "url": "https://github.com/mark1russell7/geo",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.geography",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.guidebook",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "guidebook",
+    "url": "https://github.com/mark1russell7/guidebook",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.guidebook",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.headroom",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "headroom",
+    "url": "https://github.com/mark1russell7/headroom",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.machine-resources",
+     "qualifiers": {
+      "state": "unpublished"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.market",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "market",
+    "url": "https://github.com/mark1russell7/market",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.market",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.net-address",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "net-address",
+    "url": "https://github.com/mark1russell7/net-address",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.network-names",
+     "qualifiers": {
+      "state": "planned"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.optional",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "optional",
+    "url": "https://github.com/mark1russell7/optional",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.optional",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.otel-ts",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "otel-ts",
+    "url": "https://github.com/mark1russell7/otel-ts",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.browser-monitoring",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.package-id",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "package-id",
+    "url": "https://github.com/mark1russell7/package-id",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.package-id",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.release-train",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "release-train",
+    "url": "https://github.com/mark1russell7/release-train",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.releases",
+     "qualifiers": {
+      "state": "unpublished"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.render",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "render",
+    "url": "https://github.com/mark1russell7/render",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.reactive-ui",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.rigor",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "rigor",
+    "url": "https://github.com/mark1russell7/rigor",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.bench",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.random",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.statistics",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.test-generation",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.room-view",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "room-view",
+    "url": "https://github.com/mark1russell7/room-view",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.electrical",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.room-view",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.runner-dispatch",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "runner-dispatch",
+    "url": "https://github.com/mark1russell7/runner-dispatch",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.ci-runners",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.sqlite",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "sqlite",
+    "url": "https://github.com/mark1russell7/sqlite",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.local-database",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.ste-lint",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "ste-lint",
+    "url": "https://github.com/mark1russell7/ste-lint",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.prose",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.stock",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "stock",
+    "url": "https://github.com/mark1russell7/stock",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.stock",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.strategy-space",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "strategy-space",
+    "url": "https://github.com/mark1russell7/strategy-space",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.search",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.strategy-space",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.system-stack",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "system-stack",
+    "url": "https://github.com/mark1russell7/system-stack",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.system-stack",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.template",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "template",
+    "url": "https://github.com/mark1russell7/template",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.desktop"
+    },
+    {
+     "type": "home-of",
+     "to": "area.repo-structure",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.text",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "text",
+    "url": "https://github.com/mark1russell7/text",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.vectors"
+    },
+    {
+     "type": "home-of",
+     "to": "area.plain-text",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.vectors",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "vectors",
+    "url": "https://github.com/mark1russell7/vectors",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.vectors",
+     "qualifiers": {
+      "state": "planned"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.mark1russell7.visuals",
+   "kind": "repository",
+   "attrs": {
+    "owner": "mark1russell7",
+    "name": "visuals",
+    "url": "https://github.com/mark1russell7/visuals",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.3d-stages",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.alerts",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "alerts",
+    "url": "https://github.com/metrograph-labs/alerts",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.network-names"
+    },
+    {
+     "type": "home-of",
+     "to": "area.alerts",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.capacity",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "capacity",
+    "url": "https://github.com/metrograph-labs/capacity",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.capacity",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.codeatlas",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "codeatlas",
+    "url": "https://github.com/metrograph-labs/codeatlas",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.duplication",
+     "qualifiers": {
+      "state": "unpublished"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.highways",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "highways",
+    "url": "https://github.com/metrograph-labs/highways",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.edge-routing",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.ireko",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "ireko",
+    "url": "https://github.com/metrograph-labs/ireko",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.graph-layout",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.layout-contract",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "layout-contract",
+    "url": "https://github.com/metrograph-labs/layout-contract",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.geometry",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.netdiag",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "netdiag",
+    "url": "https://github.com/metrograph-labs/netdiag",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "holds-copy",
+     "to": "area.network-names"
+    },
+    {
+     "type": "home-of",
+     "to": "area.network-diagnosis",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.ontology",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "ontology",
+    "url": "https://github.com/metrograph-labs/ontology",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.ontology",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.packing",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "packing",
+    "url": "https://github.com/metrograph-labs/packing",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.packing",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.systems",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "systems",
+    "url": "https://github.com/metrograph-labs/systems",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.network-labs",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.service",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.state-machines",
+     "qualifiers": {
+      "state": "published"
+     }
+    },
+    {
+     "type": "home-of",
+     "to": "area.units",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.typeset",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "typeset",
+    "url": "https://github.com/metrograph-labs/typeset",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.text",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  },
+  {
+   "id": "repository.metrograph-labs.vex",
+   "kind": "repository",
+   "attrs": {
+    "owner": "metrograph-labs",
+    "name": "vex",
+    "url": "https://github.com/metrograph-labs/vex",
+    "exists": true
+   },
+   "edges": [
+    {
+     "type": "home-of",
+     "to": "area.formulas",
+     "qualifiers": {
+      "state": "published"
+     }
+    }
+   ]
+  }
+ ]
+}

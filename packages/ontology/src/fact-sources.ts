@@ -60,7 +60,7 @@ function slugsOf(records: readonly EntityRecord[]): ReadonlyMap<string, string> 
 
 /**
  * This function gives the key of each row of the clone classes that a live record settles. A proposal settles a class
- * with no home when it names the home of its code. A finding settles it when it tells why the copies stay.
+ * with no home when it names the home of its code. A finding settles a class when it tells why the copies stay.
  */
 export function settledClones(records: readonly EntityRecord[]): ReadonlySet<string> {
   const start = `${FACT_KIND}.${CLONE_FACTS}.`;
@@ -143,15 +143,31 @@ function linksOf(places: readonly ClonePlace[]): readonly string[] {
   return [...files, ["folder", ...[...folders].sort(compareCodeUnits)].join("\n")];
 }
 
+/**
+ * This function gives the links of a class with all copies in one repository: each pair of its files, and the name of its
+ * function. Two classes with one name are variants of one function, so one change of the repository settles the two.
+ */
+function innerLinksOf(places: readonly ClonePlace[]): readonly string[] {
+  const files = [...new Set(places.map((place) => `${place.repository}\n${place.file}`))].sort(compareCodeUnits);
+  return [...files.flatMap((a, index) => files.slice(index + 1).map((b) => ["file", a, b].join("\n"))), ...places.slice(0, 1).map((place) => ["name", place.repository, place.name].join("\n"))];
+}
+
 /** This function joins the classes that move together: classes with one equal link are in one group. */
-function unitsOf(classes: readonly HomelessClass[]): readonly (readonly HomelessClass[])[] {
+function unitsOf(classes: readonly HomelessClass[], linksOfPlaces: (places: readonly ClonePlace[]) => readonly string[]): readonly (readonly HomelessClass[])[] {
   let units: { readonly links: ReadonlySet<string>; readonly members: readonly HomelessClass[] }[] = [];
   for (const found of classes) {
-    const links = linksOf(found.places);
+    const links = linksOfPlaces(found.places);
     const near = units.filter((unit) => links.some((link) => unit.links.has(link)));
     units = [...units.filter((unit) => !near.includes(unit)), { links: new Set([...links, ...near.flatMap((unit) => [...unit.links])]), members: [...near.flatMap((unit) => unit.members), found] }];
   }
   return units.map((unit) => [...unit.members].sort((a, b) => compareCodeUnits(a.row.key, b.row.key)));
+}
+
+/** This function gives the facts of the work of a unit. A unit of one repository has that repository as its home. */
+function workOf(places: readonly ClonePlace[]): FactRow["facts"] {
+  const slugs = [...new Set(places.map((place) => place.slug))].sort(compareCodeUnits);
+  const [only = ""] = slugs;
+  return slugs.length === 1 ? { homed: true, home: only, repository: only } : { homed: false, repositories: listOf(slugs) };
 }
 
 /** This function gives the row of a unit. A unit of one class has the row of the class. The key is the first key of its classes. */
@@ -170,8 +186,7 @@ function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
         nodes: unit.reduce((sum, found) => sum + found.nodes, 0),
         copies: places.length,
         places: placesText([...files].sort(([a], [b]) => compareCodeUnits(a, b)).map(([, text]) => text)),
-        homed: false,
-        repositories: listOf(sorted(places.map((place) => place.slug))),
+        ...workOf(places),
       },
     },
   ];
@@ -189,6 +204,9 @@ function unitRow(unit: readonly HomelessClass[]): readonly FactRow[] {
  * - A class with no home and copies in two or more repositories gives one row. Its work is the choice of a home. Classes
  *   of files that move together give one row, because they need one decision. A class in which no function has a name
  *   gives no row, because it is a part of another function.
+ * - A class with no home and all copies in one repository gives one row when each copy has the same function name. Its
+ *   work is one function in that repository, so `home` and `repository` are equal. Copies with different names often
+ *   have only the same shape, for example two declarations of a table, and they give no row.
  * - A proposal or a finding of `records` that settles a class removes the full row of that class, because the row is one
  *   decision.
  */
@@ -217,6 +235,7 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   };
   const rows: FactRow[] = [];
   const homeless: HomelessClass[] = [];
+  const inner: HomelessClass[] = [];
   for (const found of atlas.classes) {
     const places = new Map<string, ClonePlace>();
     for (const copy of found.members) {
@@ -251,9 +270,14 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
     const area = (classAreas.length === 0 ? recordAreas : classAreas).find((id) => homes.has(id));
     if (area === undefined) {
       const repositories = [...new Set(members.map((member) => member.repository))];
-      if (found.areas.length > 0 || named === undefined || repositories.length < 2 || recorded.size === members.length) continue;
-      const row = { key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } };
-      homeless.push({ row, nodes: found.nodes, names: [...new Set(members.map((member) => member.name))].filter((name) => name !== "<anonymous>"), places: members });
+      if (found.areas.length > 0 || named === undefined || recorded.size === members.length) continue;
+      const names = [...new Set(members.map((member) => member.name))];
+      const alike = { nodes: found.nodes, names: names.filter((one) => one !== "<anonymous>"), places: members };
+      if (repositories.length > 1) {
+        homeless.push({ ...alike, row: { key: `no-home.${key}`, facts: { ...common, homed: false, repositories: listOf(repositories.map((id) => slugs.get(id) ?? id)) } } });
+      } else if (names.length === 1 && new Set(members.map((member) => member.file)).size > 1) {
+        inner.push({ ...alike, row: { key: `one-repository.${key}`, facts: { ...common, ...workOf(members) } } });
+      }
       continue;
     }
     for (const repository of [...new Set(members.map((member) => member.repository))]) {
@@ -270,7 +294,11 @@ export function cloneFacts(atlas: Atlas, records: readonly EntityRecord[], floor
   // The keys are unique before the join, so a settled row does not change the key of another row.
   const unique = uniqueRows([...rows, ...homeless.map((found) => found.row)]);
   const alone = homeless.map((found, index) => ({ ...found, row: unique[rows.length + index] ?? found.row }));
-  return [...unique.slice(0, rows.length), ...unitsOf(alone).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow)];
+  return [
+    ...unique.slice(0, rows.length),
+    ...unitsOf(alone, linksOf).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow),
+    ...uniqueRows(unitsOf(inner, innerLinksOf).filter((unit) => !unit.some((found) => settled.has(found.row.key))).flatMap(unitRow)),
+  ];
 }
 
 /**
@@ -309,17 +337,64 @@ export interface ExportedFunction {
   readonly entry: string;
 }
 
-/** This function reads the exported functions of an API report of `@mark1russell7/api-report`. A text of another form gives none. */
+/**
+ * This function gives the index after the bracket that closes the bracket at `start`, or -1. The `>` of an arrow closes
+ * nothing. A bracket in a string type, for example `"("`, does not count.
+ */
+function closeOf(type: string, start: number): number {
+  const text = type.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/gu, (literal) => " ".repeat(literal.length));
+  let depth = 0;
+  for (let at = start; at < text.length; at++) {
+    const letter = text.charAt(at);
+    if ("([{<".includes(letter)) depth++;
+    else if (")]}".includes(letter) || (letter === ">" && text.charAt(at - 1) !== "=")) depth--;
+    if (depth === 0) return at + 1;
+  }
+  return -1;
+}
+
+/** This function tells if a type is a function type, for example `<T>(a: T) => T`. An object, an array or a union of functions is not. */
+function isFunctionType(type: string): boolean {
+  let at = type.search(/\S/u);
+  if (type.charAt(at) === "<") {
+    at = closeOf(type, at);
+    if (at < 0) return false;
+    at += type.slice(at).search(/\S|$/u);
+  }
+  if (type.charAt(at) !== "(") return false;
+  const end = closeOf(type, at);
+  return end > 0 && /^\s*=>/u.test(type.slice(end));
+}
+
+/** This function tells if a declaration of an API report is a function: `declare function`, or a constant with a function type. */
+function isFunctionDeclaration(text: string): boolean {
+  // An interface or a namespace with the same name can come before the function in one part
+  if (/^(?:export )?declare function [\w$]+[(<]/mu.test(text)) return true;
+  const constant = /^(?:export )?declare const [\w$]+: /u.exec(text)?.[0];
+  return constant !== undefined && isFunctionType(text.slice(constant.length));
+}
+
+/**
+ * This function reads the exported functions of an API report of `@mark1russell7/api-report`. A text of another form gives none.
+ *
+ * A name of the report points to the title of its declaration. So the function also finds a name that is not the name of
+ * the declaration. The report has no declaration of a name from another package, and that name gives no function. The
+ * name `default` gives none, because a test gives it another name.
+ */
 export function exportedFunctions(report: string): readonly ExportedFunction[] {
   const own = /^# The public API of (\S+)$/mu.exec(report)?.[1];
   if (own === undefined) return [];
-  const functions = new Set([...report.matchAll(/^(?:export )?declare function ([A-Za-z_$][\w$]*)[(<]/gmu)].map((match) => match[1] ?? ""));
+  const functions = new Set<string>();
+  for (const part of report.split(/^### /mu).slice(1)) {
+    const end = part.indexOf("\n");
+    if (end > 0 && isFunctionDeclaration(part.slice(end).split(/^## /mu, 1).join("").trim())) functions.add(part.slice(0, end).trim());
+  }
   const entries = new Map<string, string>();
   let entry: string | undefined;
   for (const line of report.split(/\r?\n/u)) {
     if (line.startsWith("## ")) entry = /^## \.(\S*) \(.*\): names$/u.exec(line)?.[1];
-    const name = entry === undefined ? undefined : /^([A-Za-z_$][\w$]*): /u.exec(line)?.[1];
-    if (name !== undefined && entry !== undefined && functions.has(name) && !entries.has(name)) entries.set(name, `${own}${entry}`);
+    const [, name, target] = (entry === undefined ? undefined : /^([A-Za-z_$][\w$]*): (.+)$/u.exec(line)) ?? [];
+    if (name !== undefined && name !== "default" && target !== undefined && functions.has(target) && !entries.has(name)) entries.set(name, `${own}${entry ?? ""}`);
   }
   return [...entries].map(([name, path]) => ({ name, package: own, entry: path }));
 }
@@ -330,19 +405,24 @@ function hasProperties(text: string): boolean {
 }
 
 /**
- * This function gives a row for each exported function of a repository that no property test names. `files` has the text
- * of each file by its path. A test file with an import of a property package holds each function that it names. So the
- * read can miss a function that a property test names and does not call.
+ * This function gives a row for each exported function of a repository that no property test names. `paths` has the path
+ * of each file, and `read` gives the text of one file. A test file with an import of a property package holds each
+ * function that it names. So the read can miss a function that a property test names and does not call.
+ *
+ * The function reads the reports first and then the tests, one file at a time. It keeps no text, so the memory is
+ * that of the largest file and of the rows, and not that of the repository.
  */
-export function exportFacts(repository: string, files: ReadonlyMap<string, string>): readonly FactRow[] {
-  const held = new Set<string>();
-  const found: ExportedFunction[] = [];
-  for (const [path, text] of files) {
-    if (path.endsWith("public-api.txt")) found.push(...exportedFunctions(text));
-    else if (hasProperties(text)) for (const match of text.matchAll(/[A-Za-z_$][\w$]*/gu)) held.add(match[0]);
+export function exportFacts(repository: string, paths: readonly string[], read: (path: string) => string): readonly FactRow[] {
+  const isReport = (path: string): boolean => path.endsWith("public-api.txt");
+  const found = paths.filter(isReport).flatMap((path) => exportedFunctions(read(path)));
+  const open = new Set(found.map(({ name }) => name));
+  for (const path of paths) {
+    if (isReport(path)) continue;
+    const text = read(path);
+    if (hasProperties(text)) for (const match of text.matchAll(/[A-Za-z_$][\w$]*/gu)) open.delete(match[0]);
   }
   const rows = found
-    .filter(({ name }) => !held.has(name))
+    .filter(({ name }) => open.has(name))
     .sort((a, b) => compareCodeUnits(a.entry, b.entry) || compareCodeUnits(a.name, b.name))
     .map(({ name, package: own, entry }) => ({ key: `${keyPart(own)}.${keyPart(name)}`, facts: { name, package: own, entry, repository } }));
   return uniqueRows(rows);
