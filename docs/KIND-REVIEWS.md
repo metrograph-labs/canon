@@ -136,7 +136,7 @@ The last verdict is **`change`**, and it is a weak one. The limits give `change`
 
 This plan is from 2026-12-29. The commit of the plan has no judgment. Its file is `clone-classes-3.json`, and its seed is `kind-review/clone-classes/3`.
 
-- **Why there is a third round**: the reader gives a new type of row. A class with all copies in one repository gave no row. It gives one row when the copies have one name and two files or more.
+- **Why there is a third round**: the reader gives a new type of row. A class with all copies in one repository gave no row. It gives one row when its copies have one name and are in two files or more.
 - **The sample**: a dry run on 58 of the 67 public repositories gives 7 rows, and the sample is all 7. Two rows have no home, and five rows are of one repository.
 - **The limits**: they stay as they are. For 7 targets, only 7 good targets give `keep`, and only a count of 0 gives `drop`.
 - **Right**: the copies do the same work, and no text of the repository tells that they are separate on purpose.
@@ -310,6 +310,15 @@ The limits of this verdict are these:
 - **A bound gets old.** The field `known` has no date of its last look, and no gate reads its source again.
 
 The next change of the kind is thus one target for each statement, with a larger range. A larger step in the plan does it with no change of the program of the kind.
+
+### The dry run of 2026-12-29
+
+A dry run on the committed set gives 150 targets: 50 ranges for each of 3 statements. No result settles one of these ranges.
+
+- **One target for each statement does not work yet.** Three statements then give 3 targets. Three closed samples of three have a low end of 44%, and the floor is 50%. The kind needs 4 statements for this step, because four of four give 51%.
+- **A fourth statement with prime certificates waits.** The package `@mark1russell7/integer` 0.1.4 has factors, modular arithmetic and convolution. It has no primality test and no prime certificate, so no check command can read one.
+- **The end of the trial**: the rows of the five samples are gone. The next import draws five new samples. A simulation with no close gives `refused` on 2027-01-29.
+- **What closes a sample**: a result record of another person, with a certificate that the verify gate accepts. The author of the kind cannot close it.
 
 ## The exported functions
 
