@@ -184,6 +184,19 @@ describe("planTrial", () => {
     expect(refused.samples).toHaveLength(TRIAL_MOST - 1);
   });
 
+  it("ends the trial of a kind with no close as refused, when the second wave times out", () => {
+    let trial: Trial | undefined;
+    const changes: string[] = [];
+    for (let day = 0; day < 100; day++) {
+      const date = new Date(Date.UTC(2026, 11, 24 + day)).toISOString().slice(0, 10);
+      const next = planTrial(input({ trial, targets: targets(40), date }));
+      const failed = next.samples.filter((one) => one.outcome === "time").length;
+      if (next.samples.length !== trial?.samples.length || next.state !== trial.state) changes.push(`${date} ${next.state} ${String(failed)}/${String(next.samples.length)}`);
+      trial = next;
+    }
+    expect(changes).toEqual(["2026-12-24 trial 0/5", "2027-01-24 trial 5/10", "2027-02-24 refused 10/10"]);
+  });
+
   it("makes a kind live on its closes, and then keeps the trial as it is", () => {
     const closed = Array.from({ length: 5 }, (_, i) => ({ ...sample(`target.kind.someone.entries.done${String(i)}`, "closed"), decided: "2026-12-05" }));
     const live = planTrial(input({ trial: trialOf(closed), date: "2026-12-06" }));
