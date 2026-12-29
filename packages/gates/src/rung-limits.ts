@@ -104,11 +104,10 @@ function sumOf(ranges: readonly CostRange[]): CostRange {
  */
 export const HEAP_ROOM = 1.5;
 
-/** This function gives the need of memory of a step, in MiB, from its memory peak and from its live heap in bytes. */
-function needOf(peak: CostRange, live: CostRange | undefined): CostRange {
-  if (live === undefined) return peak;
+/** This function gives the heap that a step needs, in MiB, from its live heap in bytes. */
+function needOf(live: CostRange): CostRange {
   const mib = (bytes: number): number => bytes / 2 ** 20;
-  return { value: mib(live.value), low: mib(live.low ?? live.value), high: Math.max(mib(live.value), Math.min(peak.high ?? peak.value, mib(live.high ?? live.value) * HEAP_ROOM)) };
+  return { value: mib(live.value), low: mib(live.low ?? live.value), high: mib(live.high ?? live.value) * HEAP_ROOM };
 }
 
 /** The part of the name of a law that follows the name of its step. */
@@ -120,7 +119,7 @@ const PEAK = ": peak";
  * largest rung has the error of its law in its interval.
  *
  * The memory of a step is its need when a step of `HEAP_STEP` measured its live heap: from the live heap to `HEAP_ROOM` times
- * that heap, and no more than the memory peak. Else it is the memory peak.
+ * that heap. Else it is the memory peak.
  */
 export function limitReads(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): readonly LimitRead[] {
   const reads: LimitRead[] = [];
@@ -137,7 +136,8 @@ export function limitReads(laws: readonly CostLaw[], targets: number, limits: Ru
       reads.push(readOf(law.measure, "time", "ms", cost, limits.stepMs));
     } else if (law.measure.endsWith(PEAK)) {
       const step = law.measure.slice(0, -PEAK.length);
-      reads.push(readOf(step, "memory", "MiB", needOf(cost, at(`${HEAP_STEP}${step}: liveHeapBytes`)), heapMiB(limits.memoryMiB)));
+      const live = at(`${HEAP_STEP}${step}: liveHeapBytes`);
+      reads.push(readOf(step, "memory", "MiB", live === undefined ? cost : needOf(live), heapMiB(limits.memoryMiB)));
     }
   }
   if (times.length > 0) reads.push(readOf("all steps", "time of one round", "ms", sumOf(times), limits.jobMs));

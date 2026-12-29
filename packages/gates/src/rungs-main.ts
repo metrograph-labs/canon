@@ -243,6 +243,9 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
     rmSync(target, { recursive: true, force: true });
   }
 
+  // The live heap of each read. After the edit, the files of the targets do not agree with the records, so these steps come first
+  for (const [name, args] of READ_STEPS) if (!NO_HEAP.includes(name)) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG] });
+
   // The count of the calls is the same in each round
   await step(rung, "calls", 1, [STEP, root, "calls"]);
 
@@ -283,8 +286,6 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
   if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
-  // The live heap of each read. These steps come last, because a large rung can use its full time budget before them.
-  for (const [name, args] of READ_STEPS) if (!NO_HEAP.includes(name)) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG] });
   if (existsSync(index)) await step(rung, `${HEAP_STEP}index --check`, 1, [STEP, root, "cli", "index", "--check", index], { flags: [HEAP_FLAG] });
 }
 

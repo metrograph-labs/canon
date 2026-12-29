@@ -84,8 +84,6 @@ describe("the need of memory of a step", () => {
     expect(verdict(0.02, 0.006)).toBe("within");
     expect(verdict(0.02, 0.01)).toBe("cannot decide");
     expect(verdict(0.03, 0.02)).toBe("above");
-    // The need is no more than the peak
-    expect(verdict(0.011, 0.01)).toBe("within");
   });
 
   it("has a law, and the time and the peak of the step that measures it have none", () => {
