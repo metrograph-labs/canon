@@ -232,8 +232,6 @@ export function costLaw(measure: CostMeasure, runs: number = LAW_RUNS): Result<C
     heldOut = best.error.rmse;
     rows = [[...best.fit.coefficients, ...best.fit.shapes]];
   }
-  // Without this error, a cost outside the rungs has no interval, and each answer about it is a guess
-  if (!Number.isFinite(heldOut)) return err("the law has no error at a rung that its fit did not see");
   const form = COST_FORMS.find((other) => other.id === id);
   if (form === undefined) return err(`the form ${id} is not in the list of forms`);
   const names = [...form.terms.map((term) => term.constant), ...form.shapes.map((shape) => shape.id)];
@@ -260,7 +258,8 @@ export function costAt(law: CostLaw, targets: number): CostRange | undefined {
 /**
  * This function gives the cost of a law at a count of targets, with an interval that also has the error of the law. The
  * interval of `costAt` comes from the rounds only. A count over the largest rung is an extrapolation, and a law has an error at
- * a rung that it did not see. So that error widens the interval there. A law with no interval gets one from its error.
+ * a rung that it did not see. So that error widens the interval there. A law with no interval gets one from its error. A
+ * law with no known error gives two ends that are no number, and `verdictOf` gives no pass for them.
  */
 export function costBeyond(law: CostLaw, targets: number): CostRange | undefined {
   const cost = costAt(law, targets);
@@ -357,7 +356,7 @@ export function lawTable(result: CostLaws, at: readonly number[]): string {
   const head = `| Measure | Form | Growth | Gate | Error at an unseen rung | ${at.map((count) => `At ${count.toLocaleString("en-US")} targets`).join(" | ")} |`;
   const rule = `| --- | --- | --- | --- | --- | ${at.map(() => "---").join(" | ")} |`;
   const rows = result.laws.map((law) => {
-    const costs = at.map((count) => `${rangeText(costAt(law, count), (value) => costText(law.unit, value))}${count < law.from || count > law.to ? " *" : ""}`);
+    const costs = at.map((count) => `${rangeText(costBeyond(law, count), (value) => costText(law.unit, value))}${count < law.from || count > law.to ? " *" : ""}`);
     return `| ${law.measure} | ${law.form} | ${rangeText(law.growth, (value) => value.toFixed(2))} | ${growthVerdict(law)} | ${(law.heldOut * 100).toFixed(0)}% | ${costs.join(" | ")} |`;
   });
   const count = (verdict: Verdict): string => `${String(result.laws.filter((law) => growthVerdict(law) === verdict).length)} ${verdict}`;
@@ -368,7 +367,7 @@ export function lawTable(result: CostLaws, at: readonly number[]): string {
     ...rows,
     "",
     `The gate of the growth: ${count("within")}, ${count("above")}, ${count("cannot decide")}.`,
-    `The growth is at the largest rung: 1 is linear, and 2 is quadratic. The mark \`*\` shows a count outside the rungs of the law. Each interval has the level ${String(LAW_LEVEL)}.`,
+    `The growth is at the largest rung: 1 is linear, and 2 is quadratic. The mark \`*\` shows a count outside the rungs of the law. Each interval has the level ${String(LAW_LEVEL)}. Outside the rungs, it also has the error of the law.`,
     ...(others.length === 0 ? [] : ["", "These measures have no law:", "", ...others]),
   ].join("\n");
 }

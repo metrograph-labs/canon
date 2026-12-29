@@ -226,6 +226,15 @@ export function skipReason(state: StepState): string | undefined {
   return undefined;
 }
 
+/**
+ * This function tells if the budget of the rung stopped a step that measures another step again. Such a step gets only the
+ * time that the read path leaves. So its stop is a skip, and not a fault of the ontology. A step that had its full
+ * `stepMs` has a fault, and each step of the read path has one too.
+ */
+export function cutByBudget(state: { readonly timedOut: boolean; readonly measuresAgain: boolean; readonly leftMs: number; readonly stepMs: number }): boolean {
+  return state.timedOut && state.measuresAgain && state.leftMs < state.stepMs;
+}
+
 /** The most characters of the reason of a fault. */
 const MOST_REASON = 300;
 

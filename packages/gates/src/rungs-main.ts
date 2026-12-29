@@ -30,7 +30,7 @@ import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fr
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, HEAP_STEP, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
-import { faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { cutByBudget, faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
@@ -109,6 +109,10 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   const start = performance.now();
   const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
+  if (cutByBudget({ timedOut: exit.timedOut === true, measuresAgain: options.plain !== undefined, leftMs: rung.budgetMs - elapsedMs, stepMs: STEP_TIME_MS })) {
+    writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped: "the time budget of the rung ended in the step" });
+    return {};
+  }
   let fault = exit.timedOut === true ? "time limit" : exit.error;
   if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${faultReason(exit.stderr)}`;
   let facts: Readonly<Record<string, number>> = {};

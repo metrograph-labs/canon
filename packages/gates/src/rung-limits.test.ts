@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
-import { faultReason, heapMiB, limitReads, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { cutByBudget, faultReason, heapMiB, limitReads, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
@@ -148,6 +148,16 @@ describe("faultReason", () => {
     expect(faultReason("a warning\nrung-step: the ontology has no function\n")).toBe("rung-step: the ontology has no function");
     expect(faultReason("x".repeat(400))).toHaveLength(300);
     expect(faultReason("")).toBe("");
+  });
+});
+
+describe("cutByBudget", () => {
+  it("takes the stop of a step that measures again for a skip only when the budget made its time shorter", () => {
+    const cut = { timedOut: true, measuresAgain: true, leftMs: 5000, stepMs: 60_000 };
+    expect(cutByBudget(cut)).toBe(true);
+    expect(cutByBudget({ ...cut, leftMs: 70_000 })).toBe(false);
+    expect(cutByBudget({ ...cut, measuresAgain: false })).toBe(false);
+    expect(cutByBudget({ ...cut, timedOut: false })).toBe(false);
   });
 });
 

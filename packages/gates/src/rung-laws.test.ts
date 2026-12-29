@@ -88,9 +88,9 @@ describe("costLaw", () => {
   });
 });
 
-describe("the answers of the gates", () => {
-  const base: CostLaw = { measure: "check", unit: "MiB", form: "linear", constants: { base: 0, slope: 1 }, replicates: [], from: 1000, to: 10_000, heldOut: 0.1, growth: { value: 1 } };
+const base: CostLaw = { measure: "check", unit: "MiB", form: "linear", constants: { base: 0, slope: 1 }, replicates: [], from: 1000, to: 10_000, heldOut: 0.1, growth: { value: 1 } };
 
+describe("the answers of the gates", () => {
   it("compares the interval of a cost with its limit", () => {
     expect(verdictOf({ value: 8, low: 7, high: 9 }, 10)).toBe("within");
     expect(verdictOf({ value: 8, low: 7, high: 11 }, 10)).toBe("cannot decide");
@@ -99,7 +99,8 @@ describe("the answers of the gates", () => {
     expect(verdictOf({ value: 10 }, 10)).toBe("within");
   });
 
-  it("gives no pass for a law with no known error", () => {
+  it("gives no pass for a cost of a law with no known error, and still compares its growth", () => {
+    expect(growthVerdict({ ...base, heldOut: Number.NaN, growth: { value: 2 } })).toBe("above");
     expect(verdictOf(costBeyond({ ...base, heldOut: Number.NaN }, 1_000_000) ?? { value: 0 }, 1000)).toBe("cannot decide");
   });
 
@@ -196,6 +197,9 @@ describe("costLaws", () => {
     expect(text).toMatch(/\| read \| linear \| [^|]+ \| within \|/);
     expect(text).toContain("The gate of the growth: 1 within, 0 above, 0 cannot decide.");
     expect(text).toMatch(/\) \| [0-9.]+ s \([0-9.]+ s to [0-9.]+ s\) \* \|/);
+    // The table and the limits of a large rung give one interval for one cost
+    const wide = { ...(costLaws(linesOf("read", RUNGS, 1, (targets) => 100 + targets, 0)).laws[0] ?? base), heldOut: 0.5 };
+    expect(lawTable({ laws: [wide], without: [], problems: [] }, [1_000_000])).toContain("| 1000.10 s (500.05 s to 1500.15 s) * |");
     expect(text).toContain("- short: 1 rungs have a value, and a law needs 3.");
     expect(lawTable(costLaws([]), [1])).toBe("No measure has a law. No rung has a line.");
   });
