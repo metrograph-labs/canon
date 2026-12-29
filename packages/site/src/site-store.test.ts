@@ -29,6 +29,12 @@ function bytesOf(path: string, text: string, store: SiteStore): Uint8Array<Array
 /** The files that a page reads on demand: the records and the rows. */
 const onDemand = [...data.files].filter(([path]) => /^data\/(?:records|rows)\//.test(path));
 
+/** The count of bytes of each file in the store of the site. The tests share it, because the compression of all files takes the most time. */
+const storedBytes = new Map([...data.files].map(([path, text]) => [path, bytesOf(path, text, data.summary.store).length]));
+
+/** The count of bytes of the target index of the site, made one time for the same reason. */
+const indexBytes = [...buildTargetIndex(ontology).values()].reduce((sum, source) => sum + Buffer.byteLength(source), 0);
+
 describe("the store of the pages", () => {
   it("is compact by default, and refuses a name that the page cannot read", () => {
     expect([storeOf({}), storeOf({ SITE_STORE: "" }), storeOf({ SITE_STORE: "compact" }), storeOf({ SITE_STORE: "plain" })]).toEqual(["compact", "compact", "compact", "plain"]);
@@ -48,7 +54,7 @@ describe("the store of the pages", () => {
     let stored = 0;
     for (const [path, text] of onDemand) {
       plain += Buffer.byteLength(text);
-      stored += bytesOf(path, text, data.summary.store).length;
+      stored += storedBytes.get(path) ?? Number.NaN;
     }
     expect(stored / plain).toBeLessThan(0.25);
   });
@@ -57,9 +63,8 @@ describe("the store of the pages", () => {
     const file = JSON.parse(readFileSync(fileURLToPath(new URL("../../gates/data/site-size.json", import.meta.url)), "utf8")) as SiteSizes;
     const read = siteRead(file.sizes, targetsOf(ontology).length);
     if (read.tag === "err") throw new Error(read.error);
-    let bytes = 0;
-    for (const [path, text] of data.files) bytes += bytesOf(path, text, data.summary.store).length;
-    for (const source of buildTargetIndex(ontology).values()) bytes += Buffer.byteLength(source);
+    let bytes = indexBytes;
+    for (const count of storedBytes.values()) bytes += count;
     expect(bytes).toBeLessThan(read.value.size.high);
   });
 
