@@ -102,10 +102,12 @@ export const LAW_RUNS = 200;
 /** The answer of a gate that compares a cost with a limit. A cost whose interval holds the limit gives no answer. */
 export type Verdict = "within" | "above" | "cannot decide";
 
-/** This function compares a cost with its limit. A cost with no interval has only its value. */
+/** This function compares a cost with its limit. A cost with no interval has only its value. An end that is no number gives no answer. */
 export function verdictOf(cost: CostRange, limit: number): Verdict {
-  if ((cost.low ?? cost.value) > limit) return "above";
-  return (cost.high ?? cost.value) > limit ? "cannot decide" : "within";
+  const low = cost.low ?? cost.value;
+  const high = cost.high ?? cost.value;
+  if (low > limit) return "above";
+  return low <= limit && high <= limit ? "within" : "cannot decide";
 }
 
 /** The forms that compete for a law. Each cost of a read can stay constant, or it can grow with the count of targets. */
@@ -230,6 +232,8 @@ export function costLaw(measure: CostMeasure, runs: number = LAW_RUNS): Result<C
     heldOut = best.error.rmse;
     rows = [[...best.fit.coefficients, ...best.fit.shapes]];
   }
+  // Without this error, a cost outside the rungs has no interval, and each answer about it is a guess
+  if (!Number.isFinite(heldOut)) return err("the law has no error at a rung that its fit did not see");
   const form = COST_FORMS.find((other) => other.id === id);
   if (form === undefined) return err(`the form ${id} is not in the list of forms`);
   const names = [...form.terms.map((term) => term.constant), ...form.shapes.map((shape) => shape.id)];
@@ -265,11 +269,24 @@ export function costBeyond(law: CostLaw, targets: number): CostRange | undefined
 }
 
 /**
+ * The error of one live heap. The flag of `HEAP_STEP` lets the heap grow by 10% between two collections. Thus the
+ * largest live heap that a collection sees can be too small by that part.
+ */
+const HEAP_ERROR = 0.1;
+
+/**
  * This function compares the growth of a law with the limit of `mostGrowth`. A size and a count have no noise, so their value
- * is an answer. A time or a memory peak with no interval can only be above the limit, or it gives no answer.
+ * is an answer. A time or a memory peak with no interval can only be above the limit, or it gives no answer. The growth
+ * of a live heap has the interval that `HEAP_ERROR` at one end of the rungs makes.
  */
 export function growthVerdict(law: CostLaw): Verdict {
-  const verdict = verdictOf(law.growth, mostGrowth(law.unit, law.from, law.to));
+  const limit = mostGrowth(law.unit, law.from, law.to);
+  if (law.measure.startsWith(HEAP_STEP)) {
+    const error = Math.log(1 + HEAP_ERROR) / Math.log(law.to / law.from);
+    const { value, low = value, high = value } = law.growth;
+    return verdictOf({ value, low: low - error, high: high + error }, limit);
+  }
+  const verdict = verdictOf(law.growth, limit);
   const noisy = law.unit === "ms" || law.unit === "MiB";
   return verdict === "within" && noisy && law.growth.high === undefined ? "cannot decide" : verdict;
 }

@@ -45,7 +45,8 @@ export function runnerLimits(lines: readonly RungLine[], base: RungLimits = STAN
     ...base,
     memoryMiB: least("grow", "memoryMiB") ?? base.memoryMiB,
     diskBytes: least("grow", "freeDiskBytes") ?? least("sizes", "freeDiskBytes") ?? base.diskBytes,
-    ...(files === undefined ? {} : { diskFiles: files }),
+    // Some file systems make their inodes on demand, and they tell 0 free ones. That is no limit
+    ...(files === undefined || files === 0 ? {} : { diskFiles: files }),
   };
 }
 
@@ -120,6 +121,8 @@ const PEAK = ": peak";
  *
  * A step of `HEAP_STEP` can give the live heap of a step. The memory of the step is then from the live heap to `HEAP_ROOM`
  * times that heap. Else it is the memory peak.
+ *
+ * The time of one round has no step of `HEAP_STEP`. The driver starts these steps last, so they only use the time that is left.
  */
 export function limitReads(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): readonly LimitRead[] {
   const reads: LimitRead[] = [];
@@ -199,6 +202,8 @@ export interface StepState {
   readonly lastMs?: number | undefined;
   /** The step had a fault in the round before this one. */
   readonly lastFault?: boolean | undefined;
+  /** The step that this step measures again had a fault, or it did not start. */
+  readonly plainFault?: boolean | undefined;
   /** The free disk, in bytes. */
   readonly freeBytes?: number | undefined;
   /** The disk that the step needs, in bytes. */
@@ -212,6 +217,7 @@ export interface StepState {
 export function skipReason(state: StepState): string | undefined {
   const left = state.budgetMs - state.elapsedMs;
   if (state.round > 1 && state.lastFault === true) return "the round before had a fault";
+  if (state.plainFault === true) return "the step that it measures has no value";
   if (left <= 0) return "the time budget of the rung is used";
   if (state.lastMs !== undefined && state.lastMs > left) return `the round before took ${costText("ms", state.lastMs)}, and the budget has ${costText("ms", left)}`;
   if (state.needBytes !== undefined && state.freeBytes !== undefined && state.needBytes > state.freeBytes) {

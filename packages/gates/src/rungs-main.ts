@@ -91,11 +91,13 @@ function freeDisk(folder: string): number {
  * This function starts one step and writes its line. With `report`, the step starts with the reporter, and its line
  * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
  * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
+ * The option `plain` names the step that this step measures again. After a fault of that step, this step does not start.
  */
-async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[] } = {}): Promise<Readonly<Record<string, number>>> {
-  const last = rung.last.get(name);
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[]; readonly plain?: string } = {}): Promise<Readonly<Record<string, number>>> {
+  const plain = options.plain === undefined ? undefined : (rung.last.get(options.plain) ?? { wallMs: 0, fault: true });
+  const last = rung.last.get(name) ?? plain;
   const elapsedMs = performance.now() - rung.start;
-  const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
+  const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, plainFault: plain?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
   if (skipped !== undefined) {
     writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped });
     return {};
@@ -243,9 +245,6 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
     rmSync(target, { recursive: true, force: true });
   }
 
-  // The live heap of each read. After the edit, the files of the targets do not agree with the records, so these steps come first
-  for (const [name, args] of READ_STEPS) if (!NO_HEAP.includes(name)) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG] });
-
   // The count of the calls is the same in each round
   await step(rung, "calls", 1, [STEP, root, "calls"]);
 
@@ -253,11 +252,14 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   const edited = readdirSync(join(root, "ontology", "function")).sort()[0];
   if (edited !== undefined) {
     const path = join(root, "ontology", "function", edited);
-    const record = JSON.parse(readFileSync(path, "utf8")) as EntityRecord;
+    const before = readFileSync(path, "utf8");
+    const record = JSON.parse(before) as EntityRecord;
     writeFileSync(path, recordText({ ...record, attrs: { ...record.attrs, summary: `${String(record.attrs["summary"] ?? "")} The rung changed this summary.`.trim() } }));
     await step(rung, "edit: git status", 1, ["git", "status", "--porcelain"], { report: false });
     await step(rung, "edit: git commit -a", 1, ["git", ...author, "commit", "-qa", "--no-verify", "-m", "rung edit"], { report: false });
     await step(rung, "edit: check", 1, [STEP, root, "cli", "check"]);
+    // The files of the targets agree with the records again, for the steps of the live heap at the end
+    writeFileSync(path, before);
   }
 
   const pack = /size-pack: (\d+)/.exec(await git(root, ["count-objects", "-v"]))?.[1];
@@ -286,7 +288,10 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
   if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
-  if (existsSync(index)) await step(rung, `${HEAP_STEP}index --check`, 1, [STEP, root, "cli", "index", "--check", index], { flags: [HEAP_FLAG] });
+
+  // The live heap of each read comes last: these steps only measure, so they get only the time that the steps of the read path leave
+  const heapSteps: typeof READ_STEPS = [...READ_STEPS.filter(([name]) => !NO_HEAP.includes(name)), ...(existsSync(index) ? [["index --check", ["cli", "index", "--check", index]] as const] : [])];
+  for (const [name, args] of heapSteps) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG], plain: name });
 }
 
 /**

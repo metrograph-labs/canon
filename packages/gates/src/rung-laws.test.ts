@@ -99,6 +99,20 @@ describe("the answers of the gates", () => {
     expect(verdictOf({ value: 10 }, 10)).toBe("within");
   });
 
+  it("gives no pass for a law with no known error", () => {
+    expect(verdictOf(costBeyond({ ...base, heldOut: Number.NaN }, 1_000_000) ?? { value: 0 }, 1000)).toBe("cannot decide");
+  });
+
+  it("gives the growth of a live heap an interval from the error of one measure, in place of a firm answer", () => {
+    const heap: CostLaw = { ...base, measure: "heap: check: liveHeapBytes", unit: "bytes" };
+    const limit = mostGrowth("bytes", heap.from, heap.to);
+    expect(growthVerdict(heap)).toBe("within");
+    // A live heap that is 10% too large at the last rung adds 0.041 to the growth over a factor of 10
+    expect(growthVerdict({ ...heap, growth: { value: limit + 0.04 } })).toBe("cannot decide");
+    expect(growthVerdict({ ...heap, growth: { value: limit + 0.05 } })).toBe("above");
+    expect(growthVerdict({ ...base, unit: "bytes", growth: { value: limit + 0.04 } })).toBe("above");
+  });
+
   it("gives no answer for the growth of a time or a memory peak with no interval, and one for a size", () => {
     expect(growthVerdict(base)).toBe("cannot decide");
     expect(growthVerdict({ ...base, unit: "bytes" })).toBe("within");

@@ -8,7 +8,7 @@ const loaded = (record: EntityRecord): LoadedRecord => ({ path: pathOfId(record.
 describe("edgesOf", () => {
   const edges = edgesOf({
     records: [
-      loaded({ id: "function.a", kind: "function", attrs: {}, edges: [{ type: "in-area", to: "area.x" }, { type: "part-of", to: "package.p", qualifiers: { path: "a.ts" }, envelope: { status: "retired" } }] }),
+      loaded({ id: "function.a", kind: "function", attrs: {}, edges: [{ type: "in-area", to: "area.x" }, { type: "part-of", to: "package.p", qualifiers: { path: "a.ts" }, envelope: { derived: true } }] }),
       loaded({ id: "function.b", kind: "function", attrs: {}, edges: [{ type: "in-area", to: "area.y" }] }),
       loaded({ id: "area.x", kind: "area", attrs: {} }),
     ],
@@ -17,7 +17,7 @@ describe("edgesOf", () => {
   it("gives each relation with its two ends and its fields, in the order of the records", () => {
     expect(edges).toEqual([
       { from: "function.a", type: "in-area", to: "area.x", qualifiers: {}, envelope: {} },
-      { from: "function.a", type: "part-of", to: "package.p", qualifiers: { path: "a.ts" }, envelope: { status: "retired" } },
+      { from: "function.a", type: "part-of", to: "package.p", qualifiers: { path: "a.ts" }, envelope: { derived: true } },
       { from: "function.b", type: "in-area", to: "area.y", qualifiers: {}, envelope: {} },
     ]);
   });

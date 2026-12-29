@@ -120,6 +120,8 @@ describe("runnerLimits", () => {
     const run = [grow(1000, { memoryMiB: 16_000, freeDiskBytes: 9e10, freeFiles: 5e6 }), grow(10_000, { memoryMiB: 15_990, freeDiskBytes: 9.1e10, freeFiles: 4e6 })];
     expect(runnerLimits(run)).toEqual({ ...STANDARD_RUNNER, memoryMiB: 15_990, diskBytes: 9e10, diskFiles: 4e6 });
     expect(runnerLimits([])).toEqual(STANDARD_RUNNER);
+    // A file system that makes its inodes on demand tells 0 free ones
+    expect(runnerLimits([grow(1000, { freeFiles: 0 })]).diskFiles).toBeUndefined();
   });
 
   it("takes the free disk of the step `sizes` for the lines of an older run", () => {
@@ -156,6 +158,8 @@ describe("skipReason", () => {
     expect(skipReason(free)).toBeUndefined();
     expect(skipReason({ ...free, round: 2, lastMs: 5000, lastFault: false })).toBeUndefined();
     expect(skipReason({ ...free, round: 2, lastMs: 5000, lastFault: true })).toBe("the round before had a fault");
+    expect(skipReason({ ...free, plainFault: false, lastMs: 5000 })).toBeUndefined();
+    expect(skipReason({ ...free, plainFault: true })).toBe("the step that it measures has no value");
     expect(skipReason({ ...free, elapsedMs: 100_000 })).toBe("the time budget of the rung is used");
     expect(skipReason({ ...free, round: 2, elapsedMs: 60_000, lastMs: 50_000 })).toBe("the round before took 50.00 s, and the budget has 40.00 s");
     expect(skipReason({ ...free, freeBytes: 2 ** 20, needBytes: 2 ** 21 })).toBe("the step needs 2.0 MiB of disk, and 1.0 MiB is free");

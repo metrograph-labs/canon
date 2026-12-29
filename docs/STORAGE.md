@@ -78,26 +78,28 @@ A rung is not equal to the real ontology in one point. On 2026-12-29 the real on
 
 Thus the memory of a rung is a high estimate of the memory of the real ontology at the same count.
 
-The command `count` of `rungs-main.ts` makes the rungs in memory, and counts the files and the rows of each read of the target index. These are the counts of 2026-12-28, with the seed `rungs-1`. The computer was one shared computer with an AMD Ryzen 9 9950X. The counts are the same on each computer:
+The command `count` of `rungs-main.ts` makes the rungs in memory, and counts the files and the rows of each read of the target index. The seed of these counts is `rungs-1`. The computer was one shared computer with an AMD Ryzen 9 9950X. The same commit gives the same counts on each computer.
 
-| Read | Plan | 931 targets | 10,031 targets | 99,939 targets |
+The counts at 1,089 and 9,958 targets are from 2026-12-29, after the repair of the lengths of the texts. The counts at 99,939 targets are from 2026-12-28, before that repair. At 9,958 targets the repair made the index 4% larger, from 12.4 MiB to 12.9 MiB. It also changed the rows of the searches. The calls stayed equal. Thus the sizes and the searches at 99,939 targets are a low estimate.
+
+| Read | Plan | 1,089 targets | 9,958 targets | 99,939 targets |
 | --- | --- | --- | --- | --- |
 | Open | `index.json` | 1 file, 0 rows | 1 file, 0 rows | 1 file, 0 rows |
 | Count of one facet value | `facets/<facet>.json` | 1 file, 11 rows | 1 file, 11 rows | 1 file, 11 rows |
 | First page of a list | One chunk | 1 file, 500 rows | 1 file, 500 rows | 1 file, 500 rows |
-| Last page of a list | One chunk | 1 file, 431 rows | 1 file, 31 rows | 1 file, 439 rows |
-| One target by its id | `ids/<bucket>.json`, one chunk | 2 files, 943 rows | 2 files, 968 rows | 2 files, 994 rows |
-| Search of all words of one id | `words/<bucket>.json` for each word, the chunks of the page | 3 files, 1,563 rows | 9 files, 1,198 rows | 11 files, 623 rows |
-| Search of a common word | `words/<bucket>.json`, one chunk | 2 files, 1,015 rows | 2 files, 600 rows | 2 files, 509 rows |
+| Last page of a list | One chunk | 1 file, 89 rows | 1 file, 458 rows | 1 file, 439 rows |
+| One target by its id | `ids/<bucket>.json`, one chunk | 2 files, 880 rows | 2 files, 998 rows | 2 files, 994 rows |
+| Search of all words of one id | `words/<bucket>.json` for each word, the chunks of the page | 4 files, 1,771 rows | 9 files, 1,513 rows | 11 files, 623 rows |
+| Search of a common word | `words/<bucket>.json`, one chunk | 2 files, 913 rows | 2 files, 630 rows | 2 files, 509 rows |
 | Files that a change of one claim changes | | 3 files | 3 files | 3 files |
-| The full index | | 14 files, 1.2 MiB | 71 files, 12.5 MiB | 608 files, 125.9 MiB |
-| Calls of the target query | | 260,375 | 2,662,456 | 26,421,878 |
+| The full index | | 17 files, 1.4 MiB | 68 files, 12.9 MiB | 608 files, 125.9 MiB |
+| Calls of the target query | | 292,746 | 2,544,956 | 26,421,878 |
 
 These reads are the reads of the target index, for a reader with no clone. The MCP server and the commands do not use the index. They hold all records in memory and start the target query. Their costs are in the tables of the times. The row of the calls is the count of that query.
 
 The claims of a target are on the target board of GitHub, so no read of this table gets a claim. A search needs one file for each word, and at most one chunk for each target of its page.
 
-The plan is the list of files that a read gets. No read gets all chunks, so no read is a full scan. The calls of the target query grow with the power 1.00 of the records. The first query, which read all relations for each record, had the power 2.00 in the same count.
+The plan is the list of files that a read gets. No read gets all chunks, so no read is a full scan. In the counts of 2026-12-28, the calls of the target query grow with the power 1.00 of the records. The first query, which read all relations for each record, had the power 2.00 in the same count.
 
 One more count on the same day had 299,957 targets. One target needs 2 files and 994 rows there, and the search needs 12 files and 586 rows. The query has 79,282,769 calls, which is again the power 1.00. No count has 1,000,000 targets: the driver needs approximately 16 GB of memory there, and the shared computer did not have it.
 
