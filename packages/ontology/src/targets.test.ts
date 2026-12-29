@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { checkOntology } from "./check.ts";
 import { findRoot } from "./cli.ts";
 import { pathOfId } from "./ids.ts";
@@ -103,6 +103,27 @@ describe("targetsOf", () => {
 
   it("uses records that agree with the grammar", () => {
     expect(checkOntology(ontology)).toEqual([]);
+  });
+
+  it("makes no new key text for a relation: the keys of the indexes are the texts of the records", () => {
+    const groupBy = vi.spyOn(Map, "groupBy");
+    try {
+      targetsOf(ontology);
+      const made: unknown[] = [];
+      let relations = 0;
+      for (const [items, keyOf] of groupBy.mock.calls as readonly (readonly [Iterable<unknown>, (item: unknown, index: number) => unknown])[]) {
+        for (const item of items) {
+          if (typeof item !== "object" || item === null || !("qualifiers" in item)) continue;
+          relations += 1;
+          const key = keyOf(item, 0);
+          if (!Object.values(item).includes(key)) made.push(key);
+        }
+      }
+      expect(relations).toBeGreaterThan(0);
+      expect(made).toEqual([]);
+    } finally {
+      groupBy.mockRestore();
+    }
   });
 
   it("gives a claimable target for a planned function in a repository that exists", () => {

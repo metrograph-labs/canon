@@ -1,29 +1,47 @@
 {
-  "commit": "850aa264f26e0c4d252be7627e38aea460d59bff",
-  "date": "2026-12-28",
+  "commit": "41f93693e04977de8296ee89f56f069ea8f88a87",
+  "date": "2026-12-29",
   "kinds": {
     "area": {
       "records": 62,
       "attrs": 254,
       "relations": {},
       "sourced": 62,
-      "bytes": 69208
+      "bytes": 69208,
+      "prose": {
+        "texts": 127,
+        "characters": 32653,
+        "median": 222,
+        "p90": 472
+      }
     },
     "candidate": {
-      "records": 74,
-      "attrs": 148,
+      "records": 73,
+      "attrs": 146,
       "relations": {
-        "about": 148
+        "about": 146
       },
-      "sourced": 74,
-      "bytes": 60453
+      "sourced": 73,
+      "bytes": 59806,
+      "prose": {
+        "texts": 0,
+        "characters": 0,
+        "median": 0,
+        "p90": 0
+      }
     },
     "closed": {
-      "records": 3,
-      "attrs": 33,
+      "records": 4,
+      "attrs": 46,
       "relations": {},
       "sourced": 0,
-      "bytes": 1778
+      "bytes": 2553,
+      "prose": {
+        "texts": 4,
+        "characters": 300,
+        "median": 76,
+        "p90": 93
+      }
     },
     "command": {
       "records": 18,
@@ -32,21 +50,39 @@
         "depends-on": 16
       },
       "sourced": 0,
-      "bytes": 7646
+      "bytes": 7646,
+      "prose": {
+        "texts": 18,
+        "characters": 1478,
+        "median": 81,
+        "p90": 110
+      }
     },
     "count": {
-      "records": 11,
-      "attrs": 69,
+      "records": 12,
+      "attrs": 76,
       "relations": {},
       "sourced": 0,
-      "bytes": 17546
+      "bytes": 19598,
+      "prose": {
+        "texts": 0,
+        "characters": 0,
+        "median": 0,
+        "p90": 0
+      }
     },
     "fact-set": {
       "records": 3,
       "attrs": 9,
       "relations": {},
       "sourced": 3,
-      "bytes": 1739460
+      "bytes": 1674803,
+      "prose": {
+        "texts": 453,
+        "characters": 27155,
+        "median": 53,
+        "p90": 83
+      }
     },
     "finding": {
       "records": 2,
@@ -55,7 +91,13 @@
         "about": 4
       },
       "sourced": 0,
-      "bytes": 3372
+      "bytes": 3372,
+      "prose": {
+        "texts": 14,
+        "characters": 2190,
+        "median": 154,
+        "p90": 230
+      }
     },
     "function": {
       "records": 37,
@@ -68,7 +110,13 @@
         "planned-in": 8
       },
       "sourced": 0,
-      "bytes": 43560
+      "bytes": 43560,
+      "prose": {
+        "texts": 226,
+        "characters": 23162,
+        "median": 90,
+        "p90": 166
+      }
     },
     "package": {
       "records": 103,
@@ -79,7 +127,13 @@
         "part-of": 103
       },
       "sourced": 102,
-      "bytes": 55969
+      "bytes": 55969,
+      "prose": {
+        "texts": 5,
+        "characters": 513,
+        "median": 103,
+        "p90": 151
+      }
     },
     "problem": {
       "records": 40,
@@ -88,7 +142,13 @@
         "needs": 77
       },
       "sourced": 40,
-      "bytes": 44101
+      "bytes": 44101,
+      "prose": {
+        "texts": 123,
+        "characters": 11186,
+        "median": 66,
+        "p90": 183
+      }
     },
     "repository": {
       "records": 69,
@@ -99,7 +159,13 @@
         "in-space": 43
       },
       "sourced": 69,
-      "bytes": 119127
+      "bytes": 120322,
+      "prose": {
+        "texts": 269,
+        "characters": 19854,
+        "median": 68,
+        "p90": 109
+      }
     },
     "result": {
       "records": 5,
@@ -108,44 +174,262 @@
         "about": 10
       },
       "sourced": 0,
-      "bytes": 9287
+      "bytes": 9287,
+      "prose": {
+        "texts": 10,
+        "characters": 1565,
+        "median": 154,
+        "p90": 194
+      }
     },
     "source": {
       "records": 5,
       "attrs": 16,
       "relations": {},
       "sourced": 0,
-      "bytes": 1261
+      "bytes": 1261,
+      "prose": {
+        "texts": 4,
+        "characters": 209,
+        "median": 53,
+        "p90": 66
+      }
     },
     "space": {
       "records": 1,
       "attrs": 5,
       "relations": {},
       "sourced": 0,
-      "bytes": 336
-    },
-    "target": {
-      "records": 238,
-      "attrs": 1811,
-      "relations": {
-        "about": 310
-      },
-      "sourced": 0,
-      "bytes": 320751
+      "bytes": 336,
+      "prose": {
+        "texts": 1,
+        "characters": 84,
+        "median": 84,
+        "p90": 84
+      }
     },
     "target-kind": {
       "records": 3,
       "attrs": 15,
       "relations": {},
       "sourced": 0,
-      "bytes": 9037
+      "bytes": 9037,
+      "prose": {
+        "texts": 9,
+        "characters": 7010,
+        "median": 118,
+        "p90": 1977
+      }
     },
     "trial": {
       "records": 3,
       "attrs": 18,
       "relations": {},
       "sourced": 0,
-      "bytes": 5601
+      "bytes": 8003,
+      "prose": {
+        "texts": 3,
+        "characters": 114,
+        "median": 38,
+        "p90": 38
+      }
+    }
+  },
+  "targets": {
+    "build-function": {
+      "records": 7,
+      "attrs": 56,
+      "relations": {
+        "about": 7
+      },
+      "sourced": 0,
+      "bytes": 8835,
+      "prose": {
+        "texts": 46,
+        "characters": 5055,
+        "median": 94,
+        "p90": 190
+      }
+    },
+    "compute-problem": {
+      "records": 40,
+      "attrs": 307,
+      "relations": {
+        "about": 40
+      },
+      "sourced": 0,
+      "bytes": 54411,
+      "prose": {
+        "texts": 195,
+        "characters": 28338,
+        "median": 122,
+        "p90": 274
+      }
+    },
+    "correct-map": {
+      "records": 1,
+      "attrs": 8,
+      "relations": {
+        "about": 2
+      },
+      "sourced": 0,
+      "bytes": 1042,
+      "prose": {
+        "texts": 5,
+        "characters": 469,
+        "median": 70,
+        "p90": 156
+      }
+    },
+    "find-copy": {
+      "records": 70,
+      "attrs": 560,
+      "relations": {
+        "about": 140
+      },
+      "sourced": 0,
+      "bytes": 118597,
+      "prose": {
+        "texts": 556,
+        "characters": 76333,
+        "median": 154,
+        "p90": 211
+      }
+    },
+    "first-package": {
+      "records": 5,
+      "attrs": 40,
+      "relations": {
+        "about": 5
+      },
+      "sourced": 0,
+      "bytes": 4037,
+      "prose": {
+        "texts": 20,
+        "characters": 1761,
+        "median": 75,
+        "p90": 140
+      }
+    },
+    "first-release": {
+      "records": 1,
+      "attrs": 8,
+      "relations": {
+        "about": 1
+      },
+      "sourced": 0,
+      "bytes": 834,
+      "prose": {
+        "texts": 5,
+        "characters": 324,
+        "median": 53,
+        "p90": 99
+      }
+    },
+    "make-repository": {
+      "records": 2,
+      "attrs": 16,
+      "relations": {
+        "about": 2
+      },
+      "sourced": 0,
+      "bytes": 1672,
+      "prose": {
+        "texts": 8,
+        "characters": 680,
+        "median": 72,
+        "p90": 135
+      }
+    },
+    "move-copy": {
+      "records": 27,
+      "attrs": 220,
+      "relations": {
+        "about": 27
+      },
+      "sourced": 0,
+      "bytes": 32252,
+      "prose": {
+        "texts": 140,
+        "characters": 17971,
+        "median": 127,
+        "p90": 192
+      }
+    },
+    "split-target": {
+      "records": 6,
+      "attrs": 42,
+      "relations": {
+        "about": 6
+      },
+      "sourced": 0,
+      "bytes": 8162,
+      "prose": {
+        "texts": 42,
+        "characters": 4660,
+        "median": 131,
+        "p90": 160
+      }
+    },
+    "target-kind.mark1russell7.clone-classes": {
+      "records": 22,
+      "attrs": 198,
+      "relations": {
+        "about": 44
+      },
+      "sourced": 0,
+      "bytes": 32505,
+      "prose": {
+        "texts": 110,
+        "characters": 17692,
+        "median": 115,
+        "p90": 321
+      }
+    },
+    "target-kind.mark1russell7.computation-ranges": {
+      "records": 150,
+      "attrs": 1350,
+      "relations": {
+        "about": 300
+      },
+      "sourced": 0,
+      "bytes": 219645,
+      "prose": {
+        "texts": 900,
+        "characters": 106900,
+        "median": 109,
+        "p90": 220
+      }
+    },
+    "target-kind.mark1russell7.property-tests": {
+      "records": 5613,
+      "attrs": 50517,
+      "relations": {
+        "about": 11226
+      },
+      "sourced": 0,
+      "bytes": 6882222,
+      "prose": {
+        "texts": 28065,
+        "characters": 2915507,
+        "median": 114,
+        "p90": 154
+      }
+    },
+    "test-gate": {
+      "records": 75,
+      "attrs": 525,
+      "relations": {
+        "about": 75
+      },
+      "sourced": 0,
+      "bytes": 85955,
+      "prose": {
+        "texts": 476,
+        "characters": 49432,
+        "median": 94,
+        "p90": 170
+      }
     }
   }
 }

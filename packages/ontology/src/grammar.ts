@@ -30,6 +30,9 @@ export function isKindIn(grammar: Grammar, name: string, allowed: readonly strin
   return lineageOf(grammar, name).some((kind) => allowed.includes(kind));
 }
 
+/** The qualifiers and the envelope of each relation that has none. Most relations have none, so they share one object. */
+const NO_FIELDS: Readonly<Record<string, never>> = Object.freeze({});
+
 /** This function gives each relation of the ontology with its two ends, in the order of the record files. */
 export function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[] {
   return ontology.records.flatMap(({ record }) =>
@@ -37,8 +40,8 @@ export function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[] {
       from: record.id,
       type: edge.type,
       to: edge.to,
-      qualifiers: edge.qualifiers ?? {},
-      envelope: edge.envelope ?? {},
+      qualifiers: edge.qualifiers ?? NO_FIELDS,
+      envelope: edge.envelope ?? NO_FIELDS,
     })),
   );
 }

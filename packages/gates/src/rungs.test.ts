@@ -16,6 +16,7 @@ import {
   otherProse,
   pageFacts,
   pageLine,
+  PROSE_LENGTH,
   RUNG_FORMAT,
   RUNG_KIND_ID,
   rungBase,
@@ -107,13 +108,22 @@ describe("copyRecords", () => {
 describe("otherProse", () => {
   const words = wordsOf(RECORDS);
 
-  it("gives words of the records, with no more words and characters than the text, for 50 seeds", () => {
+  it("gives words of the records with the length of the text, for 50 seeds", () => {
     for (let seed = 0; seed < 50; seed += 1) {
       const text = otherProse(PROSE, words, random(seed));
-      const parts = text.split(" ");
-      expect(parts.length).toBeLessThanOrEqual(PROSE.split(" ").length);
-      expect(parts.length === 1 || text.length <= PROSE.length).toBe(true);
-      expect(parts.every((word) => words.includes(word))).toBe(true);
+      expect(text).toHaveLength(PROSE.length);
+      // The end cuts the last word
+      expect(text.split(" ").slice(0, -1).every((word) => words.includes(word))).toBe(true);
+    }
+  });
+
+  it("gives prose for each length and each word, also for a word longer than the text and a cut character", () => {
+    const signs = [...words, "x".repeat(100), "\u{1F600}".repeat(20), "a"];
+    for (let length = PROSE_LENGTH; length < 90; length += 1) {
+      const text = otherProse("y ".repeat(length).slice(0, length), signs, random(length));
+      expect(text).toHaveLength(length);
+      expect(isProse(text)).toBe(true);
+      expect(text.isWellFormed()).toBe(true);
     }
   });
 

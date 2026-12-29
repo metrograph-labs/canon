@@ -8,7 +8,8 @@
 // - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // - live: it tells if the limit of the live targets can go up, from the measures of the rungs.
 // - count: it makes rungs in memory and counts the files and the rows of each read. It exits with 1 when the gate fails.
-// - shape: it writes the shape of the real ontology: the records, the relations and the claims of each kind.
+// - shape: it writes the shape of the real ontology: the records, the relations, the claims and the lengths of the texts
+//   of each kind, and of the targets of each rule.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
 //        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file> [--minutes <count>]
 //        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
@@ -27,9 +28,10 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
-import { costLaws, lawTable } from "./rung-laws.ts";
+import { costLaws, HEAP_STEP, lawTable } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
-import { limitText, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { cutByBudget, faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
@@ -64,12 +66,6 @@ function writeLine(out: string, line: RungLine): void {
   else process.stdout.write(`${line.step} ${String(line.round)}: ${line.wallMs === undefined ? "" : `${(line.wallMs / 1000).toFixed(2)} s`}${line.fault === undefined ? "" : ` (${line.fault})`}\n`);
 }
 
-/** This function gives the last line of a text, with no more than 300 characters, for the reason of a fault. */
-function lastLine(text: string): string {
-  const lines = text.trim().split("\n");
-  return (lines[lines.length - 1] ?? "").slice(0, 300);
-}
-
 /** The context of the steps of one rung. */
 interface Rung {
   readonly root: string;
@@ -95,11 +91,13 @@ function freeDisk(folder: string): number {
  * This function starts one step and writes its line. With `report`, the step starts with the reporter, and its line
  * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
  * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
+ * The option `plain` names the step that this step measures again. After a fault of that step, this step does not start.
  */
-async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number } = {}): Promise<Readonly<Record<string, number>>> {
-  const last = rung.last.get(name);
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[]; readonly plain?: string } = {}): Promise<Readonly<Record<string, number>>> {
+  const plain = options.plain === undefined ? undefined : (rung.last.get(options.plain) ?? { wallMs: 0, fault: true });
+  const last = rung.last.get(name) ?? plain;
   const elapsedMs = performance.now() - rung.start;
-  const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
+  const skipped = skipReason({ round, elapsedMs, budgetMs: rung.budgetMs, lastMs: last?.wallMs, lastFault: last?.fault, plainFault: plain?.fault, freeBytes: freeDisk(rung.root), needBytes: options.needBytes });
   if (skipped !== undefined) {
     writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped });
     return {};
@@ -109,10 +107,14 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
   const start = performance.now();
-  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB()) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
+  if (cutByBudget({ timedOut: exit.timedOut === true, measuresAgain: options.plain !== undefined, leftMs: rung.budgetMs - elapsedMs, stepMs: STEP_TIME_MS })) {
+    writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped: "the time budget of the rung ended in the step" });
+    return {};
+  }
   let fault = exit.timedOut === true ? "time limit" : exit.error;
-  if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${lastLine(exit.stderr)}`;
+  if (fault === undefined && exit.code !== 0) fault = `exit ${String(exit.code)}: ${faultReason(exit.stderr)}`;
   let facts: Readonly<Record<string, number>> = {};
   let peakMiB: number | undefined;
   if (report) {
@@ -146,7 +148,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
 /** This function gives the stdout of a git command, or throws with its last error line. */
 async function git(root: string, args: readonly string[]): Promise<string> {
   const exit = await startProcess(["git", ...args], { timeoutMs: STEP_TIME_MS, maxBuffer: STEP_OUTPUT, cwd: root });
-  if (exit.code !== 0) throw new Error(`git ${args.join(" ")}: ${lastLine(exit.stderr)}`);
+  if (exit.code !== 0) throw new Error(`git ${args.join(" ")}: ${faultReason(exit.stderr)}`);
   return exit.stdout;
 }
 
@@ -169,6 +171,9 @@ function folderSize(folder: string): { readonly files: number; readonly bytes: n
 /** The command `grow`: the cut of the fact sets, the copies of the real records, and the target kind of the rung. */
 async function grow(root: string, goal: number, seed: string, out: string, kind: boolean): Promise<void> {
   const start = performance.now();
+  // The limits of this runner, from before the growth
+  const { bavail, bsize, ffree } = statfsSync(root);
+  const runner = { memoryMiB: usableMemoryMiB(), freeDiskBytes: bavail * bsize, freeFiles: ffree };
   const whole = readOntology(root);
   const { base, extra, keyedTo, plan, kindTargets } = rungParts(whole, goal, seed, kind);
   const folders = new Set<string>();
@@ -193,7 +198,7 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
     step: "grow",
     round: 0,
     wallMs: performance.now() - start,
-    facts: { ...plan, written, baseKindTargets: kindTargets },
+    facts: { ...plan, written, baseKindTargets: kindTargets, ...runner },
     seed,
     commit,
     env: { ...benchEnv() },
@@ -213,6 +218,9 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["mcp", ["mcp"]],
   ["reads", ["reads"]],
 ];
+
+/** The read steps with no measure of their live heap: the step that only measures, and a step that does not read the targets. */
+const NO_HEAP: readonly string[] = ["reads", "results --json"];
 
 /** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
@@ -248,11 +256,14 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   const edited = readdirSync(join(root, "ontology", "function")).sort()[0];
   if (edited !== undefined) {
     const path = join(root, "ontology", "function", edited);
-    const record = JSON.parse(readFileSync(path, "utf8")) as EntityRecord;
+    const before = readFileSync(path, "utf8");
+    const record = JSON.parse(before) as EntityRecord;
     writeFileSync(path, recordText({ ...record, attrs: { ...record.attrs, summary: `${String(record.attrs["summary"] ?? "")} The rung changed this summary.`.trim() } }));
     await step(rung, "edit: git status", 1, ["git", "status", "--porcelain"], { report: false });
     await step(rung, "edit: git commit -a", 1, ["git", ...author, "commit", "-qa", "--no-verify", "-m", "rung edit"], { report: false });
     await step(rung, "edit: check", 1, [STEP, root, "cli", "check"]);
+    // The files of the targets agree with the records again, for the steps of the live heap at the end
+    writeFileSync(path, before);
   }
 
   const pack = /size-pack: (\d+)/.exec(await git(root, ["count-objects", "-v"]))?.[1];
@@ -281,6 +292,10 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
   if (existsSync(index)) await step(rung, "index --check", 1, [STEP, root, "cli", "index", "--check", index]);
   if (existsSync(join(dist, "index.html"))) writeLine(out, { format: RUNG_FORMAT, rung: goal, step: "payload", round: 0, facts: payloadFacts(dist) });
+
+  // The live heap of each read comes last: these steps only measure, so they get only the time that the steps of the read path leave
+  const heapSteps: typeof READ_STEPS = [...READ_STEPS.filter(([name]) => !NO_HEAP.includes(name)), ...(existsSync(index) ? [["index --check", ["cli", "index", "--check", index]] as const] : [])];
+  for (const [name, args] of heapSteps) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG], plain: name });
 }
 
 /**
@@ -373,7 +388,7 @@ async function laws(folder: string, goals: readonly number[], out: string | unde
   const result = costLaws(lines, goals);
   const all = [...result.problems, ...factProblems(lines)];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
-  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG)}\n`, out);
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n`, out);
   const times = timeTable(predictionsOfFile(), lines);
   if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
   if (all.length > 0) process.exitCode = 1;
@@ -399,9 +414,9 @@ async function count(root: string, goals: readonly number[], seed: string, out: 
 
 /** The command `shape`: the shape of the ontology as data, with the last commit of its records and the date of it. */
 async function shape(root: string, out: string): Promise<void> {
-  const { kinds } = await runProcedure(rungProcedures.shape, { root });
+  const { kinds, targets } = await runProcedure(rungProcedures.shape, { root });
   const [commit = "", date = ""] = (await git(root, ["log", "-1", "--format=%H %cs", "--", "ontology"])).trim().split(" ");
-  writeFileSync(out, `${JSON.stringify({ commit, date, kinds }, null, 2)}\n`);
+  writeFileSync(out, `${JSON.stringify({ commit, date, kinds, targets }, null, 2)}\n`);
 }
 
 /** This function reads a whole number of 1 or more, or throws with the usage. */

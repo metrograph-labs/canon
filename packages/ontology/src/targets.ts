@@ -95,9 +95,12 @@ class Graph {
   readonly byId: ReadonlyMap<string, EntityRecord>;
   /** The live relations that do not start at a target. */
   readonly edges: readonly Edge[];
-  /** The relations by their type and their start, by their type and their end, and by their type. Each list keeps the order of `edges`. */
-  private readonly outgoing: ReadonlyMap<string, readonly Edge[]>;
-  private readonly incoming: ReadonlyMap<string, readonly Edge[]>;
+  /**
+   * The relations by their type, then by their start or by their end. Each list keeps the order of `edges`. The keys are
+   * the texts of the relations. One new joined text for each relation was a large part of the memory of the query.
+   */
+  private readonly outgoing: ReadonlyMap<string, ReadonlyMap<string, readonly Edge[]>>;
+  private readonly incoming: ReadonlyMap<string, ReadonlyMap<string, readonly Edge[]>>;
   private readonly ofType: ReadonlyMap<string, readonly Edge[]>;
   /** The ids of the live findings by their claim, their result and one record that they are about. The first use of `finding` makes it. */
   private findings: ReadonlyMap<string, readonly string[]> | undefined;
@@ -108,19 +111,21 @@ class Graph {
     this.grammar = ontology.grammar;
     this.byId = new Map(ontology.records.map(({ record }) => [record.id, record]));
     this.edges = edgesOf(ontology).filter((edge) => isLive(edge) && kindOfId(edge.from) !== "target");
-    this.outgoing = Map.groupBy(this.edges, (edge) => indexKey(edge.type, edge.from));
-    this.incoming = Map.groupBy(this.edges, (edge) => indexKey(edge.type, edge.to));
-    this.ofType = Map.groupBy(this.edges, (edge) => edge.type);
+    const ofType = Map.groupBy(this.edges, (edge) => edge.type);
+    const endsBy = (end: "from" | "to"): ReadonlyMap<string, ReadonlyMap<string, readonly Edge[]>> => new Map([...ofType].map(([type, edges]) => [type, Map.groupBy(edges, (edge) => edge[end])]));
+    this.ofType = ofType;
+    this.outgoing = endsBy("from");
+    this.incoming = endsBy("to");
   }
 
   /** This function gives the live relations of the type `type` that start at `from`. */
   out(from: string, type: string): readonly Edge[] {
-    return this.outgoing.get(indexKey(type, from)) ?? [];
+    return this.outgoing.get(type)?.get(from) ?? [];
   }
 
   /** This function gives the live relations of the type `type` that end at `to`. */
   in(to: string, type: string): readonly Edge[] {
-    return this.incoming.get(indexKey(type, to)) ?? [];
+    return this.incoming.get(type)?.get(to) ?? [];
   }
 
   /** This function gives each live relation of the type `type`. */
