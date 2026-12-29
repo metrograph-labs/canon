@@ -1,5 +1,21 @@
 # @mark1russell7/canon-ontology
 
+## 0.10.0
+
+### Minor Changes
+
+- 34754c0: The limits of a trial come from a measured share of closes. `CLOSE_SAMPLE` is the record of that share, with the counts of each public repository and no name of a person. `trialPlanOf` gives the wave, the count, the days and the floor from a share with its interval, a power and an error. `trialLimits` gives the limits of today: 25 open samples, 100 samples in all, 30 days and the floor 0.0102.
+  
+  - Removed: `TRIAL_WAVE`, `TRIAL_MOST`, `TRIAL_DAYS`, `TRIAL_FLOOR`, `TRIAL_LIMITS` and `trialLimitsOf`. Use `trialLimits` and `trialPlanOf`.
+  - `mergerClassOf` gives the class of the account that merged a close: the owner, another person, a bot or the author. A close that its author or a bot merged does not close a sample. `mergeCounts` now needs the field `author`.
+  - `decideTrial` makes a kind live only when its closes reach the floor also if no other sample closes. A gone sample keeps its place in the count.
+  - `withMergers` adds the account that merged to each close.
+
+### Patch Changes
+
+- d279f99: `cloneFacts` gives one row for a function with copies in two or more files of one repository. The draft of the kind `clone-classes` asks that repository to keep one copy. Copies with different names give no row. A finding with the attribute `settles` can close such a row when the copies must stay.
+- d279f99: The fact set of the exported functions has more functions of the homes. It now has each exported constant with a function type, and each function with an exported name that is not the name of its declaration. The command `facts --exports` reads one file at a time, so its memory does not grow with the size of a home.
+
 ## 0.9.9
 
 ### Patch Changes
