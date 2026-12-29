@@ -299,6 +299,8 @@ describe("cloneFacts", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.key).toMatch(/^one-repository\.walk-[0-9a-f]{8}$/u);
     expect(rows[0]?.facts).toEqual({ name: "walk", nodes: 300, copies: 2, places: "`walk` at `src/a.ts:4` of acme/app and `walk` at `test/b.ts:9` of acme/app", homed: true, home: "acme/app", repository: "acme/app" });
+    // A record that names each copy tells that the copies stay.
+    expect(cloneFacts(classesOf([at("app", "src/a.ts", "walk"), at("app", "test/b.ts", "walk")]), [...records, copyRecord("walk", "walk of src/a.ts", "A copy in test/b.ts.")])).toEqual([]);
     // Two declarations with one shape have different names. They are not copies.
     expect(cloneFacts(classesOf([at("app", "src/a.ts", "users"), at("app", "src/b.ts", "orders")]), records)).toEqual([]);
     expect(cloneFacts(classesOf([at("app", "src/a.ts", "<anonymous>"), at("app", "src/b.ts", "<anonymous>")]), records)).toEqual([]);

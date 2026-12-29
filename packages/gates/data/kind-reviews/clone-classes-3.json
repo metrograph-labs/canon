@@ -35,5 +35,58 @@
   "one-repository.check-canary-06e093b5",
   "one-repository.dropped-so-far-65869832"
  ],
- "judgments": []
+ "judgments": [
+  {
+   "key": "one-repository.changelog-section-7414108d",
+   "right": false,
+   "new": false,
+   "possible": true,
+   "fault": "deliberate",
+   "evidence": "The two functions of template (cbd0104d93) are the same. The first comment of packages/conventions/src/release-text.ts tells the reason: a pinned workflow starts scripts/release/tags.ts, so that script does not import the package. The test release-text.test.ts compares the results of the two. So the decision is made, and an import breaks the release."
+  },
+  {
+   "key": "no-home.closure-of-0ae84910",
+   "right": false,
+   "new": true,
+   "possible": true,
+   "fault": "drift",
+   "evidence": "The fault of round 2 is still there. programsOf of sqlite (b7d45d0043) and vex (4a9e871e6e) removes the lines that start with description:, and the function of otel-ts (9ac9b43631) does not. The file of alerts (d7feda37d6) has a third programsOf, which reads the jobs by name. The row does not tell that the copies are different."
+  },
+  {
+   "key": "one-repository.variant-854cf77c",
+   "right": true,
+   "new": true,
+   "possible": true,
+   "evidence": "The 17 scripts of screens of highways (8c5e958c68) make a strategy from a name and options. 11 of them have the same text. The other 6 have the same shape for the steps levels, plugs and whole, so one function takes the step, the program and the defaults as parameters. No comment tells that a screen keeps its own copy. A search of the issues for the name found none."
+  },
+  {
+   "key": "one-repository.all-3c9c282b",
+   "right": true,
+   "new": true,
+   "possible": true,
+   "evidence": "The function firstOn of grpc/t01.ts, pg/hikari.ts, pg/t01.ts and rabbit/t01.ts of systems (ee50b4d17e) selects the timer that fires first. The four use the same steps. The model of the driver is a constant in each one, and it is a parameter of one shared function. grpc-js adds one filter of two timers, so the shared function takes the list of the detectors. A search of the issues found none."
+  },
+  {
+   "key": "no-home.instruments-of-0caffc6e",
+   "right": false,
+   "new": true,
+   "possible": true,
+   "fault": "has-home",
+   "evidence": "The fault of round 2 is still there. The home of the catalog, splay (898494754c), has renderRecorder with the option prefix in src/kit-render.ts, and its README names the option. The work is five moves to that home, and not the choice of a home."
+  },
+  {
+   "key": "one-repository.check-canary-06e093b5",
+   "right": true,
+   "new": true,
+   "possible": true,
+   "evidence": "Six sources of alerts (d7feda37d6) compare the newest time of a feed with a limit. The steps are the same. The limit, the unit of the age and the words of the reason are different, and each one can be a parameter. No text of the repository tells that a source keeps its own copy. A search of the issues found none."
+  },
+  {
+   "key": "one-repository.dropped-so-far-65869832",
+   "right": true,
+   "new": true,
+   "possible": true,
+   "evidence": "The seven files of packages/harness/src of systems (ee50b4d17e) have droppedSoFar six times and waitFor five times with the same code. replset.ts exports the two, and drill.ts imports them from there. ipOf and sysctl are the same function over the network and the containers of the lab. So the move is an import. A search of the issues found none."
+  }
+ ]
 }

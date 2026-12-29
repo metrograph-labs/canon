@@ -136,15 +136,46 @@ The last verdict is **`change`**, and it is a weak one. The limits give `change`
 
 This plan is from 2026-12-29. The commit of the plan has no judgment. Its file is `clone-classes-3.json`, and its seed is `kind-review/clone-classes/3`.
 
-- **Why there is a third round**: the reader gives a new type of row. A class with all copies in one repository gave no row. It gives one row when each copy has the same function name. The copies must also be in two files or more.
+- **Why there is a third round**: the reader gives a new type of row. A class with all copies in one repository gave no row. It gives one row when the copies have one name and two files or more.
 - **The sample**: a dry run on 58 of the 67 public repositories gives 7 rows, and the sample is all 7. Two rows have no home, and five rows are of one repository.
-- **The limits**: they stay as they are. For 7 targets, only 7 good targets give `keep`, and only 0 good targets give `drop`.
+- **The limits**: they stay as they are. For 7 targets, only 7 good targets give `keep`, and only a count of 0 gives `drop`.
 - **Right**: the copies do the same work, and no text of the repository tells that they are separate on purpose.
 - **New**: no record, issue or roadmap row asks for the same work.
 - **Possible**: one pull request in one repository closes the target, and a machine check tells the end.
 - **The prediction**: 3 to 5 good targets, and the verdict `change`. The predicted main fault is `shape-only`.
 - **The case against the kind**: copies in one repository can be deliberate, for example the two arms of a test.
-- **A weak point**: the two rows with no home are known from round 2, and the names of the other rows were visible at the plan.
+- **A weak point**: the two rows with no home are known from round 2. The names of the other rows were visible at the plan.
+
+### Round 3
+
+| Target | Right | New | One session | Class of the fault |
+| --- | --- | --- | --- | --- |
+| `one-repository.changelog-section-7414108d` | no | no | yes | `deliberate` |
+| `no-home.closure-of-0ae84910` | no | yes | yes | `drift` |
+| `one-repository.variant-854cf77c` | yes | yes | yes | none |
+| `one-repository.all-3c9c282b` | yes | yes | yes | none |
+| `no-home.instruments-of-0caffc6e` | no | yes | yes | `has-home` |
+| `one-repository.check-canary-06e093b5` | yes | yes | yes | none |
+| `one-repository.dropped-so-far-65869832` | yes | yes | yes | none |
+
+**Verdict of round 3: change.** 4 of 7 targets are good. The interval is 25% to 84%, and the floor is 50%. Faults: `deliberate` 1, `drift` 1, `has-home` 1.
+
+The count and the verdict are as the plan predicts. The predicted main fault is wrong: no target has the fault `shape-only`, and each of the three faults occurs one time.
+
+- **`one-repository.changelog-section-7414108d`**: a comment tells that the release script cannot import the package, and a test compares the two copies. The atlas does not read comments.
+- **`no-home.closure-of-0ae84910` and `no-home.instruments-of-0caffc6e`**: they have the same faults as in round 2.
+- **The four good targets**: 17 scripts of `highways`, 7 files of the harness of `systems`, 4 files of its cells and 6 sources of `alerts`.
+
+The measure of the first rounds is more strict: the functions must do the same for each input. The plan of round 3 asks for the same work. In three of the four good targets, some copies differ in a constant or a text, and that part becomes a parameter. With the strict measure, 1 of 7 targets is good, the interval is 3% to 51%, and the verdict is `change` too.
+
+### The verdict after round 3
+
+The last verdict is **`change`**. The five rows of one repository are better than the rows of round 1: 4 of 5 are good.
+
+- **What the kind still does wrong**: it does not see a copy that is deliberate. A live record of kind `function` for each of the copies, with the edge `holds-copy`, removes the row.
+- **The number of targets**: 7 in the dry run. The atlas of the dry run has 58 repositories, so the next daily import can give more rows.
+- **The end of the trial**: with only the 2 rows of round 2, the trial has no end. Its five old samples get the outcome `gone`, both rows go into the sample one time, and no other row is left. After 2027-01-29 no sample is open, and the state stays `trial`. The new program starts a new trial, and a simulation with the 7 rows and no close ends it with `refused` on 2027-03-01.
+- **When the kind can go live**: four closed samples of four give a low end of 51%, which is more than the floor. A sample closes only when a pull request of another person merges.
 
 ## The computations
 
