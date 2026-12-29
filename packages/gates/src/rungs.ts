@@ -1,6 +1,6 @@
 // The rungs of the ontology (roadmap C115). Seeded copies of the real records make an ontology of each size. The
 // table gives the measures of the read path at each size: the time and the memory peak of each step, and the sizes.
-import { cutFactSet, type EntityRecord, type Grammar, type LoadedRecord, type Ontology, pathOfId, programHashOf, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
+import { cutFactSet, type EntityRecord, type Grammar, type LoadedRecord, type Ontology, pathOfId, programHashOf, type TargetRecord, targetsOf, trialRecord } from "@mark1russell7/canon-ontology";
 import { random, type Random } from "@mark1russell7/rigor-generators";
 import { median } from "@mark1russell7/rigor-statistics";
 
@@ -231,6 +231,8 @@ export interface RungParts {
   /** The relations that only the real record keeps. */
   readonly keyedTo: ReadonlySet<string>;
   readonly plan: RungPlan;
+  /** The targets of the base, with the kind of the rung. The plan reads them, and the gate of the shape compares the rung with them. */
+  readonly baseTargets: readonly TargetRecord[];
   /** The count of the targets of the base that a kind gives. */
   readonly kindTargets: number;
 }
@@ -243,7 +245,7 @@ export function rungParts(whole: Ontology, goal: number, seed: string, kind = tr
   const withKind = { ...base, records: [...base.records, ...loadedOf(extra)] };
   const targets = targetsOf(withKind);
   const plan = rungPlan(goal, targets.length, targetsOfOneCopy(withKind, seed, keyedTo));
-  return { base, extra, keyedTo, plan, kindTargets: targets.filter((target) => target.id.startsWith("target.kind.")).length };
+  return { base, extra, keyedTo, plan, baseTargets: targets, kindTargets: targets.filter((target) => target.id.startsWith("target.kind.")).length };
 }
 
 /** This function gives the ontology of a rung in memory: the same records that the command `grow` writes into a clone. */

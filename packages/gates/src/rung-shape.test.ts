@@ -23,8 +23,8 @@ describe("the shape of the ontology", () => {
     parts = rungParts(whole, 2000, "shape");
     // The target kind of the rung and its trial are new records, so they are not a part of the shape
     rung = rungOntology({ ...parts, extra: [] }, "shape");
-    baseTargets = targetsOf(parts.base);
-    rungTargets = targetsOf(rung);
+    baseTargets = parts.baseTargets;
+    rungTargets = targetsOf(rungOntology(parts, "shape"));
   });
 
   it("counts the records, the attributes, the relations and the sources of each kind", () => {

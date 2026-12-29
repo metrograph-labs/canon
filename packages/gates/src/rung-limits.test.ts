@@ -72,10 +72,10 @@ describe("the heap of a step", () => {
 });
 
 describe("the need of memory of a step", () => {
-  /** This function gives the lines of a check with a peak and a live heap for each target, in MiB. */
+  /** This function gives the lines of a check with a peak and a live heap for each target, in MiB. One round starts no bootstrap. */
   const withHeap = (peak: number, live: number): readonly RungLine[] =>
     RUNGS.flatMap((rung) => [
-      ...[1, 2].map((round): RungLine => ({ format: RUNG_FORMAT, rung, step: "check", round, exit: 0, wallMs: 100 + round, peakMiB: 200 + peak * rung + round })),
+      { format: RUNG_FORMAT, rung, step: "check", round: 1, exit: 0, wallMs: 101, peakMiB: 201 + peak * rung },
       { format: RUNG_FORMAT, rung, step: "heap: check", round: 1, exit: 0, wallMs: 900, peakMiB: 900, facts: { liveHeapBytes: (30 + live * rung) * 2 ** 20 } },
     ]);
   const verdict = (peak: number, live: number): string | undefined => limitReads(costLaws(withHeap(peak, live), [], RUNS).laws, 1_000_000).find((read) => read.what === "memory")?.verdict;

@@ -41,7 +41,7 @@ async function countRung(root: string, goal: number, seed: string): Promise<{ re
   const extra = new Set(parts.extra.map((record) => record.id));
   const copies = { records: ontology.records.filter(({ record }) => !extra.has(record.id)) };
   const { calls, value: targets } = callsOf(() => targetsOf(ontology));
-  const problems = [...shapeProblems(parts.base, copies, parts.plan.copies, parts.keyedTo), ...targetProblems(targetsOf(parts.base), targets)].map((problem) => `the shape at the goal ${String(goal)}: ${problem}`);
+  const problems = [...shapeProblems(parts.base, copies, parts.plan.copies, parts.keyedTo), ...targetProblems(parts.baseTargets, targets)].map((problem) => `the shape at the goal ${String(goal)}: ${problem}`);
   const reads = await readsOf(ontology, {
     around: (op, work) =>
       runInLinkedSpan(`rungs.read ${op}`, [], async () => {
