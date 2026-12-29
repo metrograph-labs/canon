@@ -216,6 +216,17 @@ describe("the procedures of a review", () => {
     }
   });
 
+  it("the command shows the targets of a kind, and exits with 1 when the program fails at a record", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "kind-review-"));
+    try {
+      writeBadRow(folder);
+      const failed = promisify(execFile)(process.execPath, [MAIN, "targets", folder, "--kind", "target-kind.mark1russell7.clone-classes", "--seed", "s", "--size", "1"]);
+      await expect(failed).rejects.toMatchObject({ code: 1, stdout: expect.stringContaining('"failed": 1') as string });
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   it("the command exits with 1 for a review with another sample", async () => {
     const folder = mkdtempSync(join(tmpdir(), "kind-review-"));
     try {

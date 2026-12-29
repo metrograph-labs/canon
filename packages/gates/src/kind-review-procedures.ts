@@ -56,6 +56,8 @@ export interface DryRunExample {
 export interface DryRunOutput {
   readonly kind: string;
   readonly targets: number;
+  /** The count of the records at which the program of the kind fails. Such a record has no target. */
+  readonly failed: number;
   readonly examples: readonly DryRunExample[];
 }
 

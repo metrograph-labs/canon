@@ -1,3 +1,5 @@
+import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
+import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import type { Clock } from "@mark1russell7/service";
 import { type RestAnswer, type RestClient, RestRateError, type RestRequest } from "@procedures/gh";
 import { describe, expect, it } from "vitest";
@@ -75,6 +77,19 @@ describe("readChangedFiles", () => {
     expect(await readChangedFiles(api, "acme/canon", 7, 1, signal, clock)).toEqual({ ok: true, paths: ["a"] });
     expect(api.sent).toHaveLength(FILES_TRIES);
     expect(clock.waits).toEqual([FILES_WAIT_MS, FILES_WAIT_MS * 2]);
+  });
+
+  it("gives a log record for each failed try, also when a later try passes", async () => {
+    const capture = captureTelemetry();
+    const context = startNodeContext({ serviceName: "canon-pr-files", meterProvider: () => capture.meterProvider, loggerProvider: () => capture.loggerProvider });
+    try {
+      expect(await readChangedFiles(failing([wrongAddress]), "acme/canon", 7, 1, signal, quickClock())).toMatchObject({ ok: true });
+      const logs = await capture.logRecords();
+      expect(logs.map((record) => [record.severityText, record.body, record.attributes["page"], record.attributes["attempt"]])).toEqual([["WARN", "a try of the list of the files got no answer", 1, 1]]);
+      expect(logs[0]?.attributes["error"]).toContain("127.0.0.2");
+    } finally {
+      await context.shutdown();
+    }
   });
 
   it("throws the error after the last try, so the gate fails closed", async () => {

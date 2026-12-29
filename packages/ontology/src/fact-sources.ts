@@ -368,7 +368,8 @@ function isFunctionType(type: string): boolean {
 
 /** This function tells if a declaration of an API report is a function: `declare function`, or a constant with a function type. */
 function isFunctionDeclaration(text: string): boolean {
-  if (/^(?:export )?declare function [\w$]+[(<]/u.test(text)) return true;
+  // An interface or a namespace with the same name can come before the function in one part
+  if (/^(?:export )?declare function [\w$]+[(<]/mu.test(text)) return true;
   const constant = /^(?:export )?declare const [\w$]+: /u.exec(text)?.[0];
   return constant !== undefined && isFunctionType(text.slice(constant.length));
 }

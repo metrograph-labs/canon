@@ -429,6 +429,9 @@ describe("exportFacts", () => {
       { name: "rank", package: "@acme/stats", entry: "@acme/stats/rank" },
     ]);
     expect(exportedFunctions("median: x")).toEqual([]);
+    // A function and an interface with one name are one part of the report, in the order of the source
+    const merged = "# The public API of @acme/plan\n\n## . (build/index.d.ts): names\n\nPlan: .#Plan\n\n### .#Plan\nexport interface Plan {\n  run(): void;\n}\nexport declare function Plan(name: string): Plan;\n";
+    expect(exportedFunctions(merged).map((item) => item.name)).toEqual(["Plan"]);
   });
 
   it("finds a constant with a function type and a name of another declaration, and no value, type, default or outside name", () => {

@@ -1,6 +1,7 @@
 // The command of the review of a target kind: the CLI face of the procedures of the group kindReviews.
 // - draw: it writes the set, the population and the sample of a new review as JSON.
 // - targets: it writes the count of the targets of a kind and a seeded draw of examples as JSON. It reads the records of <root>.
+//   It exits with 1 when the program of the kind fails at a record.
 // - verdict: it writes the table and the verdict of each file. It exits with 1 when a file has a problem.
 // - range: it settles the range of each row and writes what the program saw. It exits with 1 when a range does not hold.
 // Usage: node packages/gates/src/kind-review-main.ts draw <root> --set <id> --seed <text> --size <count> [--grouped]
@@ -34,7 +35,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === "targets" && root !== undefined && values.kind !== undefined && values.seed !== undefined) {
     const run = await runProcedure(kindReviewProcedures.dryRun, { root, kind: values.kind, seed: values.seed, size: Number(values.size) });
     printer.line(JSON.stringify(run, undefined, 2));
-    return 0;
+    return run.failed === 0 ? 0 : 1;
   }
   if ((command !== "verdict" && command !== "range") || root === undefined) {
     printer.error(USAGE);
