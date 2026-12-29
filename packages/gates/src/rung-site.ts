@@ -45,7 +45,6 @@ export interface SiteRead {
 
 /** This function gives the part of the site that a file is of, from its path in the build. */
 function partOf(path: string): string {
-  if (path === RUNS_FILE) return "runs";
   const [first = "", second = "", third] = path.replaceAll("\\", "/").split("/");
   if (first === "data" && second === "targets") return third?.endsWith(".json") === false ? `target index ${third}` : "target index";
   if (first === "data" && third !== undefined) return second;
@@ -56,11 +55,13 @@ function partOf(path: string): string {
 
 /**
  * This function gives the size of the largest file of each part of the site as facts of a line. One largest file for the
- * full site changes its part between two rungs, and that bend looks like growth.
+ * full site changes its part between two rungs, and that bend looks like growth. The file of the runs has no fact here,
+ * because it changes with the day and not with the targets.
  */
 export function largestByPart(files: readonly { readonly path: string; readonly bytes: number }[]): Readonly<Record<string, number>> {
   const facts: Record<string, number> = {};
   for (const { path, bytes } of files) {
+    if (path === RUNS_FILE) continue;
     const name = `${partOf(path)} largestBytes`;
     facts[name] = Math.max(facts[name] ?? 0, bytes);
   }

@@ -82,7 +82,7 @@ These are the measures of run 52601565265 of 2026-12-29, on the runner `ubuntu-l
 
 The gate of the laws failed in that run, with two problems:
 
-- **The time of the site build grew with the power 1.60.** The limit is 1.45. The model of the site copied a list again for each record, so its work was quadratic. It adds to one list at this time, and a test counts that work. No run of CI measured this repair yet.
+- **The time of the site build grew with the power 1.60.** The limit is 1.45. The model of the site copied a list again for each record, so its work was quadratic. It adds to one list at this time, and a test counts that work. Run 52612884646 measured this repair on 2026-12-29, up to 9,958 targets. The build took 10.94 s there, and its time grew with the power 0.14. No run of CI measured it at 100,000 targets yet.
 - **The largest file of the site grew with the power 1.32.** The limit is 1.30. That was a false alarm. The largest file is a script of constant size at the small rungs, and the script of the scene at the large rungs. From 30,049 to 99,915 targets it grows with the power 1.00. Each part of the site has a law of its largest file at this time, with the same limit.
 
 The sizes of the site in the two tables above are from before the files with gzip.

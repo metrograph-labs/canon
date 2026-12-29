@@ -1,9 +1,11 @@
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
 import { STANDARD_RUNNER } from "./rung-limits.ts";
 import { rungProcedures } from "./rung-procedures.ts";
@@ -77,7 +79,14 @@ describe("the size of the site against its store", () => {
     const run = (runsBytes: number): readonly RungLine[] => FILE.sizes.flatMap(({ targets, bytes }) => payload(targets, { distBytes: bytes + runsBytes, runsBytes }));
     expect(siteDrift(FILE.sizes, siteSizesOf(run(151)))).toEqual([]);
     expect(siteDrift(FILE.sizes, siteSizesOf(run(FILE.runsBytes)))).toEqual([]);
-    expect(largestByPart([{ path: "runs.json", bytes: 770_000 }, { path: "index.html", bytes: 1 }])).toEqual({ "runs largestBytes": 770_000, "other largestBytes": 1 });
+    expect(largestByPart([{ path: "runs.json", bytes: 770_000 }, { path: "index.html", bytes: 1 }])).toEqual({ "other largestBytes": 1 });
+    // The small rungs have an empty file of the runs, and the last rung has a full one. No law reads that step as growth.
+    const rungs = FILE.sizes.map(({ targets }) => targets);
+    const mixed = FILE.sizes.map(({ targets, bytes }, place) => {
+      const runsBytes = place < 2 ? 151 : FILE.runsBytes;
+      return payload(targets, { distBytes: bytes + runsBytes, runsBytes, ...largestByPart([{ path: "runs.json", bytes: runsBytes }]) });
+    });
+    expect(costLaws(mixed, rungs).problems).toEqual([]);
   });
 
   it("refuses a file of sizes that a run does not give", () => {
@@ -106,6 +115,51 @@ describe("the largest file of each part of the site", () => {
     expect(costLaws(lines((rung) => 65 * rung), rungs).problems).toEqual([]);
     expect(costLaws(lines((rung) => 0.01 * rung ** 1.8), rungs).problems).toEqual([expect.stringMatching(/^payload: script scene-panel largestBytes: the cost grows with the power 1\.80/)]);
   });
+});
+
+describe("the commands of the gate of the site", () => {
+  let folder = "";
+  beforeAll(() => {
+    folder = mkdtempSync(join(tmpdir(), "canon-rung-site-"));
+  });
+  afterAll(() => {
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  /** This function starts the command file with some arguments, and gives its exit code and its text. */
+  function start(...args: readonly string[]): { readonly status: number | null; readonly stdout: string; readonly stderr: string } {
+    return spawnSync(process.execPath, [join(import.meta.dirname, "rungs-main.ts"), ...args], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: "" } });
+  }
+
+  /** This function starts the command `laws` on a run whose sizes are the sizes of the file times a factor. */
+  function lawsOf(factor: number): ReturnType<typeof start> {
+    const lines = FILE.sizes.map(({ targets, bytes }) => payload(targets, { distBytes: bytes * factor + 151, runsBytes: 151 }));
+    writeFileSync(join(folder, "lines.jsonl"), lines.map((line) => JSON.stringify(line)).join("\n"));
+    return start("laws", folder);
+  }
+
+  it("starts the gate from the file of the sizes with the command `site`", () => {
+    const run = start("site", ROOT);
+    expect(run.stderr).toBe("");
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain("The gate of the site passes.");
+  }, 30_000);
+
+  it("fails the command `laws` for a run whose sizes the file does not give, and passes the other run", () => {
+    const good = lawsOf(1);
+    expect(good.stderr).toBe("");
+    expect(good.status).toBe(0);
+    expect(good.stdout).toContain("so the answer is: within.");
+    const drift = lawsOf(1.5);
+    expect(drift.status).toBe(1);
+    expect(drift.stdout.match(/Write data\/site-size\.json again\./g)).toHaveLength(FILE.sizes.length);
+  }, 30_000);
+
+  it("fails the command `laws` for a run whose site is over the store at the count of the gate", () => {
+    const over = lawsOf(20);
+    expect(over.status).toBe(1);
+    expect(over.stdout).toMatch(/- The site needs up to .* and its store holds /);
+  }, 30_000);
 });
 
 describe("the procedure of the gate of the site", () => {

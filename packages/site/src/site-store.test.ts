@@ -4,13 +4,14 @@
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { siteRead, type SiteSizes } from "@canon/gates";
+import { RUNS_FILE as RUNS_FILE_OF_GATE, siteRead, type SiteSizes } from "@canon/gates";
 import { buildTargetIndex, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
 import { describe, expect, it } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { siteDataOf } from "../scripts/site-data.ts";
 import { storedFile, storeOf } from "../scripts/site-store.ts";
 import { canonOf } from "./model.ts";
+import { RUNS_FILE } from "./runs-file.ts";
 import { buildScene } from "./scene.ts";
 import { POINTS_FILE, type SiteStore, SPACES_FILE, storedPath, textOfStored } from "./site-files.ts";
 
@@ -60,6 +61,10 @@ describe("the store of the pages", () => {
     for (const [path, text] of data.files) bytes += bytesOf(path, text, data.summary.store).length;
     for (const source of buildTargetIndex(ontology).values()) bytes += Buffer.byteLength(source);
     expect(bytes).toBeLessThan(read.value.size.high);
+  });
+
+  it("writes the runs to the file that the gate of the size leaves out", () => {
+    expect(RUNS_FILE_OF_GATE).toBe(RUNS_FILE);
   });
 
   it("gives a page the same text from each store, and also when the server unpacks the file", async () => {
