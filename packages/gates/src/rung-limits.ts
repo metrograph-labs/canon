@@ -2,7 +2,8 @@
 // first at a count of targets that no run measured. The driver then skips a step that has no time or disk left, so a
 // large rung gives a line for each step and does not stop with no answer.
 import { totalmem } from "node:os";
-import { type CostLaw, type CostRange, costAt, costText, type CostUnit } from "./rung-laws.ts";
+import { type CostLaw, type CostRange, costBeyond, costText, type CostUnit, HEAP_STEP, type Verdict, verdictOf } from "./rung-laws.ts";
+import type { RungLine } from "./rungs.ts";
 
 const MINUTE = 60_000;
 const GIB = 2 ** 30;
@@ -17,12 +18,37 @@ export interface RungLimits {
   readonly memoryMiB: number;
   /** The free disk of the runner at the start of a job, in bytes. */
   readonly diskBytes: number;
+  /** The free count of files of the disk at the start of a job. A disk can have free bytes and no free file. */
+  readonly diskFiles?: number;
   /** The largest site that GitHub Pages accepts, in bytes. */
   readonly siteBytes: number;
 }
 
-/** The limits of a standard Linux runner of a public repository, and of a GitHub Pages site. */
+/**
+ * The limits of a standard Linux runner of a public repository, and of a GitHub Pages site. The disk is the size that the
+ * documents of GitHub promise. A real runner had 85 GiB of free disk, so `runnerLimits` reads the limits of the run.
+ */
 export const STANDARD_RUNNER: RungLimits = { stepMs: 30 * MINUTE, jobMs: 270 * MINUTE, memoryMiB: 16 * 1024, diskBytes: 14 * GIB, siteBytes: 10 ** 9 };
+
+/**
+ * This function gives the limits of the runners of a run: the least memory, free disk and free count of files of its rungs. The
+ * line `grow` has them. An older line does not, so the free disk then comes from the line `sizes`, which is after the
+ * growth. A limit that no line has comes from `base`.
+ */
+export function runnerLimits(lines: readonly RungLine[], base: RungLimits = STANDARD_RUNNER): RungLimits {
+  const least = (step: string, name: string): number | undefined => {
+    const values = lines.flatMap((line) => (line.step === step && line.facts?.[name] !== undefined ? [line.facts[name]] : []));
+    return values.length === 0 ? undefined : Math.min(...values);
+  };
+  const files = least("grow", "freeFiles");
+  return {
+    ...base,
+    memoryMiB: least("grow", "memoryMiB") ?? base.memoryMiB,
+    diskBytes: least("grow", "freeDiskBytes") ?? least("sizes", "freeDiskBytes") ?? base.diskBytes,
+    // Some file systems make their inodes on demand, and they tell 0 free ones. That is no limit
+    ...(files === undefined || files === 0 ? {} : { diskFiles: files }),
+  };
+}
 
 /** The part of the memory that the heap of a step can use. The rest is for the other memory of Node.js and for the system. */
 const HEAP_SHARE = 0.75;
@@ -36,9 +62,9 @@ export function heapMiB(memoryMiB: number): number {
   return Math.floor(memoryMiB * HEAP_SHARE);
 }
 
-/** This function gives the arguments of Node.js that start a step with the reporter and with the heap of the computer. */
-export function stepArgv(reporter: string, argv: readonly string[], memoryMiB: number): readonly string[] {
-  return [process.execPath, `--max-old-space-size=${String(heapMiB(memoryMiB))}`, "--import", reporter, ...argv];
+/** This function gives the arguments of Node.js that start a step with the reporter, with the heap of the computer and with more `flags`. */
+export function stepArgv(reporter: string, argv: readonly string[], memoryMiB: number, flags: readonly string[] = []): readonly string[] {
+  return [process.execPath, `--max-old-space-size=${String(heapMiB(memoryMiB))}`, ...flags, "--import", reporter, ...argv];
 }
 
 /** This function gives the memory that this process can use, in MiB. A container can have a limit under the memory of the computer. */
@@ -55,17 +81,15 @@ export interface LimitRead {
   readonly cost: CostRange;
   readonly limit: number;
   /**
-   * `stops`: the low end of the cost is over the limit. `open`: only the high end is over it, so the laws do not
-   * tell. `passes`: the full cost is under the limit.
+   * `above`: the low end of the cost is over the limit, so the step stops. `cannot decide`: only the high end is over
+   * it. `within`: the full cost is under the limit.
    */
-  readonly read: "stops" | "open" | "passes";
+  readonly verdict: Verdict;
 }
 
 /** This function compares a cost with its limit. */
 function readOf(step: string, what: string, unit: CostUnit, cost: CostRange, limit: number): LimitRead {
-  const low = cost.low ?? cost.value;
-  const high = cost.high ?? cost.value;
-  return { step, what, unit, cost, limit, read: low > limit ? "stops" : high > limit ? "open" : "passes" };
+  return { step, what, unit, cost, limit, verdict: verdictOf(cost, limit) };
 }
 
 /** This function adds the ranges. A range with no interval adds its value to each end. */
@@ -74,28 +98,49 @@ function sumOf(ranges: readonly CostRange[]): CostRange {
   return { value: sum((range) => range.value), low: sum((range) => range.low ?? range.value), high: sum((range) => range.high ?? range.value) };
 }
 
+/**
+ * The most heap that a step needs, as a multiple of its live heap. V8 stops a step whose collections free too little, so a
+ * step needs some more than its live heap. At 9,958 targets the smallest heap of five steps was 0.98 to 1.12 times their
+ * live heap (docs/STORAGE.md). The factor has room for a larger rung.
+ */
+export const HEAP_ROOM = 1.5;
+
+/** This function gives the heap that a step needs, in MiB, from its live heap in bytes. */
+function needOf(live: CostRange): CostRange {
+  const mib = (bytes: number): number => bytes / 2 ** 20;
+  return { value: mib(live.value), low: mib(live.low ?? live.value), high: mib(live.high ?? live.value) * HEAP_ROOM };
+}
+
 /** The part of the name of a law that follows the name of its step. */
 const PEAK = ": peak";
 
 /**
  * This function gives each cost of a rung against its limit, in the order of the steps. After the steps come the
- * totals: the time of one round, the disk with one clone and one build, and the size of the site.
+ * totals: the time of one round, the disk with one clone and one build, and the size of the site. Each cost over the
+ * largest rung has the error of its law in its interval.
+ *
+ * A step of `HEAP_STEP` can give the live heap of a step. The memory of the step is then from the live heap to `HEAP_ROOM`
+ * times that heap. Else it is the memory peak.
+ *
+ * The time of one round has no step of `HEAP_STEP`. The driver starts these steps last, so they only use the time that is left.
  */
 export function limitReads(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): readonly LimitRead[] {
   const reads: LimitRead[] = [];
   const times: CostRange[] = [];
   const at = (measure: string): CostRange | undefined => {
     const law = laws.find((other) => other.measure === measure);
-    return law === undefined ? undefined : costAt(law, targets);
+    return law === undefined ? undefined : costBeyond(law, targets);
   };
   for (const law of laws) {
-    const cost = costAt(law, targets);
+    const cost = costBeyond(law, targets);
     if (cost === undefined) continue;
     if (law.unit === "ms" && !law.measure.includes(": ")) {
       times.push(cost);
       reads.push(readOf(law.measure, "time", "ms", cost, limits.stepMs));
     } else if (law.measure.endsWith(PEAK)) {
-      reads.push(readOf(law.measure.slice(0, -PEAK.length), "memory", "MiB", cost, heapMiB(limits.memoryMiB)));
+      const step = law.measure.slice(0, -PEAK.length);
+      const live = at(`${HEAP_STEP}${step}: liveHeapBytes`);
+      reads.push(readOf(step, "memory", "MiB", live === undefined ? cost : needOf(live), heapMiB(limits.memoryMiB)));
     }
   }
   if (times.length > 0) reads.push(readOf("all steps", "time of one round", "ms", sumOf(times), limits.jobMs));
@@ -106,6 +151,8 @@ export function limitReads(laws: readonly CostLaw[], targets: number, limits: Ru
     // The checkout and one clone are on the disk together, each with its files and its pack. The build comes after them.
     const copy = sumOf([source, ...(pack === undefined ? [] : [pack])]);
     reads.push(readOf("git clone --depth 1", "disk", "bytes", sumOf([copy, copy]), limits.diskBytes));
+    const records = at("sizes: records");
+    if (records !== undefined && limits.diskFiles !== undefined) reads.push(readOf("git clone --depth 1", "count of files", "count", sumOf([records, records]), limits.diskFiles));
     if (site !== undefined) reads.push(readOf("site build", "disk", "bytes", sumOf([copy, site]), limits.diskBytes));
   }
   if (site !== undefined) reads.push(readOf("site", "size on GitHub Pages", "bytes", site, limits.siteBytes));
@@ -114,32 +161,33 @@ export function limitReads(laws: readonly CostLaw[], targets: number, limits: Ru
 
 /**
  * This function gives the answer for a large rung in Markdown. It names the first step that stops, and it tells how to
- * measure the rung. Its table has each cost over half of its limit.
+ * measure the rung. Its table has each cost over half of its limit. The text has the limits, because each runner has its own.
  */
 export function limitText(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): string {
   const count = `${targets.toLocaleString("en-US")} targets`;
   const reads = limitReads(laws, targets, limits);
   if (reads.length === 0) return `No law tells the costs of ${count}.`;
-  const stops = reads.filter((read) => read.read === "stops");
-  const open = reads.filter((read) => read.read === "open");
+  const stops = reads.filter((read) => read.verdict === "above");
+  const open = reads.filter((read) => read.verdict === "cannot decide");
   const first = stops[0];
   const lines = [
     first === undefined
-      ? `The laws show no step that stops at ${count} on a standard runner.`
-      : `The first stop at ${count} on a standard runner is \`${first.step}\`, because of its ${first.what}.`,
-    ...(open.length === 0 ? [] : [`The intervals do not tell for: ${open.map((read) => `\`${read.step}\` (${read.what})`).join(", ")}.`]),
+      ? `The laws show no step that stops at ${count}.`
+      : `The first stop at ${count} is \`${first.step}\`, because of its ${first.what}.`,
+    `The limits are a heap of ${costText("MiB", heapMiB(limits.memoryMiB))} and ${costText("bytes", limits.diskBytes)} of free disk.`,
+    ...(open.length === 0 ? [] : [`The laws cannot decide: ${open.map((read) => `\`${read.step}\` (${read.what})`).join(", ")}.`]),
   ];
-  const how = new Set(stops.map((read) => (read.what === "disk" || read.what === "memory" ? "A larger runner measures the steps with too little memory or disk." : read.what.startsWith("time") ? "One round with fewer steps measures the steps that keep to the time." : "A Pages site cannot hold these files. The site needs a different store for them.")));
-  const near = reads.filter((read) => (read.cost.high ?? read.cost.value) > read.limit / 2);
+  const how = new Set(stops.map((read) => (["disk", "count of files", "memory"].includes(read.what) ? "A larger runner measures the steps with too little memory or disk." : read.what.startsWith("time") ? "One round with fewer steps measures the steps that keep to the time." : "A Pages site cannot hold these files. The site needs a different store for them.")));
+  const near = reads.filter((read) => !((read.cost.high ?? read.cost.value) <= read.limit / 2));
   const rows = near.map((read) => {
-    const text = (value: number): string => costText(read.unit, value);
+    const text = (value: number): string => (Number.isFinite(value) ? costText(read.unit, value) : "not known");
     const range = read.cost.low === undefined || read.cost.high === undefined ? "" : ` (${text(read.cost.low)} to ${text(read.cost.high)})`;
-    return `| ${read.step} | ${read.what} | ${text(read.cost.value)}${range} | ${text(read.limit)} | ${read.read} |`;
+    return `| ${read.step} | ${read.what} | ${text(read.cost.value)}${range} | ${text(read.limit)} | ${read.verdict} |`;
   });
   return [
     ...lines,
     ...how,
-    ...(rows.length === 0 ? ["", "Each cost is under half of its limit."] : ["", "| Step | Cost | At this count | Limit | Read |", "| --- | --- | --- | --- | --- |", ...rows]),
+    ...(rows.length === 0 ? ["", "Each cost is under half of its limit."] : ["", "| Step | Cost | At this count | Limit | Verdict |", "| --- | --- | --- | --- | --- |", ...rows]),
   ].join("\n");
 }
 
@@ -154,6 +202,8 @@ export interface StepState {
   readonly lastMs?: number | undefined;
   /** The step had a fault in the round before this one. */
   readonly lastFault?: boolean | undefined;
+  /** The step that this step measures again had a fault, or it did not start. */
+  readonly plainFault?: boolean | undefined;
   /** The free disk, in bytes. */
   readonly freeBytes?: number | undefined;
   /** The disk that the step needs, in bytes. */
@@ -167,10 +217,32 @@ export interface StepState {
 export function skipReason(state: StepState): string | undefined {
   const left = state.budgetMs - state.elapsedMs;
   if (state.round > 1 && state.lastFault === true) return "the round before had a fault";
+  if (state.plainFault === true) return "the step that it measures has no value";
   if (left <= 0) return "the time budget of the rung is used";
   if (state.lastMs !== undefined && state.lastMs > left) return `the round before took ${costText("ms", state.lastMs)}, and the budget has ${costText("ms", left)}`;
   if (state.needBytes !== undefined && state.freeBytes !== undefined && state.needBytes > state.freeBytes) {
     return `the step needs ${costText("bytes", state.needBytes)} of disk, and ${costText("bytes", state.freeBytes)} is free`;
   }
   return undefined;
+}
+
+/**
+ * This function tells if the budget of the rung stopped a step that measures another step again. Such a step gets only the
+ * time that the read path leaves. So its stop is a skip, and not a fault of the ontology. A step that had its full
+ * `stepMs` has a fault, and each step of the read path has one too.
+ */
+export function cutByBudget(state: { readonly timedOut: boolean; readonly measuresAgain: boolean; readonly leftMs: number; readonly stepMs: number }): boolean {
+  return state.timedOut && state.measuresAgain && state.leftMs < state.stepMs;
+}
+
+/** The most characters of the reason of a fault. */
+const MOST_REASON = 300;
+
+/**
+ * This function gives the reason of a fault from the stderr of a step. A step with no memory left ends with the native
+ * stack of V8, so its last line is a frame and no reason. The line of the fatal error is the reason then.
+ */
+export function faultReason(stderr: string): string {
+  const lines = stderr.trim().split("\n").map((line) => line.trim());
+  return (lines.find((line) => line.startsWith("FATAL ERROR")) ?? lines[lines.length - 1] ?? "").slice(0, MOST_REASON);
 }
