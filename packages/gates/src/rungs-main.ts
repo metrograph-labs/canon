@@ -8,7 +8,8 @@
 // - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // - live: it tells if the limit of the live targets can go up, from the measures of the rungs.
 // - count: it makes rungs in memory and counts the files and the rows of each read. It exits with 1 when the gate fails.
-// - shape: it writes the shape of the real ontology: the records, the relations and the claims of each kind.
+// - shape: it writes the shape of the real ontology: the records, the relations, the claims and the lengths of the texts
+//   of each kind, and of the targets of each rule.
 // Usage: node packages/gates/src/rungs-main.ts grow <root> --goal <count> --seed <text> --out <file> [--no-kind]
 //        node packages/gates/src/rungs-main.ts measure <root> --goal <count> --rounds <count> --out <file> [--minutes <count>]
 //        node packages/gates/src/rungs-main.ts page <timing file> --goal <count> --out <file> [--fault <text>]
@@ -399,9 +400,9 @@ async function count(root: string, goals: readonly number[], seed: string, out: 
 
 /** The command `shape`: the shape of the ontology as data, with the last commit of its records and the date of it. */
 async function shape(root: string, out: string): Promise<void> {
-  const { kinds } = await runProcedure(rungProcedures.shape, { root });
+  const { kinds, targets } = await runProcedure(rungProcedures.shape, { root });
   const [commit = "", date = ""] = (await git(root, ["log", "-1", "--format=%H %cs", "--", "ontology"])).trim().split(" ");
-  writeFileSync(out, `${JSON.stringify({ commit, date, kinds }, null, 2)}\n`);
+  writeFileSync(out, `${JSON.stringify({ commit, date, kinds, targets }, null, 2)}\n`);
 }
 
 /** This function reads a whole number of 1 or more, or throws with the usage. */

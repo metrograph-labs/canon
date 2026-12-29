@@ -46,12 +46,12 @@ export function isProse(text: string): boolean {
   return text.length >= PROSE_LENGTH && text.includes(" ") && !SHA.test(text);
 }
 
-/** This function gives each word of the prose of the records, in the order of the records. */
-export function wordsOf(records: readonly EntityRecord[]): readonly string[] {
-  const words: string[] = [];
+/** This function gives each text of prose of the records, in the order of the records. */
+export function proseOf(records: readonly EntityRecord[]): readonly string[] {
+  const texts: string[] = [];
   const visit = (value: unknown): void => {
     if (typeof value === "string") {
-      if (isProse(value)) words.push(...value.split(/\s+/).filter((word) => word !== ""));
+      if (isProse(value)) texts.push(value);
     } else if (Array.isArray(value)) {
       for (const item of value) visit(item);
     } else if (typeof value === "object" && value !== null) {
@@ -62,26 +62,25 @@ export function wordsOf(records: readonly EntityRecord[]): readonly string[] {
     visit(record.attrs);
     visit(record.envelope);
   }
-  return words;
+  return texts;
+}
+
+/** This function gives each word of the prose of the records, in the order of the records. */
+export function wordsOf(records: readonly EntityRecord[]): readonly string[] {
+  return proseOf(records).flatMap((text) => text.split(/\s+/).filter((word) => word !== ""));
 }
 
 /**
- * This function gives other prose for `text`: words of `words` that `r` draws. The new text has the word count of
- * `text` at most, and no more characters than `text`, except when its first word is longer. No words give `text`.
+ * This function gives other prose for `text`: words of `words` that `r` draws, with the length of `text`. The end cuts the
+ * last word. The memory and the disk of a rung follow the lengths of its texts, so a shorter text makes a rung too
+ * small. The new text has a space, so it is prose too. No words give `text`.
  */
 export function otherProse(text: string, words: readonly string[], r: Random): string {
   if (words.length === 0) return text;
-  const count = text.split(/\s+/).filter((word) => word !== "").length;
-  const out: string[] = [];
-  let length = 0;
-  for (let i = 0; i < count; i += 1) {
-    const word = r.pick(words);
-    const next = out.length === 0 ? word.length : length + 1 + word.length;
-    if (out.length > 0 && next > text.length) break;
-    out.push(word);
-    length = next;
-  }
-  return out.join(" ");
+  let out = r.pick(words).slice(0, Math.max(1, text.length - 2));
+  while (out.length < text.length) out += ` ${r.pick(words)}`;
+  // A cut between the two halves of a character gives a sign that is not valid in a file
+  return out.slice(0, text.length).replace(/ $/, ".").toWellFormed();
 }
 
 /** This function gives a commit id of 40 hexadecimal digits that `r` draws. */
