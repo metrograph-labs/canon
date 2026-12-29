@@ -7,6 +7,8 @@
 // - table: it reads the lines of each rung and gives the table in Markdown.
 // - laws: it fits the law of each cost over the count of targets, and it exits with 1 when the gate of the laws fails.
 // - live: it tells if the limit of the live targets can go up, from the measures of the rungs.
+// - site: it predicts the size of the site at ten times the targets of today, from the sizes of `data/site-size.json`. It
+//   exits with 1 when the store of the site does not hold that size.
 // - count: it makes rungs in memory and counts the files and the rows of each read. It exits with 1 when the gate fails.
 // - shape: it writes the shape of the real ontology: the records, the relations, the claims and the lengths of the texts
 //   of each kind, and of the targets of each rule.
@@ -16,6 +18,7 @@
 //        node packages/gates/src/rungs-main.ts table <folder> [--out <file>]
 //        node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]
 //        node packages/gates/src/rungs-main.ts live <folder> [--out <file>]
+//        node packages/gates/src/rungs-main.ts site <root> [--out <file>]
 //        node packages/gates/src/rungs-main.ts count <root> --goals <counts> [--seed <text>] [--out <file>]
 //        node packages/gates/src/rungs-main.ts shape <root> --out <file>
 import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
@@ -28,7 +31,7 @@ import { gzipSync } from "node:zlib";
 import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText } from "@mark1russell7/canon-ontology";
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
-import { costLaws, HEAP_STEP, lawTable } from "./rung-laws.ts";
+import { costLaws, HEAP_STEP, lawTable, LEAST_RUNGS } from "./rung-laws.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
 import { cutByBudget, faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
@@ -36,6 +39,7 @@ import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungPart
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
 import { runProcedure } from "./typed-procedure.ts";
 import { factProblems, readTable } from "./rung-reads.ts";
+import { largestByPart, siteDrift, type SiteSize, type SiteSizes, siteSizesOf, siteText } from "./rung-site.ts";
 import { type RungPredictions, scoreTable, timeTable } from "./rung-predictions.ts";
 
 const USAGE = [
@@ -45,6 +49,7 @@ const USAGE = [
   "       node packages/gates/src/rungs-main.ts table <folder> [--out <file>]",
   "       node packages/gates/src/rungs-main.ts laws <folder> [--goals <counts>] [--out <file>]",
   "       node packages/gates/src/rungs-main.ts live <folder> [--out <file>]",
+  "       node packages/gates/src/rungs-main.ts site <root> [--out <file>]",
   "       node packages/gates/src/rungs-main.ts count <root> --goals <counts> [--seed <text>] [--out <file>]",
   "       node packages/gates/src/rungs-main.ts shape <root> --out <file>",
 ].join("\n");
@@ -54,6 +59,10 @@ const REPORT = join(HERE, "rung-report.ts");
 const STEP = join(HERE, "rung-step.ts");
 /** The predictions of the counts, from before the first run. */
 const PREDICTIONS = join(HERE, "..", "data", "rung-predictions.json");
+/** The sizes of the site at some rungs, for the gate of each request. */
+const SITE_SIZES = join(HERE, "..", "data", "site-size.json");
+/** The root of this repository. The gate of the site counts the targets of today in it. */
+const REPOSITORY = join(HERE, "..", "..", "..");
 /** The longest time of one step: 30 minutes. A step at the time limit gives a line with a fault, and the run goes on. */
 const STEP_TIME_MS = STANDARD_RUNNER.stepMs;
 /** The most output of one step that the parent keeps. The large outputs go to a counter in the step. */
@@ -299,22 +308,25 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
 }
 
 /**
- * This function gives the sizes of the build of the site: all files, the largest file, all scripts and the start files.
- * The start files also have their size with gzip.
+ * This function gives the sizes of the build of the site: all files, all scripts and the start files. It also gives the
+ * largest file of the site and of each part. The start files also have their size with gzip.
  */
 function payloadFacts(dist: string): Readonly<Record<string, number>> {
   const facts: Record<string, number> = {};
   let largest = 0;
   let scripts = 0;
+  const files: { path: string; bytes: number }[] = [];
   for (const name of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     const stat = statSync(join(dist, name));
     if (!stat.isFile()) continue;
     largest = Math.max(largest, stat.size);
+    files.push({ path: name, bytes: stat.size });
     if (name.endsWith(".js")) scripts += stat.size;
   }
   facts["distBytes"] = folderSize(dist).bytes;
   facts["largestFileBytes"] = largest;
   facts["scriptBytes"] = scripts;
+  Object.assign(facts, largestByPart(files));
   for (const page of ["index.html", "map/index.html", "targets/index.html", "about/index.html"]) {
     const html = join(dist, page);
     if (!existsSync(html)) continue;
@@ -382,13 +394,40 @@ const LAW_COUNTS: readonly number[] = [10_000, 100_000, 1_000_000];
 /** The largest rung. The laws tell which step stops first at it. */
 const LARGEST_RUNG = 1_000_000;
 
-/** The command `laws`: the law of each cost. A problem of the gate of the laws or of the counts gives the exit code 1. */
+/**
+ * This function starts the gate of the site and gives its text and its problems. With the sizes of a run, it also compares
+ * them with the file of the sizes, which the gate of each request reads.
+ */
+async function siteGate(root: string, sizes: readonly SiteSize[], file: readonly SiteSize[] = []): Promise<{ readonly text: string; readonly problems: readonly string[] }> {
+  const { today, read, problems } = await runProcedure(rungProcedures.site, { root, sizes });
+  const all = [...problems, ...(file.length === 0 ? [] : siteDrift(file, sizes))];
+  const prediction = read === undefined ? "" : `${siteText(read)}\n`;
+  return { text: `The site has ${today.toLocaleString("en-US")} targets today.\n${prediction}`, problems: all };
+}
+
+/** This function reads the file of the sizes of the site. */
+function siteSizesOfFile(): SiteSizes {
+  return JSON.parse(readFileSync(SITE_SIZES, "utf8")) as SiteSizes;
+}
+
+/** The command `site`: the gate of the size of the site, from the file of the sizes. */
+async function site(root: string, out: string | undefined): Promise<void> {
+  const { text, problems } = await siteGate(root, siteSizesOfFile().sizes);
+  const gate = problems.length === 0 ? "The gate of the site passes." : ["The gate of the site fails:", "", ...problems.map((problem) => `- ${problem}`)].join("\n");
+  publish(`\n## The store of the site\n\n${gate}\n\n${text}`, out);
+  if (problems.length > 0) process.exitCode = 1;
+}
+
+/** The command `laws`: the law of each cost. A problem of the gate of the laws, of the counts or of the site gives the exit code 1. */
 async function laws(folder: string, goals: readonly number[], out: string | undefined): Promise<void> {
   const lines = await linesOfFolder(folder);
   const result = costLaws(lines, goals);
-  const all = [...result.problems, ...factProblems(lines)];
+  const sizes = siteSizesOf(lines);
+  // Fewer rungs give no law, so such a run does not decide the gate of the site. The gate of each request reads the file.
+  const store = sizes.length < LEAST_RUNGS ? { text: `${String(sizes.length)} rungs have a size of the site, and the gate needs ${String(LEAST_RUNGS)}.\n`, problems: [] } : await siteGate(REPOSITORY, sizes, siteSizesOfFile().sizes);
+  const all = [...result.problems, ...factProblems(lines), ...store.problems];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
-  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n`, out);
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n\n## The store of the site\n\n${store.text}`, out);
   const times = timeTable(predictionsOfFile(), lines);
   if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
   if (all.length > 0) process.exitCode = 1;
@@ -447,6 +486,7 @@ try {
   else if (command === "table") await table(path, out);
   else if (command === "laws") await laws(path, goalsOf(values.goals), out);
   else if (command === "live") await live(path, out);
+  else if (command === "site") await site(path, out);
   else if (command === "count") await count(path, goalsOf(values.goals), values.seed ?? RUNG_SEED, out);
   else if (command === "shape" && out !== undefined) await shape(path, out);
   else throw new Error(USAGE);

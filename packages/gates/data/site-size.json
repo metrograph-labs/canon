@@ -1,0 +1,21 @@
+{
+  "commit": "ef2cd8fdb327f0a9aab109752d569cd0e25a9475",
+  "sizes": [
+    {
+      "targets": 1089,
+      "bytes": 3244946
+    },
+    {
+      "targets": 3080,
+      "bytes": 7430968
+    },
+    {
+      "targets": 9958,
+      "bytes": 22213015
+    },
+    {
+      "targets": 30049,
+      "bytes": 66683923
+    }
+  ]
+}
