@@ -332,8 +332,8 @@ function rangeText(range: CostRange | undefined, text: (value: number) => string
 }
 
 /**
- * This function gives the table of the laws in Markdown. A row has the form, the growth at the largest rung, the answer
- * of the gate, the error at the unseen rungs and the cost at each count of `at`. A count outside the rungs of a law has the mark `*`.
+ * This function gives the table of the laws in Markdown. A row has the form, the growth at the largest rung and the answer
+ * of the gate. It also has the error at the unseen rungs and the cost at each count of `at`. A count outside the rungs of a law has the mark `*`.
  */
 export function lawTable(result: CostLaws, at: readonly number[]): string {
   if (result.laws.length === 0) return `No measure has a law. ${result.without[0]?.reason ?? "No rung has a line"}.`;

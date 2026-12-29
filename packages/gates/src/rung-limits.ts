@@ -118,8 +118,8 @@ const PEAK = ": peak";
  * totals: the time of one round, the disk with one clone and one build, and the size of the site. Each cost over the
  * largest rung has the error of its law in its interval.
  *
- * The memory of a step is its need when a step of `HEAP_STEP` measured its live heap: from the live heap to `HEAP_ROOM` times
- * that heap. Else it is the memory peak.
+ * A step of `HEAP_STEP` can give the live heap of a step. The memory of the step is then from the live heap to `HEAP_ROOM`
+ * times that heap. Else it is the memory peak.
  */
 export function limitReads(laws: readonly CostLaw[], targets: number, limits: RungLimits = STANDARD_RUNNER): readonly LimitRead[] {
   const reads: LimitRead[] = [];
