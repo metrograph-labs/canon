@@ -8,6 +8,8 @@
  * - The boxes of the packages of the 3D map are in the order of the scene, with the same kind of folder (roadmap C115).
  * - A record shows the first relations of each group of words. The other relations of a long group are in files of their
  *   own (roadmap C115). Without this rule, the area with the most packages makes the largest file of the site.
+ * - The files of the records, of the rows, of the boxes and of the relations have gzip on the site (roadmap C115). The page
+ *   unpacks each one that it reads.
  */
 import { leanKey } from "@mark1russell7/canon-ontology/targets";
 import { fnv1a32 } from "@mark1russell7/rigor-generators";
@@ -26,6 +28,42 @@ export const POINTS_FILE: string = `${DATA_FOLDER}/points.json`;
 
 /** The file with the import policy of each home (roadmap C50). No page reads it. The template sync of the homes reads it. */
 export const SPACES_FILE: string = `${DATA_FOLDER}/spaces.json`;
+
+/**
+ * How the site holds the files that a page reads on demand. With `compact`, each file has gzip and the end `.gz`. With
+ * `plain`, each file has its JSON. The links to the records are equal in the two (docs/STORAGE.md, "The store of the pages").
+ */
+export type SiteStore = "compact" | "plain";
+
+/** The folders of the files that a page reads on demand. Only these files can be compact, because only the page reads them. */
+const ON_DEMAND: readonly string[] = ["records", "rows", "boxes", "relations"].map((folder) => `${DATA_FOLDER}/${folder}/`);
+
+/** This function gives the path of a data file in the store of the site. */
+export function storedPath(path: string, store: SiteStore): string {
+  return store === "compact" && ON_DEMAND.some((folder) => path.startsWith(folder)) ? `${path}.gz` : path;
+}
+
+/** The error of a browser with no `DecompressionStream`. A new load does not help, so the page shows this text. */
+export class OldBrowserError extends Error {
+  constructor() {
+    super("This browser cannot open the files of the map. Use a browser from May 2023 or later.");
+  }
+}
+
+/** This function gives the text of a failed read: the reason for an old browser, or `other`. */
+export function readFault(error: unknown, other: string): string {
+  return error instanceof OldBrowserError ? error.message : other;
+}
+
+/**
+ * This function gives the text of a file of the site. The first two bytes tell if the file has gzip. A server can unpack a
+ * file with the end `.gz` before the page gets it, and then the bytes are the text.
+ */
+export async function textOfStored(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
+  if (typeof DecompressionStream === "undefined") throw new OldBrowserError();
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+}
 
 /** The mean count of records in one file, at most. */
 export const RECORDS_PER_FILE = 40;
@@ -80,6 +118,8 @@ export type RelationFile = readonly Relation[];
 export interface SiteSummary {
   /** The count of the record files. */
   readonly recordFiles: number;
+  /** The store of the files that a page reads on demand. */
+  readonly store: SiteStore;
   /** The count of the records of each kind. */
   readonly counts: Readonly<Record<string, number>>;
   readonly targets: { readonly total: number; readonly claimable: number };

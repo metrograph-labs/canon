@@ -9,7 +9,8 @@ This file is the design of the storage of canon for 1,000 to 1,000,000 targets. 
 3. **The site publishes an index of the targets.** The index is a set of files with content hashes. A reader with no checkout reads the index and not the source.
 4. **A gate builds the index again.** The same records give the same bytes, so `pnpm canon index --check <folder>` compares each file.
 5. **The claims stay on the target board of GitHub.** An issue has one writer for each change.
-6. **The ledger keeps the closed targets.** A closed target has one record in `ontology/closed/`. The daily import writes it. The points, the done number and the cups of the globe read these records.
+6. **GitHub Pages keeps the pages of the site.** The files that a page reads on demand have gzip, and the browser unpacks them. A gate holds room for ten times the targets of today.
+7. **The ledger keeps the closed targets.** A closed target has one record in `ontology/closed/`. The daily import writes it. The points, the done number and the cups of the globe read these records.
 
 ## The measures
 
@@ -94,6 +95,8 @@ The repair changes only the site. These are its costs before the repair, in run 
 | The largest file of the site | 755 KiB | 769 KiB | 1.9 MiB | 6.2 MiB |
 | All scripts of the site | 774 KiB | 1.3 MiB | 2.5 MiB | 6.7 MiB |
 | The page, from its open to its scene | 3.72 s | 5.93 s | 6.79 s | 20.65 s |
+
+The sizes of the site in the two tables above are from before the files with gzip.
 
 A profile of the old build shows the cause. On one shared computer, the function `canonOf` used 19 s of a build of 40 s at 99,915 targets. For each record it made a new copy of the list of all records of the same kind. The function adds to one list at this time, and it needs 0.12 s in CI at that rung. The section "The site" tells the repair of the largest file.
 
@@ -199,10 +202,10 @@ The build writes the rest into small files, and a page reads only the files that
 
 | File | Content | Read by |
 | --- | --- | --- |
-| `data/records/<count>/<n>.json` | Approximately 40 records or fewer, with the first 100 relations of each group. The hash of the id gives `n`. | A link to a record, and an open row |
-| `data/rows/<hash>/<n>.json` | 500 rows of open targets, stack by stack | A list of targets |
-| `data/boxes/<hash>/<n>.json` | 2,000 boxes of packages, with their parents | The live globe, before its first scene |
-| `data/relations/<hash>/<n>.json` | 500 relations of one record that has more than 100 of one type | A press on "Show 500 more" in the panel of that record |
+| `data/records/<count>/<n>.json.gz` | Approximately 40 records or fewer, with the first 100 relations of each group. The hash of the id gives `n`. | A link to a record, and an open row |
+| `data/rows/<hash>/<n>.json.gz` | 500 rows of open targets, stack by stack | A list of targets |
+| `data/boxes/<hash>/<n>.json.gz` | 2,000 boxes of packages, with their parents | The live globe, before its first scene |
+| `data/relations/<hash>/<n>.json.gz` | 500 relations of one record that has more than 100 of one type | A press on "Show 500 more" in the panel of that record |
 | `data/spaces.json` | The address and the count of each home, area and package | A site that shows the map of another site |
 | `data/points.json` | The points of each person, from the ledger | The view of the points |
 | `data/targets/` | The target index | A reader with no clone |
@@ -218,6 +221,67 @@ Until 2026-12-29, one script had each box of the map, and one record had all of 
 One file still grows in step with the records: `data/spaces.json` has 1.2 MiB at 99,915 targets. Other sites read its format, so a split of it is a change for them too.
 
 A search of a list reads each file of rows of that list. The rung driver compares the target index of each build with the records.
+
+## The store of the pages
+
+A record has no HTML file. Its page is the link `/#<id>`, and the browser makes that page from one file of records. So the address of a page does not tell its store, and a new store breaks no link.
+
+The site had 6,019 targets on 2026-12-29. The columns of the cost are for the targets of that day, ten times and one hundred times. The files with gzip have 9.2 MB today. The law of the rungs gives approximately 135 MB and 1.4 GB for the two other counts. The pages of the providers gave the limits and the prices on the same day.
+
+| Store | Limit of the size | Cost each month: 6,019 targets | 60,190 targets | 601,900 targets | How a page goes stale |
+| --- | --- | --- | --- | --- | --- |
+| GitHub Pages, plain JSON files | [1 GB for a site, 100 GB of traffic each month, 10 minutes for a deployment][pages] | $0 | $0 | Not possible: 3.2 GB | A deployment replaces all files. A cache keeps a file for 10 minutes. |
+| **GitHub Pages, files with gzip, a page made in the browser** | The same limits | $0 | $0 | Not possible: 1.4 GB | The same |
+| Cloudflare Pages | [20,000 files, or 100,000 files on a paid plan, and 25 MiB for a file][cf-pages] | $0 | $0 | [$5 or more][cf-price], for approximately 70,000 files | A deployment replaces all files |
+| Cloudflare R2, with a domain | [No limit near these sizes][r2] | [$1 for the domain][domain] | $1 for the domain | $1 for the domain | [A cache keeps a file until its end or a purge][r2-public] |
+| Backblaze B2 | [No limit near these sizes][b2] | $0 | $0 | $0 | A new upload replaces a file. A cache in front of it has its own time. |
+
+[pages]: https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits
+[cf-pages]: https://developers.cloudflare.com/pages/platform/limits/
+[cf-price]: https://developers.cloudflare.com/workers/platform/pricing/
+[r2]: https://developers.cloudflare.com/r2/pricing/
+[r2-public]: https://developers.cloudflare.com/r2/buckets/public-buckets/
+[domain]: https://porkbun.com/products/domains
+[b2]: https://www.backblaze.com/cloud-storage/pricing
+
+- **Cloudflare R2** gives 10 GB, one million writes and ten million reads free each month. More storage is $0.015 for each GB, and $0.0185 from 2027. Its free address is only for tests, so a public site needs a domain. A `.org` domain costs $11.84 for each year at Porkbun, approximately $1 each month.
+- **Backblaze B2** gives 10 GB free. More storage is $6.95 for each TB. Its traffic is free up to three times the storage, and then $0.01 for each GB.
+- **An old browser.** The page unpacks the files with `DecompressionStream`, which each large browser has from May 2023. An older browser gets a text that tells the cause.
+- **The first byte.** Five requests from one computer to each of three files of the live site took 4 ms to 11 ms from the cache. The first request of each file took 29 ms to 165 ms. These are not measures of CI. The other stores need an account, so they have no measure.
+
+### The choice
+
+GitHub Pages with gzip files costs nothing. It needs no new account, no key and no second deployment. The start of the page does not change, because a page reads these files only on demand. The start files have 8.3 KiB at each rung.
+
+At 30,049 targets, the files with gzip have 66.7 MB, and the plain files have 158.3 MB. These sizes come from one shared computer. The size of these files does not change with the computer. The file `runs.json` is different: it has 0.8 MB in a build of CI, and it is empty in a build with no token of GitHub.
+
+These facts change the choice:
+
+- The gate of the size fails. Then the next step is gzip for the chunks of the target index. They have 36.5 MB of the 66.7 MB at 30,049 targets, and gzip makes 2.5 MB of them. The limit is then at approximately 1,000,000 targets. This step changes a public format, so each reader of the index needs a new version first.
+- A deployment takes more than 10 minutes, or the traffic is more than 100 GB in a month. Then Cloudflare R2 is the next store, because it has no cost for traffic.
+
+### The switch
+
+The variable `SITE_STORE` of the build gives the store of the files on demand. `compact` is the default, and `plain` gives the JSON files with no gzip. The build writes its store into the site, so the page and its files always agree. The two stores give the same page at the same link.
+
+These files stay plain in each store:
+
+- The HTML pages, the scripts, the styles and the four pictures of the globe. Search engines and the first paint read them.
+- `data/targets/`, `data/points.json` and `data/spaces.json`. Readers outside the site get them.
+
+A search engine does not read the part of a link after `#`. So no search engine had a page of one record before this change, and none has it after the change.
+
+### The gate of the size
+
+The file `packages/gates/data/site-size.json` has the size of the site at four rungs, and the size of `runs.json` apart. A law of these sizes predicts the site at ten times the real targets of the commit. The gate fails when the upper end of that prediction is over the limit of the store. The tests of the package `gates` start this gate on each request:
+
+```sh
+node packages/gates/src/rungs-main.ts site .
+```
+
+On 2026-12-29 the prediction is 129.1 MiB at 60,190 targets, from 128.5 to 129.7 MiB. The limit is 953.7 MiB, which is 1 GB. The site reaches it at approximately 428,000 targets. No rung measured that count.
+
+The command `laws` starts the same gate with the sizes of its run. It also fails when a size of the run is more than 10% away from the law of the file. Then the file is old, and a person writes the new sizes into it. A request does not build the rungs. So a test of the site compares the real files of each request with the same law. The real site has 60% of the size that the law gives, because a rung is heavier. Thus that test finds files that are two times as large, and the next run of the rungs finds a smaller change.
 
 ## The ledger of the closed targets
 
@@ -334,21 +398,21 @@ The smallest heap is 0.98 to 1.12 times the live heap. The gate uses a factor of
 
 The laws of the memory peaks in run 52523007721 give 12,551 MiB for `canon index --check` at 1,000,000 targets, against a heap of 12,288 MiB. That is 2% over the limit, and the error of the law is 8%. An older text of this page called it the first stop. The new answer is that the laws cannot decide it from the peak.
 
-Run 52573383717 is the first run with the live heaps. The need of a step is from the low end of its live heap to 1.5 times the high end. The heap of a step on that runner is 11,986 MiB. These are the answers at 1,000,000 targets:
+The need of a step is from the low end of its live heap to 1.5 times the high end. Run 52601565265 has the live heaps at four rungs. The heap of a step on the smallest runner of that run is 11,775 MiB. These are the answers at 1,000,000 targets:
 
-| Step | Live heap at 9,958 targets | Law at 1,000,000 targets | Need, with the error of the law | Answer |
+| Step | Live heap at 99,915 targets | Law at 1,000,000 targets | Need, with the error of the law | Answer |
 | --- | --- | --- | --- | --- |
-| `canon check` | 91.5 MiB | 5,024 MiB | 4,823 to 7,839 MiB | within |
-| `canon targets --json` | 101.2 MiB | 6,755 MiB | 5,845 to 11,497 MiB | within |
-| `canon count --json` | 101.5 MiB | 6,783 MiB | 5,836 to 11,596 MiB | within |
-| The board | 89.1 MiB | 5,478 MiB | 5,188 to 8,654 MiB | within |
-| `canon index` | 96.9 MiB | 5,519 MiB | 3,423 to 11,421 MiB | within |
-| `canon index --check` | 96.7 MiB | 5,416 MiB | 3,141 to 11,537 MiB | within |
-| `canon engine` | 106.8 MiB | 6,486 MiB | 5,109 to 11,794 MiB | within |
-| `canon targets --check` | 109.1 MiB | 7,543 MiB | 5,967 to 13,678 MiB | cannot decide |
-| The tools of the MCP server | 109.4 MiB | 6,245 MiB | 3,155 to 14,002 MiB | cannot decide |
+| `canon check` | 523.1 MiB | 4,646 MiB | 4,356 to 7,404 MiB | within |
+| `canon targets --json` | 576.6 MiB | 5,563 MiB | 5,078 to 9,071 MiB | within |
+| `canon count --json` | 577.5 MiB | 5,525 MiB | 4,974 to 9,115 MiB | within |
+| The board | 558.1 MiB | 4,175 MiB | 3,915 to 6,655 MiB | within |
+| `canon index` | 578.2 MiB | 5,542 MiB | 5,356 to 8,594 MiB | within |
+| `canon index --check` | 585.1 MiB | 5,434 MiB | 5,246 to 8,433 MiB | within |
+| `canon engine` | 642.0 MiB | 6,089 MiB | 5,721 to 9,685 MiB | within |
+| `canon targets --check` | 585.0 MiB | 4,803 MiB | 4,497 to 7,663 MiB | within |
+| The tools of the MCP server | 805.9 MiB | 9,092 MiB | 7,640 to 15,816 MiB | cannot decide |
 
-Three small rungs make a weak law: its error at an unseen rung is 4% to 49%. The rung of 100,000 targets makes these intervals smaller.
+The error of these laws at an unseen rung is 3% to 16%. With three small rungs, it was 4% to 49%, and the check of the target files had no answer.
 
 ## The index
 
@@ -392,7 +456,7 @@ This table gives the count of targets at which each limit comes, from the laws o
 | Limit | Count of targets | Interval |
 | --- | --- | --- |
 | The build of the site has a memory peak of 4 GiB, the default heap | 142,000 | 129,000 to 156,000 |
-| The site has 1 GB, the limit of GitHub Pages | 194,000 | 189,000 to 200,000 |
+| The site has 1 GB with no gzip, the limit of GitHub Pages | 194,000 | 189,000 to 200,000 |
 | The tools of the MCP server have a memory peak of 4 GiB | 279,000 | 273,000 to 285,000 |
 | `canon targets --json` has a memory peak of 4 GiB | 400,000 | 307,000 to 493,000 |
 | `canon check` has a memory peak of 4 GiB | 445,000 | 388,000 to 469,000 |
@@ -400,6 +464,8 @@ This table gives the count of targets at which each limit comes, from the laws o
 | `canon index` needs 60 s | 808,000 | 682,000 to 941,000 |
 | `canon targets --json` needs 60 s | 1,070,000 | 902,000 to 1,238,000 |
 | The build of the site needs 10 minutes | 4,070,000 | 2,950,000 to 6,580,000 |
+
+The files that a page reads on demand have gzip after that run. The files of the site then grow by approximately 2.3 KiB for each target, in place of 5.1 KiB. Thus the site reaches the limit of GitHub Pages at approximately 428,000 targets. No rung measured that count.
 
 These are the costs at 100,000 targets that the laws of run 52573383717 predicted, from rungs of 10,000 targets or fewer. The next columns have the measures at 99,915 targets, before and after the repair of the site. The limit is the limit of a reader:
 
@@ -430,16 +496,16 @@ These are the costs at 1,000,000 targets that the laws of run 52613827135 predic
 | The tools of the MCP server | 106 s | 15,766 MiB | 6,648 to 13,199 MiB, cannot decide |
 | `git clone --depth 1` | 49 s | | |
 | The build of the site | 154 s | 28,836 MiB | No measure of the need. The peak is above the heap. |
-| All files of the site | | | 4.8 GiB, against 1 GB of GitHub Pages |
+| All files of the site | | | 4.8 GiB with no gzip and approximately 2.4 GB with it, against 1 GB of GitHub Pages |
 
 This table gives the first step that stops at each rung:
 
 | Rung | First stop | Proof |
 | --- | --- | --- |
 | 1,000 to 100,000 targets | No step stops | Run 52613827135 of CI |
-| 1,000,000 targets | The build of the site, from its memory peak: 28 GiB against a heap of 11.7 GiB. Then the site on GitHub Pages: 4.8 GiB of 1 GB. | The laws of run 52613827135, with no measure |
+| 1,000,000 targets | The build of the site, from its memory peak: 28 GiB against a heap of 11.7 GiB. Then the site on GitHub Pages: approximately 2.4 GB of 1 GB. | The laws of run 52613827135 and the sizes with gzip, with no measure |
 
-The stop of the site is the firm one. The law of its size has an error of 3%, and the site passes the limit at approximately 194,000 targets. The stop of the build comes from a memory peak, which is more than the need. By that peak, the build passes the heap of the runner at approximately 418,000 targets. No step measures the live heap of the build yet.
+The stop of the site is the firm one. The law of its size has an error of 3%. With gzip, the site passes the limit at approximately 428,000 targets. The stop of the build comes from a memory peak, which is more than the need. By that peak, the build passes the heap of the runner at approximately 418,000 targets. No step measures the live heap of the build yet.
 
 At 1,000,000 targets, no law shows a stop because of time or disk. The law of `git gc` cannot decide it. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
 

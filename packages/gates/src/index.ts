@@ -89,4 +89,5 @@ export {
   type TimingRun,
   type TimingVerdict,
 } from "./timing.ts";
+export { RUNS_FILE, siteRead, type SiteSizes } from "./rung-site.ts";
 export { githubClient, type LastGoodRuns, lastGoodRunsAt, type MeteredClient, meteredGithubClient, pagesUrlOf, siteRuns, sinkOf, StoreError } from "./runs-io.ts";

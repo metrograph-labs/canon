@@ -28,17 +28,14 @@ export interface Canon {
 /** The id of the box of the areas with no home repository. */
 export const NO_HOME = "group.no-home";
 
-/**
- * This function puts a value at the end of the list of its key. It changes the list and makes no copy (roadmap C115).
- * With a copy at each value, the time of a list grows with the square of its length.
- */
-function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
+/** This function adds a value to the list of a key. It changes the list in place, so the cost of an index is linear. */
+export function addTo<T>(lists: Map<string, T[]>, key: string, value: T): void {
   const list = lists.get(key);
   if (list === undefined) lists.set(key, [value]);
   else list.push(value);
 }
 
-/** This function makes the indexes of the records. */
+/** This function makes the indexes of the records. Its cost is linear in the records and in their relations. */
 export function canonOf(records: readonly EntityRecord[]): Canon {
   const byId = new Map<string, EntityRecord>();
   const ofKind = new Map<string, EntityRecord[]>();
