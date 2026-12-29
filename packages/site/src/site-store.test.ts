@@ -26,8 +26,8 @@ function bytesOf(path: string, text: string, store: SiteStore): Uint8Array<Array
   return typeof source === "string" ? new TextEncoder().encode(source) : new Uint8Array(source);
 }
 
-/** The files that a page reads on demand: the records and the rows. */
-const onDemand = [...data.files].filter(([path]) => /^data\/(?:records|rows)\//.test(path));
+/** The files that a page reads on demand: the records, the rows, the boxes and the relations. */
+const onDemand = [...data.files].filter(([path]) => /^data\/(?:records|rows|boxes|relations)\//.test(path));
 
 /** The count of bytes of each file in the store of the site. The tests share it, because the compression of all files takes the most time. */
 const storedBytes = new Map([...data.files].map(([path, text]) => [path, bytesOf(path, text, data.summary.store).length]));
@@ -42,14 +42,14 @@ describe("the store of the pages", () => {
     expect(data.summary.store).toBe("compact");
   });
 
-  it("packs only the records and the rows: each file that another reader gets keeps its address", () => {
+  it("packs only the files that a page reads on demand: each file that another reader gets keeps its address", () => {
     expect(onDemand.length).toBeGreaterThan(1);
     for (const [path] of onDemand) expect(storedPath(path, data.summary.store)).toBe(`${path}.gz`);
     for (const path of [POINTS_FILE, SPACES_FILE, "data/targets/index.json", "data/targets/targets/00000.json", "runs.json"]) expect(storedPath(path, "compact")).toBe(path);
     for (const path of data.files.keys()) expect(storedPath(path, "plain")).toBe(path);
   });
 
-  it("holds the records and the rows in less than one quarter of their JSON, so the site has room for more targets", () => {
+  it("holds the files that a page reads on demand in less than one quarter of their JSON, so the site has room for more targets", () => {
     let plain = 0;
     let stored = 0;
     for (const [path, text] of onDemand) {

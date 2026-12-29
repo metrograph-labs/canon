@@ -93,10 +93,7 @@ export function graphInput(canon: Canon): LayoutInput {
   const homeOf = new Map<string, string>();
   for (const repository of canon.ofKind.get("repository") ?? []) for (const area of targetsOfEdge(repository, "home-of")) if (!homeOf.has(area)) homeOf.set(area, repository.id);
   const groups = new Map<string, EntityRecord[]>();
-  for (const area of areas) {
-    const home = homeOf.get(area.id) ?? NO_HOME;
-    addTo(groups, home, area);
-  }
+  for (const area of areas) addTo(groups, homeOf.get(area.id) ?? NO_HOME, area);
   const homes = [...groups].sort(([a, x], [b, y]) => y.length - x.length || (a < b ? -1 : 1));
   const children = homes.map(([home, list]): NodeSpec => ({
     id: home,

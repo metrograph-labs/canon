@@ -39,7 +39,7 @@ describe("costMeasures", () => {
 
   it("fits no law to the time and the memory of a step that only measures, and keeps its fault", () => {
     const line = (step: string): RungLine => ({ format: RUNG_FORMAT, rung: 1000, step, round: 1, exit: 0, wallMs: 500, peakMiB: 9000 });
-    expect(costMeasures([line("reads"), line("calls")])).toEqual([]);
+    expect(costMeasures([line("reads"), line("calls"), line("profile: site build")])).toEqual([]);
     expect(costMeasures([line("check")]).map((measure) => measure.id)).toEqual(["check", "check: peak"]);
     expect(costMeasures([{ ...line("calls"), exit: 1 }])[0]?.faults).toEqual([{ targets: 1000, reason: "exit 1" }]);
   });

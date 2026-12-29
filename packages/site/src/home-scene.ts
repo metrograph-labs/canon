@@ -9,7 +9,9 @@
  *   The keys `F`, `T` and `O` show the flat map, the globe and the orrery (roadmap C123). The keys work also when nothing has the focus (roadmap C93).
  * - A drag or the wheel on the word rolls the tube to the next view of the panel (`title-bar.ts`).
  * - The globe turns slowly one time, and it stops at the first input. With reduced motion, it does not turn.
- * - With no WebGL 2, the still and the plain word stay, and a press on the still opens the list of all open targets.
+ * - The boxes of the packages are in files, and the scene reads them before it starts (roadmap C115).
+ * - With no WebGL 2, or when that read fails, the still and the plain word stay. A press on the still then opens the list
+ *   of all open targets.
  */
 import { h } from "@mark1russell7/site-pages/chrome";
 import { itemsUnder, stackOrder } from "@mark1russell7/visuals/slabs";
@@ -18,9 +20,9 @@ import type { Sky } from "./globe-data.ts";
 import { GLOBE_HOME } from "./globe-view.ts";
 import { sceneThemeOf, type SceneView, startGlobe } from "./live-globe.ts";
 import type { MapPick } from "./live-map.ts";
-import { scene } from "./page-scene.ts";
 import { closePanel, onPanelClose, onPanelShow, panelOpen, showBoard, showTargets } from "./scene-panel.ts";
-import { countWords, KIND_WORDS, labelOf, type SceneNode } from "./stack.ts";
+import { readScene } from "./site-data.ts";
+import { countWords, KIND_WORDS, labelOf, type Scene, type SceneNode } from "./stack.ts";
 import { startTube } from "./title-bar.ts";
 import "./scene-colors.css";
 import "./home-scene.css";
@@ -47,15 +49,33 @@ const MAP_KEYS = new Set(["n", "p", "t", "f", "o"]);
 /** The kinds of box that are records of the ontology. The root and the group with no home are not records. */
 const RECORD_KINDS: ReadonlySet<string> = new Set(["repository", "area", "package"]);
 
+/** This function keeps the still, and tells the probes that no live map comes. */
+function keepStill(): false {
+  document.body.dataset["mode"] = "still";
+  performance.mark("canon-3d-still");
+  return false;
+}
+
 /**
- * This function starts the live scene over the still of the kernel. It gives false and keeps the still when the page
- * has no still, or when the browser has no WebGL 2.
+ * This function reads the boxes of the packages and starts the live scene over the still of the kernel. It gives false
+ * when the page has no still. It also gives false, and keeps the still, when a read fails or with no WebGL 2.
  */
-export function startScene(): boolean {
+export async function startScene(): Promise<boolean> {
   const frame = document.querySelector<HTMLElement>(".kernel .map");
   const still = frame?.querySelector<HTMLElement>(".still");
   if (!frame || !still) return false;
+  let scene: Scene;
+  try {
+    scene = await readScene();
+  } catch (error) {
+    reportError(error);
+    return keepStill();
+  }
+  return startLive(frame, still, scene);
+}
 
+/** This function starts the live scene of `scene` in `frame`, over `still`. It gives false when the browser has no WebGL 2. */
+function startLive(frame: HTMLElement, still: HTMLElement, scene: Scene): boolean {
   // The attribute `data-view` tells the view of the map: `globe`, `flat` or `orrery`.
   const live = h("div", { class: "live", "data-view": "globe" });
   const tip = h("div", { class: "tip", hidden: true });
@@ -87,9 +107,7 @@ export function startScene(): boolean {
   });
   if (globe === undefined) {
     live.remove();
-    document.body.dataset["mode"] = "still";
-    performance.mark("canon-3d-still");
-    return false;
+    return keepStill();
   }
 
   const { stage } = globe;

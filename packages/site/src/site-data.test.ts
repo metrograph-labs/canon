@@ -4,7 +4,8 @@ import { closedRecord, importPoliciesOf, leanKey, problemIdOf, readOntology, typ
 import { describe, expect, it } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
-import { type Canon, canonOf, detailOf, rowOf, workOf } from "./model.ts";
+import { type Canon, canonOf, type Detail, detailOf, rowOf, workOf } from "./model.ts";
+import { groupsOf, wholeDetail } from "../scripts/test-site.ts";
 import type { Points } from "./points.ts";
 import { buildScene } from "./scene.ts";
 import { findRecord, POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, RECORDS_PER_FILE, recordPath, type RowFile, rowPath, ROWS_PER_FILE, SPACES_FILE } from "./site-files.ts";
@@ -66,9 +67,12 @@ describe("the record files of the site", () => {
     for (const id of canon.byId.keys()) {
       if (skipped.has(id)) continue;
       const { entry, files } = await find(data, id);
-      expect(entry?.detail, id).toEqual(JSON.parse(JSON.stringify(detailOf(canon, id))));
+      if (entry === undefined) throw new Error(`The files have no record ${id}.`);
+      const before = JSON.parse(JSON.stringify(detailOf(canon, id))) as Detail;
+      const { relations, ...facts } = wholeDetail(data.files, entry);
+      expect({ ...facts, relations: groupsOf(relations) }, id).toEqual({ ...before, relations: groupsOf(before.relations) });
       const target = targets.get(id);
-      expect(entry?.work, id).toEqual(target === undefined ? undefined : workOf(canon, target));
+      expect(entry.work, id).toEqual(target === undefined ? undefined : workOf(canon, target));
       expect(files).toBe(1);
     }
   });

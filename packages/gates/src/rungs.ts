@@ -322,12 +322,18 @@ export function rungLineOf(row: string): RungLine | undefined {
 
 /**
  * This function gives the facts of the page from the rounds of the timing run of the site. The facts are the median
- * of each time and of each size, and the count of the rounds with an error.
+ * of each time and of each size, and the count of the rounds with an error. The browser of the run has WebGL 2, so a
+ * round that keeps the still picture is a round with an error. It gives no time to the scene.
  */
 export function pageFacts(rounds: readonly unknown[]): Readonly<Record<string, number>> {
   const facts: Record<string, number> = { rounds: rounds.length };
+  const noScene = (round: unknown): boolean => {
+    const { mode } = round as { mode?: unknown };
+    return typeof mode === "string" && mode !== "live";
+  };
   for (const name of ["firstPaintMs", "openToSceneMs", "kernelBytes", "sceneBytes"]) {
     const values = rounds.flatMap((round) => {
+      if (name === "openToSceneMs" && noScene(round)) return [];
       const value = (round as Record<string, unknown>)[name];
       return typeof value === "number" && Number.isFinite(value) ? [value] : [];
     });
@@ -335,7 +341,7 @@ export function pageFacts(rounds: readonly unknown[]): Readonly<Record<string, n
   }
   facts["errorRounds"] = rounds.filter((round) => {
     const errors = (round as { errors?: unknown }).errors;
-    return Array.isArray(errors) && errors.length > 0;
+    return noScene(round) || (Array.isArray(errors) && errors.length > 0);
   }).length;
   return facts;
 }

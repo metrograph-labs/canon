@@ -64,28 +64,43 @@ These are the measures of run 52573383717 of 2026-12-29, on the runner `ubuntu-l
 | All files of the site | 6.8 MiB | 16.7 MiB | 51.0 MiB |
 | The page, from its open to its scene | 3.40 s | 3.78 s | 5.61 s |
 
-These are the measures of run 52601565265 of 2026-12-29, on the runner `ubuntu-latest`, with three rounds. It is the first run of CI with 30,000 and 100,000 targets after the repairs. Each step of each rung holds:
+The first runs of CI with the rung of 100,000 targets are from 2026-12-29. Run 52601565265 is from before the repair of the build of the site, and run 52613827135 is from after it. Each step holds at each rung in the two runs. These are the measures after the repair, with three rounds:
 
 | Measure | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
 | --- | --- | --- | --- | --- |
-| `canon targets --json` | 0.85 s, 216 MiB | 1.72 s, 349 MiB | 2.34 s, 529 MiB | 9.62 s, 1,137 MiB |
-| `canon check` | 0.95 s, 215 MiB | 1.76 s, 282 MiB | 2.27 s, 435 MiB | 9.02 s, 1,012 MiB |
-| `canon count --json` | 0.86 s, 205 MiB | 1.59 s, 283 MiB | 2.08 s, 436 MiB | 8.75 s, 988 MiB |
-| The board | 0.83 s, 206 MiB | 1.61 s, 284 MiB | 2.09 s, 429 MiB | 8.82 s, 968 MiB |
-| `canon index` | 0.92 s, 221 MiB | 2.00 s, 327 MiB | 2.88 s, 526 MiB | 12.34 s, 1,159 MiB |
-| The tools of the MCP server | 0.98 s, 224 MiB | 2.51 s, 317 MiB | 3.83 s, 557 MiB | 17.23 s, 1,485 MiB |
-| `git clone --depth 1` | 0.21 s | 1.45 s | 2.14 s | 14.36 s |
+| `canon targets --json` | 0.71 s, 220 MiB | 1.13 s, 349 MiB | 2.53 s, 528 MiB | 5.95 s, 1,139 MiB |
+| `canon check` | 0.78 s, 215 MiB | 1.17 s, 277 MiB | 2.47 s, 438 MiB | 5.64 s, 1,015 MiB |
+| `canon count --json` | 0.70 s, 207 MiB | 1.09 s, 284 MiB | 2.27 s, 436 MiB | 5.26 s, 986 MiB |
+| The board | 0.67 s, 208 MiB | 1.06 s, 282 MiB | 2.25 s, 428 MiB | 5.36 s, 1,013 MiB |
+| `canon index` | 0.74 s, 222 MiB | 1.34 s, 328 MiB | 3.14 s, 524 MiB | 7.57 s, 1,157 MiB |
+| The tools of the MCP server | 0.79 s, 222 MiB | 1.69 s, 317 MiB | 4.10 s, 556 MiB | 10.78 s, 1,495 MiB |
+| `canon targets --write`, one round | 0.80 s, 209 MiB | 1.36 s, 291 MiB | 3.22 s, 538 MiB | 7.69 s, 1,330 MiB |
+| `git add`, one round | 0.19 s | 1.81 s | 4.41 s | 17.61 s |
+| `git gc`, one round | 0.28 s | 2.49 s | 7.90 s | 100.61 s |
+| `git clone --depth 1` | 0.19 s | 1.05 s | 2.62 s | 7.86 s |
+| The pack of git | 1.8 MiB | 9.6 MiB | 24.9 MiB | 77.2 MiB |
+| The JSON of the records | 2.9 MiB | 29.4 MiB | 89.4 MiB | 298.2 MiB |
+| The build of the site | 7.97 s, 503 MiB | 12.58 s, 686 MiB | 12.54 s, 1,214 MiB | 23.12 s, 3,062 MiB |
+| All files of the site | 6.8 MiB | 49.7 MiB | 147.8 MiB | 489.5 MiB |
+| The largest file of the site | 755 KiB | 769 KiB | 818 KiB | 1.2 MiB |
+| All scripts of the site | 723 KiB | 723 KiB | 723 KiB | 724 KiB |
+| The page, from its open to its scene | 3.59 s | 3.91 s | 5.35 s | 7.57 s |
+
+The repair changes only the site. These are its costs before the repair, in run 52601565265:
+
+| Measure | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
+| --- | --- | --- | --- | --- |
 | The build of the site | 9.37 s, 491 MiB | 10.32 s, 729 MiB | 14.52 s, 1,290 MiB | 123.02 s, 3,291 MiB |
 | All files of the site | 6.8 MiB | 51.0 MiB | 151.7 MiB | 502.4 MiB |
-| The largest file of the site | 0.7 MiB | 0.8 MiB | 1.9 MiB | 6.2 MiB |
+| The largest file of the site | 755 KiB | 769 KiB | 1.9 MiB | 6.2 MiB |
+| All scripts of the site | 774 KiB | 1.3 MiB | 2.5 MiB | 6.7 MiB |
 | The page, from its open to its scene | 3.72 s | 5.93 s | 6.79 s | 20.65 s |
 
-The gate of the laws failed in that run, with two problems:
-
-- **The time of the site build grew with the power 1.60.** The limit is 1.45. The model of the site copied a list again for each record, so its work was quadratic. It adds to one list at this time, and a test counts that work. Run 52612884646 measured this repair on 2026-12-29, up to 9,958 targets. The build took 10.94 s there, and its time grew with the power 0.14. No run of CI measured it at 100,000 targets yet.
-- **The largest file of the site grew with the power 1.32.** The limit is 1.30. That was a false alarm. The largest file is a script of constant size at the small rungs, and the script of the scene at the large rungs. From 30,049 to 99,915 targets it grows with the power 1.00. Each part of the site has a law of its largest file at this time, with the same limit.
-
 The sizes of the site in the two tables above are from before the files with gzip.
+
+A profile of the old build shows the cause. On one shared computer, the function `canonOf` used 19 s of a build of 40 s at 99,915 targets. For each record it made a new copy of the list of all records of the same kind. The function adds to one list at this time, and it needs 0.12 s in CI at that rung. The section "The site" tells the repair of the largest file.
+
+Each rung has the step `profile: site build`. It builds the site one more time with the profiler of V8. The artifact of the rung has the 25 functions with the most time in the file `site-build-profile.json`. This step only measures, so it has no law.
 
 Before the folders `ids/` and `words/`, the index of 100,000 targets had 208 files and 114 MiB. With them, it has 608 files and 125.9 MiB, by the count of 2026-12-28. The sizes of the site in the table of 2026-12-24 are from before these two folders.
 
@@ -157,7 +172,20 @@ At the rungs from 1,000 to 100,000 targets, 43 of 51 predictions of the counts h
 - **The search at 1,000 targets.** The prediction was 8 files, and the first count was 13. Two words of the id were in one file, and the query got that file again for each word. The query gets each file one time at this time, so the count is 3.
 - **The calls of the target query.** The prediction was 150 calls for each target, and the count is 264. The growth is correct, and the constant is not.
 
-The command `laws` scores the predicted times, so each run of `rungs.yml` has that score in its summary. In the run of 2026-12-28, 4 of 16 predicted times hold. Each wrong prediction was too high: a page needs 1.7 ms, and the prediction was 6 ms. The time after a change of one claim holds at the two rungs.
+The command `laws` scores the predicted times, so each run of `rungs.yml` has that score in its summary. In run 52613827135, 5 of 24 predicted times hold. The predictions stay as they are, and these are the measures next to them:
+
+| Read | Prediction at 10,000 targets | Measure at 9,958 | Prediction at 100,000 targets | Measure at 99,915 |
+| --- | --- | --- | --- | --- |
+| Open the index | 0.5 ms | 0.04 ms | 1.5 ms | 0.21 ms |
+| Count of one gap | 0.5 ms | 0.37 ms | 1 ms | 0.38 ms |
+| First page of a list | 6 ms | 1.27 ms | 6 ms | 1.39 ms |
+| Last page of a list | 6 ms | 1.08 ms | 6 ms | 1.24 ms |
+| One target by its id | 6 ms | 1.34 ms | 6 ms | 1.71 ms |
+| Search of all words of one id | 9 ms | 3.11 ms | 8 ms | 4.32 ms |
+| Search of a common word | 7 ms | 1.95 ms | 12 ms | 4.25 ms |
+| A read after a change of one claim | 150 ms | 204 ms | 1,500 ms | 2,099 ms |
+
+Each wrong prediction at these two rungs was too high. The two times after a change hold, but they were too low by a factor of 1.4. In the slower run 52601565265 that factor was 2.
 
 ### The costs that stay linear
 
@@ -168,16 +196,29 @@ The command `laws` scores the predicted times, so each run of `rungs.yml` has th
 
 ## The site
 
-The scripts of the site have the boxes of the map and the count of each stack. They have no record and no target. One script has the points of the scene, with one entry for each stack. A rung has more stacks, so that script grows there by approximately 60 bytes for each target.
+The scripts of the site have the boxes of the homes and the areas, and the count of each stack. They have no record, no target and no package. The size of each script stays the same from 1,000 to 100,000 targets.
 
 The build writes the rest into small files, and a page reads only the files that it shows:
 
 | File | Content | Read by |
 | --- | --- | --- |
-| `data/records/<count>/<n>.json.gz` | Approximately 40 records or fewer, with their relations. The hash of the id gives `n`. | A link to a record, and an open row |
+| `data/records/<count>/<n>.json.gz` | Approximately 40 records or fewer, with the first 100 relations of each group. The hash of the id gives `n`. | A link to a record, and an open row |
 | `data/rows/<hash>/<n>.json.gz` | 500 rows of open targets, stack by stack | A list of targets |
+| `data/boxes/<hash>/<n>.json.gz` | 2,000 boxes of packages, with their parents | The live globe, before its first scene |
+| `data/relations/<hash>/<n>.json.gz` | 500 relations of one record that has more than 100 of one type | A press on "Show 500 more" in the panel of that record |
+| `data/spaces.json` | The address and the count of each home, area and package | A site that shows the map of another site |
 | `data/points.json` | The points of each person, from the ledger | The view of the points |
 | `data/targets/` | The target index | A reader with no clone |
+
+Until 2026-12-29, one script had each box of the map, and one record had all of its relations in its own file. At 99,915 targets these two were the largest files of the site: 6.2 MiB for the script. The keys of the new files are the number of the box and the number of the relation. The page has both keys already.
+
+- The hash in a path is the hash of the contents. So a page of one build cannot read a file of a different build.
+- The panel of a record shows the full count of each group of relations, and the first 100 of them. Each press gives 500 more.
+- The panel of a home shows the same counts as before. A test compares the search, the headers and the counts with the answers of the model at 10,000 targets.
+- A still picture of a map with more than 2,000 packages shows the homes and the areas only. The real map has approximately 100 packages, so its still pictures do not change.
+- If the page cannot read the boxes, it keeps the still picture and reports the error.
+
+One file still grows in step with the records: `data/spaces.json` has 1.2 MiB at 99,915 targets. Other sites read its format, so a split of it is a change for them too.
 
 A search of a list reads each file of rows of that list. The rung driver compares the target index of each build with the records.
 
@@ -270,7 +311,21 @@ Each comparison with a limit gives one of three answers:
 - **above**: the full interval is over the limit. Only this answer makes the gate fail.
 - **cannot decide**: the interval holds the limit. A time or a memory peak with too few rounds for an interval also gets this answer.
 
-Outside the rungs of a law, the error of the law at an unseen rung widens the interval. In run 52601565265, the growth of 76 laws is within the limit, and one growth is above it: the time of the site build. The gate cannot decide 13 laws. Each row of the laws comes from three rounds at four rungs.
+Outside the rungs of a law, the error of the law at an unseen rung widens the interval.
+
+In run 52613827135, the growth of 78 laws is within the limit, and the gate cannot decide 12. One law is above, so the gate of that run fails:
+
+| Law | Growth before the repair | Growth after | Limit | Answer after |
+| --- | --- | --- | --- | --- |
+| The time of the site build | 1.60 or more | 0.63 | 1.45 | within |
+| The largest file of the site | 1.32 | 0.58 | 1.30 | within |
+| The time of `git gc` | 1.00 | 1.74 | 1.45 | above |
+
+The repair of the site does not change `git gc`, because the records in the two runs are the same. The driver measures it one time at each rung, so its law has no interval from rounds. At 99,915 targets it took 59.00 s in the run before and 100.61 s in this run. With the four older times of `git gc` in place of the new ones, the same gate passes. So one measure decides the answer of the gate.
+
+The limit stays at 1.45.
+
+The two runs agree that the time of `git gc` grows faster than the targets above 30,000 targets. A trace of git on one shared computer shows two parts that grow, from 30,049 to 99,915 targets. The search for similar objects went from 5 s to 26 s. The removal of the loose objects went from 1 s to 12 s. No read of canon starts `git gc`.
 
 On 2026-12-24 the largest growth of a size was 1.04, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.06, for `git gc`.
 
@@ -320,7 +375,7 @@ These are the smallest heaps in which each command passes on one shared computer
 
 The next run of the rung of 1,000,000 targets tells if `canon targets --write` then holds there. No law has these two changes yet.
 
-The laws of the run of 2026-12-25 show that a standard runner does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. No run of CI measured these two costs. On one shared computer the build had a peak of 3.5 GiB, so the law of the build is too low.
+The laws of the run of 2026-12-25 show that a standard runner does not hold this rung. At 100,000 targets, `canon targets --json` needs 2.4 GiB at most by its law, and the build of the site needs approximately 3.0 GiB. The first run of CI at this count is from 2026-12-29. It measured peaks of 1.1 GiB and 3.0 GiB.
 
 An older law gave the MCP tools 33 GiB. That server read all of the records again at each call of a tool. The server keeps its last read while no file changes. Each call looks at the size, the inode and the times of each file, and reads no contents. A changed file gives a new read, so a pull of the clone shows at once.
 
@@ -392,37 +447,67 @@ A second critic can say that one file for each record does not hold at 1,000,000
 
 ## The limits
 
-- The site of GitHub Pages has a limit of 1 GB. The files of the site grow by approximately 2.3 KiB for each target. They grew by 5.1 KiB before the files with gzip. Thus they reach the limit at approximately 428,000 targets, and not at 190,000. No rung measured that count.
-- The live globe draws one satellite for each open target. The rung of 100,000 targets shows its scene after 20.65 s, with no page error.
-- `LIVE_COUNT_LIMIT` is 10,000, and it can go up to 99,915. Each reader holds at that rung in run 52601565265. A person decides this change.
+- `LIVE_COUNT_LIMIT` can go up from 10,000 to 99,915. Each reader holds at each rung of run 52613827135, and the command `live` gives that count. The constant is still 10,000, because a person changes it.
+- No answer goes past a measure, so a larger limit needs a rung above 100,000 targets. The first limit after that count comes at approximately 142,000 targets.
+- The live globe shows its scene at 99,915 targets in 7.6 s, with no error in three rounds.
 
-These are the costs at 100,000 targets that the laws of run 52573383717 predicted, from three small rungs. The measures come from run 52601565265 at 99,915 targets. A prediction holds when it is within a factor of 1.5:
+This table gives the count of targets at which each limit comes, from the laws of run 52613827135. The interval has the error of the law. No run measured these counts:
 
-| Step | Prediction | Measure | Answer | Limit of a reader |
+| Limit | Count of targets | Interval |
+| --- | --- | --- |
+| The build of the site has a memory peak of 4 GiB, the default heap | 142,000 | 129,000 to 156,000 |
+| The site has 1 GB with no gzip, the limit of GitHub Pages | 194,000 | 189,000 to 200,000 |
+| The tools of the MCP server have a memory peak of 4 GiB | 279,000 | 273,000 to 285,000 |
+| `canon targets --json` has a memory peak of 4 GiB | 400,000 | 307,000 to 493,000 |
+| `canon check` has a memory peak of 4 GiB | 445,000 | 388,000 to 469,000 |
+| The tools of the MCP server need 60 s | 564,000 | 503,000 to 625,000 |
+| `canon index` needs 60 s | 808,000 | 682,000 to 941,000 |
+| `canon targets --json` needs 60 s | 1,070,000 | 902,000 to 1,238,000 |
+| The build of the site needs 10 minutes | 4,070,000 | 2,950,000 to 6,580,000 |
+
+The files that a page reads on demand have gzip after that run. The files of the site then grow by approximately 2.3 KiB for each target, in place of 5.1 KiB. Thus the site reaches the limit of GitHub Pages at approximately 428,000 targets. No rung measured that count.
+
+These are the costs at 100,000 targets that the laws of run 52573383717 predicted, from rungs of 10,000 targets or fewer. The next columns have the measures at 99,915 targets, before and after the repair of the site. The limit is the limit of a reader:
+
+| Step | Prediction | Measure before | Measure after | Limit |
 | --- | --- | --- | --- | --- |
-| `canon targets --json` | 9.1 s, 1,671 MiB | 9.62 s, 1,137 MiB | holds | 60 s, 4,096 MiB |
-| `canon check` | 9.3 s, 918 MiB | 9.02 s, 1,012 MiB | holds | 60 s, 4,096 MiB |
-| `canon count --json` | 8.3 s, 1,061 MiB | 8.75 s, 988 MiB | holds | 60 s, 4,096 MiB |
-| The board | 8.3 s, 1,050 MiB | 8.82 s, 968 MiB | holds | 60 s, 4,096 MiB |
-| `canon index` | 12.2 s, 1,366 MiB | 12.34 s, 1,159 MiB | holds | 60 s, 4,096 MiB |
-| The tools of the MCP server | 15.6 s, 1,294 MiB | 17.23 s, 1,485 MiB | holds | 60 s, 4,096 MiB |
-| `git clone --depth 1` | 8.3 s | 14.36 s | wrong | 60 s |
-| The build of the site | 9.4 s, 2,552 MiB | 123.02 s, 3,291 MiB | the time is wrong | 10 minutes, 4,096 MiB |
-| All files of the site | 500 MiB | 502.4 MiB | holds | 954 MiB |
-| The page, from its open to its scene | 28.1 s | 20.65 s | holds | |
+| `canon targets --json` | 9.1 s, 1,671 MiB | 9.62 s, 1,137 MiB | 5.95 s, 1,139 MiB | 60 s, 4,096 MiB |
+| `canon check` | 9.3 s, 918 MiB | 9.02 s, 1,012 MiB | 5.64 s, 1,015 MiB | 60 s, 4,096 MiB |
+| `canon count --json` | 8.3 s, 1,061 MiB | 8.75 s, 988 MiB | 5.26 s, 986 MiB | 60 s, 4,096 MiB |
+| The board | 8.3 s, 1,050 MiB | 8.82 s, 968 MiB | 5.36 s, 1,013 MiB | 60 s, 4,096 MiB |
+| `canon index` | 12.2 s, 1,366 MiB | 12.34 s, 1,159 MiB | 7.57 s, 1,157 MiB | 60 s, 4,096 MiB |
+| The tools of the MCP server | 15.6 s, 1,294 MiB | 17.23 s, 1,485 MiB | 10.78 s, 1,495 MiB | 60 s, 4,096 MiB |
+| `git clone --depth 1` | 8.3 s | 14.36 s | 7.86 s | 60 s |
+| The build of the site | 9.4 s, 2,552 MiB | 123.02 s, 3,291 MiB | 23.12 s, 3,062 MiB | 10 minutes, 4,096 MiB |
+| All files of the site | 500 MiB | 502.4 MiB | 489.5 MiB | 954 MiB |
+| The page, from its open to its scene | 28.1 s | 20.65 s | 7.57 s | |
 
-The time of the build was wrong because the quadratic part is small at the small rungs, so their law did not show it. The laws of the new run have the rung of 100,000 targets, and they replace the old laws. For `git clone`, the new law gives 2.87 s to 23.05 s at 100,000 targets.
+The time of the build was the worst prediction: the first measure was 13 times larger. Three small rungs did not show the part that grew with the square of the targets. The code of the commands is the same in the two runs, so their different times come from the computers.
+
+These are the costs at 1,000,000 targets that the laws of run 52613827135 predict, with no measure. The section "The memory that a step needs" tells why a peak is more than the need:
+
+| Step | Time | Memory peak | Need of memory, against a heap of 11,986 MiB |
+| --- | --- | --- | --- |
+| `canon check` | 52 s | 9,328 MiB | 4,167 to 7,162 MiB, within |
+| `canon targets --json` | 56 s | 9,917 MiB | 4,466 to 9,542 MiB, within |
+| `canon count --json` | 49 s | 8,108 MiB | 4,249 to 7,024 MiB, within |
+| The board | 50 s | 8,078 MiB | 3,246 to 6,210 MiB, within |
+| `canon index` | 74 s | 7,823 MiB | 5,115 to 9,221 MiB, within |
+| The tools of the MCP server | 106 s | 15,766 MiB | 6,648 to 13,199 MiB, cannot decide |
+| `git clone --depth 1` | 49 s | | |
+| The build of the site | 154 s | 28,836 MiB | No measure of the need. The peak is above the heap. |
+| All files of the site | | | 4.8 GiB with no gzip and approximately 2.4 GB with it, against 1 GB of GitHub Pages |
 
 This table gives the first step that stops at each rung:
 
 | Rung | First stop | Proof |
 | --- | --- | --- |
-| 1,000 to 100,000 targets | No step stops | Run 52601565265 of CI |
-| 1,000,000 targets | The build of the site, from its memory peak: 27 GiB against a heap of 11.5 GiB. Then the site on GitHub Pages: approximately 2.4 GB of 1 GB. | The laws of run 52601565265 and the sizes with gzip, with no measure |
+| 1,000 to 100,000 targets | No step stops | Run 52613827135 of CI |
+| 1,000,000 targets | The build of the site, from its memory peak: 28 GiB against a heap of 11.7 GiB. Then the site on GitHub Pages: approximately 2.4 GB of 1 GB. | The laws of run 52613827135 and the sizes with gzip, with no measure |
 
-The stop of the site is the firm one. The law of its size has an error of less than 1%. The stop of the build comes from a memory peak, which is more than the need. No step measures the live heap of the build yet.
+The stop of the site is the firm one. The law of its size has an error of 3%. With gzip, the site passes the limit at approximately 428,000 targets. The stop of the build comes from a memory peak, which is more than the need. By that peak, the build passes the heap of the runner at approximately 418,000 targets. No step measures the live heap of the build yet.
 
-At 1,000,000 targets, no law shows a stop because of disk. The laws cannot decide the time of the site build, because the run is from before the repair of its quadratic part. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
+At 1,000,000 targets, no law shows a stop because of time or disk. The law of `git gc` cannot decide it. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
 
 The command `live` of `rungs-main.ts` tells if that limit can go up. The workflow `rungs.yml` writes its answer to the summary of each run. A rung holds when each reader holds with its default settings:
 

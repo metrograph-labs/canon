@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { canonOf } from "./model.ts";
 import { siteRecordsOf } from "../scripts/kind-data.ts";
 import { buildScene } from "./scene.ts";
-import { countWords, dataOfScene, labelOf, openTargets, sceneOfData, waitWords } from "./stack.ts";
+import { countWords, dataOfScene, labelOf, openTargets, packageBoxes, sceneOfData, waitWords, withPackages } from "./stack.ts";
 import { globeAreas } from "./globe-data.ts";
 import { SCENE_COLOR_NAMES, SCENE_COLORS, sceneColorsCss } from "./scene-colors.ts";
 import { STILL_ASPECT, STILL_THEMES, stillCss, stillFile, stillOf } from "./still.ts";
@@ -46,10 +46,15 @@ describe("the scene of the 3D map", () => {
     }
   });
 
-  it("comes back from its data, which has only the count of each stack", () => {
+  it("comes back from its data and the boxes of its packages, and the data has only the count of each stack", () => {
     const { rows, ...page } = scene;
-    const data = dataOfScene(scene, "folder");
-    expect(sceneOfData(JSON.parse(JSON.stringify(data)) as typeof data)).toEqual(page);
+    const data = dataOfScene(scene, "folder", "packages");
+    const packages = packageBoxes(scene);
+    const small = sceneOfData(JSON.parse(JSON.stringify(data)) as typeof data);
+    expect(packages.length).toBeGreaterThan(0);
+    expect(small.boxes).toEqual(scene.boxes.filter((box) => !packages.includes(box)));
+    expect(withPackages(small, data, packages)).toEqual(page);
+    expect(() => withPackages(small, data, packages.slice(1))).toThrow("boxes of packages");
     expect(Object.values(data.stacks).reduce((sum, count) => sum + count, data.loose)).toBe(rows.length);
   });
 
