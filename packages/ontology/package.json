@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@mark1russell7/canon-ontology",
-  "version": "0.9.7",
+  "version": "0.9.8",
   "description": "The ontology of canon: the grammar, the read and the check of the records, the import of the map of homes and the target query.",
   "keywords": [
     "ontology",
@@ -70,7 +70,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^7.0.0",
+    "@mark1russell7/cue": "^8.0.0",
     "@mark1russell7/integer": "^0.1.2",
     "@mark1russell7/rigor-testkit": "^0.2.11",
     "@types/node": "^26.6.5",
