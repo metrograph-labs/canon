@@ -146,7 +146,7 @@ The command `laws` scores the predicted times, so each run of `rungs.yml` has th
 
 ## The site
 
-The scripts of the site have the boxes of the map and the count of each stack. They have no record and no target, so their size does not grow with the targets.
+The scripts of the site have the boxes of the homes and the areas, and the count of each stack. They have no record, no target and no package. The size of each script stays the same from 1,000 to 100,000 targets.
 
 The build writes the rest into small files, and a page reads only the files that it shows:
 
@@ -154,8 +154,21 @@ The build writes the rest into small files, and a page reads only the files that
 | --- | --- | --- |
 | `data/records/<count>/<n>.json` | Approximately 40 records or fewer, with their relations. The hash of the id gives `n`. | A link to a record, and an open row |
 | `data/rows/<hash>/<n>.json` | 500 rows of open targets, stack by stack | A list of targets |
+| `data/boxes/<hash>/<n>.json` | 2,000 boxes of packages, with their parents | The live globe, before its first scene |
+| `data/relations/<hash>/<n>.json` | 500 relations of one record that has more than 100 of one type | A press on "Show 500 more" in the panel of that record |
+| `data/spaces.json` | The address and the count of each home, area and package | A site that shows the map of another site |
 | `data/points.json` | The points of each person, from the ledger | The view of the points |
 | `data/targets/` | The target index | A reader with no clone |
+
+Until 2026-12-29, one script had each box of the map, and one record had all of its relations in its own file. At 99,915 targets these two were the largest files of the site: 6.2 MiB for the script. The keys of the new files are the number of the box and the number of the relation. The page has both keys already.
+
+- The hash in a path is the hash of the contents. So a page of one build cannot read a file of a different build.
+- The panel of a record shows the full count of each group of relations, and the first 100 of them. Each press gives 500 more.
+- The panel of a home shows the same counts as before. A test compares the search, the headers and the counts with the answers of the model at 10,000 targets.
+- A still picture of a map with more than 2,000 packages shows the homes and the areas only. The real map has approximately 100 packages, so its still pictures do not change.
+- If the page cannot read the boxes, it keeps the still picture and reports the error.
+
+One file still grows in step with the records: `data/spaces.json` has 1.2 MiB at 99,915 targets. Other sites read its format, so a split of it is a change for them too.
 
 A search of a list reads each file of rows of that list. The rung driver compares the target index of each build with the records.
 
