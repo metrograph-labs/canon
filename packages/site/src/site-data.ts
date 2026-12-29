@@ -5,7 +5,7 @@
 import { summary as built } from "virtual:canon-summary";
 import type { TargetRow } from "./model.ts";
 import { ROWS_FOLDER } from "./page-scene.ts";
-import { findRecord, POINTS_FILE, type PointsFile, type RecordEntry, type RecordFile, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary } from "./site-files.ts";
+import { findRecord, POINTS_FILE, type PointsFile, type RecordEntry, type RecordFile, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary, storedPath, textOfStored } from "./site-files.ts";
 import type { SceneTarget } from "./stack.ts";
 
 /** The time limit of one read, in milliseconds. */
@@ -20,11 +20,12 @@ const reads = new Map<string, Promise<unknown>>();
 /** The files of rows that the page has, by their paths. */
 const rowFiles = new Map<string, RowFile>();
 
-/** This function reads a file of the site and parses it. It throws when the site gives no file. */
+/** This function reads a file of the site from its store and parses it. It throws when the site gives no file. */
 async function fetchFile(path: string): Promise<unknown> {
-  const answer = await fetch(`${import.meta.env.BASE_URL}${path}`, { signal: AbortSignal.timeout(READ_LIMIT_MS) });
-  if (!answer.ok) throw new Error(`The site gave the status ${String(answer.status)} for the file ${path}.`);
-  return answer.json();
+  const stored = storedPath(path, summary.store);
+  const answer = await fetch(`${import.meta.env.BASE_URL}${stored}`, { signal: AbortSignal.timeout(READ_LIMIT_MS) });
+  if (!answer.ok) throw new Error(`The site gave the status ${String(answer.status)} for the file ${stored}.`);
+  return JSON.parse(await textOfStored(new Uint8Array(await answer.arrayBuffer())));
 }
 
 /** This function gives the content of a data file. The build writes each file, so the type comes from `site-files.ts`. */

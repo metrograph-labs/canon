@@ -7,6 +7,7 @@ import { runInLinkedSpan } from "@mark1russell7/otel-ts/spans";
 import { z } from "zod";
 import { callsOf, READ_OPS, readProblems, readsOf, type RungCount } from "./rung-reads.ts";
 import { type OntologyShape, shapeOf, shapeProblems, targetProblems, targetShapeOf } from "./rung-shape.ts";
+import { SITE_FACTOR, siteProblems, type SiteRead, siteRead, type SiteSize } from "./rung-site.ts";
 import { rungOntology, rungParts } from "./rungs.ts";
 import { readProcedure, type TypedProcedure } from "./typed-procedure.ts";
 
@@ -22,6 +23,17 @@ const rungCount = z.object({ goal: whole, targets: whole, records: whole, calls:
 const proseShape = z.object({ texts: whole, characters: whole, median: whole, p90: whole });
 const kindShape = z.object({ records: whole, attrs: whole, relations: z.record(z.string(), whole), sourced: whole, bytes: whole, prose: proseShape });
 
+const siteRange = z.object({ value: z.number(), low: z.number(), high: z.number() });
+const siteOutput = z.object({ targets: whole, size: siteRange, limit: z.number(), verdict: z.enum(["within", "above", "cannot decide"]), most: whole });
+
+/** The answer of the gate of the site: the count of targets of today, the prediction, and the problems. */
+export interface SiteGate {
+  readonly today: number;
+  /** The prediction at `SITE_FACTOR` times the targets of today, or no prediction when the sizes give no law. */
+  readonly read?: SiteRead | undefined;
+  readonly problems: readonly string[];
+}
+
 /** The procedures of the rungs. */
 export interface RungProcedures {
   /** This procedure makes rungs in memory, counts the rows of each read, and gives the problems of the gate. */
@@ -31,6 +43,11 @@ export interface RungProcedures {
    * ontology. It gives the same for the targets of each rule.
    */
   readonly shape: TypedProcedure<{ readonly root: string }, { readonly kinds: OntologyShape; readonly targets: OntologyShape }>;
+  /**
+   * This procedure predicts the size of the site at `SITE_FACTOR` times the targets of the real ontology, and it gives the
+   * problems of the gate. The input `limit` is the size that the store holds. With no `limit`, it is the limit of GitHub Pages.
+   */
+  readonly site: TypedProcedure<{ readonly root: string; readonly sizes: readonly SiteSize[]; readonly limit?: number | undefined }, SiteGate>;
 }
 
 /** This function makes one rung in memory and counts its reads. Each read has a span and a log record. A rung with another shape than its base gives problems. */
@@ -83,6 +100,21 @@ export const rungProcedures: RungProcedures = {
     ({ root }) => {
       const ontology = readOntology(root, { derivedTargets: false });
       return Promise.resolve({ kinds: shapeOf(ontology), targets: targetShapeOf(targetsOf(ontology)) });
+    },
+  ),
+  site: readProcedure(
+    "rungs",
+    "site",
+    "Predicts the size of the site at ten times the targets of today from the sizes of some rungs, and gives the problems of the gate of the store.",
+    z.object({ root: z.string(), sizes: z.array(z.object({ targets: whole, bytes: z.number().positive() })).readonly(), limit: z.number().positive().optional() }),
+    z.object({ today: whole, read: siteOutput.optional(), problems: z.array(z.string()).readonly() }),
+    ({ root, sizes, limit }) => {
+      const today = targetsOf(readOntology(root, { derivedTargets: false })).length;
+      const read = siteRead(sizes, today * SITE_FACTOR, limit);
+      const problems = siteProblems(read);
+      if (read.tag === "ok") log.info("the predicted size of the site", { today, targets: read.value.targets, bytes: read.value.size.value, high: read.value.size.high, limit: read.value.limit, most: read.value.most });
+      for (const problem of problems) log.error("the gate of the site fails", new Error(problem));
+      return Promise.resolve({ today, ...(read.tag === "ok" ? { read: read.value } : {}), problems });
     },
   ),
 };

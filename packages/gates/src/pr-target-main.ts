@@ -8,6 +8,7 @@ import { kindNoticeCommand, namesOf, readOntology } from "@mark1russell7/canon-o
 import { escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
+import { addressFacts } from "./address-facts.ts";
 import { type FilesRead, readChangedFiles } from "./pr-files.ts";
 import { checkKinds, KIND_TARGET_PREFIX, kindReportOf, withKindTargets } from "./pr-kind.ts";
 import { changedRecordsOf, checkPullRequest, KIND_FOLDER, readKnownIds, reportOf, type PullRequestFacts } from "./pr-target.ts";
@@ -44,6 +45,7 @@ if (token !== "") {
   try {
     files = await readChangedFiles(createRestClient({ token, userAgent: "canon-target-gate" }), pr.base.repo.full_name, pr.number, pr.changed_files, AbortSignal.timeout(FILES_TIME_MS));
   } catch (error) {
+    printer.line(await addressFacts("api.github.com"));
     files = { ok: false, reason: `The read of the files of the pull request failed: ${error instanceof Error ? error.message : String(error)}` };
   }
 }
