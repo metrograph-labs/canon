@@ -4,35 +4,10 @@ import { arrayOf, readArray, textOf } from "@mark1russell7/optional/read";
 import { canonicalHash, deriveSeed, plackettLuceOrder, seedOf } from "@mark1russell7/rigor-generators";
 import { wilson } from "@mark1russell7/rigor-statistics";
 import { isLive } from "./grammar.ts";
+import { mergeCloses, mergerClassOf } from "./merger.ts";
 import { TEAM } from "./team.ts";
+import { TRIAL_LIMITS, type TrialLimits } from "./trial-limits.ts";
 import type { EntityRecord } from "./types.ts";
-
-/** The most open samples of one trial at one time. */
-export const TRIAL_WAVE = 5;
-
-/** The most samples of one trial. */
-export const TRIAL_MOST = 20;
-
-/** The days that a sample stays open. A pull request that closes it merges in this time. */
-export const TRIAL_DAYS = 30;
-
-/** The floor of the share of closed samples. A kind goes live when the low end of the Wilson interval is at the floor or above it. */
-export const TRIAL_FLOOR = 0.5;
-
-/** The limits of a trial. `trialLimitsOf` gives the limits that agree with a measured rate of closes. */
-export interface TrialLimits {
-  /** The most open samples at one time. */
-  readonly wave: number;
-  /** The most samples in all. */
-  readonly most: number;
-  /** The days that a sample stays open. */
-  readonly days: number;
-  /** The floor of the share of closed samples. */
-  readonly floor: number;
-}
-
-/** The limits of each trial at this time. */
-export const TRIAL_LIMITS: TrialLimits = { wave: TRIAL_WAVE, most: TRIAL_MOST, days: TRIAL_DAYS, floor: TRIAL_FLOOR };
 
 /**
  * The most targets of the ontology with a new live kind. A kind that takes the count past this limit stays in the
@@ -49,8 +24,9 @@ export type TrialState = "trial" | "live" | "refused";
 
 /**
  * The outcome of a sample. `pending`: it is open. `closed`: a merged pull request of another person names it, and the
- * kind does not give it at this time. A person who is not the proposer merged that pull request. `gone`: the kind does not give it at this time, and no such pull request names
- * it. `time`: it was open for more than `TRIAL_DAYS` days.
+ * kind does not give it at this time. A person who is not its author and not the proposer merged that pull request.
+ * `gone`: the kind does not give it at this time, and no such pull request names it. `time`: it was open for more than
+ * the days of the limits.
  */
 export type SampleOutcome = "pending" | "closed" | "gone" | "time";
 
@@ -126,6 +102,8 @@ export interface TrialInput {
   readonly date: string;
   /** The commit of main: the seed of the draws. */
   readonly commit: string;
+  /** The limits of the trial. The default is `TRIAL_LIMITS`. */
+  readonly limits?: TrialLimits | undefined;
 }
 
 /** This function gives the id of the trial record of the target kind `kindId`: `trial.<proposer>.<name>`. */
@@ -229,21 +207,22 @@ export interface TrialDecision {
 }
 
 /**
- * This function decides a trial from its samples. A pending sample counts as a failure, so a kind goes live only on
- * closes. The kind is refused when it cannot reach the floor, also if each open sample and each draw that is left
- * closes. A gone sample does not count, so a trial whose samples are all gone is refused.
+ * This function decides a trial from its samples. A kind goes live when its closes reach the floor, also if each open
+ * sample and each draw that is left does not close. So an early wave with one close does not make a kind live, and the
+ * trial has the errors of its plan. The kind is refused when it cannot reach the floor, also if each open sample and
+ * each draw that is left closes. A gone sample is no close, but it keeps its place in the count. So gone samples do not
+ * lower the closes that a kind needs, and a trial whose samples are all gone is refused.
  */
-export function decideTrial(samples: readonly TrialSample[]): TrialDecision {
+export function decideTrial(samples: readonly TrialSample[], { most, floor }: Pick<TrialLimits, "most" | "floor"> = TRIAL_LIMITS): TrialDecision {
   const closed = samples.filter((sample) => sample.outcome === "closed").length;
   const failed = samples.filter((sample) => sample.outcome === "time").length;
   const pending = samples.filter((sample) => sample.outcome === "pending").length;
-  const rest = Math.max(0, TRIAL_MOST - samples.length);
-  const now = closed + failed + pending;
-  const shares = `${String(closed)} of ${String(now)} samples closed`;
-  if (now > 0 && wilson(closed, now).low >= TRIAL_FLOOR) return { state: "live", reason: `${shares}, at or above the floor ${String(TRIAL_FLOOR)}.` };
-  const best = closed + pending + rest;
-  if (best + failed === 0 || wilson(best, best + failed).low < TRIAL_FLOOR) {
-    return { state: "refused", reason: `${shares}, and ${String(failed)} timed out. The floor ${String(TRIAL_FLOOR)} is not possible with the samples that are left.` };
+  const rest = Math.max(0, most - samples.length);
+  const shares = `${String(closed)} of ${String(closed + failed + pending)} samples closed`;
+  const reaches = (closes: number): boolean => closes > 0 && wilson(closes, Math.max(most, samples.length)).low >= floor;
+  if (reaches(closed)) return { state: "live", reason: `${shares}. The low end is at or above the floor ${String(floor)}, also if no other sample closes.` };
+  if (!reaches(closed + pending + rest)) {
+    return { state: "refused", reason: `${shares}, and ${String(failed)} timed out. The floor ${String(floor)} is not possible with the samples that are left.` };
   }
   return { state: "trial", reason: `${shares}, and ${String(pending)} are open.` };
 }
@@ -257,21 +236,21 @@ function dayOf(date: string): number {
 const TEAM_PEOPLE: ReadonlySet<string> = new Set(TEAM.filter((account) => account.kind === "person").map((account) => account.login.toLowerCase()));
 
 /**
- * This function tells if the merge of a close counts for a kind of `proposer`. The proposer cannot pass their own kind
- * with a merge, so a close that the proposer merged does not count. A person of the team merges the pull requests of
- * each contributor, so their merge counts also for a kind that they proposed. A close whose merger is not known does
- * not count.
+ * This function tells if the merge of a close counts for a kind of `proposer`. The merge must be the decision of a person
+ * who did not write the pull request. So the agent that closes a sample cannot merge its own work, and a bot cannot pass
+ * it. The proposer cannot pass their own kind with a merge. A person of the team merges the pull requests of each
+ * contributor, so their merge counts also for a kind that they proposed. A close whose merger is not known does not count.
  */
-export function mergeCounts(mergedBy: string | undefined, proposer: string): boolean {
-  if (mergedBy === undefined) return false;
+export function mergeCounts({ author, mergedBy, repository }: Pick<TargetClose, "author" | "mergedBy" | "repository">, proposer: string): boolean {
+  if (mergedBy === undefined || !mergeCloses(mergerClassOf({ author, mergedBy, owner: repository.slice(0, repository.indexOf("/")) }))) return false;
   const merger = mergedBy.toLowerCase();
   return merger !== proposer.toLowerCase() || TEAM_PEOPLE.has(merger);
 }
 
 /** This function gives the outcome of an open sample from the closes and the targets of today. */
-function settle(sample: TrialSample, input: TrialInput, present: ReadonlySet<string>, proposer: string): TrialSample {
+function settle(sample: TrialSample, input: TrialInput, present: ReadonlySet<string>, proposer: string, days: number): TrialSample {
   const start = dayOf(sample.drawn);
-  const end = start + (TRIAL_DAYS + 1) * DAY_MS;
+  const end = start + (days + 1) * DAY_MS;
   const close = input.closes.find((candidate) => {
     const merged = Date.parse(candidate.mergedAt);
     const author = candidate.author.toLowerCase();
@@ -280,7 +259,7 @@ function settle(sample: TrialSample, input: TrialInput, present: ReadonlySet<str
       candidate.repository.toLowerCase() === sample.home.toLowerCase() &&
       author !== proposer &&
       !author.endsWith("[bot]") &&
-      mergeCounts(candidate.mergedBy, proposer) &&
+      mergeCounts(candidate, proposer) &&
       merged >= start &&
       merged < end
     );
@@ -308,19 +287,20 @@ function draw(candidates: readonly TrialTarget[], count: number, kindId: string,
 /**
  * This function gives the next version of the trial of a kind. A trial of another version of the program starts again.
  * A live or refused trial does not change. The plan settles each open sample and decides the state from the settled
- * samples. While the kind stays in trial, the plan draws new samples up to `TRIAL_WAVE` open and `TRIAL_MOST` in all.
+ * samples. While the kind stays in trial, the plan draws new samples up to the wave and the count of the limits.
  * A kind that takes the count past `LIVE_COUNT_LIMIT` stays in the state trial, with no new draw.
  */
 export function planTrial(input: TrialInput): Trial {
+  const limits = input.limits ?? TRIAL_LIMITS;
   const programHash = programHashOf(input.kind);
   const old = input.trial !== undefined && input.trial.kind === input.kind.id && input.trial.programHash === programHash ? input.trial : undefined;
   if (old !== undefined && old.state !== "trial") return old;
   const proposer = (textOf(input.kind.attrs, "proposer") ?? "").toLowerCase();
   const present = new Set(input.targets.map((target) => target.id));
-  const settled = (old?.samples ?? []).map((sample) => (sample.outcome === "pending" ? settle(sample, input, present, proposer) : sample));
+  const settled = (old?.samples ?? []).map((sample) => (sample.outcome === "pending" ? settle(sample, input, present, proposer, limits.days) : sample));
   const base = { kind: input.kind.id, programHash, started: old?.started ?? input.date };
   if (settled.length > 0) {
-    const decision = decideTrial(settled);
+    const decision = decideTrial(settled, limits);
     const total = input.others + input.targets.length;
     if (decision.state === "live" && total > LIVE_COUNT_LIMIT) {
       return { ...base, samples: settled, state: "trial", reason: `${decision.reason} The kind stays in trial: it takes the count to ${String(total)}, past the limit ${String(LIVE_COUNT_LIMIT)}.` };
@@ -330,10 +310,10 @@ export function planTrial(input: TrialInput): Trial {
   const sampled = new Set(settled.map((sample) => sample.target));
   const candidates = input.targets.filter((target) => target.homeExists && !sampled.has(target.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const pending = settled.filter((sample) => sample.outcome === "pending").length;
-  const count = Math.min(TRIAL_WAVE - pending, TRIAL_MOST - settled.length);
+  const count = Math.min(limits.wave - pending, limits.most - settled.length);
   const drawn = count > 0 ? draw(candidates, count, input.kind.id, input.commit, settled.length) : [];
   const samples = [...settled, ...drawn.map((target): TrialSample => ({ target: target.id, home: target.home, drawn: input.date, commit: input.commit, outcome: "pending" }))];
   if (samples.length === 0) return { ...base, samples, state: "trial", reason: "The kind gives no target with a home, so the trial has no sample." };
   // New open samples lower the share of the closes and keep the best case, so the state stays trial
-  return { ...base, samples, ...decideTrial(samples) };
+  return { ...base, samples, ...decideTrial(samples, limits) };
 }

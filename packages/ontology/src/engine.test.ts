@@ -12,7 +12,8 @@ import { findRoot } from "./cli.ts";
 import { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS, EngineGrammarError, engineAddOn, engineRegistry, loadIntoEngine } from "./engine.ts";
 import { isKindIn } from "./grammar.ts";
 import { readOntology } from "./load.ts";
-import { TRIAL_MOST, trialRecord } from "./trials.ts";
+import { RATE_MOST, TRIAL_LIMITS } from "./trial-limits.ts";
+import { trialRecord } from "./trials.ts";
 import type { EdgeRecord, EntityRecord, Envelope, Grammar, JsonSchema, Problem } from "./types.ts";
 
 const root = findRoot(import.meta.dirname) ?? ".";
@@ -454,7 +455,7 @@ describe("the formats of the grammar", () => {
   it("gives the same verdict in the two readers on the count of the samples of a trial", () => {
     const samples = (count: number): unknown => Array.from({ length: count }, (_, index) => ({ target: `target.kind.someone.entries.x${String(index)}`, home: "acme/rigor", drawn: "2026-12-01", commit: "b".repeat(40), outcome: "pending" }));
     const record = trialRecord({ kind: "target-kind.someone.entries", programHash: "a".repeat(64), started: "2026-12-01", state: "trial", reason: "A test.", samples: [] });
-    const verdicts = [0, TRIAL_MOST, TRIAL_MOST + 1].map((count) => attrsVerdicts("trial", { ...record.attrs, samples: samples(count) }));
+    const verdicts = [0, TRIAL_LIMITS.most, RATE_MOST + 1].map((count) => attrsVerdicts("trial", { ...record.attrs, samples: samples(count) }));
     expect(verdicts.map(({ canon, engine }) => [canon, engine])).toEqual([[true, true], [true, true], [false, false]]);
   });
 

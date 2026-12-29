@@ -2,9 +2,10 @@
 // scopes of the claims, the target query and the add-on of the ontology engine.
 export { type Atlas, type AtlasClass, type AtlasCopy, type AtlasImport, ATLAS_LIMIT, ATLAS_SCHEMA, ATLAS_SOURCE_ID, ATLAS_URL, type AtlasRead, type AtlasRepository, type AtlasRow, readAtlas, recordsFromAtlas } from "./atlas.ts";
 export { actionComment, applyBoard, type BoardAction, type BoardInput, type BoardIssue, BOARD_LIMIT, CLAIM_HOURS, claimCommandOf, type ClaimCommand, type ClaimDecision, claimEnd, type ClaimInput, decideClaim, isExpired, type IssueApi, type IssueChange, type IssueText, issueText, planBoard, TARGET_LABEL, targetOfIssue } from "./board.ts";
-export { closeRateOf, type CloseRate, type CloseRateOptions, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, targetSpansOf, type TargetSnapshot, type TargetSpan, trialChances, type TrialChances, trialLimitsOf } from "./close-rate.ts";
+export { closeRateOf, type CloseRate, type CloseRateOptions, targetSpansOf, type TargetSnapshot, type TargetSpan } from "./close-rate.ts";
 export { closeSampleProblems, type CloseSample, type CloseSampleRow, type CloseShare, closesOfRow, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
 export { type MergeAccounts, mergeCloses, type MergerClass, mergerClassOf } from "./merger.ts";
+export { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, TRIAL_LIMITS, trialChances, type TrialChances, type TrialDesign, type TrialLimits, type TrialPlan, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
 export { checkOntology, timesInOrder } from "./check.ts";
 export { CLONE_FLOOR, type CloneClass, type CloneGroup, type CloneMember, cloneGroups, cloneReport } from "./clones.ts";
 export { CLOSED_KIND, closedByTeam, closedIdOf, closedRecord, type ClosedTarget, closedTargetsOf, type LedgerInput, type MapChange, type MergedPull, newClosedTargets, type PastTarget, readClosed } from "./closed.ts";
@@ -14,7 +15,7 @@ export { ENGINE_FOLDER, ENGINE_FORMATS, ENGINE_GENERATE_OPTIONS, ENGINE_KEYWORDS
 export { conventionsVersion, npmFactOf, npmLatestUrl, readHomeFacts, repositoriesOfPages, repositoryPageUrls, REPOSITORY_PAGES } from "./facts.ts";
 export { PICK_SIZES, PICK_TRIES, pickCandidates, pickTarget, type TargetPick } from "./pick.ts";
 export { HOSTS_AT_ONCE, type PoliteFetchOptions, politeFetch, type UrlAnswers, type UrlFetch, USER_AGENT } from "./polite.ts";
-export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf, type PullSearch } from "./github.ts";
+export { claimTimeOf, type CloseSearch, closesOfItem, githubCloseSearch, githubIssueApi, githubPullSearch, IssueApiError, issueOfItem, mergedPullOf, type PullSearch, withMergers } from "./github.ts";
 export { edgesOf, isDerivedTarget, isKindIn, isLive, kindOf, lineageOf, relationOf } from "./grammar.ts";
 export { GITHUB_SOURCE_ID, githubRepositoryOf, IMPORT_SOURCE_IDS, type HomeFacts, type HomeImport, MAP_SOURCE_ID, type NpmFact, type PublicRepository, recordsFromHomes } from "./homes.ts";
 export { GRAMMAR_FILE, idPart, kindOfId, makeId, npmPackageId, npmPurl, ONTOLOGY_FOLDER, pathOfId, RECORD_SCHEMA_FILE, repositoryId } from "./ids.ts";
@@ -44,21 +45,15 @@ export {
   type SampleOutcome,
   type TargetClose,
   type Trial,
-  TRIAL_DAYS,
   type TrialDecision,
-  TRIAL_FLOOR,
   trialIdOf,
   type TrialInput,
-  TRIAL_LIMITS,
-  type TrialLimits,
-  TRIAL_MOST,
   trialRecord,
   type TrialSample,
   type TrialState,
   type TrialStatus,
   trialStatusOf,
   type TrialTarget,
-  TRIAL_WAVE,
 } from "./trials.ts";
 export { workKey } from "./work.ts";
 export { applyPlan, isEmptyPlan, planWrite, recordText, type WritePlan } from "./write.ts";

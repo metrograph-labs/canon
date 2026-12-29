@@ -7,7 +7,7 @@ import { mergeCloses } from "./merger.ts";
 
 /** A share of closed targets with its 95% interval. */
 export interface CloseShare {
-  /** The days that a target had to close. */
+  /** The days in which a target can close. */
   readonly days: number;
   readonly share: number;
   readonly low: number;
@@ -60,10 +60,15 @@ export function closesOfRow({ closed }: Pick<CloseSampleRow, "closed">): number 
   return classes.reduce((sum, merger) => sum + (mergeCloses(merger) ? closed[merger] : 0), 0);
 }
 
+/** This function gives the count of the drawn issues of all rows. */
+function sampledOf(rows: readonly CloseSampleRow[]): number {
+  return rows.reduce((sum, row) => sum + row.sampled, 0);
+}
+
 /** This function gives the problems of a sample. A sample with a problem gives no limits. */
 export function closeSampleProblems({ rows, day, days, read, each }: CloseSample): readonly string[] {
   const problems: string[] = [];
-  const targets = rows.reduce((sum, row) => sum + row.sampled, 0);
+  const targets = sampledOf(rows);
   const repositories = rows.filter((row) => row.sampled > 0).length;
   if (targets < SAMPLE_LEAST.targets) problems.push(`The sample has ${String(targets)} issues, fewer than ${String(SAMPLE_LEAST.targets)}.`);
   if (repositories < SAMPLE_LEAST.repositories) problems.push(`The sample has issues of ${String(repositories)} repositories, fewer than ${String(SAMPLE_LEAST.repositories)}.`);
@@ -81,8 +86,9 @@ export function closeSampleProblems({ rows, day, days, read, each }: CloseSample
 export function shareOfSample(sample: CloseSample): CloseShare {
   const [problem] = closeSampleProblems(sample);
   if (problem !== undefined) throw new Error(problem);
-  const targets = sample.rows.reduce((sum, row) => sum + row.sampled, 0);
-  const closed = sample.rows.reduce((sum, row) => sum + closesOfRow(row), 0);
+  const targets = sampledOf(sample.rows);
+  let closed = 0;
+  for (const row of sample.rows) closed += closesOfRow(row);
   const { low, high } = wilson(closed, targets);
   return { days: sample.days, share: closed / targets, low, high };
 }
