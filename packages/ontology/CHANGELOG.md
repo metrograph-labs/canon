@@ -1,5 +1,14 @@
 # @mark1russell7/canon-ontology
 
+## 0.9.8
+
+### Patch Changes
+
+- fad0b43: The fact set `clone-classes` gives one row for one decision. A copy that a live record of kind `function` names gives no row, because the target query has a target for it. Such a record also gives the home of its class. The record of a folder does so only when the home has the function too. Classes of files that move together give one row, and a record that settles the row closes the full row. Also, a class in which no function has a name gives no row. On the 38 classes of 2026-12-25, the function `cloneFacts` gives 2 rows.
+- fad0b43: The fact set `computation-ranges` has only the ranges after the largest public check of each statement. Each plan names that check and its source, and each row has them in the facts `known` and `knownSource`. The set has 150 ranges of 3 statements. It had 332 ranges of 7 statements, and other people checked 6 of the statements further. The statement `oeis-157237` is false, so it has no plan.
+- 850aa26: The check of the ontology refuses a result about a problem when its scope is finite and its check command does not name the two ends of the scope. It also refuses a scope with no last value when the check command names a larger number. Before, a scope with more values than its check examines removed open ranges from the fact set `computation-ranges`.
+- 83ec9da: The index of the targets has two new folders: `ids/` gives the number of a target by its id, and `words/` gives the targets of each word of the ids, the titles and the homes. The new function `openTargetIndex` uses them for a count, for each page of a list, for one target and for a search. Each query reads a few files and never all targets, and the option `onRead` gives the plan of the query. The new function `ontologyReader` reads the ontology again after a change, and it gets the contents of the changed files only.
+
 ## 0.9.7
 
 ### Patch Changes
