@@ -129,7 +129,7 @@ describe("runnerLimits", () => {
   });
 
   it("changes the answer of the disk, and adds the count of files", () => {
-    const { laws } = costLaws(RUNGS.flatMap((rung) => lines(0.001, 8000, 100).filter((line) => line.rung === rung).map((line): RungLine => (line.step === "sizes" ? { ...line, facts: { ...line.facts, records: 3 * rung } } : line))), [], RUNS);
+    const { laws } = costLaws(RUNGS.flatMap((rung) => lines(0.001, 8000, 100).filter((line) => line.rung === rung && line.round <= 1).map((line): RungLine => (line.step === "sizes" ? { ...line, facts: { ...line.facts, records: 3 * rung } } : line))), [], RUNS);
     const clone = (limits: Parameters<typeof limitReads>[2]): readonly string[] => limitReads(laws, 1_000_000, limits).filter((read) => read.step.startsWith("git clone") && read.what !== "time").map((read) => `${read.what}: ${read.verdict}`);
     expect(clone(STANDARD_RUNNER)).toEqual(["disk: above"]);
     expect(clone({ ...STANDARD_RUNNER, diskBytes: 9e10, diskFiles: 5e6 })).toEqual(["disk: within", "count of files: above"]);

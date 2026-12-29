@@ -167,7 +167,7 @@ describe("costLaws", () => {
 
   it("fails for a step with a fault and for a goal rung with no line", () => {
     const lines: readonly RungLine[] = [...linesOf("read", RUNGS, 2, (targets) => targets), { format: RUNG_FORMAT, rung: 10_000, step: "page", round: 1, fault: "the site has no build" }];
-    expect(costLaws(lines, [...RUNGS, 30_000]).problems).toEqual(["The rung 30,000 has no line.", "page: a fault at 10,000 targets: the site has no build."]);
+    expect(costLaws(lines, [...RUNGS, 30_000], 40).problems).toEqual(["The rung 30,000 has no line.", "page: a fault at 10,000 targets: the site has no build."]);
   });
 
   it("fails for a rung that is not near its goal, and for goals with no law", () => {
@@ -188,7 +188,7 @@ describe("costLaws", () => {
 
   it("reads a fault of a rung over the gated counts as a measure", () => {
     const lines: readonly RungLine[] = [...linesOf("read", RUNGS, 2, (targets) => targets), { format: RUNG_FORMAT, rung: 1_000_000, step: "site build", round: 1, fault: "exit 134" }];
-    expect(costLaws(lines).problems).toEqual([]);
+    expect(costLaws(lines, [], 40).problems).toEqual([]);
   });
 
   it("gives a table with the mark of a count outside the rungs and the measures with no law", () => {
