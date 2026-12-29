@@ -33,7 +33,7 @@ Two rows need the same decision when their functions are in the same files, or i
 
 ### The limits
 
-The share of good targets has a Wilson interval at 95%. The floor is 0.5, as in the trial of a kind.
+The share of good targets has a Wilson interval at 95%. The floor of a review is 0.5. It is not the floor of a trial: the limits of a trial come from the measured share of closes.
 
 - **`keep`**: the low end is 0.5 or more. That is 12 of 15, or 11 of 14.
 - **`drop`**: the high end is less than 0.5. That is 3 or fewer of 15, or 3 or fewer of 14.
@@ -129,8 +129,8 @@ The last verdict is **`change`**, and it is a weak one. The limits give `change`
 - **What the repair does**: 38 rows become 2 rows. For 26 of the other rows, a record has the decision. For 8 rows, another row asks for the same decision. The last 2 rows are callbacks with no name.
 - **What the kind still does wrong**: it does not say that copies are different. It also does not see a home whose code has another shape. The rows of the atlas do not have these facts.
 - **What can go wrong**: two files in three common folders, for example `src`, can have nothing in common. They still give one row, and one record closes it. A new class that joins a closed row is closed too.
-- **What to do next**: the kind stays in its trial with the repaired rows. At the next import, the five samples of the trial get the outcome `gone`, because their rows are gone. They stay in the count of the 20 samples that a trial can draw, so 15 samples are left.
-- **When the kind can go live**: not with 2 rows. Two closed samples of two give a low end of 34%, and the floor is 50%. When a later set has 15 rows or more, a third review with a new seed can decide.
+- **What to do next**: the kind stays in its trial with the repaired rows. At the next import, the five samples of the trial get the outcome `gone`, because their rows are gone. They stay in the count of the 100 samples that a trial can draw, so 95 samples are left.
+- **When the kind can go live**: not with 2 rows. The limits of a trial need 3 closes, and the closes of 2 rows are 2 at most. When a later set has 15 rows or more, a third review with a new seed can decide.
 
 ## The computations
 
