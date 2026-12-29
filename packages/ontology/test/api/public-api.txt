@@ -6,633 +6,475 @@
 
 ## . (build/index.d.mts): names
 
-ATLAS_LIMIT: build/index.d.mts#ATLAS_LIMIT
-ATLAS_SCHEMA: build/index.d.mts#ATLAS_SCHEMA
-ATLAS_SOURCE_ID: build/index.d.mts#ATLAS_SOURCE_ID
-ATLAS_URL: build/index.d.mts#ATLAS_URL
-type Acceptance: build/targets.chunk.d.mts#Acceptance
-type Atlas: build/index.d.mts#Atlas
-type AtlasClass: build/index.d.mts#AtlasClass
-type AtlasCopy: build/index.d.mts#AtlasCopy
-type AtlasImport: build/index.d.mts#AtlasImport
-type AtlasRead: build/index.d.mts#AtlasRead
-type AtlasRepository: build/index.d.mts#AtlasRepository
-type AtlasRow: build/index.d.mts#AtlasRow
-BENCH_PACKAGE: build/index.d.mts#BENCH_PACKAGE
-BOARD_LIMIT: build/index.d.mts#BOARD_LIMIT
-type BoardAction: build/index.d.mts#BoardAction
-type BoardInput: build/index.d.mts#BoardInput
-type BoardIssue: build/index.d.mts#BoardIssue
-type BranchMergeRule: build/targets.chunk.d.mts#BranchMergeRule
-CHECK_GUARDS: build/index.d.mts#CHECK_GUARDS
-CLAIM_HOURS: build/index.d.mts#CLAIM_HOURS
-CLAIM_STATUSES: build/index.d.mts#CLAIM_STATUSES
-CLONE_FLOOR: build/index.d.mts#CLONE_FLOOR
-CLOSED_KIND: build/index.d.mts#CLOSED_KIND
-CORE_SPACE_ID: build/index.d.mts#CORE_SPACE_ID
-type ClaimCommand: build/index.d.mts#ClaimCommand
-type ClaimDecision: build/index.d.mts#ClaimDecision
-type ClaimInput: build/index.d.mts#ClaimInput
-type ClaimState: build/index.d.mts#ClaimState
-type CliOptions: build/index.d.mts#CliOptions
-type CloneClass: build/index.d.mts#CloneClass
-type CloneGroup: build/index.d.mts#CloneGroup
-type CloneMember: build/index.d.mts#CloneMember
-type CloseRate: build/index.d.mts#CloseRate
-type CloseRateOptions: build/index.d.mts#CloseRateOptions
-type CloseSearch: build/index.d.mts#CloseSearch
-type CloseShare: build/index.d.mts#CloseShare
-type ClosedTarget: build/index.d.mts#ClosedTarget
-type CountFacts: build/count.chunk.d.mts#CountFacts
-type DependencyVerdict: build/index.d.mts#DependencyVerdict
-ENGINE_FOLDER: build/index.d.mts#ENGINE_FOLDER
-ENGINE_FORMATS: build/index.d.mts#ENGINE_FORMATS
-ENGINE_GENERATE_OPTIONS: build/index.d.mts#ENGINE_GENERATE_OPTIONS
-ENGINE_KEYWORDS: build/index.d.mts#ENGINE_KEYWORDS
-type Edge: build/targets.chunk.d.mts#Edge
-type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
-EngineGrammarError: build/index.d.mts#EngineGrammarError
-type EngineLoad: build/index.d.mts#EngineLoad
-type EntityRecord: build/targets.chunk.d.mts#EntityRecord
-type Envelope: build/targets.chunk.d.mts#Envelope
-FACT_KIND: build/index.d.mts#FACT_KIND
-FACT_ROW_LIMIT: build/index.d.mts#FACT_ROW_LIMIT
-FACT_SET_KIND: build/index.d.mts#FACT_SET_KIND
-type FacetDef: build/targets.chunk.d.mts#FacetDef
-type FactRow: build/index.d.mts#FactRow
-type FactSetInput: build/index.d.mts#FactSetInput
-type FactValue: build/index.d.mts#FactValue
-type FoundIndex: build/index.d.mts#FoundIndex
-GAPS: build/targets.chunk.d.mts#GAPS
-GATE_NAMES: build/index.d.mts#GATE_NAMES
-GITHUB_SOURCE_ID: build/index.d.mts#GITHUB_SOURCE_ID
-GRAMMAR_FILE: build/index.d.mts#GRAMMAR_FILE
-GUARDS: build/index.d.mts#GUARDS
-type Gap: build/targets.chunk.d.mts#Gap
-type GateFact: build/targets.chunk.d.mts#GateFact
-type GateName: build/targets.chunk.d.mts#GateName
-type GateRepository: build/index.d.mts#GateRepository
-type Grammar: build/targets.chunk.d.mts#Grammar
-type Guard: build/index.d.mts#Guard
-type GuardGap: build/index.d.mts#GuardGap
-HOSTS_AT_ONCE: build/index.d.mts#HOSTS_AT_ONCE
-type HomeFacts: build/index.d.mts#HomeFacts
-type HomeImport: build/index.d.mts#HomeImport
-IMPORT_SOURCE_IDS: build/index.d.mts#IMPORT_SOURCE_IDS
-type ImportPolicy: build/index.d.mts#ImportPolicy
-type ImportVet: build/index.d.mts#ImportVet
-type IssueApi: build/index.d.mts#IssueApi
-IssueApiError: build/index.d.mts#IssueApiError
-type IssueChange: build/index.d.mts#IssueChange
-type IssueText: build/index.d.mts#IssueText
-type JsonSchema: build/targets.chunk.d.mts#JsonSchema
-KIND_DOMAINS: build/index.d.mts#KIND_DOMAINS
-KIND_ID_PATTERN: build/index.d.mts#KIND_ID_PATTERN
-KIND_NOTICE_TITLE: build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
-KIND_PROGRAM_LIMIT: build/index.d.mts#KIND_PROGRAM_LIMIT
-KIND_STEP: build/index.d.mts#KIND_STEP
-type KindCount: build/count.chunk.d.mts#KindCount
-type KindDef: build/targets.chunk.d.mts#KindDef
-type KindFailure: build/targets.chunk.d.mts#KindFailure
-type KindMode: build/targets.chunk.d.mts#KindMode
-type KindNotice: build/kind-notice.chunk.d.mts#KindNotice
-type KindOptions: build/targets.chunk.d.mts#KindOptions
-type KindProgram: build/index.d.mts#KindProgram
-type KindRow: build/index.d.mts#KindRow
-type KindTargets: build/targets.chunk.d.mts#KindTargets
-type KindValue: build/index.d.mts#KindValue
-LEAST_PARTS: build/index.d.mts#LEAST_PARTS
-LIVE_COUNT_LIMIT: build/count.chunk.d.mts#LIVE_COUNT_LIMIT
-type LaneChange: build/index.d.mts#LaneChange
-type LaneVerdict: build/index.d.mts#LaneVerdict
-type LedgerInput: build/index.d.mts#LedgerInput
-type LoadedRecord: build/targets.chunk.d.mts#LoadedRecord
-MAP_SOURCE_ID: build/index.d.mts#MAP_SOURCE_ID
-MERGE_RULES: build/index.d.mts#MERGE_RULES
-MUTATION_LANE: build/index.d.mts#MUTATION_LANE
-type MapChange: build/index.d.mts#MapChange
-type MergeRule: build/index.d.mts#MergeRule
-type MergedPull: build/index.d.mts#MergedPull
-NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
-NO_SUBJECT_KINDS: build/index.d.mts#NO_SUBJECT_KINDS
-type Name: build/index.d.mts#Name
-type NameKind: build/index.d.mts#NameKind
-type NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
-type NoRead: build/index.d.mts#NoRead
-type NpmFact: build/index.d.mts#NpmFact
-ONTOLOGY_FOLDER: build/index.d.mts#ONTOLOGY_FOLDER
-ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
-type Ontology: build/targets.chunk.d.mts#Ontology
-type OntologyRead: build/index.d.mts#OntologyRead
-OntologyReadError: build/index.d.mts#OntologyReadError
-type OntologyStamp: build/index.d.mts#OntologyStamp
-type OpenTargetIndexOptions: build/index.d.mts#OpenTargetIndexOptions
-PART_SIZES: build/index.d.mts#PART_SIZES
-PICK_SIZES: build/index.d.mts#PICK_SIZES
-PICK_TRIES: build/index.d.mts#PICK_TRIES
-PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
-PROPERTY_PACKAGES: build/index.d.mts#PROPERTY_PACKAGES
-type PastTarget: build/index.d.mts#PastTarget
-type PinnedVersion: build/index.d.mts#PinnedVersion
-type PoliteFetchOptions: build/index.d.mts#PoliteFetchOptions
-type Problem: build/targets.chunk.d.mts#Problem
-type ProblemRead: build/targets.chunk.d.mts#ProblemRead
-type ProblemResult: build/targets.chunk.d.mts#ProblemResult
-type ProblemResults: build/index.d.mts#ProblemResults
-type PublicRepository: build/index.d.mts#PublicRepository
-type PullSearch: build/index.d.mts#PullSearch
-RATE_MOST: build/index.d.mts#RATE_MOST
-RATE_POOR: build/index.d.mts#RATE_POOR
-RATE_POWER: build/index.d.mts#RATE_POWER
-RATE_WRONG: build/index.d.mts#RATE_WRONG
-RECORD_SCHEMA_FILE: build/index.d.mts#RECORD_SCHEMA_FILE
-REPOSITORY_PAGES: build/index.d.mts#REPOSITORY_PAGES
-RIGS_FILE: build/index.d.mts#RIGS_FILE
-RULES_PAGE: build/index.d.mts#RULES_PAGE
-type ReadOntologyOptions: build/index.d.mts#ReadOntologyOptions
-type RelationKindDef: build/targets.chunk.d.mts#RelationKindDef
-type ResultClaim: build/index.d.mts#ResultClaim
-type ResultTrust: build/index.d.mts#ResultTrust
-SCOPE_MODULUS_LIMIT: build/index.d.mts#SCOPE_MODULUS_LIMIT
-SETTLE_MS: build/index.d.mts#SETTLE_MS
-SIZES: build/targets.chunk.d.mts#SIZES
-SUPPLY_GOALS: build/count.chunk.d.mts#SUPPLY_GOALS
-type SampleOutcome: build/count.chunk.d.mts#SampleOutcome
-type Scope: build/index.d.mts#Scope
-type Size: build/targets.chunk.d.mts#Size
-type Space: build/index.d.mts#Space
-type SpaceProblem: build/index.d.mts#SpaceProblem
-TARGET_CHECK: build/kind-notice.chunk.d.mts#TARGET_CHECK
-TARGET_FACETS: build/index.d.mts#TARGET_FACETS
-TARGET_INDEX_CHUNK: build/index.d.mts#TARGET_INDEX_CHUNK
-TARGET_INDEX_FILE: build/index.d.mts#TARGET_INDEX_FILE
-TARGET_INDEX_FORMAT: build/index.d.mts#TARGET_INDEX_FORMAT
-TARGET_LABEL: build/index.d.mts#TARGET_LABEL
-TRIAL_DAYS: build/count.chunk.d.mts#TRIAL_DAYS
-TRIAL_FLOOR: build/count.chunk.d.mts#TRIAL_FLOOR
-TRIAL_LIMITS: build/count.chunk.d.mts#TRIAL_LIMITS
-TRIAL_MOST: build/count.chunk.d.mts#TRIAL_MOST
-TRIAL_WAVE: build/count.chunk.d.mts#TRIAL_WAVE
-type TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
-type TargetClose: build/count.chunk.d.mts#TargetClose
-type TargetCount: build/count.chunk.d.mts#TargetCount
-type TargetCounts: build/count.chunk.d.mts#TargetCounts
-type TargetFacet: build/index.d.mts#TargetFacet
-type TargetIndex: build/index.d.mts#TargetIndex
-type TargetIndexEntry: build/index.d.mts#TargetIndexEntry
-TargetIndexError: build/index.d.mts#TargetIndexError
-type TargetIndexFiles: build/index.d.mts#TargetIndexFiles
-type TargetIndexPage: build/index.d.mts#TargetIndexPage
-type TargetIndexQuery: build/index.d.mts#TargetIndexQuery
-type TargetIndexRead: build/index.d.mts#TargetIndexRead
-type TargetIndexReader: build/index.d.mts#TargetIndexReader
-type TargetIndexStep: build/index.d.mts#TargetIndexStep
-type TargetPick: build/index.d.mts#TargetPick
-type TargetRecord: build/targets.chunk.d.mts#TargetRecord
-type TargetSnapshot: build/index.d.mts#TargetSnapshot
-type TargetSpan: build/index.d.mts#TargetSpan
-type TestGates: build/targets.chunk.d.mts#TestGates
-type Tree: build/index.d.mts#Tree
-type Trial: build/count.chunk.d.mts#Trial
-type TrialChances: build/index.d.mts#TrialChances
-type TrialDecision: build/count.chunk.d.mts#TrialDecision
-type TrialInput: build/count.chunk.d.mts#TrialInput
-type TrialLimits: build/count.chunk.d.mts#TrialLimits
-type TrialSample: build/count.chunk.d.mts#TrialSample
-type TrialState: build/count.chunk.d.mts#TrialState
-type TrialStatus: build/count.chunk.d.mts#TrialStatus
-type TrialTarget: build/count.chunk.d.mts#TrialTarget
-USAGE: build/index.d.mts#USAGE
-USER_AGENT: build/index.d.mts#USER_AGENT
-type UrlAnswers: build/index.d.mts#UrlAnswers
-type UrlFetch: build/index.d.mts#UrlFetch
-type Vet: build/index.d.mts#Vet
-type WritePlan: build/index.d.mts#WritePlan
-actionComment: build/index.d.mts#actionComment
-applyBoard: build/index.d.mts#applyBoard
-applyPlan: build/index.d.mts#applyPlan
-buildTargetIndex: build/index.d.mts#buildTargetIndex
-canonicalScope: build/index.d.mts#canonicalScope
-checkMatches: build/index.d.mts#checkMatches
-checkOntology: build/index.d.mts#checkOntology
-checkSplits: build/index.d.mts#checkSplits
-claimCommandOf: build/index.d.mts#claimCommandOf
-claimEnd: build/index.d.mts#claimEnd
-claimFails: build/index.d.mts#claimFails
-claimTimeOf: build/index.d.mts#claimTimeOf
-cloneGroups: build/index.d.mts#cloneGroups
-cloneReport: build/index.d.mts#cloneReport
-closeRateOf: build/index.d.mts#closeRateOf
-closedByTeam: build/index.d.mts#closedByTeam
-closedIdOf: build/index.d.mts#closedIdOf
-closedRecord: build/index.d.mts#closedRecord
-closedTargetsOf: build/index.d.mts#closedTargetsOf
-closesOfItem: build/index.d.mts#closesOfItem
-commonGuards: build/index.d.mts#commonGuards
-compareTargets: build/targets.chunk.d.mts#compareTargets
-conventionsVersion: build/index.d.mts#conventionsVersion
-countRecord: build/count.chunk.d.mts#countRecord
-countTargets: build/count.chunk.d.mts#countTargets
-cutFactSet: build/index.d.mts#cutFactSet
-decideClaim: build/index.d.mts#decideClaim
-decideTrial: build/count.chunk.d.mts#decideTrial
-dependencyVerdict: build/index.d.mts#dependencyVerdict
-edgesOf: build/index.d.mts#edgesOf
-engineAddOn: build/index.d.mts#engineAddOn
-engineRegistry: build/index.d.mts#engineRegistry
-evaluateKind: build/index.d.mts#evaluateKind
-factSetProblems: build/index.d.mts#factSetProblems
-factSetRecord: build/index.d.mts#factSetRecord
-factSubjectsOf: build/index.d.mts#factSubjectsOf
-fileUrl: build/index.d.mts#fileUrl
-filesToRead: build/index.d.mts#filesToRead
-findProblem: build/targets.chunk.d.mts#findProblem
-findRoot: build/index.d.mts#findRoot
-formalKeyOf: build/targets.chunk.d.mts#formalKeyOf
-gateRepositoriesOf: build/index.d.mts#gateRepositoriesOf
-gatesOf: build/index.d.mts#gatesOf
-githubCloseSearch: build/index.d.mts#githubCloseSearch
-githubIssueApi: build/index.d.mts#githubIssueApi
-githubPullSearch: build/index.d.mts#githubPullSearch
-githubRepositoryOf: build/index.d.mts#githubRepositoryOf
-guardGapsOf: build/index.d.mts#guardGapsOf
-guardsOfChange: build/index.d.mts#guardsOfChange
-hasFullScope: build/index.d.mts#hasFullScope
-idPart: build/index.d.mts#idPart
-importPoliciesOf: build/index.d.mts#importPoliciesOf
-importPolicyOf: build/index.d.mts#importPolicyOf
-inScope: build/index.d.mts#inScope
-isAtLeastAsStrict: build/index.d.mts#isAtLeastAsStrict
-isDerivedTarget: build/index.d.mts#isDerivedTarget
-isEmptyPlan: build/index.d.mts#isEmptyPlan
-isExpired: build/index.d.mts#isExpired
-isFactSubject: build/index.d.mts#isFactSubject
-isKindIn: build/index.d.mts#isKindIn
-isLive: build/index.d.mts#isLive
-isPackagePath: build/index.d.mts#isPackagePath
-isWorkflowPath: build/index.d.mts#isWorkflowPath
-issueOfItem: build/index.d.mts#issueOfItem
-issueText: build/index.d.mts#issueText
-kindNoticeCommand: build/kind-notice.chunk.d.mts#kindNoticeCommand
-kindNoticeText: build/kind-notice.chunk.d.mts#kindNoticeText
-kindOf: build/index.d.mts#kindOf
-kindOfId: build/index.d.mts#kindOfId
-kindProgram: build/index.d.mts#kindProgram
-kindSpace: build/index.d.mts#kindSpace
-kindStatesOf: build/count.chunk.d.mts#kindStatesOf
-kindTargetId: build/index.d.mts#kindTargetId
-kindTargetPrefix: build/index.d.mts#kindTargetPrefix
-kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
-laneVerdict: build/index.d.mts#laneVerdict
-laneVerdicts: build/index.d.mts#laneVerdicts
-latestCount: build/count.chunk.d.mts#latestCount
-leanKey: build/targets.chunk.d.mts#leanKey
-limitsRead: build/index.d.mts#limitsRead
-lineageOf: build/index.d.mts#lineageOf
-loadIntoEngine: build/index.d.mts#loadIntoEngine
-makeId: build/index.d.mts#makeId
-mergeCounts: build/count.chunk.d.mts#mergeCounts
-mergeRuleOf: build/index.d.mts#mergeRuleOf
-mergedPullOf: build/index.d.mts#mergedPullOf
-missingGuards: build/index.d.mts#missingGuards
-namesOf: build/index.d.mts#namesOf
-necessaryChecksOf: build/index.d.mts#necessaryChecksOf
-newClosedTargets: build/index.d.mts#newClosedTargets
-nextFactSet: build/index.d.mts#nextFactSet
-nextGoal: build/count.chunk.d.mts#nextGoal
-npmFactOf: build/index.d.mts#npmFactOf
-npmLatestUrl: build/index.d.mts#npmLatestUrl
-npmPackageId: build/index.d.mts#npmPackageId
-npmPurl: build/index.d.mts#npmPurl
-ontologyReader: build/index.d.mts#ontologyReader
-ontologyStamp: build/index.d.mts#ontologyStamp
-openTargetIndex: build/index.d.mts#openTargetIndex
-pathOfId: build/index.d.mts#pathOfId
-pickCandidates: build/index.d.mts#pickCandidates
-pickTarget: build/index.d.mts#pickTarget
-planBoard: build/index.d.mts#planBoard
-planTrial: build/count.chunk.d.mts#planTrial
-planWrite: build/index.d.mts#planWrite
-politeFetch: build/index.d.mts#politeFetch
-problemIdOf: build/targets.chunk.d.mts#problemIdOf
-problemResultsOf: build/index.d.mts#problemResultsOf
-programHashOf: build/count.chunk.d.mts#programHashOf
-readAtlas: build/index.d.mts#readAtlas
-readClosed: build/index.d.mts#readClosed
-readFactRows: build/index.d.mts#readFactRows
-readHomeFacts: build/index.d.mts#readHomeFacts
-readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
-readKindNotices: build/kind-notice.chunk.d.mts#readKindNotices
-readOntology: build/index.d.mts#readOntology
-readScope: build/index.d.mts#readScope
-readTargetIndex: build/index.d.mts#readTargetIndex
-readTestGates: build/index.d.mts#readTestGates
-readTrial: build/count.chunk.d.mts#readTrial
-recordText: build/index.d.mts#recordText
-recordsFromAtlas: build/index.d.mts#recordsFromAtlas
-recordsFromHomes: build/index.d.mts#recordsFromHomes
-relationOf: build/index.d.mts#relationOf
-repositoriesOfPages: build/index.d.mts#repositoriesOfPages
-repositoryId: build/index.d.mts#repositoryId
-repositoryPageUrls: build/index.d.mts#repositoryPageUrls
-resultClaimsOf: build/index.d.mts#resultClaimsOf
-resultTrustOf: build/index.d.mts#resultTrustOf
-rulesUrl: build/index.d.mts#rulesUrl
-runCli: build/index.d.mts#runCli
-sameCounts: build/count.chunk.d.mts#sameCounts
-sameScope: build/index.d.mts#sameScope
-scopeOf: build/index.d.mts#scopeOf
-scopeText: build/index.d.mts#scopeText
-searchWords: build/index.d.mts#searchWords
-sourceHashOf: build/index.d.mts#sourceHashOf
-spaceOf: build/index.d.mts#spaceOf
-spaceOfRepositories: build/index.d.mts#spaceOfRepositories
-spaceProblems: build/index.d.mts#spaceProblems
-spacesOf: build/index.d.mts#spacesOf
-splitsOf: build/index.d.mts#splitsOf
-targetId: build/targets.chunk.d.mts#targetId
-targetIndexDrift: build/index.d.mts#targetIndexDrift
-targetIndexFiles: build/index.d.mts#targetIndexFiles
-targetOfIssue: build/index.d.mts#targetOfIssue
-targetSpansOf: build/index.d.mts#targetSpansOf
-targetWords: build/index.d.mts#targetWords
-targetsOf: build/targets.chunk.d.mts#targetsOf
-textsOf: build/index.d.mts#textsOf
-timesInOrder: build/index.d.mts#timesInOrder
-treeOf: build/index.d.mts#treeOf
-treeUrl: build/index.d.mts#treeUrl
-trialChances: build/index.d.mts#trialChances
-trialIdOf: build/count.chunk.d.mts#trialIdOf
-trialLimitsOf: build/index.d.mts#trialLimitsOf
-trialRecord: build/count.chunk.d.mts#trialRecord
-trialStatusOf: build/count.chunk.d.mts#trialStatusOf
-uncoveredChecks: build/index.d.mts#uncoveredChecks
-vetsOf: build/index.d.mts#vetsOf
-waitLoops: build/index.d.mts#waitLoops
-withTestGates: build/index.d.mts#withTestGates
-workKey: build/index.d.mts#workKey
+ATLAS_LIMIT: .#ATLAS_LIMIT
+ATLAS_SCHEMA: .#ATLAS_SCHEMA
+ATLAS_SOURCE_ID: .#ATLAS_SOURCE_ID
+ATLAS_URL: .#ATLAS_URL
+type Acceptance: .#Acceptance
+type Atlas: .#Atlas
+type AtlasClass: .#AtlasClass
+type AtlasCopy: .#AtlasCopy
+type AtlasImport: .#AtlasImport
+type AtlasRead: .#AtlasRead
+type AtlasRepository: .#AtlasRepository
+type AtlasRow: .#AtlasRow
+BENCH_PACKAGE: .#BENCH_PACKAGE
+BOARD_LIMIT: .#BOARD_LIMIT
+type BoardAction: .#BoardAction
+type BoardInput: .#BoardInput
+type BoardIssue: .#BoardIssue
+type BranchMergeRule: .#BranchMergeRule
+CHECK_GUARDS: .#CHECK_GUARDS
+CLAIM_HOURS: .#CLAIM_HOURS
+CLAIM_STATUSES: .#CLAIM_STATUSES
+CLONE_FLOOR: .#CLONE_FLOOR
+CLOSED_KIND: .#CLOSED_KIND
+CORE_SPACE_ID: .#CORE_SPACE_ID
+type ClaimCommand: .#ClaimCommand
+type ClaimDecision: .#ClaimDecision
+type ClaimInput: .#ClaimInput
+type ClaimState: .#ClaimState
+type CliOptions: .#CliOptions
+type CloneClass: .#CloneClass
+type CloneGroup: .#CloneGroup
+type CloneMember: .#CloneMember
+type CloseRate: .#CloseRate
+type CloseRateOptions: .#CloseRateOptions
+type CloseSearch: .#CloseSearch
+type CloseShare: .#CloseShare
+type ClosedTarget: .#ClosedTarget
+type CountFacts: .#CountFacts
+type DependencyVerdict: .#DependencyVerdict
+ENGINE_FOLDER: .#ENGINE_FOLDER
+ENGINE_FORMATS: .#ENGINE_FORMATS
+ENGINE_GENERATE_OPTIONS: .#ENGINE_GENERATE_OPTIONS
+ENGINE_KEYWORDS: .#ENGINE_KEYWORDS
+type Edge: .#Edge
+type EdgeRecord: .#EdgeRecord
+EngineGrammarError: .#EngineGrammarError
+type EngineLoad: .#EngineLoad
+type EntityRecord: .#EntityRecord
+type Envelope: .#Envelope
+FACT_KIND: .#FACT_KIND
+FACT_ROW_LIMIT: .#FACT_ROW_LIMIT
+FACT_SET_KIND: .#FACT_SET_KIND
+type FacetDef: .#FacetDef
+type FactRow: .#FactRow
+type FactSetInput: .#FactSetInput
+type FactValue: .#FactValue
+type FoundIndex: .#FoundIndex
+GAPS: .#GAPS
+GATE_NAMES: .#GATE_NAMES
+GITHUB_SOURCE_ID: .#GITHUB_SOURCE_ID
+GRAMMAR_FILE: .#GRAMMAR_FILE
+GUARDS: .#GUARDS
+type Gap: .#Gap
+type GateFact: .#GateFact
+type GateName: .#GateName
+type GateRepository: .#GateRepository
+type Grammar: .#Grammar
+type Guard: .#Guard
+type GuardGap: .#GuardGap
+HOSTS_AT_ONCE: .#HOSTS_AT_ONCE
+type HomeFacts: .#HomeFacts
+type HomeImport: .#HomeImport
+IMPORT_SOURCE_IDS: .#IMPORT_SOURCE_IDS
+type ImportPolicy: .#ImportPolicy
+type ImportVet: .#ImportVet
+type IssueApi: .#IssueApi
+IssueApiError: .#IssueApiError
+type IssueChange: .#IssueChange
+type IssueText: .#IssueText
+type JsonSchema: .#JsonSchema
+KIND_DOMAINS: .#KIND_DOMAINS
+KIND_ID_PATTERN: .#KIND_ID_PATTERN
+KIND_NOTICE_TITLE: .#KIND_NOTICE_TITLE
+KIND_PROGRAM_LIMIT: .#KIND_PROGRAM_LIMIT
+KIND_STEP: .#KIND_STEP
+type KindCount: .#KindCount
+type KindDef: .#KindDef
+type KindFailure: .#KindFailure
+type KindMode: .#KindMode
+type KindNotice: .#KindNotice
+type KindOptions: .#KindOptions
+type KindProgram: .#KindProgram
+type KindRow: .#KindRow
+type KindTargets: .#KindTargets
+type KindValue: .#KindValue
+LEAST_PARTS: .#LEAST_PARTS
+LIVE_COUNT_LIMIT: .#LIVE_COUNT_LIMIT
+type LaneChange: .#LaneChange
+type LaneVerdict: .#LaneVerdict
+type LedgerInput: .#LedgerInput
+type LoadedRecord: .#LoadedRecord
+MAP_SOURCE_ID: .#MAP_SOURCE_ID
+MERGE_RULES: .#MERGE_RULES
+MUTATION_LANE: .#MUTATION_LANE
+type MapChange: .#MapChange
+type MergeRule: .#MergeRule
+type MergedPull: .#MergedPull
+NECESSARY_GATES: .#NECESSARY_GATES
+NO_SUBJECT_KINDS: .#NO_SUBJECT_KINDS
+type Name: .#Name
+type NameKind: .#NameKind
+type NecessaryGate: .#NecessaryGate
+type NoRead: .#NoRead
+type NpmFact: .#NpmFact
+ONTOLOGY_FOLDER: .#ONTOLOGY_FOLDER
+ONTOLOGY_REPOSITORY: .#ONTOLOGY_REPOSITORY
+type Ontology: .#Ontology
+type OntologyRead: .#OntologyRead
+OntologyReadError: .#OntologyReadError
+type OntologyStamp: .#OntologyStamp
+type OpenTargetIndexOptions: .#OpenTargetIndexOptions
+PART_SIZES: .#PART_SIZES
+PICK_SIZES: .#PICK_SIZES
+PICK_TRIES: .#PICK_TRIES
+PLACES_SHOWN: .#PLACES_SHOWN
+PROPERTY_PACKAGES: .#PROPERTY_PACKAGES
+type PastTarget: .#PastTarget
+type PinnedVersion: .#PinnedVersion
+type PoliteFetchOptions: .#PoliteFetchOptions
+type Problem: .#Problem
+type ProblemRead: .#ProblemRead
+type ProblemResult: .#ProblemResult
+type ProblemResults: .#ProblemResults
+type PublicRepository: .#PublicRepository
+type PullSearch: .#PullSearch
+RATE_MOST: .#RATE_MOST
+RATE_POOR: .#RATE_POOR
+RATE_POWER: .#RATE_POWER
+RATE_WRONG: .#RATE_WRONG
+RECORD_SCHEMA_FILE: .#RECORD_SCHEMA_FILE
+REPOSITORY_PAGES: .#REPOSITORY_PAGES
+RIGS_FILE: .#RIGS_FILE
+RULES_PAGE: .#RULES_PAGE
+type ReadOntologyOptions: .#ReadOntologyOptions
+type RelationKindDef: .#RelationKindDef
+type ResultClaim: .#ResultClaim
+type ResultTrust: .#ResultTrust
+SCOPE_MODULUS_LIMIT: .#SCOPE_MODULUS_LIMIT
+SETTLE_MS: .#SETTLE_MS
+SIZES: .#SIZES
+SUPPLY_GOALS: .#SUPPLY_GOALS
+type SampleOutcome: .#SampleOutcome
+type Scope: .#Scope
+type Size: .#Size
+type Space: .#Space
+type SpaceProblem: .#SpaceProblem
+TARGET_CHECK: .#TARGET_CHECK
+TARGET_FACETS: .#TARGET_FACETS
+TARGET_INDEX_CHUNK: .#TARGET_INDEX_CHUNK
+TARGET_INDEX_FILE: .#TARGET_INDEX_FILE
+TARGET_INDEX_FORMAT: .#TARGET_INDEX_FORMAT
+TARGET_LABEL: .#TARGET_LABEL
+TRIAL_DAYS: .#TRIAL_DAYS
+TRIAL_FLOOR: .#TRIAL_FLOOR
+TRIAL_LIMITS: .#TRIAL_LIMITS
+TRIAL_MOST: .#TRIAL_MOST
+TRIAL_WAVE: .#TRIAL_WAVE
+type TargetAttrs: .#TargetAttrs
+type TargetClose: .#TargetClose
+type TargetCount: .#TargetCount
+type TargetCounts: .#TargetCounts
+type TargetFacet: .#TargetFacet
+type TargetIndex: .#TargetIndex
+type TargetIndexEntry: .#TargetIndexEntry
+TargetIndexError: .#TargetIndexError
+type TargetIndexFiles: .#TargetIndexFiles
+type TargetIndexPage: .#TargetIndexPage
+type TargetIndexQuery: .#TargetIndexQuery
+type TargetIndexRead: .#TargetIndexRead
+type TargetIndexReader: .#TargetIndexReader
+type TargetIndexStep: .#TargetIndexStep
+type TargetPick: .#TargetPick
+type TargetRecord: .#TargetRecord
+type TargetSnapshot: .#TargetSnapshot
+type TargetSpan: .#TargetSpan
+type TestGates: .#TestGates
+type Tree: .#Tree
+type Trial: .#Trial
+type TrialChances: .#TrialChances
+type TrialDecision: .#TrialDecision
+type TrialInput: .#TrialInput
+type TrialLimits: .#TrialLimits
+type TrialSample: .#TrialSample
+type TrialState: .#TrialState
+type TrialStatus: .#TrialStatus
+type TrialTarget: .#TrialTarget
+USAGE: .#USAGE
+USER_AGENT: .#USER_AGENT
+type UrlAnswers: .#UrlAnswers
+type UrlFetch: .#UrlFetch
+type Vet: .#Vet
+type WritePlan: .#WritePlan
+actionComment: .#actionComment
+applyBoard: .#applyBoard
+applyPlan: .#applyPlan
+buildTargetIndex: .#buildTargetIndex
+canonicalScope: .#canonicalScope
+checkMatches: .#checkMatches
+checkOntology: .#checkOntology
+checkSplits: .#checkSplits
+claimCommandOf: .#claimCommandOf
+claimEnd: .#claimEnd
+claimFails: .#claimFails
+claimTimeOf: .#claimTimeOf
+cloneGroups: .#cloneGroups
+cloneReport: .#cloneReport
+closeRateOf: .#closeRateOf
+closedByTeam: .#closedByTeam
+closedIdOf: .#closedIdOf
+closedRecord: .#closedRecord
+closedTargetsOf: .#closedTargetsOf
+closesOfItem: .#closesOfItem
+commonGuards: .#commonGuards
+compareTargets: .#compareTargets
+conventionsVersion: .#conventionsVersion
+countRecord: .#countRecord
+countTargets: .#countTargets
+cutFactSet: .#cutFactSet
+decideClaim: .#decideClaim
+decideTrial: .#decideTrial
+dependencyVerdict: .#dependencyVerdict
+edgesOf: .#edgesOf
+engineAddOn: .#engineAddOn
+engineRegistry: .#engineRegistry
+evaluateKind: .#evaluateKind
+factSetProblems: .#factSetProblems
+factSetRecord: .#factSetRecord
+factSubjectsOf: .#factSubjectsOf
+fileUrl: .#fileUrl
+filesToRead: .#filesToRead
+findProblem: .#findProblem
+findRoot: .#findRoot
+formalKeyOf: .#formalKeyOf
+gateRepositoriesOf: .#gateRepositoriesOf
+gatesOf: .#gatesOf
+githubCloseSearch: .#githubCloseSearch
+githubIssueApi: .#githubIssueApi
+githubPullSearch: .#githubPullSearch
+githubRepositoryOf: .#githubRepositoryOf
+guardGapsOf: .#guardGapsOf
+guardsOfChange: .#guardsOfChange
+hasFullScope: .#hasFullScope
+idPart: .#idPart
+importPoliciesOf: .#importPoliciesOf
+importPolicyOf: .#importPolicyOf
+inScope: .#inScope
+isAtLeastAsStrict: .#isAtLeastAsStrict
+isDerivedTarget: .#isDerivedTarget
+isEmptyPlan: .#isEmptyPlan
+isExpired: .#isExpired
+isFactSubject: .#isFactSubject
+isKindIn: .#isKindIn
+isLive: .#isLive
+isPackagePath: .#isPackagePath
+isWorkflowPath: .#isWorkflowPath
+issueOfItem: .#issueOfItem
+issueText: .#issueText
+kindNoticeCommand: .#kindNoticeCommand
+kindNoticeText: .#kindNoticeText
+kindOf: .#kindOf
+kindOfId: .#kindOfId
+kindProgram: .#kindProgram
+kindSpace: .#kindSpace
+kindStatesOf: .#kindStatesOf
+kindTargetId: .#kindTargetId
+kindTargetPrefix: .#kindTargetPrefix
+kindTargetsOf: .#kindTargetsOf
+laneVerdict: .#laneVerdict
+laneVerdicts: .#laneVerdicts
+latestCount: .#latestCount
+leanKey: .#leanKey
+limitsRead: .#limitsRead
+lineageOf: .#lineageOf
+loadIntoEngine: .#loadIntoEngine
+makeId: .#makeId
+mergeCounts: .#mergeCounts
+mergeRuleOf: .#mergeRuleOf
+mergedPullOf: .#mergedPullOf
+missingGuards: .#missingGuards
+namesOf: .#namesOf
+necessaryChecksOf: .#necessaryChecksOf
+newClosedTargets: .#newClosedTargets
+nextFactSet: .#nextFactSet
+nextGoal: .#nextGoal
+npmFactOf: .#npmFactOf
+npmLatestUrl: .#npmLatestUrl
+npmPackageId: .#npmPackageId
+npmPurl: .#npmPurl
+ontologyReader: .#ontologyReader
+ontologyStamp: .#ontologyStamp
+openTargetIndex: .#openTargetIndex
+pathOfId: .#pathOfId
+pickCandidates: .#pickCandidates
+pickTarget: .#pickTarget
+planBoard: .#planBoard
+planTrial: .#planTrial
+planWrite: .#planWrite
+politeFetch: .#politeFetch
+problemIdOf: .#problemIdOf
+problemResultsOf: .#problemResultsOf
+programHashOf: .#programHashOf
+readAtlas: .#readAtlas
+readClosed: .#readClosed
+readFactRows: .#readFactRows
+readHomeFacts: .#readHomeFacts
+readKindNotice: .#readKindNotice
+readKindNotices: .#readKindNotices
+readOntology: .#readOntology
+readScope: .#readScope
+readTargetIndex: .#readTargetIndex
+readTestGates: .#readTestGates
+readTrial: .#readTrial
+recordText: .#recordText
+recordsFromAtlas: .#recordsFromAtlas
+recordsFromHomes: .#recordsFromHomes
+relationOf: .#relationOf
+repositoriesOfPages: .#repositoriesOfPages
+repositoryId: .#repositoryId
+repositoryPageUrls: .#repositoryPageUrls
+resultClaimsOf: .#resultClaimsOf
+resultTrustOf: .#resultTrustOf
+rulesUrl: .#rulesUrl
+runCli: .#runCli
+sameCounts: .#sameCounts
+sameScope: .#sameScope
+scopeOf: .#scopeOf
+scopeText: .#scopeText
+searchWords: .#searchWords
+sourceHashOf: .#sourceHashOf
+spaceOf: .#spaceOf
+spaceOfRepositories: .#spaceOfRepositories
+spaceProblems: .#spaceProblems
+spacesOf: .#spacesOf
+splitsOf: .#splitsOf
+targetId: .#targetId
+targetIndexDrift: .#targetIndexDrift
+targetIndexFiles: .#targetIndexFiles
+targetOfIssue: .#targetOfIssue
+targetSpansOf: .#targetSpansOf
+targetWords: .#targetWords
+targetsOf: .#targetsOf
+textsOf: .#textsOf
+timesInOrder: .#timesInOrder
+treeOf: .#treeOf
+treeUrl: .#treeUrl
+trialChances: .#trialChances
+trialIdOf: .#trialIdOf
+trialLimitsOf: .#trialLimitsOf
+trialRecord: .#trialRecord
+trialStatusOf: .#trialStatusOf
+uncoveredChecks: .#uncoveredChecks
+vetsOf: .#vetsOf
+waitLoops: .#waitLoops
+withTestGates: .#withTestGates
+workKey: .#workKey
 
 ## ./targets (build/targets.d.mts): names
 
-Acceptance: build/targets.chunk.d.mts#Acceptance
-type EdgeRecord: build/targets.chunk.d.mts#EdgeRecord
-type EntityRecord: build/targets.chunk.d.mts#EntityRecord
-GAPS: build/targets.chunk.d.mts#GAPS
-Gap: build/targets.chunk.d.mts#Gap
-KindFailure: build/targets.chunk.d.mts#KindFailure
-KindOptions: build/targets.chunk.d.mts#KindOptions
-KindTargets: build/targets.chunk.d.mts#KindTargets
-MAP_PACKAGE: build/targets.chunk.d.mts#MAP_PACKAGE
-NECESSARY_GATES: build/targets.chunk.d.mts#NECESSARY_GATES
-NecessaryGate: build/targets.chunk.d.mts#NecessaryGate
-ONTOLOGY_REPOSITORY: build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
-PLACES_SHOWN: build/targets.chunk.d.mts#PLACES_SHOWN
-SIZES: build/targets.chunk.d.mts#SIZES
-Size: build/targets.chunk.d.mts#Size
-TargetAttrs: build/targets.chunk.d.mts#TargetAttrs
-TargetRecord: build/targets.chunk.d.mts#TargetRecord
-compareTargets: build/targets.chunk.d.mts#compareTargets
-kindTargetsOf: build/targets.chunk.d.mts#kindTargetsOf
-leanKey: build/targets.chunk.d.mts#leanKey
-problemIdOf: build/targets.chunk.d.mts#problemIdOf
-targetId: build/targets.chunk.d.mts#targetId
-targetsOf: build/targets.chunk.d.mts#targetsOf
+Acceptance: .#Acceptance
+type EdgeRecord: .#EdgeRecord
+type EntityRecord: .#EntityRecord
+GAPS: .#GAPS
+Gap: .#Gap
+KindFailure: .#KindFailure
+KindOptions: .#KindOptions
+KindTargets: .#KindTargets
+MAP_PACKAGE: ./targets#MAP_PACKAGE
+NECESSARY_GATES: .#NECESSARY_GATES
+NecessaryGate: .#NecessaryGate
+ONTOLOGY_REPOSITORY: .#ONTOLOGY_REPOSITORY
+PLACES_SHOWN: .#PLACES_SHOWN
+SIZES: .#SIZES
+Size: .#Size
+TargetAttrs: .#TargetAttrs
+TargetRecord: .#TargetRecord
+compareTargets: .#compareTargets
+kindTargetsOf: .#kindTargetsOf
+leanKey: .#leanKey
+problemIdOf: .#problemIdOf
+targetId: .#targetId
+targetsOf: .#targetsOf
 
 ## ./live (build/live.d.mts): names
 
-BoardNumbers: build/live.d.mts#BoardNumbers
-GITHUB_API: build/live.d.mts#GITHUB_API
-INSIDE_ASSOCIATIONS: build/live.d.mts#INSIDE_ASSOCIATIONS
-KIND_NOTICE_TITLE: build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
-type KindNotice: build/kind-notice.chunk.d.mts#KindNotice
-LIVE_PAGE: build/live.d.mts#LIVE_PAGE
-LIVE_PAGES: build/live.d.mts#LIVE_PAGES
-LiveItems: build/live.d.mts#LiveItems
-LiveList: build/live.d.mts#LiveList
-LiveNumbers: build/live.d.mts#LiveNumbers
-MAINTAINERS: build/live.d.mts#MAINTAINERS
-OutsideNumbers: build/live.d.mts#OutsideNumbers
-TARGET_CHECK: build/kind-notice.chunk.d.mts#TARGET_CHECK
-TEAM: build/live.d.mts#TEAM
-type TeamAccount: build/live.d.mts#TeamAccount
-type TeamKind: build/live.d.mts#TeamKind
-boardNumbersOf: build/live.d.mts#boardNumbersOf
-kindNoticeCommand: build/kind-notice.chunk.d.mts#kindNoticeCommand
-kindNoticeText: build/kind-notice.chunk.d.mts#kindNoticeText
-liveNumbersOf: build/live.d.mts#liveNumbersOf
-liveUrl: build/live.d.mts#liveUrl
-outsideNumbersOf: build/live.d.mts#outsideNumbersOf
-readKindNotice: build/kind-notice.chunk.d.mts#readKindNotice
-readKindNotices: build/kind-notice.chunk.d.mts#readKindNotices
-readLive: build/live.d.mts#readLive
-teamLogins: build/live.d.mts#teamLogins
+BoardNumbers: ./live#BoardNumbers
+GITHUB_API: ./live#GITHUB_API
+INSIDE_ASSOCIATIONS: ./live#INSIDE_ASSOCIATIONS
+KIND_NOTICE_TITLE: .#KIND_NOTICE_TITLE
+type KindNotice: .#KindNotice
+LIVE_PAGE: ./live#LIVE_PAGE
+LIVE_PAGES: ./live#LIVE_PAGES
+LiveItems: ./live#LiveItems
+LiveList: ./live#LiveList
+LiveNumbers: ./live#LiveNumbers
+MAINTAINERS: ./live#MAINTAINERS
+OutsideNumbers: ./live#OutsideNumbers
+TARGET_CHECK: .#TARGET_CHECK
+TEAM: ./live#TEAM
+type TeamAccount: ./live#TeamAccount
+type TeamKind: ./live#TeamKind
+boardNumbersOf: ./live#boardNumbersOf
+kindNoticeCommand: .#kindNoticeCommand
+kindNoticeText: .#kindNoticeText
+liveNumbersOf: ./live#liveNumbersOf
+liveUrl: ./live#liveUrl
+outsideNumbersOf: ./live#outsideNumbersOf
+readKindNotice: .#readKindNotice
+readKindNotices: .#readKindNotices
+readLive: ./live#readLive
+teamLogins: ./live#teamLogins
 
 ## ./count (build/count.d.mts): names
 
-CountFacts: build/count.chunk.d.mts#CountFacts
-KindCount: build/count.chunk.d.mts#KindCount
-SUPPLY_GOALS: build/count.chunk.d.mts#SUPPLY_GOALS
-TargetCount: build/count.chunk.d.mts#TargetCount
-TargetCounts: build/count.chunk.d.mts#TargetCounts
-countRecord: build/count.chunk.d.mts#countRecord
-countTargets: build/count.chunk.d.mts#countTargets
-latestCount: build/count.chunk.d.mts#latestCount
-nextGoal: build/count.chunk.d.mts#nextGoal
-sameCounts: build/count.chunk.d.mts#sameCounts
+CountFacts: .#CountFacts
+KindCount: .#KindCount
+SUPPLY_GOALS: .#SUPPLY_GOALS
+TargetCount: .#TargetCount
+TargetCounts: .#TargetCounts
+countRecord: .#countRecord
+countTargets: .#countTargets
+latestCount: .#latestCount
+nextGoal: .#nextGoal
+sameCounts: .#sameCounts
 
 ## Declarations
 
-### build/count.chunk.d.mts#CountFacts
-export interface CountFacts {
-  readonly date: string;
-  readonly baseCommit?: string | undefined;
-}
-
-### build/count.chunk.d.mts#KindCount
-export interface KindCount extends TargetCount {
-  readonly kind: string;
-  readonly state: TrialState;
-}
-
-### build/count.chunk.d.mts#LIVE_COUNT_LIMIT
-export declare const LIVE_COUNT_LIMIT = 1e4;
-
-### build/count.chunk.d.mts#SUPPLY_GOALS
-export declare const SUPPLY_GOALS: readonly number[];
-
-### build/count.chunk.d.mts#SampleOutcome
-export type SampleOutcome = "pending" | "closed" | "gone" | "time";
-
-### build/count.chunk.d.mts#TRIAL_DAYS
-export declare const TRIAL_DAYS = 30;
-
-### build/count.chunk.d.mts#TRIAL_FLOOR
-export declare const TRIAL_FLOOR = .5;
-
-### build/count.chunk.d.mts#TRIAL_LIMITS
-export declare const TRIAL_LIMITS: TrialLimits;
-
-### build/count.chunk.d.mts#TRIAL_MOST
-export declare const TRIAL_MOST = 20;
-
-### build/count.chunk.d.mts#TRIAL_WAVE
-export declare const TRIAL_WAVE = 5;
-
-### build/count.chunk.d.mts#TargetClose
-export interface TargetClose {
-  readonly target: string;
-  readonly repository: string;
-  readonly author: string;
-  readonly mergedBy?: string;
-  readonly mergedAt: string;
-  readonly url: string;
-}
-
-### build/count.chunk.d.mts#TargetCount
-export interface TargetCount {
-  readonly total: number;
-  readonly claimable: number;
-}
-
-### build/count.chunk.d.mts#TargetCounts
-export interface TargetCounts extends TargetCount {
-  readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
-  readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
-  readonly byKind: readonly KindCount[];
-}
-
-### build/count.chunk.d.mts#Trial
-export interface Trial {
-  readonly kind: string;
-  readonly programHash: string;
-  readonly started: string;
-  readonly state: TrialState;
-  readonly reason: string;
-  readonly samples: readonly TrialSample[];
-}
-
-### build/count.chunk.d.mts#TrialDecision
-export interface TrialDecision {
-  readonly state: TrialState;
-  readonly reason: string;
-}
-
-### build/count.chunk.d.mts#TrialInput
-export interface TrialInput {
-  readonly kind: EntityRecord;
-  readonly trial: Trial | undefined;
-  readonly targets: readonly TrialTarget[];
-  readonly closes: readonly TargetClose[];
-  readonly others: number;
-  readonly date: string;
-  readonly commit: string;
-}
-
-### build/count.chunk.d.mts#TrialLimits
-export interface TrialLimits {
-  readonly wave: number;
-  readonly most: number;
-  readonly days: number;
-  readonly floor: number;
-}
-
-### build/count.chunk.d.mts#TrialSample
-export interface TrialSample {
-  readonly target: string;
-  readonly home: string;
-  readonly drawn: string;
-  readonly commit: string;
-  readonly outcome: SampleOutcome;
-  readonly decided?: string;
-  readonly pr?: string;
-  readonly author?: string;
-}
-
-### build/count.chunk.d.mts#TrialState
-export type TrialState = "trial" | "live" | "refused";
-
-### build/count.chunk.d.mts#TrialStatus
-export interface TrialStatus {
-  readonly state: TrialState;
-  readonly open: ReadonlySet<string>;
-}
-
-### build/count.chunk.d.mts#TrialTarget
-export interface TrialTarget {
-  readonly id: string;
-  readonly home: string;
-  readonly homeExists: boolean;
-}
-
-### build/count.chunk.d.mts#countRecord
-export declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
-
-### build/count.chunk.d.mts#countTargets
-export declare function countTargets(targets: readonly TargetRecord[], kinds?: ReadonlyMap<string, TrialState>): TargetCounts;
-
-### build/count.chunk.d.mts#decideTrial
-export declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
-
-### build/count.chunk.d.mts#kindStatesOf
-export declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, TrialState>;
-
-### build/count.chunk.d.mts#latestCount
-export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
-
-### build/count.chunk.d.mts#mergeCounts
-export declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
-
-### build/count.chunk.d.mts#nextGoal
-export declare function nextGoal(claimable: number): number | undefined;
-
-### build/count.chunk.d.mts#planTrial
-export declare function planTrial(input: TrialInput): Trial;
-
-### build/count.chunk.d.mts#programHashOf
-export declare function programHashOf(kind: EntityRecord): string;
-
-### build/count.chunk.d.mts#readTrial
-export declare function readTrial(record: EntityRecord | undefined): Trial | undefined;
-
-### build/count.chunk.d.mts#sameCounts
-export declare function sameCounts(record: EntityRecord, counts: TargetCounts): boolean;
-
-### build/count.chunk.d.mts#trialIdOf
-export declare function trialIdOf(kindId: string): string;
-
-### build/count.chunk.d.mts#trialRecord
-export declare function trialRecord(trial: Trial): EntityRecord;
-
-### build/count.chunk.d.mts#trialStatusOf
-export declare function trialStatusOf(kind: EntityRecord, trial: Trial | undefined): TrialStatus;
-
-### build/index.d.mts#ATLAS_LIMIT
+### .#ATLAS_LIMIT
 export declare const ATLAS_LIMIT: number;
 
-### build/index.d.mts#ATLAS_SCHEMA
+### .#ATLAS_SCHEMA
 export declare const ATLAS_SCHEMA = "codeatlas/1";
 
-### build/index.d.mts#ATLAS_SOURCE_ID
+### .#ATLAS_SOURCE_ID
 export declare const ATLAS_SOURCE_ID = "source.codeatlas";
 
-### build/index.d.mts#ATLAS_URL
+### .#ATLAS_URL
 export declare const ATLAS_URL = "https://metrograph-labs.github.io/codeatlas/data/atlas.json";
 
-### build/index.d.mts#Atlas
+### .#Acceptance
+export interface Acceptance {
+  readonly text: string;
+  readonly checks: readonly string[];
+}
+
+### .#Atlas
 interface Atlas {
   readonly repositories: readonly AtlasRepository[];
   readonly rows: readonly AtlasRow[];
   readonly classes: readonly AtlasClass[];
 }
 
-### build/index.d.mts#AtlasClass
+### .#AtlasClass
 interface AtlasClass {
   readonly nodes: number;
   readonly areas: readonly string[];
   readonly members: readonly AtlasCopy[];
 }
 
-### build/index.d.mts#AtlasCopy
+### .#AtlasCopy
 interface AtlasCopy {
   readonly repo: string;
   readonly file: string;
@@ -640,39 +482,39 @@ interface AtlasCopy {
   readonly name: string;
 }
 
-### build/index.d.mts#AtlasImport
+### .#AtlasImport
 interface AtlasImport {
   readonly records: readonly EntityRecord[];
   readonly skipped: readonly string[];
 }
 
-### build/index.d.mts#AtlasRead
+### .#AtlasRead
 type AtlasRead = {
   readonly atlas: Atlas;
 } | {
   readonly error: string;
 };
 
-### build/index.d.mts#AtlasRepository
+### .#AtlasRepository
 interface AtlasRepository {
   readonly repo: string;
   readonly owner: string;
   readonly commit: string;
 }
 
-### build/index.d.mts#AtlasRow
+### .#AtlasRow
 interface AtlasRow {
   readonly area: string;
   readonly copies: readonly AtlasCopy[];
 }
 
-### build/index.d.mts#BENCH_PACKAGE
+### .#BENCH_PACKAGE
 export declare const BENCH_PACKAGE = "@mark1russell7/rigor-bench";
 
-### build/index.d.mts#BOARD_LIMIT
+### .#BOARD_LIMIT
 export declare const BOARD_LIMIT = 20;
 
-### build/index.d.mts#BoardAction
+### .#BoardAction
 type BoardAction = {
   readonly kind: "create";
   readonly target: string;
@@ -695,7 +537,7 @@ type BoardAction = {
   readonly users: readonly string[];
 };
 
-### build/index.d.mts#BoardInput
+### .#BoardInput
 interface BoardInput {
   readonly targets: readonly TargetRecord[];
   readonly issues: readonly BoardIssue[];
@@ -704,7 +546,7 @@ interface BoardInput {
   readonly limit?: number | undefined;
 }
 
-### build/index.d.mts#BoardIssue
+### .#BoardIssue
 interface BoardIssue {
   readonly number: number;
   readonly title: string;
@@ -715,28 +557,34 @@ interface BoardIssue {
   readonly claimedAt?: number | undefined;
 }
 
-### build/index.d.mts#CHECK_GUARDS
+### .#BranchMergeRule
+export interface BranchMergeRule {
+  readonly pull_request: boolean;
+  readonly approvals: number;
+}
+
+### .#CHECK_GUARDS
 export declare const CHECK_GUARDS: readonly Guard[];
 
-### build/index.d.mts#CLAIM_HOURS
+### .#CLAIM_HOURS
 export declare const CLAIM_HOURS = 48;
 
-### build/index.d.mts#CLAIM_STATUSES
+### .#CLAIM_STATUSES
 export declare const CLAIM_STATUSES: readonly string[];
 
-### build/index.d.mts#CLONE_FLOOR
+### .#CLONE_FLOOR
 export declare const CLONE_FLOOR = 200;
 
-### build/index.d.mts#CLOSED_KIND
+### .#CLOSED_KIND
 export declare const CLOSED_KIND = "closed";
 
-### build/index.d.mts#CORE_SPACE_ID
+### .#CORE_SPACE_ID
 export declare const CORE_SPACE_ID = "space.core";
 
-### build/index.d.mts#ClaimCommand
+### .#ClaimCommand
 type ClaimCommand = "claim" | "unclaim";
 
-### build/index.d.mts#ClaimDecision
+### .#ClaimDecision
 type ClaimDecision = {
   readonly kind: "set";
   readonly assignees: readonly string[];
@@ -746,7 +594,7 @@ type ClaimDecision = {
   readonly comment: string;
 };
 
-### build/index.d.mts#ClaimInput
+### .#ClaimInput
 interface ClaimInput {
   readonly command: ClaimCommand;
   readonly user: string;
@@ -756,10 +604,10 @@ interface ClaimInput {
   readonly now: number;
 }
 
-### build/index.d.mts#ClaimState
+### .#ClaimState
 type ClaimState = "checked" | "partial" | "not checked";
 
-### build/index.d.mts#CliOptions
+### .#CliOptions
 interface CliOptions {
   readonly issues?: (() => IssueApi) | undefined;
   readonly now?: (() => number) | undefined;
@@ -767,20 +615,20 @@ interface CliOptions {
   readonly closes?: CloseSearch | undefined;
 }
 
-### build/index.d.mts#CloneClass
+### .#CloneClass
 interface CloneClass {
   readonly copied: number;
   readonly members: readonly CloneMember[];
 }
 
-### build/index.d.mts#CloneGroup
+### .#CloneGroup
 interface CloneGroup {
   readonly repositories: readonly string[];
   readonly copied: number;
   readonly classes: readonly CloneClass[];
 }
 
-### build/index.d.mts#CloneMember
+### .#CloneMember
 interface CloneMember {
   readonly repository: string;
   readonly file: string;
@@ -788,7 +636,7 @@ interface CloneMember {
   readonly name: string;
 }
 
-### build/index.d.mts#CloseRate
+### .#CloseRate
 interface CloseRate {
   readonly targets: number;
   readonly closed: number;
@@ -796,17 +644,17 @@ interface CloseRate {
   readonly latest: CloseShare;
 }
 
-### build/index.d.mts#CloseRateOptions
+### .#CloseRateOptions
 interface CloseRateOptions {
   readonly now: number;
   readonly days?: number;
   readonly isClose?: (target: string) => boolean;
 }
 
-### build/index.d.mts#CloseSearch
+### .#CloseSearch
 type CloseSearch = (prefix: string, targets?: ReadonlySet<string>) => Promise<readonly TargetClose[]>;
 
-### build/index.d.mts#CloseShare
+### .#CloseShare
 interface CloseShare {
   readonly days: number;
   readonly share: number;
@@ -814,7 +662,7 @@ interface CloseShare {
   readonly high: number;
 }
 
-### build/index.d.mts#ClosedTarget
+### .#ClosedTarget
 interface ClosedTarget {
   readonly target: string;
   readonly title: string;
@@ -830,1121 +678,32 @@ interface ClosedTarget {
   readonly left: MapChange;
 }
 
-### build/index.d.mts#DependencyVerdict
+### .#CountFacts
+export interface CountFacts {
+  readonly date: string;
+  readonly baseCommit?: string | undefined;
+}
+
+### .#DependencyVerdict
 interface DependencyVerdict {
   readonly verdict: "as-strict" | "vetted" | "missing";
   readonly missing: readonly Guard[];
   readonly vet?: string | undefined;
 }
 
-### build/index.d.mts#ENGINE_FOLDER
+### .#ENGINE_FOLDER
 export declare const ENGINE_FOLDER = "schema/engine";
 
-### build/index.d.mts#ENGINE_FORMATS
+### .#ENGINE_FORMATS
 export declare const ENGINE_FORMATS: ReadonlySet<string>;
 
-### build/index.d.mts#ENGINE_GENERATE_OPTIONS
+### .#ENGINE_GENERATE_OPTIONS
 export declare const ENGINE_GENERATE_OPTIONS: GenerateOptions;
 
-### build/index.d.mts#ENGINE_KEYWORDS
+### .#ENGINE_KEYWORDS
 export declare const ENGINE_KEYWORDS: ReadonlySet<string>;
 
-### build/index.d.mts#EngineGrammarError
-export declare class EngineGrammarError extends Error {
-  readonly problems: readonly string[];
-  constructor(problems: readonly string[]);
-}
-
-### build/index.d.mts#EngineLoad
-interface EngineLoad {
-  readonly entities: readonly Entity[];
-  readonly edges: readonly Edge$1[];
-  readonly problems: readonly string[];
-}
-
-### build/index.d.mts#FACT_KIND
-export declare const FACT_KIND = "fact";
-
-### build/index.d.mts#FACT_ROW_LIMIT
-export declare const FACT_ROW_LIMIT = 1e4;
-
-### build/index.d.mts#FACT_SET_KIND
-export declare const FACT_SET_KIND = "fact-set";
-
-### build/index.d.mts#FactRow
-interface FactRow {
-  readonly key: string;
-  readonly facts: Readonly<Record<string, FactValue>>;
-}
-
-### build/index.d.mts#FactSetInput
-interface FactSetInput {
-  readonly name: string;
-  readonly title: string;
-  readonly sources: readonly string[];
-  readonly rows: readonly FactRow[];
-  readonly observedAt?: string | undefined;
-}
-
-### build/index.d.mts#FactValue
-type FactValue = string | number | boolean | readonly string[];
-
-### build/index.d.mts#FoundIndex
-interface FoundIndex {
-  readonly keys: () => Iterable<string>;
-  readonly get: (path: string) => string | undefined;
-}
-
-### build/index.d.mts#GATE_NAMES
-export declare const GATE_NAMES: readonly GateName[];
-
-### build/index.d.mts#GITHUB_SOURCE_ID
-export declare const GITHUB_SOURCE_ID = "source.github-repositories";
-
-### build/index.d.mts#GRAMMAR_FILE
-export declare const GRAMMAR_FILE = "schema/grammar.json";
-
-### build/index.d.mts#GUARDS
-export declare const GUARDS: readonly ["ci", "security", "property", "mutation", "speed", "rigs", "pull-request", "review"];
-
-### build/index.d.mts#GateRepository
-interface GateRepository {
-  readonly owner: string;
-  readonly name: string;
-  readonly branch: string;
-}
-
-### build/index.d.mts#Guard
-type Guard = (typeof GUARDS)[number];
-
-### build/index.d.mts#GuardGap
-interface GuardGap {
-  readonly repository: string;
-  readonly space: string;
-  readonly guards: readonly Guard[];
-  readonly noRead: boolean;
-}
-
-### build/index.d.mts#HOSTS_AT_ONCE
-export declare const HOSTS_AT_ONCE = 4;
-
-### build/index.d.mts#HomeFacts
-interface HomeFacts {
-  readonly repositories: readonly PublicRepository[];
-  readonly npm: ReadonlyMap<string, NpmFact>;
-  readonly version: string;
-  readonly atlas?: AtlasRead | undefined;
-}
-
-### build/index.d.mts#HomeImport
-interface HomeImport {
-  readonly records: readonly EntityRecord[];
-  readonly skipped: readonly string[];
-}
-
-### build/index.d.mts#IMPORT_SOURCE_IDS
-export declare const IMPORT_SOURCE_IDS: readonly string[];
-
-### build/index.d.mts#ImportPolicy
-interface ImportPolicy {
-  readonly space: string;
-  readonly guards: Readonly<Record<string, readonly Guard[]>>;
-  readonly packages: Readonly<Record<string, string | null>>;
-  readonly vets: readonly ImportVet[];
-}
-
-### build/index.d.mts#ImportVet
-interface ImportVet {
-  readonly package: string;
-  readonly version: string;
-  readonly integrity: string;
-  readonly guards: readonly Guard[];
-}
-
-### build/index.d.mts#IssueApi
-interface IssueApi {
-  issues(): Promise<readonly BoardIssue[]>;
-  hasOpenPull(targetId: string): Promise<boolean>;
-  ensureLabels(names: readonly string[]): Promise<void>;
-  create(text: IssueText): Promise<number>;
-  update(number: number, change: IssueChange): Promise<BoardIssue>;
-  comment(number: number, text: string): Promise<void>;
-}
-
-### build/index.d.mts#IssueApiError
-export declare class IssueApiError extends Error {
-  override readonly name = "IssueApiError";
-  readonly status: number;
-  constructor(message: string, status: number);
-}
-
-### build/index.d.mts#IssueChange
-interface IssueChange {
-  readonly title?: string;
-  readonly body?: string;
-  readonly labels?: readonly string[];
-  readonly state?: "open" | "closed";
-  readonly stateReason?: "completed" | "not_planned" | "reopened";
-  readonly assignees?: readonly string[];
-}
-
-### build/index.d.mts#IssueText
-interface IssueText {
-  readonly title: string;
-  readonly body: string;
-  readonly labels: readonly string[];
-}
-
-### build/index.d.mts#KIND_DOMAINS
-export declare const KIND_DOMAINS: readonly AnyDomain[];
-
-### build/index.d.mts#KIND_ID_PATTERN
-export declare const KIND_ID_PATTERN: RegExp;
-
-### build/index.d.mts#KIND_PROGRAM_LIMIT
-export declare const KIND_PROGRAM_LIMIT = 2e4;
-
-### build/index.d.mts#KIND_STEP
-export declare const KIND_STEP: VexStep;
-
-### build/index.d.mts#KindProgram
-type KindProgram = {
-  readonly ok: true;
-  readonly expr: Expr;
-} | {
-  readonly ok: false;
-  readonly reason: string;
-};
-
-### build/index.d.mts#KindRow
-interface KindRow {
-  readonly id: string;
-  readonly kind: string;
-  readonly attrs: Readonly<Record<string, unknown>>;
-  readonly out: Readonly<Record<string, readonly string[]>>;
-  readonly in: Readonly<Record<string, readonly string[]>>;
-  readonly repository: string;
-}
-
-### build/index.d.mts#KindValue
-type KindValue = {
-  readonly ok: true;
-  readonly value: unknown;
-} | {
-  readonly ok: false;
-  readonly reason: string;
-};
-
-### build/index.d.mts#LEAST_PARTS
-export declare const LEAST_PARTS = 2;
-
-### build/index.d.mts#LaneChange
-interface LaneChange {
-  readonly passed: readonly Guard[];
-  readonly pullRequest: boolean;
-  readonly approvals: number;
-}
-
-### build/index.d.mts#LaneVerdict
-interface LaneVerdict {
-  readonly space: string;
-  readonly merge: MergeRule;
-  readonly merges: boolean;
-  readonly missing: readonly Guard[];
-}
-
-### build/index.d.mts#LedgerInput
-interface LedgerInput {
-  readonly past: ReadonlyMap<string, PastTarget>;
-  readonly present: ReadonlySet<string>;
-  readonly recorded: ReadonlySet<string>;
-  readonly kinds: ReadonlyMap<string, TrialState>;
-  readonly repositories: readonly string[];
-  readonly pulls: readonly MergedPull[];
-  readonly change: MapChange;
-}
-
-### build/index.d.mts#MAP_SOURCE_ID
-export declare const MAP_SOURCE_ID = "source.conventions-map";
-
-### build/index.d.mts#MERGE_RULES
-export declare const MERGE_RULES: Readonly<Record<MergeRule, readonly Guard[]>>;
-
-### build/index.d.mts#MUTATION_LANE
-export declare const MUTATION_LANE = "mutation.json";
-
-### build/index.d.mts#MapChange
-interface MapChange {
-  readonly commit: string;
-  readonly at: string;
-}
-
-### build/index.d.mts#MergeRule
-type MergeRule = "open" | "checks" | "review";
-
-### build/index.d.mts#MergedPull
-interface MergedPull {
-  readonly repository: string;
-  readonly author: string;
-  readonly bot: boolean;
-  readonly association: string;
-  readonly mergedAt: string;
-  readonly url: string;
-  readonly body: string;
-}
-
-### build/index.d.mts#NO_SUBJECT_KINDS
-export declare const NO_SUBJECT_KINDS: readonly string[];
-
-### build/index.d.mts#Name
-interface Name {
-  readonly kind: NameKind;
-  readonly id: string;
-}
-
-### build/index.d.mts#NameKind
-type NameKind = "target" | "roadmap" | "proposal" | "kind";
-
-### build/index.d.mts#NoRead
-interface NoRead {
-  readonly no_read: string;
-}
-
-### build/index.d.mts#NpmFact
-interface NpmFact {
-  readonly published: boolean;
-  readonly repository?: string;
-}
-
-### build/index.d.mts#ONTOLOGY_FOLDER
-export declare const ONTOLOGY_FOLDER = "ontology";
-
-### build/index.d.mts#OntologyRead
-interface OntologyRead {
-  readonly ontology: Ontology;
-  readonly filesRead: number;
-}
-
-### build/index.d.mts#OntologyReadError
-export declare class OntologyReadError extends Error {
-  readonly path: string;
-  constructor(path: string, message: string);
-}
-
-### build/index.d.mts#OntologyStamp
-interface OntologyStamp {
-  readonly text: string;
-  readonly changedMs: number;
-}
-
-### build/index.d.mts#OpenTargetIndexOptions
-interface OpenTargetIndexOptions {
-  readonly onRead?: (step: TargetIndexStep) => void;
-}
-
-### build/index.d.mts#PART_SIZES
-export declare const PART_SIZES: readonly string[];
-
-### build/index.d.mts#PICK_SIZES
-export declare const PICK_SIZES: readonly Size[];
-
-### build/index.d.mts#PICK_TRIES
-export declare const PICK_TRIES = 5;
-
-### build/index.d.mts#PROPERTY_PACKAGES
-export declare const PROPERTY_PACKAGES: readonly string[];
-
-### build/index.d.mts#PastTarget
-interface PastTarget {
-  readonly target: TargetRecord;
-  readonly left?: MapChange;
-}
-
-### build/index.d.mts#PinnedVersion
-interface PinnedVersion {
-  readonly version: string;
-  readonly sha256: string;
-}
-
-### build/index.d.mts#PoliteFetchOptions
-interface PoliteFetchOptions {
-  readonly githubToken?: string | undefined;
-  readonly transport?: Transport | undefined;
-}
-
-### build/index.d.mts#ProblemResults
-interface ProblemResults {
-  readonly problem: string;
-  readonly results: readonly string[];
-}
-
-### build/index.d.mts#PublicRepository
-interface PublicRepository {
-  readonly owner: string;
-  readonly name: string;
-  readonly url: string;
-  readonly description?: string | undefined;
-  readonly fork?: boolean | undefined;
-  readonly archived?: boolean | undefined;
-  readonly defaultBranch?: string | undefined;
-}
-
-### build/index.d.mts#PullSearch
-type PullSearch = (from: string, to: string) => Promise<readonly MergedPull[]>;
-
-### build/index.d.mts#RATE_MOST
-export declare const RATE_MOST = 100;
-
-### build/index.d.mts#RATE_POOR
-export declare const RATE_POOR = .25;
-
-### build/index.d.mts#RATE_POWER
-export declare const RATE_POWER = .8;
-
-### build/index.d.mts#RATE_WRONG
-export declare const RATE_WRONG = .1;
-
-### build/index.d.mts#RECORD_SCHEMA_FILE
-export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
-
-### build/index.d.mts#REPOSITORY_PAGES
-export declare const REPOSITORY_PAGES = 5;
-
-### build/index.d.mts#RIGS_FILE
-export declare const RIGS_FILE = "docs/rigs.json";
-
-### build/index.d.mts#RULES_PAGE
-export declare const RULES_PAGE = 100;
-
-### build/index.d.mts#ReadOntologyOptions
-interface ReadOntologyOptions {
-  readonly derivedTargets?: boolean;
-  readonly onDerivedTarget?: (path: string) => void;
-}
-
-### build/index.d.mts#ResultClaim
-interface ResultClaim {
-  readonly kind: "status" | "solves";
-  readonly problem: string;
-  readonly function?: string | undefined;
-  readonly status?: string | undefined;
-  readonly state: ClaimState;
-  readonly results: readonly string[];
-  readonly full: readonly string[];
-}
-
-### build/index.d.mts#ResultTrust
-interface ResultTrust {
-  readonly result: string;
-  readonly repositories: readonly string[];
-  readonly spaces: readonly string[];
-  readonly guards: readonly Guard[];
-  readonly outside: readonly string[];
-}
-
-### build/index.d.mts#SCOPE_MODULUS_LIMIT
-export declare const SCOPE_MODULUS_LIMIT = 1e6;
-
-### build/index.d.mts#SETTLE_MS
-export declare const SETTLE_MS = 100;
-
-### build/index.d.mts#Scope
-interface Scope {
-  readonly variable: string;
-  readonly from: bigint;
-  readonly to: bigint | undefined;
-  readonly modulus: number;
-  readonly residues: readonly number[];
-}
-
-### build/index.d.mts#Space
-interface Space {
-  readonly id: string;
-  readonly title: string;
-  readonly merge: MergeRule;
-  readonly guards: readonly Guard[];
-  readonly accounts: readonly string[] | undefined;
-}
-
-### build/index.d.mts#SpaceProblem
-interface SpaceProblem {
-  readonly id: string;
-  readonly message: string;
-}
-
-### build/index.d.mts#TARGET_FACETS
-export declare const TARGET_FACETS: readonly TargetFacet[];
-
-### build/index.d.mts#TARGET_INDEX_CHUNK
-export declare const TARGET_INDEX_CHUNK = 500;
-
-### build/index.d.mts#TARGET_INDEX_FILE
-export declare const TARGET_INDEX_FILE = "index.json";
-
-### build/index.d.mts#TARGET_INDEX_FORMAT
-export declare const TARGET_INDEX_FORMAT = "canon-target-index/1";
-
-### build/index.d.mts#TARGET_LABEL
-export declare const TARGET_LABEL = "target";
-
-### build/index.d.mts#TargetFacet
-type TargetFacet = "gap" | "home" | "area" | "size" | "state" | "kind" | "after";
-
-### build/index.d.mts#TargetIndex
-interface TargetIndex {
-  readonly format: typeof TARGET_INDEX_FORMAT;
-  readonly source: string;
-  readonly targets: number;
-  readonly chunk: number;
-  readonly buckets?: number;
-  readonly files: Readonly<Record<string, string>>;
-}
-
-### build/index.d.mts#TargetIndexEntry
-type TargetIndexEntry = readonly [path: string, text: string];
-
-### build/index.d.mts#TargetIndexError
-export declare class TargetIndexError extends Error {
-  override readonly name = "TargetIndexError";
-}
-
-### build/index.d.mts#TargetIndexFiles
-type TargetIndexFiles = ReadonlyMap<string, string>;
-
-### build/index.d.mts#TargetIndexPage
-interface TargetIndexPage extends TargetIndexQuery {
-  readonly offset?: number;
-  readonly limit?: number;
-}
-
-### build/index.d.mts#TargetIndexQuery
-interface TargetIndexQuery {
-  readonly filters?: Readonly<Partial<Record<TargetFacet, string>>>;
-  readonly words?: string;
-}
-
-### build/index.d.mts#TargetIndexRead
-interface TargetIndexRead {
-  readonly total: number;
-  readonly targets: readonly TargetRecord[];
-}
-
-### build/index.d.mts#TargetIndexReader
-interface TargetIndexReader {
-  readonly index: TargetIndex;
-  readonly count: (query?: TargetIndexQuery) => Promise<number>;
-  readonly page: (page?: TargetIndexPage) => Promise<TargetIndexRead>;
-  readonly get: (id: string) => Promise<TargetRecord | undefined>;
-}
-
-### build/index.d.mts#TargetIndexStep
-interface TargetIndexStep {
-  readonly path: string;
-  readonly length: number;
-  readonly rows: number;
-}
-
-### build/index.d.mts#TargetPick
-interface TargetPick {
-  readonly target: TargetRecord | undefined;
-  readonly issue: number | undefined;
-  readonly skipped: readonly string[];
-  readonly candidates: number;
-}
-
-### build/index.d.mts#TargetSnapshot
-interface TargetSnapshot {
-  readonly at: number;
-  readonly claimable: Iterable<string>;
-}
-
-### build/index.d.mts#TargetSpan
-interface TargetSpan {
-  readonly target: string;
-  readonly start: number;
-  readonly end?: number;
-}
-
-### build/index.d.mts#Tree
-interface Tree {
-  readonly files: ReadonlyMap<string, string>;
-}
-
-### build/index.d.mts#TrialChances
-interface TrialChances {
-  readonly closes: number | undefined;
-  readonly live: number;
-  readonly wrong: number;
-}
-
-### build/index.d.mts#USAGE
-export declare const USAGE: string;
-
-### build/index.d.mts#USER_AGENT
-export declare const USER_AGENT = "canon-import/1 (+https://github.com/metrograph-labs/canon)";
-
-### build/index.d.mts#UrlAnswers
-type UrlAnswers = ReadonlyMap<string, HomeAnswer>;
-
-### build/index.d.mts#UrlFetch
-type UrlFetch = (urls: readonly string[]) => UrlAnswers | Promise<UrlAnswers>;
-
-### build/index.d.mts#Vet
-interface Vet {
-  readonly id: string;
-  readonly packages: readonly string[];
-  readonly version: string;
-  readonly sha256: string;
-  readonly integrity?: string | undefined;
-  readonly guards: readonly Guard[];
-}
-
-### build/index.d.mts#WritePlan
-interface WritePlan {
-  readonly write: ReadonlyMap<string, string>;
-  readonly remove: readonly string[];
-  readonly keep: readonly string[];
-}
-
-### build/index.d.mts#actionComment
-export declare function actionComment(action: BoardAction): string | undefined;
-
-### build/index.d.mts#applyBoard
-export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[]): Promise<readonly number[]>;
-
-### build/index.d.mts#applyPlan
-export declare function applyPlan(root: string, plan: WritePlan): void;
-
-### build/index.d.mts#buildTargetIndex
-export declare function buildTargetIndex(ontology: Ontology, chunk?: number): TargetIndexFiles;
-
-### build/index.d.mts#canonicalScope
-export declare function canonicalScope(scope: Scope): Scope | undefined;
-
-### build/index.d.mts#checkMatches
-export declare function checkMatches(pattern: string, name: string): boolean;
-
-### build/index.d.mts#checkOntology
-export declare function checkOntology(ontology: Ontology): readonly Problem[];
-
-### build/index.d.mts#checkSplits
-export declare function checkSplits(records: readonly EntityRecord[], targets: readonly TargetRecord[]): readonly Problem[];
-
-### build/index.d.mts#claimCommandOf
-export declare function claimCommandOf(comment: string): ClaimCommand | undefined;
-
-### build/index.d.mts#claimEnd
-export declare function claimEnd(claimedAt: number): string;
-
-### build/index.d.mts#claimFails
-export declare function claimFails(claim: ResultClaim): boolean;
-
-### build/index.d.mts#claimTimeOf
-export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
-
-### build/index.d.mts#cloneGroups
-export declare function cloneGroups(atlas: Atlas, records: readonly EntityRecord[], floor?: number): readonly CloneGroup[];
-
-### build/index.d.mts#cloneReport
-export declare function cloneReport(groups: readonly CloneGroup[], records: readonly EntityRecord[], floor?: number): string;
-
-### build/index.d.mts#closeRateOf
-export declare function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined;
-
-### build/index.d.mts#closedByTeam
-export declare function closedByTeam(closed: Pick<ClosedTarget, "author" | "association">, team?: readonly string[]): boolean;
-
-### build/index.d.mts#closedIdOf
-export declare function closedIdOf(target: string): string;
-
-### build/index.d.mts#closedRecord
-export declare function closedRecord(closed: ClosedTarget): EntityRecord;
-
-### build/index.d.mts#closedTargetsOf
-export declare function closedTargetsOf(records: readonly EntityRecord[]): readonly ClosedTarget[];
-
-### build/index.d.mts#closesOfItem
-export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
-
-### build/index.d.mts#commonGuards
-export declare function commonGuards(lists: readonly (readonly Guard[])[]): readonly Guard[];
-
-### build/index.d.mts#conventionsVersion
-export declare function conventionsVersion(): string;
-
-### build/index.d.mts#cutFactSet
-export declare function cutFactSet(record: EntityRecord, limit: number): EntityRecord;
-
-### build/index.d.mts#decideClaim
-export declare function decideClaim(input: ClaimInput): ClaimDecision;
-
-### build/index.d.mts#dependencyVerdict
-export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<Space, "guards"> | undefined, dependency: {
-  readonly package: string;
-  readonly pin?: PinnedVersion | undefined;
-}, vets: readonly Vet[]): DependencyVerdict;
-
-### build/index.d.mts#edgesOf
-export declare function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[];
-
-### build/index.d.mts#engineAddOn
-export declare function engineAddOn(grammar: Grammar): RegistryInput;
-
-### build/index.d.mts#engineRegistry
-export declare function engineRegistry(grammar: Grammar): Registry;
-
-### build/index.d.mts#evaluateKind
-export declare function evaluateKind(expr: Expr, rows: Space$1, subject: string): KindValue;
-
-### build/index.d.mts#factSetProblems
-export declare function factSetProblems(record: EntityRecord): readonly string[];
-
-### build/index.d.mts#factSetRecord
-export declare function factSetRecord(input: FactSetInput): EntityRecord;
-
-### build/index.d.mts#factSubjectsOf
-export declare function factSubjectsOf(set: EntityRecord | undefined, subject: string): readonly EntityRecord[] | string;
-
-### build/index.d.mts#fileUrl
-export declare function fileUrl(repository: GateRepository, path: string): string;
-
-### build/index.d.mts#filesToRead
-export declare function filesToRead(tree: Tree): readonly string[];
-
-### build/index.d.mts#findRoot
-export declare function findRoot(from: string): string | undefined;
-
-### build/index.d.mts#gateRepositoriesOf
-export declare function gateRepositoriesOf(records: readonly EntityRecord[], repositories: readonly PublicRepository[]): readonly GateRepository[];
-
-### build/index.d.mts#gatesOf
-export declare function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | undefined>, rules: {
-  readonly checks: readonly string[];
-} | NoRead): Readonly<Record<GateName, GateFact>>;
-
-### build/index.d.mts#githubCloseSearch
-export declare function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): CloseSearch;
-
-### build/index.d.mts#githubIssueApi
-export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
-
-### build/index.d.mts#githubPullSearch
-export declare function githubPullSearch(client: Pick<RestClient, "request">, signal: AbortSignal, owners: readonly string[]): PullSearch;
-
-### build/index.d.mts#githubRepositoryOf
-export declare function githubRepositoryOf(url: string): string | undefined;
-
-### build/index.d.mts#guardGapsOf
-export declare function guardGapsOf(ontology: Ontology): readonly GuardGap[];
-
-### build/index.d.mts#guardsOfChange
-export declare function guardsOfChange(change: LaneChange): readonly Guard[];
-
-### build/index.d.mts#hasFullScope
-export declare function hasFullScope(result: EntityRecord | undefined, problem: EntityRecord | undefined): boolean;
-
-### build/index.d.mts#idPart
-export declare function idPart(name: string): string;
-
-### build/index.d.mts#importPoliciesOf
-export declare function importPoliciesOf(ontology: Pick<Ontology, "records">): Readonly<Record<string, ImportPolicy>>;
-
-### build/index.d.mts#importPolicyOf
-export declare function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined;
-
-### build/index.d.mts#inScope
-export declare function inScope(scope: Scope, value: bigint): boolean;
-
-### build/index.d.mts#isAtLeastAsStrict
-export declare function isAtLeastAsStrict(a: Pick<Space, "guards">, b: Pick<Space, "guards">): boolean;
-
-### build/index.d.mts#isDerivedTarget
-export declare function isDerivedTarget(record: EntityRecord): boolean;
-
-### build/index.d.mts#isEmptyPlan
-export declare function isEmptyPlan(plan: WritePlan): boolean;
-
-### build/index.d.mts#isExpired
-export declare function isExpired(issue: BoardIssue, now: number): boolean;
-
-### build/index.d.mts#isFactSubject
-export declare function isFactSubject(subject: string): boolean;
-
-### build/index.d.mts#isKindIn
-export declare function isKindIn(grammar: Grammar, name: string, allowed: readonly string[]): boolean;
-
-### build/index.d.mts#isLive
-export declare function isLive(item: {
-  readonly envelope?: Envelope | undefined;
-}): boolean;
-
-### build/index.d.mts#isPackagePath
-export declare function isPackagePath(path: string): boolean;
-
-### build/index.d.mts#isWorkflowPath
-export declare function isWorkflowPath(path: string): boolean;
-
-### build/index.d.mts#issueOfItem
-export declare function issueOfItem(item: unknown): BoardIssue | undefined;
-
-### build/index.d.mts#issueText
-export declare function issueText(target: TargetRecord, repository?: string): IssueText;
-
-### build/index.d.mts#kindOf
-export declare function kindOf(grammar: Grammar, name: string): KindDef | undefined;
-
-### build/index.d.mts#kindOfId
-export declare function kindOfId(id: string): string;
-
-### build/index.d.mts#kindProgram
-export declare function kindProgram(text: string): KindProgram;
-
-### build/index.d.mts#kindSpace
-export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space$1;
-
-### build/index.d.mts#kindTargetId
-export declare function kindTargetId(kind: string, subject: string): string;
-
-### build/index.d.mts#kindTargetPrefix
-export declare function kindTargetPrefix(kind: string): string;
-
-### build/index.d.mts#laneVerdict
-export declare function laneVerdict(space: Pick<Space, "id" | "merge" | "guards">, change: LaneChange): LaneVerdict;
-
-### build/index.d.mts#laneVerdicts
-export declare function laneVerdicts(ontology: Pick<Ontology, "records">, change: LaneChange): readonly LaneVerdict[];
-
-### build/index.d.mts#limitsRead
-export declare function limitsRead(limits: Pick<TrialLimits, "most" | "floor">, window: CloseShare | undefined): "agree" | "disagree" | "no read";
-
-### build/index.d.mts#lineageOf
-export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
-
-### build/index.d.mts#loadIntoEngine
-export declare function loadIntoEngine(registry: Registry, records: readonly LoadedRecord[]): EngineLoad;
-
-### build/index.d.mts#makeId
-export declare function makeId(kind: string, ...parts: readonly string[]): string;
-
-### build/index.d.mts#mergeRuleOf
-export declare function mergeRuleOf(rules: HomeAnswer | undefined, branch: HomeAnswer | undefined): BranchMergeRule | NoRead;
-
-### build/index.d.mts#mergedPullOf
-export declare function mergedPullOf(item: unknown): MergedPull | undefined;
-
-### build/index.d.mts#missingGuards
-export declare function missingGuards(needed: readonly Guard[], had: readonly Guard[]): readonly Guard[];
-
-### build/index.d.mts#namesOf
-export declare function namesOf(body: string | null): Name[];
-
-### build/index.d.mts#necessaryChecksOf
-export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
-  readonly checks: readonly string[];
-} | NoRead;
-
-### build/index.d.mts#newClosedTargets
-export declare function newClosedTargets(input: LedgerInput): readonly ClosedTarget[];
-
-### build/index.d.mts#nextFactSet
-export declare function nextFactSet(old: EntityRecord | undefined, input: FactSetInput): EntityRecord;
-
-### build/index.d.mts#npmFactOf
-export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;
-
-### build/index.d.mts#npmLatestUrl
-export declare function npmLatestUrl(name: string): string;
-
-### build/index.d.mts#npmPackageId
-export declare function npmPackageId(name: string): string;
-
-### build/index.d.mts#npmPurl
-export declare function npmPurl(name: string): string;
-
-### build/index.d.mts#ontologyReader
-export declare function ontologyReader(root: string): () => OntologyRead;
-
-### build/index.d.mts#ontologyStamp
-export declare function ontologyStamp(root: string): OntologyStamp;
-
-### build/index.d.mts#openTargetIndex
-export declare function openTargetIndex(read: (path: string) => Promise<string | undefined>, { onRead }?: OpenTargetIndexOptions): Promise<TargetIndexReader>;
-
-### build/index.d.mts#pathOfId
-export declare function pathOfId(id: string): string;
-
-### build/index.d.mts#pickCandidates
-export declare function pickCandidates(targets: readonly TargetRecord[], issues: readonly BoardIssue[], now: number): TargetRecord[];
-
-### build/index.d.mts#pickTarget
-export declare function pickTarget(candidates: readonly TargetRecord[], issues: readonly BoardIssue[], seed: string, hasOpenPull: (targetId: string) => Promise<boolean>, tries?: number): Promise<TargetPick>;
-
-### build/index.d.mts#planBoard
-export declare function planBoard(input: BoardInput): readonly BoardAction[];
-
-### build/index.d.mts#planWrite
-export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean, owned?: readonly string[]): WritePlan;
-
-### build/index.d.mts#politeFetch
-export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
-
-### build/index.d.mts#problemResultsOf
-export declare function problemResultsOf(ontology: Ontology): readonly ProblemResults[];
-
-### build/index.d.mts#readAtlas
-export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
-
-### build/index.d.mts#readClosed
-export declare function readClosed(record: EntityRecord): ClosedTarget | undefined;
-
-### build/index.d.mts#readFactRows
-export declare function readFactRows(record: EntityRecord): readonly FactRow[] | string;
-
-### build/index.d.mts#readHomeFacts
-export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
-
-### build/index.d.mts#readOntology
-export declare function readOntology(root: string, { derivedTargets, onDerivedTarget }?: ReadOntologyOptions): Ontology;
-
-### build/index.d.mts#readScope
-export declare function readScope(value: unknown): Scope | string;
-
-### build/index.d.mts#readTargetIndex
-export declare function readTargetIndex(read: (path: string) => Promise<string | undefined>, filters?: Readonly<Partial<Record<TargetFacet, string>>>, limit?: number): Promise<TargetIndexRead>;
-
-### build/index.d.mts#readTestGates
-export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
-
-### build/index.d.mts#recordText
-export declare function recordText(record: EntityRecord): string;
-
-### build/index.d.mts#recordsFromAtlas
-export declare function recordsFromAtlas(atlas: Atlas, repositories: readonly PublicRepository[], mapRecords: readonly EntityRecord[]): AtlasImport;
-
-### build/index.d.mts#recordsFromHomes
-export declare function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): HomeImport;
-
-### build/index.d.mts#relationOf
-export declare function relationOf(grammar: Grammar, name: string): RelationKindDef | undefined;
-
-### build/index.d.mts#repositoriesOfPages
-export declare function repositoriesOfPages(answers: UrlAnswers): readonly PublicRepository[];
-
-### build/index.d.mts#repositoryId
-export declare function repositoryId(owner: string, name: string): string;
-
-### build/index.d.mts#repositoryPageUrls
-export declare function repositoryPageUrls(): readonly string[];
-
-### build/index.d.mts#resultClaimsOf
-export declare function resultClaimsOf(ontology: Ontology): readonly ResultClaim[];
-
-### build/index.d.mts#resultTrustOf
-export declare function resultTrustOf(ontology: Ontology): readonly ResultTrust[];
-
-### build/index.d.mts#rulesUrl
-export declare function rulesUrl(repository: GateRepository): string;
-
-### build/index.d.mts#runCli
-export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
-
-### build/index.d.mts#sameScope
-export declare function sameScope(a: Scope, b: Scope): boolean;
-
-### build/index.d.mts#scopeOf
-export declare function scopeOf(record: EntityRecord | undefined): Scope | undefined;
-
-### build/index.d.mts#scopeText
-export declare function scopeText(scope: Scope): string;
-
-### build/index.d.mts#searchWords
-export declare function searchWords(text: string): readonly string[];
-
-### build/index.d.mts#sourceHashOf
-export declare function sourceHashOf(ontology: Ontology): string;
-
-### build/index.d.mts#spaceOf
-export declare function spaceOf(record: EntityRecord): Space | undefined;
-
-### build/index.d.mts#spaceOfRepositories
-export declare function spaceOfRepositories(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
-
-### build/index.d.mts#spaceProblems
-export declare function spaceProblems(ontology: Ontology): readonly SpaceProblem[];
-
-### build/index.d.mts#spacesOf
-export declare function spacesOf(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
-
-### build/index.d.mts#splitsOf
-export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
-
-### build/index.d.mts#targetIndexDrift
-export declare function targetIndexDrift(found: FoundIndex, built: Iterable<TargetIndexEntry>): readonly string[];
-
-### build/index.d.mts#targetIndexFiles
-export declare function targetIndexFiles(ontology: Ontology, chunk?: number): Generator<TargetIndexEntry, void, undefined>;
-
-### build/index.d.mts#targetOfIssue
-export declare function targetOfIssue(body: string): string | undefined;
-
-### build/index.d.mts#targetSpansOf
-export declare function targetSpansOf(snapshots: readonly TargetSnapshot[]): readonly TargetSpan[];
-
-### build/index.d.mts#targetWords
-export declare function targetWords(target: TargetRecord): ReadonlySet<string>;
-
-### build/index.d.mts#textsOf
-export declare function textsOf(value: unknown): readonly string[] | undefined;
-
-### build/index.d.mts#timesInOrder
-export declare function timesInOrder(envelope: Envelope): boolean;
-
-### build/index.d.mts#treeOf
-export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
-
-### build/index.d.mts#treeUrl
-export declare function treeUrl(repository: GateRepository): string;
-
-### build/index.d.mts#trialChances
-export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">, share: number): TrialChances;
-
-### build/index.d.mts#trialLimitsOf
-export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;
-
-### build/index.d.mts#uncoveredChecks
-export declare function uncoveredChecks(target: TargetRecord, parts: readonly EntityRecord[]): readonly string[];
-
-### build/index.d.mts#vetsOf
-export declare function vetsOf(ontology: Pick<Ontology, "records">): readonly Vet[];
-
-### build/index.d.mts#waitLoops
-export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];
-
-### build/index.d.mts#withTestGates
-export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
-
-### build/index.d.mts#workKey
-export declare function workKey(home: string, acceptance: Acceptance): string;
-
-### build/kind-notice.chunk.d.mts#KIND_NOTICE_TITLE
-export declare const KIND_NOTICE_TITLE = "Targets of a target kind";
-
-### build/kind-notice.chunk.d.mts#KindNotice
-export interface KindNotice {
-  readonly kind: string;
-  readonly targets: number;
-  readonly homed: number;
-}
-
-### build/kind-notice.chunk.d.mts#TARGET_CHECK
-export declare const TARGET_CHECK = "Target named";
-
-### build/kind-notice.chunk.d.mts#kindNoticeCommand
-export declare function kindNoticeCommand(notice: KindNotice): string | undefined;
-
-### build/kind-notice.chunk.d.mts#kindNoticeText
-export declare function kindNoticeText(notice: KindNotice): string;
-
-### build/kind-notice.chunk.d.mts#readKindNotice
-export declare function readKindNotice(annotation: unknown): KindNotice | undefined;
-
-### build/kind-notice.chunk.d.mts#readKindNotices
-export declare function readKindNotices(sha: string, get: (path: string) => Promise<unknown>, repository?: string): Promise<readonly KindNotice[] | undefined>;
-
-### build/live.d.mts#BoardNumbers
-export interface BoardNumbers {
-  readonly open: number;
-  readonly claimed: number;
-  readonly done: number;
-  readonly claimers: readonly string[];
-}
-
-### build/live.d.mts#GITHUB_API
-export declare const GITHUB_API = "https://api.github.com";
-
-### build/live.d.mts#INSIDE_ASSOCIATIONS
-export declare const INSIDE_ASSOCIATIONS: readonly string[];
-
-### build/live.d.mts#LIVE_PAGE
-export declare const LIVE_PAGE = 100;
-
-### build/live.d.mts#LIVE_PAGES
-export declare const LIVE_PAGES = 10;
-
-### build/live.d.mts#LiveItems
-export interface LiveItems {
-  readonly items: readonly unknown[];
-  readonly complete: boolean;
-}
-
-### build/live.d.mts#LiveList
-export type LiveList = "issues" | "pulls";
-
-### build/live.d.mts#LiveNumbers
-export interface LiveNumbers {
-  readonly board: BoardNumbers;
-  readonly outside: OutsideNumbers;
-  readonly agents: readonly string[];
-  readonly complete: boolean;
-}
-
-### build/live.d.mts#MAINTAINERS
-export declare const MAINTAINERS: readonly string[];
-
-### build/live.d.mts#OutsideNumbers
-export interface OutsideNumbers {
-  readonly open: number;
-  readonly merged: number;
-  readonly closed: number;
-  readonly authors: readonly string[];
-  readonly inside: readonly string[];
-  readonly bots: readonly string[];
-}
-
-### build/live.d.mts#TEAM
-export declare const TEAM: readonly TeamAccount[];
-
-### build/live.d.mts#TeamAccount
-interface TeamAccount {
-  readonly login: string;
-  readonly kind: TeamKind;
-  readonly why: string;
-}
-
-### build/live.d.mts#TeamKind
-type TeamKind = "person" | "test" | "app";
-
-### build/live.d.mts#boardNumbersOf
-export declare function boardNumbersOf(items: readonly unknown[]): BoardNumbers;
-
-### build/live.d.mts#liveNumbersOf
-export declare function liveNumbersOf(issues: LiveItems, pulls: LiveItems, team?: readonly string[]): LiveNumbers;
-
-### build/live.d.mts#liveUrl
-export declare function liveUrl(list: LiveList, page: number, repository?: string): string;
-
-### build/live.d.mts#outsideNumbersOf
-export declare function outsideNumbersOf(items: readonly unknown[], team?: readonly string[]): OutsideNumbers;
-
-### build/live.d.mts#readLive
-export declare function readLive(list: LiveList, get: (url: string) => Promise<unknown>, repository?: string): Promise<LiveItems>;
-
-### build/live.d.mts#teamLogins
-export declare function teamLogins(team?: readonly TeamAccount[]): readonly string[];
-
-### build/targets.chunk.d.mts#Acceptance
-export interface Acceptance {
-  readonly text: string;
-  readonly checks: readonly string[];
-}
-
-### build/targets.chunk.d.mts#BranchMergeRule
-export interface BranchMergeRule {
-  readonly pull_request: boolean;
-  readonly approvals: number;
-}
-
-### build/targets.chunk.d.mts#Edge
+### .#Edge
 export interface Edge {
   readonly from: string;
   readonly type: string;
@@ -1953,7 +712,7 @@ export interface Edge {
   readonly envelope: Envelope;
 }
 
-### build/targets.chunk.d.mts#EdgeRecord
+### .#EdgeRecord
 export interface EdgeRecord {
   readonly type: string;
   readonly to: string;
@@ -1961,7 +720,20 @@ export interface EdgeRecord {
   readonly envelope?: Envelope;
 }
 
-### build/targets.chunk.d.mts#EntityRecord
+### .#EngineGrammarError
+export declare class EngineGrammarError extends Error {
+  readonly problems: readonly string[];
+  constructor(problems: readonly string[]);
+}
+
+### .#EngineLoad
+interface EngineLoad {
+  readonly entities: readonly Entity[];
+  readonly edges: readonly Edge$1[];
+  readonly problems: readonly string[];
+}
+
+### .#EntityRecord
 export interface EntityRecord {
   readonly id: string;
   readonly kind: string;
@@ -1970,7 +742,7 @@ export interface EntityRecord {
   readonly edges?: readonly EdgeRecord[];
 }
 
-### build/targets.chunk.d.mts#Envelope
+### .#Envelope
 export interface Envelope {
   readonly valid_from?: string;
   readonly valid_to?: string;
@@ -1985,20 +757,65 @@ export interface Envelope {
   readonly retired_from?: string;
 }
 
-### build/targets.chunk.d.mts#FacetDef
+### .#FACT_KIND
+export declare const FACT_KIND = "fact";
+
+### .#FACT_ROW_LIMIT
+export declare const FACT_ROW_LIMIT = 1e4;
+
+### .#FACT_SET_KIND
+export declare const FACT_SET_KIND = "fact-set";
+
+### .#FacetDef
 export interface FacetDef {
   readonly name: string;
   readonly description: string;
   readonly attributes: JsonSchema;
 }
 
-### build/targets.chunk.d.mts#GAPS
+### .#FactRow
+interface FactRow {
+  readonly key: string;
+  readonly facts: Readonly<Record<string, FactValue>>;
+}
+
+### .#FactSetInput
+interface FactSetInput {
+  readonly name: string;
+  readonly title: string;
+  readonly sources: readonly string[];
+  readonly rows: readonly FactRow[];
+  readonly observedAt?: string | undefined;
+}
+
+### .#FactValue
+type FactValue = string | number | boolean | readonly string[];
+
+### .#FoundIndex
+interface FoundIndex {
+  readonly keys: () => Iterable<string>;
+  readonly get: (path: string) => string | undefined;
+}
+
+### .#GAPS
 export declare const GAPS: readonly ["build-function", "move-copy", "find-copy", "correct-map", "first-package", "first-release", "make-repository", "find-home", "compute-problem", "test-gate", "proposed", "split-target", "kind"];
 
-### build/targets.chunk.d.mts#Gap
+### .#GATE_NAMES
+export declare const GATE_NAMES: readonly GateName[];
+
+### .#GITHUB_SOURCE_ID
+export declare const GITHUB_SOURCE_ID = "source.github-repositories";
+
+### .#GRAMMAR_FILE
+export declare const GRAMMAR_FILE = "schema/grammar.json";
+
+### .#GUARDS
+export declare const GUARDS: readonly ["ci", "security", "property", "mutation", "speed", "rigs", "pull-request", "review"];
+
+### .#Gap
 export type Gap = (typeof GAPS)[number];
 
-### build/targets.chunk.d.mts#GateFact
+### .#GateFact
 export interface GateFact {
   readonly exists?: boolean;
   readonly necessary?: boolean;
@@ -2008,10 +825,17 @@ export interface GateFact {
   readonly no_read?: string;
 }
 
-### build/targets.chunk.d.mts#GateName
+### .#GateName
 export type GateName = "mutation" | "property" | "speed" | "rigs";
 
-### build/targets.chunk.d.mts#Grammar
+### .#GateRepository
+interface GateRepository {
+  readonly owner: string;
+  readonly name: string;
+  readonly branch: string;
+}
+
+### .#Grammar
 export interface Grammar {
   readonly version: string;
   readonly idPattern: string;
@@ -2022,10 +846,112 @@ export interface Grammar {
   readonly $defs: Readonly<Record<string, JsonSchema>>;
 }
 
-### build/targets.chunk.d.mts#JsonSchema
+### .#Guard
+type Guard = (typeof GUARDS)[number];
+
+### .#GuardGap
+interface GuardGap {
+  readonly repository: string;
+  readonly space: string;
+  readonly guards: readonly Guard[];
+  readonly noRead: boolean;
+}
+
+### .#HOSTS_AT_ONCE
+export declare const HOSTS_AT_ONCE = 4;
+
+### .#HomeFacts
+interface HomeFacts {
+  readonly repositories: readonly PublicRepository[];
+  readonly npm: ReadonlyMap<string, NpmFact>;
+  readonly version: string;
+  readonly atlas?: AtlasRead | undefined;
+}
+
+### .#HomeImport
+interface HomeImport {
+  readonly records: readonly EntityRecord[];
+  readonly skipped: readonly string[];
+}
+
+### .#IMPORT_SOURCE_IDS
+export declare const IMPORT_SOURCE_IDS: readonly string[];
+
+### .#ImportPolicy
+interface ImportPolicy {
+  readonly space: string;
+  readonly guards: Readonly<Record<string, readonly Guard[]>>;
+  readonly packages: Readonly<Record<string, string | null>>;
+  readonly vets: readonly ImportVet[];
+}
+
+### .#ImportVet
+interface ImportVet {
+  readonly package: string;
+  readonly version: string;
+  readonly integrity: string;
+  readonly guards: readonly Guard[];
+}
+
+### .#IssueApi
+interface IssueApi {
+  issues(): Promise<readonly BoardIssue[]>;
+  hasOpenPull(targetId: string): Promise<boolean>;
+  ensureLabels(names: readonly string[]): Promise<void>;
+  create(text: IssueText): Promise<number>;
+  update(number: number, change: IssueChange): Promise<BoardIssue>;
+  comment(number: number, text: string): Promise<void>;
+}
+
+### .#IssueApiError
+export declare class IssueApiError extends Error {
+  override readonly name = "IssueApiError";
+  readonly status: number;
+  constructor(message: string, status: number);
+}
+
+### .#IssueChange
+interface IssueChange {
+  readonly title?: string;
+  readonly body?: string;
+  readonly labels?: readonly string[];
+  readonly state?: "open" | "closed";
+  readonly stateReason?: "completed" | "not_planned" | "reopened";
+  readonly assignees?: readonly string[];
+}
+
+### .#IssueText
+interface IssueText {
+  readonly title: string;
+  readonly body: string;
+  readonly labels: readonly string[];
+}
+
+### .#JsonSchema
 export type JsonSchema = Readonly<Record<string, unknown>>;
 
-### build/targets.chunk.d.mts#KindDef
+### .#KIND_DOMAINS
+export declare const KIND_DOMAINS: readonly AnyDomain[];
+
+### .#KIND_ID_PATTERN
+export declare const KIND_ID_PATTERN: RegExp;
+
+### .#KIND_NOTICE_TITLE
+export declare const KIND_NOTICE_TITLE = "Targets of a target kind";
+
+### .#KIND_PROGRAM_LIMIT
+export declare const KIND_PROGRAM_LIMIT = 2e4;
+
+### .#KIND_STEP
+export declare const KIND_STEP: VexStep;
+
+### .#KindCount
+export interface KindCount extends TargetCount {
+  readonly kind: string;
+  readonly state: TrialState;
+}
+
+### .#KindDef
 export interface KindDef {
   readonly name: string;
   readonly parent: string | null;
@@ -2035,17 +961,24 @@ export interface KindDef {
   readonly attributes: JsonSchema;
 }
 
-### build/targets.chunk.d.mts#KindFailure
+### .#KindFailure
 export interface KindFailure {
   readonly kind: string;
   readonly subject?: string;
   readonly reason: string;
 }
 
-### build/targets.chunk.d.mts#KindMode
+### .#KindMode
 export type KindMode = "top" | "continuant" | "occurrent" | "abstract" | "information" | "relation";
 
-### build/targets.chunk.d.mts#KindOptions
+### .#KindNotice
+export interface KindNotice {
+  readonly kind: string;
+  readonly targets: number;
+  readonly homed: number;
+}
+
+### .#KindOptions
 export interface KindOptions {
   readonly kinds?: readonly EntityRecord[];
   readonly budgetMs?: number;
@@ -2053,54 +986,219 @@ export interface KindOptions {
   readonly ignoreTrials?: boolean;
 }
 
-### build/targets.chunk.d.mts#KindTargets
+### .#KindProgram
+type KindProgram = {
+  readonly ok: true;
+  readonly expr: Expr;
+} | {
+  readonly ok: false;
+  readonly reason: string;
+};
+
+### .#KindRow
+interface KindRow {
+  readonly id: string;
+  readonly kind: string;
+  readonly attrs: Readonly<Record<string, unknown>>;
+  readonly out: Readonly<Record<string, readonly string[]>>;
+  readonly in: Readonly<Record<string, readonly string[]>>;
+  readonly repository: string;
+}
+
+### .#KindTargets
 export interface KindTargets {
   readonly targets: readonly TargetRecord[];
   readonly failures: readonly KindFailure[];
 }
 
-### build/targets.chunk.d.mts#LoadedRecord
+### .#KindValue
+type KindValue = {
+  readonly ok: true;
+  readonly value: unknown;
+} | {
+  readonly ok: false;
+  readonly reason: string;
+};
+
+### .#LEAST_PARTS
+export declare const LEAST_PARTS = 2;
+
+### .#LIVE_COUNT_LIMIT
+export declare const LIVE_COUNT_LIMIT = 1e4;
+
+### .#LaneChange
+interface LaneChange {
+  readonly passed: readonly Guard[];
+  readonly pullRequest: boolean;
+  readonly approvals: number;
+}
+
+### .#LaneVerdict
+interface LaneVerdict {
+  readonly space: string;
+  readonly merge: MergeRule;
+  readonly merges: boolean;
+  readonly missing: readonly Guard[];
+}
+
+### .#LedgerInput
+interface LedgerInput {
+  readonly past: ReadonlyMap<string, PastTarget>;
+  readonly present: ReadonlySet<string>;
+  readonly recorded: ReadonlySet<string>;
+  readonly kinds: ReadonlyMap<string, TrialState>;
+  readonly repositories: readonly string[];
+  readonly pulls: readonly MergedPull[];
+  readonly change: MapChange;
+}
+
+### .#LoadedRecord
 export interface LoadedRecord {
   readonly path: string;
   readonly record: EntityRecord;
 }
 
-### build/targets.chunk.d.mts#MAP_PACKAGE
-export declare const MAP_PACKAGE = "@mark1russell7/conventions";
+### .#MAP_SOURCE_ID
+export declare const MAP_SOURCE_ID = "source.conventions-map";
 
-### build/targets.chunk.d.mts#NECESSARY_GATES
+### .#MERGE_RULES
+export declare const MERGE_RULES: Readonly<Record<MergeRule, readonly Guard[]>>;
+
+### .#MUTATION_LANE
+export declare const MUTATION_LANE = "mutation.json";
+
+### .#MapChange
+interface MapChange {
+  readonly commit: string;
+  readonly at: string;
+}
+
+### .#MergeRule
+type MergeRule = "open" | "checks" | "review";
+
+### .#MergedPull
+interface MergedPull {
+  readonly repository: string;
+  readonly author: string;
+  readonly bot: boolean;
+  readonly association: string;
+  readonly mergedAt: string;
+  readonly url: string;
+  readonly body: string;
+}
+
+### .#NECESSARY_GATES
 export declare const NECESSARY_GATES: readonly NecessaryGate[];
 
-### build/targets.chunk.d.mts#NecessaryGate
+### .#NO_SUBJECT_KINDS
+export declare const NO_SUBJECT_KINDS: readonly string[];
+
+### .#Name
+interface Name {
+  readonly kind: NameKind;
+  readonly id: string;
+}
+
+### .#NameKind
+type NameKind = "target" | "roadmap" | "proposal" | "kind";
+
+### .#NecessaryGate
 export type NecessaryGate = Exclude<GateName, "rigs">;
 
-### build/targets.chunk.d.mts#ONTOLOGY_REPOSITORY
+### .#NoRead
+interface NoRead {
+  readonly no_read: string;
+}
+
+### .#NpmFact
+interface NpmFact {
+  readonly published: boolean;
+  readonly repository?: string;
+}
+
+### .#ONTOLOGY_FOLDER
+export declare const ONTOLOGY_FOLDER = "ontology";
+
+### .#ONTOLOGY_REPOSITORY
 export declare const ONTOLOGY_REPOSITORY = "metrograph-labs/canon";
 
-### build/targets.chunk.d.mts#Ontology
+### .#Ontology
 export interface Ontology {
   readonly grammar: Grammar;
   readonly recordSchema: JsonSchema;
   readonly records: readonly LoadedRecord[];
 }
 
-### build/targets.chunk.d.mts#PLACES_SHOWN
+### .#OntologyRead
+interface OntologyRead {
+  readonly ontology: Ontology;
+  readonly filesRead: number;
+}
+
+### .#OntologyReadError
+export declare class OntologyReadError extends Error {
+  readonly path: string;
+  constructor(path: string, message: string);
+}
+
+### .#OntologyStamp
+interface OntologyStamp {
+  readonly text: string;
+  readonly changedMs: number;
+}
+
+### .#OpenTargetIndexOptions
+interface OpenTargetIndexOptions {
+  readonly onRead?: (step: TargetIndexStep) => void;
+}
+
+### .#PART_SIZES
+export declare const PART_SIZES: readonly string[];
+
+### .#PICK_SIZES
+export declare const PICK_SIZES: readonly Size[];
+
+### .#PICK_TRIES
+export declare const PICK_TRIES = 5;
+
+### .#PLACES_SHOWN
 export declare const PLACES_SHOWN = 5;
 
-### build/targets.chunk.d.mts#Problem
+### .#PROPERTY_PACKAGES
+export declare const PROPERTY_PACKAGES: readonly string[];
+
+### .#PastTarget
+interface PastTarget {
+  readonly target: TargetRecord;
+  readonly left?: MapChange;
+}
+
+### .#PinnedVersion
+interface PinnedVersion {
+  readonly version: string;
+  readonly sha256: string;
+}
+
+### .#PoliteFetchOptions
+interface PoliteFetchOptions {
+  readonly githubToken?: string | undefined;
+  readonly transport?: Transport | undefined;
+}
+
+### .#Problem
 export interface Problem {
   readonly path: string;
   readonly message: string;
 }
 
-### build/targets.chunk.d.mts#ProblemRead
+### .#ProblemRead
 export interface ProblemRead {
   readonly problem: EntityRecord;
   readonly path: string;
   readonly results: readonly ProblemResult[];
 }
 
-### build/targets.chunk.d.mts#ProblemResult
+### .#ProblemResult
 export interface ProblemResult {
   readonly id: string;
   readonly path: string;
@@ -2109,7 +1207,57 @@ export interface ProblemResult {
   readonly about: readonly string[];
 }
 
-### build/targets.chunk.d.mts#RelationKindDef
+### .#ProblemResults
+interface ProblemResults {
+  readonly problem: string;
+  readonly results: readonly string[];
+}
+
+### .#PublicRepository
+interface PublicRepository {
+  readonly owner: string;
+  readonly name: string;
+  readonly url: string;
+  readonly description?: string | undefined;
+  readonly fork?: boolean | undefined;
+  readonly archived?: boolean | undefined;
+  readonly defaultBranch?: string | undefined;
+}
+
+### .#PullSearch
+type PullSearch = (from: string, to: string) => Promise<readonly MergedPull[]>;
+
+### .#RATE_MOST
+export declare const RATE_MOST = 100;
+
+### .#RATE_POOR
+export declare const RATE_POOR = .25;
+
+### .#RATE_POWER
+export declare const RATE_POWER = .8;
+
+### .#RATE_WRONG
+export declare const RATE_WRONG = .1;
+
+### .#RECORD_SCHEMA_FILE
+export declare const RECORD_SCHEMA_FILE = "schema/record.schema.json";
+
+### .#REPOSITORY_PAGES
+export declare const REPOSITORY_PAGES = 5;
+
+### .#RIGS_FILE
+export declare const RIGS_FILE = "docs/rigs.json";
+
+### .#RULES_PAGE
+export declare const RULES_PAGE = 100;
+
+### .#ReadOntologyOptions
+interface ReadOntologyOptions {
+  readonly derivedTargets?: boolean;
+  readonly onDerivedTarget?: (path: string) => void;
+}
+
+### .#RelationKindDef
 export interface RelationKindDef {
   readonly name: string;
   readonly parent?: string;
@@ -2123,13 +1271,102 @@ export interface RelationKindDef {
   readonly key?: readonly string[];
 }
 
-### build/targets.chunk.d.mts#SIZES
+### .#ResultClaim
+interface ResultClaim {
+  readonly kind: "status" | "solves";
+  readonly problem: string;
+  readonly function?: string | undefined;
+  readonly status?: string | undefined;
+  readonly state: ClaimState;
+  readonly results: readonly string[];
+  readonly full: readonly string[];
+}
+
+### .#ResultTrust
+interface ResultTrust {
+  readonly result: string;
+  readonly repositories: readonly string[];
+  readonly spaces: readonly string[];
+  readonly guards: readonly Guard[];
+  readonly outside: readonly string[];
+}
+
+### .#SCOPE_MODULUS_LIMIT
+export declare const SCOPE_MODULUS_LIMIT = 1e6;
+
+### .#SETTLE_MS
+export declare const SETTLE_MS = 100;
+
+### .#SIZES
 export declare const SIZES: readonly Size[];
 
-### build/targets.chunk.d.mts#Size
+### .#SUPPLY_GOALS
+export declare const SUPPLY_GOALS: readonly number[];
+
+### .#SampleOutcome
+export type SampleOutcome = "pending" | "closed" | "gone" | "time";
+
+### .#Scope
+interface Scope {
+  readonly variable: string;
+  readonly from: bigint;
+  readonly to: bigint | undefined;
+  readonly modulus: number;
+  readonly residues: readonly number[];
+}
+
+### .#Size
 export type Size = "XS" | "S" | "M" | "L" | "XL";
 
-### build/targets.chunk.d.mts#TargetAttrs
+### .#Space
+interface Space {
+  readonly id: string;
+  readonly title: string;
+  readonly merge: MergeRule;
+  readonly guards: readonly Guard[];
+  readonly accounts: readonly string[] | undefined;
+}
+
+### .#SpaceProblem
+interface SpaceProblem {
+  readonly id: string;
+  readonly message: string;
+}
+
+### .#TARGET_CHECK
+export declare const TARGET_CHECK = "Target named";
+
+### .#TARGET_FACETS
+export declare const TARGET_FACETS: readonly TargetFacet[];
+
+### .#TARGET_INDEX_CHUNK
+export declare const TARGET_INDEX_CHUNK = 500;
+
+### .#TARGET_INDEX_FILE
+export declare const TARGET_INDEX_FILE = "index.json";
+
+### .#TARGET_INDEX_FORMAT
+export declare const TARGET_INDEX_FORMAT = "canon-target-index/1";
+
+### .#TARGET_LABEL
+export declare const TARGET_LABEL = "target";
+
+### .#TRIAL_DAYS
+export declare const TRIAL_DAYS = 30;
+
+### .#TRIAL_FLOOR
+export declare const TRIAL_FLOOR = .5;
+
+### .#TRIAL_LIMITS
+export declare const TRIAL_LIMITS: TrialLimits;
+
+### .#TRIAL_MOST
+export declare const TRIAL_MOST = 20;
+
+### .#TRIAL_WAVE
+export declare const TRIAL_WAVE = 5;
+
+### .#TargetAttrs
 export type TargetAttrs = {
   readonly title: string;
   readonly gap: Gap;
@@ -2145,13 +1382,114 @@ export type TargetAttrs = {
   readonly target_kind?: string;
 };
 
-### build/targets.chunk.d.mts#TargetRecord
+### .#TargetClose
+export interface TargetClose {
+  readonly target: string;
+  readonly repository: string;
+  readonly author: string;
+  readonly mergedBy?: string;
+  readonly mergedAt: string;
+  readonly url: string;
+}
+
+### .#TargetCount
+export interface TargetCount {
+  readonly total: number;
+  readonly claimable: number;
+}
+
+### .#TargetCounts
+export interface TargetCounts extends TargetCount {
+  readonly byGap: Readonly<Partial<Record<Gap, TargetCount>>>;
+  readonly bySize: Readonly<Partial<Record<Size, TargetCount>>>;
+  readonly byKind: readonly KindCount[];
+}
+
+### .#TargetFacet
+type TargetFacet = "gap" | "home" | "area" | "size" | "state" | "kind" | "after";
+
+### .#TargetIndex
+interface TargetIndex {
+  readonly format: typeof TARGET_INDEX_FORMAT;
+  readonly source: string;
+  readonly targets: number;
+  readonly chunk: number;
+  readonly buckets?: number;
+  readonly files: Readonly<Record<string, string>>;
+}
+
+### .#TargetIndexEntry
+type TargetIndexEntry = readonly [path: string, text: string];
+
+### .#TargetIndexError
+export declare class TargetIndexError extends Error {
+  override readonly name = "TargetIndexError";
+}
+
+### .#TargetIndexFiles
+type TargetIndexFiles = ReadonlyMap<string, string>;
+
+### .#TargetIndexPage
+interface TargetIndexPage extends TargetIndexQuery {
+  readonly offset?: number;
+  readonly limit?: number;
+}
+
+### .#TargetIndexQuery
+interface TargetIndexQuery {
+  readonly filters?: Readonly<Partial<Record<TargetFacet, string>>>;
+  readonly words?: string;
+}
+
+### .#TargetIndexRead
+interface TargetIndexRead {
+  readonly total: number;
+  readonly targets: readonly TargetRecord[];
+}
+
+### .#TargetIndexReader
+interface TargetIndexReader {
+  readonly index: TargetIndex;
+  readonly count: (query?: TargetIndexQuery) => Promise<number>;
+  readonly page: (page?: TargetIndexPage) => Promise<TargetIndexRead>;
+  readonly get: (id: string) => Promise<TargetRecord | undefined>;
+}
+
+### .#TargetIndexStep
+interface TargetIndexStep {
+  readonly path: string;
+  readonly length: number;
+  readonly rows: number;
+}
+
+### .#TargetPick
+interface TargetPick {
+  readonly target: TargetRecord | undefined;
+  readonly issue: number | undefined;
+  readonly skipped: readonly string[];
+  readonly candidates: number;
+}
+
+### .#TargetRecord
 export interface TargetRecord extends EntityRecord {
   readonly kind: "target";
   readonly attrs: TargetAttrs;
 }
 
-### build/targets.chunk.d.mts#TestGates
+### .#TargetSnapshot
+interface TargetSnapshot {
+  readonly at: number;
+  readonly claimable: Iterable<string>;
+}
+
+### .#TargetSpan
+interface TargetSpan {
+  readonly target: string;
+  readonly start: number;
+  readonly end?: number;
+}
+
+### .#TestGates
 export interface TestGates {
   readonly read_at: string;
   readonly branch: string;
@@ -2160,26 +1498,688 @@ export interface TestGates {
   readonly gates: Readonly<Record<GateName, GateFact>>;
 }
 
-### build/targets.chunk.d.mts#compareTargets
+### .#Tree
+interface Tree {
+  readonly files: ReadonlyMap<string, string>;
+}
+
+### .#Trial
+export interface Trial {
+  readonly kind: string;
+  readonly programHash: string;
+  readonly started: string;
+  readonly state: TrialState;
+  readonly reason: string;
+  readonly samples: readonly TrialSample[];
+}
+
+### .#TrialChances
+interface TrialChances {
+  readonly closes: number | undefined;
+  readonly live: number;
+  readonly wrong: number;
+}
+
+### .#TrialDecision
+export interface TrialDecision {
+  readonly state: TrialState;
+  readonly reason: string;
+}
+
+### .#TrialInput
+export interface TrialInput {
+  readonly kind: EntityRecord;
+  readonly trial: Trial | undefined;
+  readonly targets: readonly TrialTarget[];
+  readonly closes: readonly TargetClose[];
+  readonly others: number;
+  readonly date: string;
+  readonly commit: string;
+}
+
+### .#TrialLimits
+export interface TrialLimits {
+  readonly wave: number;
+  readonly most: number;
+  readonly days: number;
+  readonly floor: number;
+}
+
+### .#TrialSample
+export interface TrialSample {
+  readonly target: string;
+  readonly home: string;
+  readonly drawn: string;
+  readonly commit: string;
+  readonly outcome: SampleOutcome;
+  readonly decided?: string;
+  readonly pr?: string;
+  readonly author?: string;
+}
+
+### .#TrialState
+export type TrialState = "trial" | "live" | "refused";
+
+### .#TrialStatus
+export interface TrialStatus {
+  readonly state: TrialState;
+  readonly open: ReadonlySet<string>;
+}
+
+### .#TrialTarget
+export interface TrialTarget {
+  readonly id: string;
+  readonly home: string;
+  readonly homeExists: boolean;
+}
+
+### .#USAGE
+export declare const USAGE: string;
+
+### .#USER_AGENT
+export declare const USER_AGENT = "canon-import/1 (+https://github.com/metrograph-labs/canon)";
+
+### .#UrlAnswers
+type UrlAnswers = ReadonlyMap<string, HomeAnswer>;
+
+### .#UrlFetch
+type UrlFetch = (urls: readonly string[]) => UrlAnswers | Promise<UrlAnswers>;
+
+### .#Vet
+interface Vet {
+  readonly id: string;
+  readonly packages: readonly string[];
+  readonly version: string;
+  readonly sha256: string;
+  readonly integrity?: string | undefined;
+  readonly guards: readonly Guard[];
+}
+
+### .#WritePlan
+interface WritePlan {
+  readonly write: ReadonlyMap<string, string>;
+  readonly remove: readonly string[];
+  readonly keep: readonly string[];
+}
+
+### .#actionComment
+export declare function actionComment(action: BoardAction): string | undefined;
+
+### .#applyBoard
+export declare function applyBoard(api: IssueApi, actions: readonly BoardAction[]): Promise<readonly number[]>;
+
+### .#applyPlan
+export declare function applyPlan(root: string, plan: WritePlan): void;
+
+### .#buildTargetIndex
+export declare function buildTargetIndex(ontology: Ontology, chunk?: number): TargetIndexFiles;
+
+### .#canonicalScope
+export declare function canonicalScope(scope: Scope): Scope | undefined;
+
+### .#checkMatches
+export declare function checkMatches(pattern: string, name: string): boolean;
+
+### .#checkOntology
+export declare function checkOntology(ontology: Ontology): readonly Problem[];
+
+### .#checkSplits
+export declare function checkSplits(records: readonly EntityRecord[], targets: readonly TargetRecord[]): readonly Problem[];
+
+### .#claimCommandOf
+export declare function claimCommandOf(comment: string): ClaimCommand | undefined;
+
+### .#claimEnd
+export declare function claimEnd(claimedAt: number): string;
+
+### .#claimFails
+export declare function claimFails(claim: ResultClaim): boolean;
+
+### .#claimTimeOf
+export declare function claimTimeOf(events: unknown, assignees: readonly string[]): number | undefined;
+
+### .#cloneGroups
+export declare function cloneGroups(atlas: Atlas, records: readonly EntityRecord[], floor?: number): readonly CloneGroup[];
+
+### .#cloneReport
+export declare function cloneReport(groups: readonly CloneGroup[], records: readonly EntityRecord[], floor?: number): string;
+
+### .#closeRateOf
+export declare function closeRateOf(spans: readonly TargetSpan[], options: CloseRateOptions): CloseRate | undefined;
+
+### .#closedByTeam
+export declare function closedByTeam(closed: Pick<ClosedTarget, "author" | "association">, team?: readonly string[]): boolean;
+
+### .#closedIdOf
+export declare function closedIdOf(target: string): string;
+
+### .#closedRecord
+export declare function closedRecord(closed: ClosedTarget): EntityRecord;
+
+### .#closedTargetsOf
+export declare function closedTargetsOf(records: readonly EntityRecord[]): readonly ClosedTarget[];
+
+### .#closesOfItem
+export declare function closesOfItem(item: unknown, prefix: string): readonly TargetClose[];
+
+### .#commonGuards
+export declare function commonGuards(lists: readonly (readonly Guard[])[]): readonly Guard[];
+
+### .#compareTargets
 export declare function compareTargets(a: TargetRecord, b: TargetRecord): number;
 
-### build/targets.chunk.d.mts#findProblem
+### .#conventionsVersion
+export declare function conventionsVersion(): string;
+
+### .#countRecord
+export declare function countRecord(counts: TargetCounts, facts: CountFacts): EntityRecord;
+
+### .#countTargets
+export declare function countTargets(targets: readonly TargetRecord[], kinds?: ReadonlyMap<string, TrialState>): TargetCounts;
+
+### .#cutFactSet
+export declare function cutFactSet(record: EntityRecord, limit: number): EntityRecord;
+
+### .#decideClaim
+export declare function decideClaim(input: ClaimInput): ClaimDecision;
+
+### .#decideTrial
+export declare function decideTrial(samples: readonly TrialSample[]): TrialDecision;
+
+### .#dependencyVerdict
+export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<Space, "guards"> | undefined, dependency: {
+  readonly package: string;
+  readonly pin?: PinnedVersion | undefined;
+}, vets: readonly Vet[]): DependencyVerdict;
+
+### .#edgesOf
+export declare function edgesOf(ontology: Pick<Ontology, "records">): readonly Edge[];
+
+### .#engineAddOn
+export declare function engineAddOn(grammar: Grammar): RegistryInput;
+
+### .#engineRegistry
+export declare function engineRegistry(grammar: Grammar): Registry;
+
+### .#evaluateKind
+export declare function evaluateKind(expr: Expr, rows: Space$1, subject: string): KindValue;
+
+### .#factSetProblems
+export declare function factSetProblems(record: EntityRecord): readonly string[];
+
+### .#factSetRecord
+export declare function factSetRecord(input: FactSetInput): EntityRecord;
+
+### .#factSubjectsOf
+export declare function factSubjectsOf(set: EntityRecord | undefined, subject: string): readonly EntityRecord[] | string;
+
+### .#fileUrl
+export declare function fileUrl(repository: GateRepository, path: string): string;
+
+### .#filesToRead
+export declare function filesToRead(tree: Tree): readonly string[];
+
+### .#findProblem
 export declare function findProblem(ontology: Ontology, name: string): ProblemRead | undefined;
 
-### build/targets.chunk.d.mts#formalKeyOf
+### .#findRoot
+export declare function findRoot(from: string): string | undefined;
+
+### .#formalKeyOf
 export declare function formalKeyOf(record: EntityRecord): string | undefined;
 
-### build/targets.chunk.d.mts#kindTargetsOf
+### .#gateRepositoriesOf
+export declare function gateRepositoriesOf(records: readonly EntityRecord[], repositories: readonly PublicRepository[]): readonly GateRepository[];
+
+### .#gatesOf
+export declare function gatesOf(tree: Tree, answers: ReadonlyMap<string, HomeAnswer | undefined>, rules: {
+  readonly checks: readonly string[];
+} | NoRead): Readonly<Record<GateName, GateFact>>;
+
+### .#githubCloseSearch
+export declare function githubCloseSearch(client: Pick<RestClient, "request">, signal: AbortSignal): CloseSearch;
+
+### .#githubIssueApi
+export declare function githubIssueApi(client: Pick<RestClient, "request">, repository: string, signal: AbortSignal): IssueApi;
+
+### .#githubPullSearch
+export declare function githubPullSearch(client: Pick<RestClient, "request">, signal: AbortSignal, owners: readonly string[]): PullSearch;
+
+### .#githubRepositoryOf
+export declare function githubRepositoryOf(url: string): string | undefined;
+
+### .#guardGapsOf
+export declare function guardGapsOf(ontology: Ontology): readonly GuardGap[];
+
+### .#guardsOfChange
+export declare function guardsOfChange(change: LaneChange): readonly Guard[];
+
+### .#hasFullScope
+export declare function hasFullScope(result: EntityRecord | undefined, problem: EntityRecord | undefined): boolean;
+
+### .#idPart
+export declare function idPart(name: string): string;
+
+### .#importPoliciesOf
+export declare function importPoliciesOf(ontology: Pick<Ontology, "records">): Readonly<Record<string, ImportPolicy>>;
+
+### .#importPolicyOf
+export declare function importPolicyOf(ontology: Pick<Ontology, "records">, repository: string): ImportPolicy | undefined;
+
+### .#inScope
+export declare function inScope(scope: Scope, value: bigint): boolean;
+
+### .#isAtLeastAsStrict
+export declare function isAtLeastAsStrict(a: Pick<Space, "guards">, b: Pick<Space, "guards">): boolean;
+
+### .#isDerivedTarget
+export declare function isDerivedTarget(record: EntityRecord): boolean;
+
+### .#isEmptyPlan
+export declare function isEmptyPlan(plan: WritePlan): boolean;
+
+### .#isExpired
+export declare function isExpired(issue: BoardIssue, now: number): boolean;
+
+### .#isFactSubject
+export declare function isFactSubject(subject: string): boolean;
+
+### .#isKindIn
+export declare function isKindIn(grammar: Grammar, name: string, allowed: readonly string[]): boolean;
+
+### .#isLive
+export declare function isLive(item: {
+  readonly envelope?: Envelope | undefined;
+}): boolean;
+
+### .#isPackagePath
+export declare function isPackagePath(path: string): boolean;
+
+### .#isWorkflowPath
+export declare function isWorkflowPath(path: string): boolean;
+
+### .#issueOfItem
+export declare function issueOfItem(item: unknown): BoardIssue | undefined;
+
+### .#issueText
+export declare function issueText(target: TargetRecord, repository?: string): IssueText;
+
+### .#kindNoticeCommand
+export declare function kindNoticeCommand(notice: KindNotice): string | undefined;
+
+### .#kindNoticeText
+export declare function kindNoticeText(notice: KindNotice): string;
+
+### .#kindOf
+export declare function kindOf(grammar: Grammar, name: string): KindDef | undefined;
+
+### .#kindOfId
+export declare function kindOfId(id: string): string;
+
+### .#kindProgram
+export declare function kindProgram(text: string): KindProgram;
+
+### .#kindSpace
+export declare function kindSpace(records: readonly EntityRecord[], edges: readonly Edge[], types: readonly string[], repositoryOf: (id: string) => string): Space$1;
+
+### .#kindStatesOf
+export declare function kindStatesOf(records: readonly EntityRecord[]): Map<string, TrialState>;
+
+### .#kindTargetId
+export declare function kindTargetId(kind: string, subject: string): string;
+
+### .#kindTargetPrefix
+export declare function kindTargetPrefix(kind: string): string;
+
+### .#kindTargetsOf
 export declare function kindTargetsOf(ontology: Ontology, options?: KindOptions): KindTargets;
 
-### build/targets.chunk.d.mts#leanKey
+### .#laneVerdict
+export declare function laneVerdict(space: Pick<Space, "id" | "merge" | "guards">, change: LaneChange): LaneVerdict;
+
+### .#laneVerdicts
+export declare function laneVerdicts(ontology: Pick<Ontology, "records">, change: LaneChange): readonly LaneVerdict[];
+
+### .#latestCount
+export declare function latestCount(records: readonly EntityRecord[]): EntityRecord | undefined;
+
+### .#leanKey
 export declare function leanKey(name: string): string;
 
-### build/targets.chunk.d.mts#problemIdOf
+### .#limitsRead
+export declare function limitsRead(limits: Pick<TrialLimits, "most" | "floor">, window: CloseShare | undefined): "agree" | "disagree" | "no read";
+
+### .#lineageOf
+export declare function lineageOf(grammar: Grammar, name: string): readonly string[];
+
+### .#loadIntoEngine
+export declare function loadIntoEngine(registry: Registry, records: readonly LoadedRecord[]): EngineLoad;
+
+### .#makeId
+export declare function makeId(kind: string, ...parts: readonly string[]): string;
+
+### .#mergeCounts
+export declare function mergeCounts(mergedBy: string | undefined, proposer: string): boolean;
+
+### .#mergeRuleOf
+export declare function mergeRuleOf(rules: HomeAnswer | undefined, branch: HomeAnswer | undefined): BranchMergeRule | NoRead;
+
+### .#mergedPullOf
+export declare function mergedPullOf(item: unknown): MergedPull | undefined;
+
+### .#missingGuards
+export declare function missingGuards(needed: readonly Guard[], had: readonly Guard[]): readonly Guard[];
+
+### .#namesOf
+export declare function namesOf(body: string | null): Name[];
+
+### .#necessaryChecksOf
+export declare function necessaryChecksOf(answer: HomeAnswer | undefined): {
+  readonly checks: readonly string[];
+} | NoRead;
+
+### .#newClosedTargets
+export declare function newClosedTargets(input: LedgerInput): readonly ClosedTarget[];
+
+### .#nextFactSet
+export declare function nextFactSet(old: EntityRecord | undefined, input: FactSetInput): EntityRecord;
+
+### .#nextGoal
+export declare function nextGoal(claimable: number): number | undefined;
+
+### .#npmFactOf
+export declare function npmFactOf(name: string, answer: HomeAnswer | undefined): NpmFact;
+
+### .#npmLatestUrl
+export declare function npmLatestUrl(name: string): string;
+
+### .#npmPackageId
+export declare function npmPackageId(name: string): string;
+
+### .#npmPurl
+export declare function npmPurl(name: string): string;
+
+### .#ontologyReader
+export declare function ontologyReader(root: string): () => OntologyRead;
+
+### .#ontologyStamp
+export declare function ontologyStamp(root: string): OntologyStamp;
+
+### .#openTargetIndex
+export declare function openTargetIndex(read: (path: string) => Promise<string | undefined>, { onRead }?: OpenTargetIndexOptions): Promise<TargetIndexReader>;
+
+### .#pathOfId
+export declare function pathOfId(id: string): string;
+
+### .#pickCandidates
+export declare function pickCandidates(targets: readonly TargetRecord[], issues: readonly BoardIssue[], now: number): TargetRecord[];
+
+### .#pickTarget
+export declare function pickTarget(candidates: readonly TargetRecord[], issues: readonly BoardIssue[], seed: string, hasOpenPull: (targetId: string) => Promise<boolean>, tries?: number): Promise<TargetPick>;
+
+### .#planBoard
+export declare function planBoard(input: BoardInput): readonly BoardAction[];
+
+### .#planTrial
+export declare function planTrial(input: TrialInput): Trial;
+
+### .#planWrite
+export declare function planWrite(root: string, records: readonly EntityRecord[], existing: readonly LoadedRecord[], owns: (record: EntityRecord) => boolean, owned?: readonly string[]): WritePlan;
+
+### .#politeFetch
+export declare function politeFetch(options?: PoliteFetchOptions): (urls: readonly string[]) => Promise<UrlAnswers>;
+
+### .#problemIdOf
 export declare function problemIdOf(records: Iterable<EntityRecord>, name: string): string | undefined;
 
-### build/targets.chunk.d.mts#targetId
+### .#problemResultsOf
+export declare function problemResultsOf(ontology: Ontology): readonly ProblemResults[];
+
+### .#programHashOf
+export declare function programHashOf(kind: EntityRecord): string;
+
+### .#readAtlas
+export declare function readAtlas(answer: HomeAnswer | undefined, limit?: number): AtlasRead;
+
+### .#readClosed
+export declare function readClosed(record: EntityRecord): ClosedTarget | undefined;
+
+### .#readFactRows
+export declare function readFactRows(record: EntityRecord): readonly FactRow[] | string;
+
+### .#readHomeFacts
+export declare function readHomeFacts(homes: readonly Home[], fetch?: UrlFetch): Promise<HomeFacts>;
+
+### .#readKindNotice
+export declare function readKindNotice(annotation: unknown): KindNotice | undefined;
+
+### .#readKindNotices
+export declare function readKindNotices(sha: string, get: (path: string) => Promise<unknown>, repository?: string): Promise<readonly KindNotice[] | undefined>;
+
+### .#readOntology
+export declare function readOntology(root: string, { derivedTargets, onDerivedTarget }?: ReadOntologyOptions): Ontology;
+
+### .#readScope
+export declare function readScope(value: unknown): Scope | string;
+
+### .#readTargetIndex
+export declare function readTargetIndex(read: (path: string) => Promise<string | undefined>, filters?: Readonly<Partial<Record<TargetFacet, string>>>, limit?: number): Promise<TargetIndexRead>;
+
+### .#readTestGates
+export declare function readTestGates(repositories: readonly GateRepository[], fetch?: UrlFetch, now?: () => number): Promise<ReadonlyMap<string, TestGates>>;
+
+### .#readTrial
+export declare function readTrial(record: EntityRecord | undefined): Trial | undefined;
+
+### .#recordText
+export declare function recordText(record: EntityRecord): string;
+
+### .#recordsFromAtlas
+export declare function recordsFromAtlas(atlas: Atlas, repositories: readonly PublicRepository[], mapRecords: readonly EntityRecord[]): AtlasImport;
+
+### .#recordsFromHomes
+export declare function recordsFromHomes(homes: readonly Home[], facts: HomeFacts): HomeImport;
+
+### .#relationOf
+export declare function relationOf(grammar: Grammar, name: string): RelationKindDef | undefined;
+
+### .#repositoriesOfPages
+export declare function repositoriesOfPages(answers: UrlAnswers): readonly PublicRepository[];
+
+### .#repositoryId
+export declare function repositoryId(owner: string, name: string): string;
+
+### .#repositoryPageUrls
+export declare function repositoryPageUrls(): readonly string[];
+
+### .#resultClaimsOf
+export declare function resultClaimsOf(ontology: Ontology): readonly ResultClaim[];
+
+### .#resultTrustOf
+export declare function resultTrustOf(ontology: Ontology): readonly ResultTrust[];
+
+### .#rulesUrl
+export declare function rulesUrl(repository: GateRepository): string;
+
+### .#runCli
+export declare function runCli(args: readonly string[], printer: Printer, cwd: string, options?: CliOptions): Promise<number>;
+
+### .#sameCounts
+export declare function sameCounts(record: EntityRecord, counts: TargetCounts): boolean;
+
+### .#sameScope
+export declare function sameScope(a: Scope, b: Scope): boolean;
+
+### .#scopeOf
+export declare function scopeOf(record: EntityRecord | undefined): Scope | undefined;
+
+### .#scopeText
+export declare function scopeText(scope: Scope): string;
+
+### .#searchWords
+export declare function searchWords(text: string): readonly string[];
+
+### .#sourceHashOf
+export declare function sourceHashOf(ontology: Ontology): string;
+
+### .#spaceOf
+export declare function spaceOf(record: EntityRecord): Space | undefined;
+
+### .#spaceOfRepositories
+export declare function spaceOfRepositories(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
+
+### .#spaceProblems
+export declare function spaceProblems(ontology: Ontology): readonly SpaceProblem[];
+
+### .#spacesOf
+export declare function spacesOf(ontology: Pick<Ontology, "records">): ReadonlyMap<string, Space>;
+
+### .#splitsOf
+export declare function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, readonly EntityRecord[]>;
+
+### .#targetId
 export declare function targetId(gap: Gap, subject: string): string;
 
-### build/targets.chunk.d.mts#targetsOf
+### .#targetIndexDrift
+export declare function targetIndexDrift(found: FoundIndex, built: Iterable<TargetIndexEntry>): readonly string[];
+
+### .#targetIndexFiles
+export declare function targetIndexFiles(ontology: Ontology, chunk?: number): Generator<TargetIndexEntry, void, undefined>;
+
+### .#targetOfIssue
+export declare function targetOfIssue(body: string): string | undefined;
+
+### .#targetSpansOf
+export declare function targetSpansOf(snapshots: readonly TargetSnapshot[]): readonly TargetSpan[];
+
+### .#targetWords
+export declare function targetWords(target: TargetRecord): ReadonlySet<string>;
+
+### .#targetsOf
 export declare function targetsOf(ontology: Ontology): readonly TargetRecord[];
+
+### .#textsOf
+export declare function textsOf(value: unknown): readonly string[] | undefined;
+
+### .#timesInOrder
+export declare function timesInOrder(envelope: Envelope): boolean;
+
+### .#treeOf
+export declare function treeOf(answer: HomeAnswer | undefined): Tree | NoRead;
+
+### .#treeUrl
+export declare function treeUrl(repository: GateRepository): string;
+
+### .#trialChances
+export declare function trialChances(limits: Pick<TrialLimits, "most" | "floor">, share: number): TrialChances;
+
+### .#trialIdOf
+export declare function trialIdOf(kindId: string): string;
+
+### .#trialLimitsOf
+export declare function trialLimitsOf(share: number, days?: number): TrialLimits | undefined;
+
+### .#trialRecord
+export declare function trialRecord(trial: Trial): EntityRecord;
+
+### .#trialStatusOf
+export declare function trialStatusOf(kind: EntityRecord, trial: Trial | undefined): TrialStatus;
+
+### .#uncoveredChecks
+export declare function uncoveredChecks(target: TargetRecord, parts: readonly EntityRecord[]): readonly string[];
+
+### .#vetsOf
+export declare function vetsOf(ontology: Pick<Ontology, "records">): readonly Vet[];
+
+### .#waitLoops
+export declare function waitLoops(targets: readonly TargetRecord[]): readonly (readonly string[])[];
+
+### .#withTestGates
+export declare function withTestGates(records: readonly EntityRecord[], gates: ReadonlyMap<string, TestGates>, earlier?: readonly LoadedRecord[]): readonly EntityRecord[];
+
+### .#workKey
+export declare function workKey(home: string, acceptance: Acceptance): string;
+
+### ./live#BoardNumbers
+export interface BoardNumbers {
+  readonly open: number;
+  readonly claimed: number;
+  readonly done: number;
+  readonly claimers: readonly string[];
+}
+
+### ./live#GITHUB_API
+export declare const GITHUB_API = "https://api.github.com";
+
+### ./live#INSIDE_ASSOCIATIONS
+export declare const INSIDE_ASSOCIATIONS: readonly string[];
+
+### ./live#LIVE_PAGE
+export declare const LIVE_PAGE = 100;
+
+### ./live#LIVE_PAGES
+export declare const LIVE_PAGES = 10;
+
+### ./live#LiveItems
+export interface LiveItems {
+  readonly items: readonly unknown[];
+  readonly complete: boolean;
+}
+
+### ./live#LiveList
+export type LiveList = "issues" | "pulls";
+
+### ./live#LiveNumbers
+export interface LiveNumbers {
+  readonly board: BoardNumbers;
+  readonly outside: OutsideNumbers;
+  readonly agents: readonly string[];
+  readonly complete: boolean;
+}
+
+### ./live#MAINTAINERS
+export declare const MAINTAINERS: readonly string[];
+
+### ./live#OutsideNumbers
+export interface OutsideNumbers {
+  readonly open: number;
+  readonly merged: number;
+  readonly closed: number;
+  readonly authors: readonly string[];
+  readonly inside: readonly string[];
+  readonly bots: readonly string[];
+}
+
+### ./live#TEAM
+export declare const TEAM: readonly TeamAccount[];
+
+### ./live#TeamAccount
+interface TeamAccount {
+  readonly login: string;
+  readonly kind: TeamKind;
+  readonly why: string;
+}
+
+### ./live#TeamKind
+type TeamKind = "person" | "test" | "app";
+
+### ./live#boardNumbersOf
+export declare function boardNumbersOf(items: readonly unknown[]): BoardNumbers;
+
+### ./live#liveNumbersOf
+export declare function liveNumbersOf(issues: LiveItems, pulls: LiveItems, team?: readonly string[]): LiveNumbers;
+
+### ./live#liveUrl
+export declare function liveUrl(list: LiveList, page: number, repository?: string): string;
+
+### ./live#outsideNumbersOf
+export declare function outsideNumbersOf(items: readonly unknown[], team?: readonly string[]): OutsideNumbers;
+
+### ./live#readLive
+export declare function readLive(list: LiveList, get: (url: string) => Promise<unknown>, repository?: string): Promise<LiveItems>;
+
+### ./live#teamLogins
+export declare function teamLogins(team?: readonly TeamAccount[]): readonly string[];
+
+### ./targets#MAP_PACKAGE
+export declare const MAP_PACKAGE = "@mark1russell7/conventions";
