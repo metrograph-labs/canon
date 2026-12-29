@@ -31,6 +31,7 @@ export {
   type ResultVerdict,
   type Runner,
 } from "./verify.ts";
+export { rungOntology, rungParts, type RungParts } from "./rungs.ts";
 export { createRunner, OUTPUT_LIMIT_BYTES, STDOUT_LIMIT_BYTES, type RunnerOptions } from "./verify-runner.ts";
 export {
   COMMAND_FOLDER,
