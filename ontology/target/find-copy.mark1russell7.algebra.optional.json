@@ -13,12 +13,12 @@
       "checks": [
         "Each new record of kind function has the relations holds-copy to area.optional and part-of to repository.mark1russell7.algebra, a size and an acceptance.",
         "Each new record names the files of the copy on the main branch of the repository.",
-        "The read examines each place of candidate.mark1russell7.algebra.optional: `packages/structures/src/levels.ts:147` fieldOf.",
+        "The read examines each place of candidate.mark1russell7.algebra.optional: `packages/structures/src/levels.ts:205` fieldOf.",
         "With no copy, a record of kind finding has the claim holds-copy, the result refuted, and the relations about to repository.mark1russell7.algebra and area.optional.",
         "`pnpm canon check` and `pnpm canon targets --check` pass."
       ]
     },
-    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/algebra at the commit 907861cda7c9. A match of names is not a proof of a copy, so an agent reads the code."
+    "why": "The duplication atlas finds 1 function with the names of optional values and results in mark1russell7/algebra at the commit 3f6845e32ec9. A match of names is not a proof of a copy, so an agent reads the code."
   },
   "envelope": {
     "derived": true

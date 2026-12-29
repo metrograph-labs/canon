@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.visuals.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "c8e92db95b2dec5ec5bfa5f943430a1bb5b3c41b",
+    "commit": "f08f88b1e332380dbdf0e83b508cc86664e36b76",
     "places": [
       {
         "file": "packages/site/src/room-sample.ts",
@@ -13,6 +13,11 @@
         "file": "packages/site/src/thread/document.ts",
         "line": 355,
         "name": "textOf"
+      },
+      {
+        "file": "packages/visuals/src/edge-tower/content.ts",
+        "line": 74,
+        "name": "recordOf"
       },
       {
         "file": "packages/visuals/src/scenes/picture-model.ts",

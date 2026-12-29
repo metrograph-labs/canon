@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.packing.random",
   "kind": "candidate",
   "attrs": {
-    "commit": "2ad4abbaa83ba42c5ecfacfad81dad475ac86cac",
+    "commit": "9b65636f9a6c4ffc0d40ec22cbecd2cb716072c0",
     "places": [
       {
         "file": "packages/packing/src/layout-input.ts",

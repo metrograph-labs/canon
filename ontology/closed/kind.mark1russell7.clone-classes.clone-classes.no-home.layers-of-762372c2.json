@@ -1,0 +1,19 @@
+{
+  "id": "closed.kind.mark1russell7.clone-classes.clone-classes.no-home.layers-of-762372c2",
+  "kind": "closed",
+  "attrs": {
+    "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.layers-of-762372c2",
+    "title": "Choose a home for the cloned code of `layersOf` in metrograph-labs/ireko and metrograph-labs/vex",
+    "size": "S",
+    "gap": "kind",
+    "home": "metrograph-labs/canon",
+    "target_kind": "target-kind.mark1russell7.clone-classes",
+    "proposer": "mark1russell7",
+    "pr": "https://github.com/metrograph-labs/canon/pull/279",
+    "author": "mark1russell7",
+    "association": "CONTRIBUTOR",
+    "merged": "2026-12-28T15:22:57Z",
+    "left": "2026-12-29T16:18:27.099Z",
+    "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98"
+  }
+}
