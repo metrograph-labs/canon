@@ -5,11 +5,15 @@
  * - A record is in the file of its bucket: the hash of its id, modulo the count of the record files.
  * - The count of the record files is in the path. Thus a page of an older build finds no file, and not a wrong bucket.
  * - The rows of the open targets are in the order of the scene. Their folder has the hash of all rows in its name.
+ * - The boxes of the packages of the 3D map are in the order of the scene, with the same kind of folder (roadmap C115).
+ * - A record shows the first relations of each group of words. The other relations of a long group are in files of their
+ *   own (roadmap C115). Without this rule, the area with the most packages makes the largest file of the site.
  */
 import { leanKey } from "@mark1russell7/canon-ontology/targets";
 import { fnv1a32 } from "@mark1russell7/rigor-generators";
-import type { Detail, TargetRow, TargetWork } from "./model.ts";
+import type { Detail, Relation, TargetRow, TargetWork } from "./model.ts";
 import type { Points } from "./points.ts";
+import type { SceneNode } from "./stack.ts";
 
 /** The folder of the data files on the site. */
 export const DATA_FOLDER = "data";
@@ -29,10 +33,30 @@ export const RECORDS_PER_FILE = 40;
 /** The count of rows in one file. */
 export const ROWS_PER_FILE = 500;
 
+/** The count of boxes of packages in one file. */
+export const BOXES_PER_FILE = 2_000;
+
+/** The most relations of one group of words in the file of a record. */
+export const RELATIONS_SHOWN = 100;
+
+/** The count of relations in one file of a long group. */
+export const RELATIONS_PER_FILE = 500;
+
+/** The relations of a long group that are not in the file of the record: their count, and the folder of their files. */
+export interface MoreRelations {
+  readonly count: number;
+  readonly folder: string;
+}
+
 /** One record in its file: the details of its view. A target also has the text that its row shows when it opens. */
 export interface RecordEntry {
+  /** The details of the record. A group with more than `RELATIONS_SHOWN` relations has only its first ones. */
   readonly detail: Detail;
   readonly work?: TargetWork;
+  /** The other relations of each long group, by the words of the group. */
+  readonly more?: Readonly<Record<string, MoreRelations>>;
+  /** This value is true for a record that is a box of the 3D map. */
+  readonly box?: true;
 }
 
 /** The file of one bucket. */
@@ -45,6 +69,12 @@ export interface RecordFile {
 
 /** The file of a part of the rows. */
 export type RowFile = readonly TargetRow[];
+
+/** The file of a part of the boxes of the packages. */
+export type BoxFile = readonly SceneNode[];
+
+/** The file of a part of the other relations of a long group. */
+export type RelationFile = readonly Relation[];
 
 /** The facts of all records that the views of the panel need at once. Its size does not grow with the records. */
 export interface SiteSummary {
@@ -75,6 +105,16 @@ export function recordPath(key: string, files: number): string {
 /** This function gives the path of the file with the row at the place `at`. */
 export function rowPath(folder: string, at: number): string {
   return `${DATA_FOLDER}/rows/${folder}/${String(Math.floor(at / ROWS_PER_FILE))}.json`;
+}
+
+/** This function gives the path of the file with the box of a package at the place `at`. */
+export function boxPath(folder: string, at: number): string {
+  return `${DATA_FOLDER}/boxes/${folder}/${String(Math.floor(at / BOXES_PER_FILE))}.json`;
+}
+
+/** This function gives the path of the file with the relation at the place `at` of the other relations of a group. */
+export function relationPath(folder: string, at: number): string {
+  return `${DATA_FOLDER}/relations/${folder}/${String(Math.floor(at / RELATIONS_PER_FILE))}.json`;
 }
 
 /** This function gives the value of an own key of a file, so a link to `constructor` finds no record. */

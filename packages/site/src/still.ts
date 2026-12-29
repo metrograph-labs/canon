@@ -10,7 +10,7 @@ import { drawGlobeStill, type GlobeStill } from "@mark1russell7/visuals/globe-st
 import { globeAreas } from "./globe-data.ts";
 import { FIELD_OF_VIEW, GLOBE_GRID, GLOBE_HOME, globeColorsOf, globeViewAt } from "./globe-view.ts";
 import { SCENE_COLORS, type SceneColorTheme } from "./scene-colors.ts";
-import type { Scene } from "./stack.ts";
+import { packageBoxes, type Scene } from "./stack.ts";
 
 /**
  * The theme of a still. Each still has the colors of one theme. An `img` or a CSS picture cannot see the theme of its
@@ -27,11 +27,24 @@ export const STILL_THEMES: readonly StillTheme[] = ["light", "dark"];
  */
 export const STILL_ASPECT = { wide: 2.3, tall: 0.56 } as const;
 
+/**
+ * The most boxes of packages that a still draws (roadmap C115). The still is the first picture of the page, so its size
+ * must not grow with the records. With more packages, each one is only some pixels wide. The still then shows the homes
+ * and the areas, and the live globe adds the packages.
+ */
+export const STILL_PACKAGES = 2_000;
+
+/** This function gives the scene that a still draws: with no package when the map has more than `STILL_PACKAGES` of them. */
+export function stillScene(scene: Scene): Scene {
+  const packages = new Set(packageBoxes(scene));
+  return packages.size <= STILL_PACKAGES ? scene : { ...scene, boxes: scene.boxes.filter((box) => !packages.has(box)) };
+}
+
 /** This function draws the still of the globe of `scene` in the colors of `theme`. */
 export function stillOf(scene: Scene, tall: boolean, theme: StillTheme): GlobeStill {
   const colors = globeColorsOf((name) => SCENE_COLORS[theme][name]);
   const aspect = tall ? STILL_ASPECT.tall : STILL_ASPECT.wide;
-  return drawGlobeStill(globeAreas(scene), globeViewAt(GLOBE_HOME), colors, { fieldOfView: FIELD_OF_VIEW, aspect, grid: GLOBE_GRID });
+  return drawGlobeStill(globeAreas(stillScene(scene)), globeViewAt(GLOBE_HOME), colors, { fieldOfView: FIELD_OF_VIEW, aspect, grid: GLOBE_GRID });
 }
 
 /** This function gives the name of the file of a still under `map/`, for example `still-tall-dark.svg`. */

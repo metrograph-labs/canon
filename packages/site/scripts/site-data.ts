@@ -5,11 +5,11 @@
  */
 import { closedTargetsOf, countTargets, formalKeyOf, importPoliciesOf, isLive, pathOfId } from "@mark1russell7/canon-ontology";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
-import { type Canon, detailOf, rowOf, workOf } from "../src/model.ts";
+import { type Canon, type Detail, detailOf, type Relation, rowOf, workOf } from "../src/model.ts";
 import type { PointKind } from "../src/points.ts";
 import type { BuiltScene } from "../src/scene.ts";
-import { POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, rowPath, ROWS_PER_FILE, type SiteSummary, SPACES_FILE } from "../src/site-files.ts";
-import { dataOfScene, type SceneData } from "../src/stack.ts";
+import { boxPath, BOXES_PER_FILE, type MoreRelations, POINTS_FILE, type RecordEntry, type RecordFile, recordFileCount, recordPath, relationPath, RELATIONS_PER_FILE, RELATIONS_SHOWN, rowPath, ROWS_PER_FILE, type SiteSummary, SPACES_FILE } from "../src/site-files.ts";
+import { dataOfScene, packageBoxes, type SceneData } from "../src/stack.ts";
 import { pointsOf } from "./points-data.ts";
 
 /** The data of the site: the data of the scene and the summary for the scripts, and the files that a page reads on demand. */
@@ -20,8 +20,40 @@ export interface SiteData {
   readonly files: ReadonlyMap<string, string>;
 }
 
+/**
+ * This function writes a list into files of `size` values, and gives the name of their folder: the hash of the list. Thus
+ * a page of an older build finds no file, and not a file of another list.
+ */
+function writeParts(files: Map<string, string>, list: readonly unknown[], size: number, pathOf: (folder: string, at: number) => string): string {
+  const folder = sha256Hex(JSON.stringify(list)).slice(0, 12);
+  for (let at = 0; at < list.length; at += size) files.set(pathOf(folder, at), JSON.stringify(list.slice(at, at + size)));
+  return folder;
+}
+
+/**
+ * This function gives the details of a record for its file. A group of words with more than `RELATIONS_SHOWN` relations
+ * keeps its first ones, and its other relations go into `files` (roadmap C115).
+ */
+function splitRelations(detail: Detail, files: Map<string, string>): Pick<RecordEntry, "detail" | "more"> {
+  if (detail.relations.length <= RELATIONS_SHOWN) return { detail };
+  const counts = new Map<string, number>();
+  const rest = new Map<string, Relation[]>();
+  const relations = detail.relations.filter((relation) => {
+    const count = (counts.get(relation.words) ?? 0) + 1;
+    counts.set(relation.words, count);
+    if (count <= RELATIONS_SHOWN) return true;
+    const list = rest.get(relation.words) ?? [];
+    list.push(relation);
+    rest.set(relation.words, list);
+    return false;
+  });
+  if (rest.size === 0) return { detail };
+  const more = Object.fromEntries([...rest].map(([words, list]): [string, MoreRelations] => [words, { count: list.length, folder: writeParts(files, list, RELATIONS_PER_FILE, relationPath) }]));
+  return { detail: { ...detail, relations }, more };
+}
+
 /** This function gives the record files: each record in the file of its id, and each Lean key in the file of the key. */
-function recordFilesOf(canon: Canon): { readonly count: number; readonly files: Map<string, string> } {
+function recordFilesOf(canon: Canon, boxes: ReadonlySet<string>): { readonly count: number; readonly files: Map<string, string> } {
   const count = recordFileCount(canon.byId.size);
   const buckets = new Map<string, { records: Record<string, RecordEntry>; aliases: Record<string, string> }>();
   const bucketOf = (key: string): { records: Record<string, RecordEntry>; aliases: Record<string, string> } => {
@@ -30,17 +62,21 @@ function recordFilesOf(canon: Canon): { readonly count: number; readonly files: 
     buckets.set(path, bucket);
     return bucket;
   };
+  const files = new Map<string, string>();
   const works = new Map(canon.targets.map((target) => [target.id, target]));
   for (const [id, record] of canon.byId) {
     const detail = detailOf(canon, id);
     if (detail === undefined) continue;
     const target = works.get(id);
-    bucketOf(id).records[id] = target === undefined ? { detail } : { detail, work: workOf(canon, target) };
+    bucketOf(id).records[id] = {
+      ...splitRelations(detail, files),
+      ...(target === undefined ? {} : { work: workOf(canon, target) }),
+      ...(boxes.has(id) ? { box: true as const } : {}),
+    };
     const key = record.kind === "problem" && isLive(record) ? formalKeyOf(record) : undefined;
     if (key !== undefined) bucketOf(key).aliases[key] ??= id;
   }
   // A page can ask for a bucket with no record. An empty file gives the answer "no record", and not a failed read.
-  const files = new Map<string, string>();
   const empty: RecordFile = { records: {}, aliases: {} };
   const folder = recordPath("", count).replace(/[^/]*$/, "");
   for (let n = 0; n < count; n += 1) {
@@ -57,15 +93,14 @@ function ownersOf(canon: Canon): string[] {
 
 /** This function gives the data of the site from the model, its scene and the target kinds that give points. */
 export function siteDataOf(canon: Canon, built: BuiltScene, kinds: readonly PointKind[]): SiteData {
-  const { count, files } = recordFilesOf(canon);
-  const rows = built.rows.map(rowOf);
-  const folder = sha256Hex(JSON.stringify(rows)).slice(0, 12);
-  for (let at = 0; at < rows.length; at += ROWS_PER_FILE) files.set(rowPath(folder, at), JSON.stringify(rows.slice(at, at + ROWS_PER_FILE)));
+  const { count, files } = recordFilesOf(canon, new Set(built.boxes.map((box) => box.id)));
+  const rows = writeParts(files, built.rows.map(rowOf), ROWS_PER_FILE, rowPath);
+  const packages = writeParts(files, packageBoxes(built), BOXES_PER_FILE, boxPath);
   const points = pointsOf(closedTargetsOf([...canon.byId.values()]), kinds, ownersOf(canon));
   files.set(POINTS_FILE, JSON.stringify(points));
   const loaded = [...canon.byId.values()].map((record) => ({ path: pathOfId(record.id), record }));
   files.set(SPACES_FILE, JSON.stringify(importPoliciesOf({ records: loaded })));
   const { total, claimable } = countTargets(canon.targets);
   const counts = Object.fromEntries([...canon.ofKind].map(([kind, records]) => [kind, records.length]));
-  return { scene: dataOfScene(built, folder), summary: { recordFiles: count, counts, targets: { total, claimable }, closed: points.closed }, files };
+  return { scene: dataOfScene(built, rows, packages), summary: { recordFiles: count, counts, targets: { total, claimable }, closed: points.closed }, files };
 }

@@ -4,9 +4,9 @@
  */
 import { summary as built } from "virtual:canon-summary";
 import type { TargetRow } from "./model.ts";
-import { ROWS_FOLDER } from "./page-scene.ts";
-import { findRecord, POINTS_FILE, type PointsFile, type RecordEntry, type RecordFile, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary } from "./site-files.ts";
-import type { SceneTarget } from "./stack.ts";
+import { fullScene, PACKAGE_BOXES, ROWS_FOLDER } from "./page-scene.ts";
+import { type BoxFile, boxPath, BOXES_PER_FILE, findRecord, POINTS_FILE, type PointsFile, type RecordEntry, type RecordFile, type RelationFile, relationPath, type RowFile, rowPath, ROWS_PER_FILE, type SiteSummary } from "./site-files.ts";
+import type { Scene, SceneTarget } from "./stack.ts";
 
 /** The time limit of one read, in milliseconds. */
 const READ_LIMIT_MS = 20_000;
@@ -46,6 +46,18 @@ export function recordEntryOf(linked: string): Promise<RecordEntry | undefined> 
 /** This function gives the points of the build. */
 export function readPoints(): Promise<PointsFile> {
   return readFile<PointsFile>(POINTS_FILE);
+}
+
+/** This function reads the boxes of the packages and gives the full scene of the 3D map (roadmap C115). */
+export async function readScene(): Promise<Scene> {
+  const { folder, count } = PACKAGE_BOXES;
+  const paths = Array.from({ length: Math.ceil(count / BOXES_PER_FILE) }, (_, part) => boxPath(folder, part * BOXES_PER_FILE));
+  return fullScene((await Promise.all(paths.map((path) => readFile<BoxFile>(path)))).flat());
+}
+
+/** This function gives the file with the relation at the place `at` of the other relations of a long group. */
+export function readRelations(folder: string, at: number): Promise<RelationFile> {
+  return readFile<RelationFile>(relationPath(folder, at));
 }
 
 /** This function reads the files with the rows of the targets. After it, `rowsAt` gives the rows at once. */

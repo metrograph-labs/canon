@@ -33,7 +33,16 @@ export interface Scene extends SlabBoard<SceneNode, SceneTarget> {
  * The data of the scene in the scripts of the page (roadmap C122): the count of each stack, and not its targets. The
  * places of the targets go through the stacks in order, then through the loose targets.
  */
-export interface SceneData extends Pick<Scene, "bounds" | "boxes" | "targets"> {
+export interface SceneData extends Pick<Scene, "bounds" | "targets"> {
+  /** The boxes of the scripts: each box that is not in `inner`. */
+  readonly boxes: readonly SceneNode[];
+  /**
+   * The count of the boxes of packages that follow a box, by the id of that box (roadmap C115). These boxes are in files,
+   * because their count grows with the records. No target stands on one of them, so only the 3D map needs them.
+   */
+  readonly inner: Readonly<Record<string, number>>;
+  /** The name of the folder of the boxes of the packages. */
+  readonly packages: string;
   /** The count of the open targets of each stack, by the id of its box, in the order of the rows. */
   readonly stacks: Readonly<Record<string, number>>;
   readonly loose: number;
@@ -41,14 +50,51 @@ export interface SceneData extends Pick<Scene, "bounds" | "boxes" | "targets"> {
   readonly rows: string;
 }
 
-/** This function gives the data of a scene, with the name of the folder of its rows. */
-export function dataOfScene(scene: Scene, rows: string): SceneData {
-  const { bounds, boxes, targets } = scene;
-  const stacks = Object.fromEntries(Object.entries(scene.stacks).map(([box, stack]) => [box, stack.length]));
-  return { bounds, boxes, stacks, loose: scene.loose.length, targets, rows };
+/**
+ * This function tells if the box at the place `at` goes into a file: the box of a package with no stack. The first box
+ * stays in the scripts, because each count of `inner` belongs to a box before.
+ */
+function inFile(scene: Scene, box: SceneNode, at: number): boolean {
+  return at > 0 && box.kind === "package" && !Object.hasOwn(scene.stacks, box.id);
 }
 
-/** This function gives the scene of its data: each target gets its place in the rows. */
+/** This function gives the boxes of the packages that go into files, in the order of the scene. */
+export function packageBoxes(scene: Scene): SceneNode[] {
+  return scene.boxes.filter((box, at) => inFile(scene, box, at));
+}
+
+/** This function gives the data of a scene, with the names of the folders of its rows and of its packages. */
+export function dataOfScene(scene: Scene, rows: string, packages: string): SceneData {
+  const { bounds, targets } = scene;
+  const boxes: SceneNode[] = [];
+  const inner: Record<string, number> = {};
+  for (const [at, box] of scene.boxes.entries()) {
+    const before = boxes.at(-1);
+    if (before !== undefined && inFile(scene, box, at)) inner[before.id] = (inner[before.id] ?? 0) + 1;
+    else boxes.push(box);
+  }
+  const stacks = Object.fromEntries(Object.entries(scene.stacks).map(([box, stack]) => [box, stack.length]));
+  return { bounds, boxes, inner, packages, stacks, loose: scene.loose.length, targets, rows };
+}
+
+/** This function gives the count of the boxes of packages in the files of a scene. */
+export function packageCount(data: SceneData): number {
+  return Object.values(data.inner).reduce((sum, count) => sum + count, 0);
+}
+
+/**
+ * This function puts the boxes of the packages into the scene of the scripts, each at its place in the scene of the
+ * build. It throws when the count of the boxes is wrong, because a map with a wrong box is worse than the still.
+ */
+export function withPackages(scene: Scene, data: SceneData, packages: readonly SceneNode[]): Scene {
+  const count = packageCount(data);
+  if (packages.length !== count) throw new Error(`The files have ${String(packages.length)} boxes of packages, and the scene has ${String(count)}.`);
+  let at = 0;
+  const boxes = scene.boxes.flatMap((box) => [box, ...packages.slice(at, (at += data.inner[box.id] ?? 0))]);
+  return { ...scene, boxes };
+}
+
+/** This function gives the scene of its data with no box of a package in a file: each target gets its place in the rows. */
 export function sceneOfData(data: SceneData): Scene {
   let at = 0;
   const take = (count: number): SceneTarget[] => Array.from({ length: count }, () => ({ at: at++ }));

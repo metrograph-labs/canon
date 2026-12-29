@@ -8,8 +8,11 @@ import { parseHTML } from "linkedom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { kindDataOf, siteRecordsOf } from "../scripts/kind-data.ts";
 import { type SiteData, siteDataOf } from "../scripts/site-data.ts";
-import { type Canon, canonOf } from "./model.ts";
+import { itemsUnder } from "@mark1russell7/visuals/slabs";
+import { type Canon, canonOf, detailOf, hasWords, rowOf, rowText } from "./model.ts";
 import { type BuiltScene, buildScene } from "./scene.ts";
+import { countWords, labelOf } from "./stack.ts";
+import { groupsOf, rungSite } from "../scripts/test-site.ts";
 
 const ontology = readOntology(fileURLToPath(new URL("../../../", import.meta.url)));
 const kinds = kindDataOf(ontology);
@@ -40,6 +43,9 @@ const site = siteOf();
  */
 const LONG_ROWS = 501;
 const long = siteOf(Math.ceil(LONG_ROWS / site.built.rows.length) - 1);
+
+/** The site of the synthetic ontology of the rung of 10,000 targets, with split files (roadmap C115). */
+const rung: Site = rungSite(10_000);
 
 /** The paths that the page read, in order. */
 let read: string[] = [];
@@ -231,5 +237,87 @@ describe("the view of a record", () => {
     page.body.replaceChildren();
     await again.records.showLinked("target.no-such-id");
     expect(shownText("h2")).toBe("No answer");
+  });
+});
+
+describe("the page of a large site gives the same answers as the model (roadmap C115)", () => {
+  /** The id of the record with the longest group of relations. */
+  const longest = [...rung.canon.byId.keys()].reduce((most, id) => ((rung.canon.incoming.get(id)?.length ?? 0) > (rung.canon.incoming.get(most)?.length ?? 0) ? id : most));
+
+  it("in the search: the count of each box and the first rows are those of a search over all rows", async () => {
+    const { panel } = await open(rung);
+    panel.showBoard();
+    await vi.waitFor(() => expect(rows().length).toBe(panel.ROWS_STEP));
+    const all = rung.built.rows.map(rowOf);
+    const { boxes, stacks, loose } = rung.built;
+    const groups = [...Object.entries(stacks).map(([id, stack]) => [boxes.find((box) => box.id === id)?.label ?? id, stack] as const), ["No box on the map", loose] as const];
+    for (const words of ["", "test", "FUNCTION move", rung.built.rows.at(-1)?.id ?? "", "no-such-word"]) {
+      const found = all.filter((row) => hasWords(rowText(row), words));
+      search(words);
+      await vi.waitFor(() => expect(rows().map((row) => row.querySelector("button.copy")?.getAttribute("data-id")), words).toEqual(found.slice(0, panel.ROWS_STEP).map((row) => row.id)));
+      const counts = groups.map(([label, stack]) => [label, stack.filter(({ at }) => hasWords(rowText(all[at] ?? { id: "", title: "", home: "" }), words)).length] as const).filter(([, count]) => count > 0);
+      const shown = headers();
+      expect(shown, words).toEqual(counts.map(([label, count]) => `${label} (${String(count)})`).slice(0, shown.length));
+    }
+  });
+
+  it("in the view of a home and of an area: the count of its open targets", async () => {
+    const { records } = await open(rung);
+    for (const kind of ["repository", "area"]) {
+      const box = rung.built.boxes.find((other) => other.kind === kind && itemsUnder(rung.built, other, labelOf).length > 0);
+      if (box === undefined) throw new Error(`The rung has no ${kind} with an open target.`);
+      await records.showLinked(box.id);
+      expect(shownText("button.show")).toBe(`Show its ${countWords(itemsUnder(rung.built, box, labelOf).length)}`);
+    }
+  });
+
+  it("in the relations of a record: each count at once, and each relation after the presses", async () => {
+    const { records } = await open(rung);
+    const groups = groupsOf(detailOf(rung.canon, longest)?.relations ?? []);
+    await records.showLinked(longest);
+    expect(read).toHaveLength(1);
+    expect([...page.querySelectorAll("aside.panel .body h3")].map((header) => header.textContent)).toEqual(groups.map(([words, list]) => `${words} (${String(list.length)})`));
+    const links = (): string[] => [...page.querySelectorAll("aside.panel .relations a")].map((link) => decodeURIComponent((link.getAttribute("href") ?? "").slice(1)));
+    const press = (): HTMLElement | null => page.querySelector("aside.panel .relations + button.show") as unknown as HTMLElement | null;
+    expect(links().length).toBeLessThan(groups.reduce((sum, [, list]) => sum + list.length, 0));
+    // A refused read tells the visitor, and the next press reads the same file again
+    refuse = true;
+    press()?.click();
+    await vi.waitFor(() => expect(press()?.textContent).toContain("did not get the relations"));
+    refuse = false;
+    while (press() !== null) {
+      const before = links().length;
+      press()?.click();
+      await vi.waitFor(() => expect(links().length).toBeGreaterThan(before));
+    }
+    expect(links()).toEqual(groups.flatMap(([, list]) => list.map((relation) => relation.id)));
+  });
+
+  it("in the 3D map: the scene of the build, also after a refused read", async () => {
+    await open(rung);
+    const { readScene } = await import("./site-data.ts");
+    refuse = true;
+    await expect(readScene()).rejects.toThrow("status 503");
+    refuse = false;
+    const { rows: _, ...scene } = rung.built;
+    expect(await readScene()).toEqual(scene);
+  });
+
+  it("keeps the still and reports the error when the page does not get the boxes", async () => {
+    await open(rung);
+    const reported = vi.fn();
+    const startGlobe = vi.fn();
+    vi.stubGlobal("reportError", reported);
+    vi.doMock("./live-globe.ts", () => ({ startGlobe, sceneThemeOf: () => ({}) }));
+    vi.doMock("./title-bar.ts", () => ({ startTube: () => undefined }));
+    vi.doMock("virtual:canon-sky", () => ({ sky: {} }));
+    page.body.innerHTML = '<main class="kernel"><div class="map"><div class="still"></div></div></main>';
+    refuse = true;
+    const { startScene } = await import("./home-scene.ts");
+    expect(await startScene()).toBe(false);
+    expect(page.body.getAttribute("data-mode")).toBe("still");
+    expect(startGlobe).not.toHaveBeenCalled();
+    expect(String(reported.mock.calls[0]?.[0])).toContain("status 503");
+    for (const name of ["./live-globe.ts", "./title-bar.ts", "virtual:canon-sky"]) vi.doUnmock(name);
   });
 });
