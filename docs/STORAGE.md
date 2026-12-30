@@ -279,9 +279,9 @@ The file `packages/gates/data/site-size.json` has the size of the site at four r
 node packages/gates/src/rungs-main.ts site .
 ```
 
-On 2026-12-29 the prediction is 129.1 MiB at 60,190 targets, from 128.5 to 129.7 MiB. The limit is 953.7 MiB, which is 1 GB. The site reaches it at approximately 428,000 targets. No rung measured that count.
+On 2026-12-29 the prediction is 112.9 MiB at 60,190 targets, from 109.5 to 116.3 MiB. The limit is 953.7 MiB, which is 1 GB. The site reaches it at approximately 500,000 targets. No rung measured that count. The sizes come from run 52638892269, and its largest rung has 99,915 targets and 183.7 MiB.
 
-The command `laws` starts the same gate with the sizes of its run. It also fails when a size of the run is more than 10% away from the law of the file. Then the file is old, and a person writes the new sizes into it. A request does not build the rungs. So a test of the site compares the real files of each request with the same law. The real site has 60% of the size that the law gives, because a rung is heavier. Thus that test finds files that are two times as large, and the next run of the rungs finds a smaller change.
+The command `laws` starts the same gate with the sizes of its run. It also fails when a size of the run is more than 10% away from the law of the file. Then the file is old, and a person writes the new sizes into it. A request does not build the rungs. So a test of the site compares the real files of each request with the same law. The real site has 64% of the size that the law gives, because a rung is heavier. Thus that test finds files that are two times as large, and the next run of the rungs finds a smaller change.
 
 ## The ledger of the closed targets
 
@@ -465,7 +465,7 @@ This table gives the count of targets at which each limit comes, from the laws o
 | `canon targets --json` needs 60 s | 1,070,000 | 902,000 to 1,238,000 |
 | The build of the site needs 10 minutes | 4,070,000 | 2,950,000 to 6,580,000 |
 
-The files that a page reads on demand have gzip after that run. The files of the site then grow by approximately 2.3 KiB for each target, in place of 5.1 KiB. Thus the site reaches the limit of GitHub Pages at approximately 428,000 targets. No rung measured that count.
+The files that a page reads on demand have gzip after that run. The files of the site then grow by approximately 1.9 KiB for each target, in place of 5.1 KiB. Thus the site reaches the limit of GitHub Pages at approximately 500,000 targets. No rung measured that count.
 
 These are the costs at 100,000 targets that the laws of run 52573383717 predicted, from rungs of 10,000 targets or fewer. The next columns have the measures at 99,915 targets, before and after the repair of the site. The limit is the limit of a reader:
 
@@ -505,7 +505,7 @@ This table gives the first step that stops at each rung:
 | 1,000 to 100,000 targets | No step stops | Run 52613827135 of CI |
 | 1,000,000 targets | The build of the site, from its memory peak: 28 GiB against a heap of 11.7 GiB. Then the site on GitHub Pages: approximately 2.4 GB of 1 GB. | The laws of run 52613827135 and the sizes with gzip, with no measure |
 
-The stop of the site is the firm one. The law of its size has an error of 3%. With gzip, the site passes the limit at approximately 428,000 targets. The stop of the build comes from a memory peak, which is more than the need. By that peak, the build passes the heap of the runner at approximately 418,000 targets. No step measures the live heap of the build yet.
+The stop of the site is the firm one. The law of its size has an error of 3%. With gzip, the site passes the limit at approximately 500,000 targets. The stop of the build comes from a memory peak, which is more than the need. By that peak, the build passes the heap of the runner at approximately 418,000 targets. No step measures the live heap of the build yet.
 
 At 1,000,000 targets, no law shows a stop because of time or disk. The law of `git gc` cannot decide it. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
 
