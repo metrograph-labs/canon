@@ -21,7 +21,7 @@
 //        node packages/gates/src/rungs-main.ts site <root> [--out <file>]
 //        node packages/gates/src/rungs-main.ts count <root> --goals <counts> [--seed <text>] [--out <file>]
 //        node packages/gates/src/rungs-main.ts shape <root> --out <file>
-import { appendFileSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, createReadStream, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statfsSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -32,8 +32,9 @@ import { type EntityRecord, LIVE_COUNT_LIMIT, pathOfId, readOntology, recordText
 import { benchEnv, childLine, startProcess } from "@mark1russell7/rigor-bench/fresh";
 import { errorMessage } from "@mark1russell7/text";
 import { costLaws, HEAP_STEP, lawTable, LEAST_RUNGS, PROFILE_STEP } from "./rung-laws.ts";
+import { busyMs, GC_TRACE, gcParts, gcProblems, gcRounds } from "./rung-gc.ts";
 import { liveAnswer, liveText } from "./rung-live.ts";
-import { cutByBudget, faultReason, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { BUILD_STEP, cutByBudget, faultReason, heapProblems, limitText, memoryStopText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
 import { copyRecords, pageLine, RUNG_FORMAT, type RungLine, rungLineOf, rungParts, rungTable, startFiles } from "./rungs.ts";
 import { RUNG_SEED, rungProcedures } from "./rung-procedures.ts";
@@ -102,8 +103,9 @@ function freeDisk(folder: string): number {
  * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
  * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
  * The option `plain` names the step that this step measures again. After a fault of that step, this step does not start.
+ * The option `before` prepares a step that starts, outside its time. The option `after` gives more facts of its end.
  */
-async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[]; readonly plain?: string } = {}): Promise<Readonly<Record<string, number>>> {
+async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[]; readonly plain?: string; readonly before?: () => void; readonly after?: () => Readonly<Record<string, number>> } = {}): Promise<Readonly<Record<string, number>>> {
   const plain = options.plain === undefined ? undefined : (rung.last.get(options.plain) ?? { wallMs: 0, fault: true });
   const last = rung.last.get(name) ?? plain;
   const elapsedMs = performance.now() - rung.start;
@@ -116,6 +118,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   const file = join(rung.reports, `${String(round)}-${name.replace(/[^a-z0-9]+/gi, "-")}.json`);
   rmSync(file, { force: true });
   process.env["RUNG_REPORT"] = report ? file : "";
+  options.before?.();
   const start = performance.now();
   const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
@@ -140,6 +143,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
       fault ??= `no report: ${errorMessage(error)}`;
     }
   }
+  facts = { ...facts, ...options.after?.() };
   rung.last.set(name, { wallMs, fault: fault !== undefined });
   writeLine(rung.out, {
     format: RUNG_FORMAT,
@@ -215,6 +219,41 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
   });
 }
 
+/**
+ * This function measures `git gc` in rounds. A `git gc` changes its repository, so each round before the last one packs
+ * a copy of the folder `.git`. The last round packs the repository of the rung. Then the same count of rounds measures
+ * `git gc` of a repository that is packed already: the cost of each later one.
+ */
+async function measureGc(rung: Rung, rounds: number): Promise<void> {
+  const folder = mkdtempSync(join(tmpdir(), "rung-gc-"));
+  const copy = join(folder, "git");
+  const trace = join(folder, "trace.json");
+  const repository = join(rung.root, ".git");
+  const needBytes = folderSize(repository).disk;
+  let busy = 0;
+  const start = (): void => {
+    rmSync(trace, { force: true });
+    process.env[GC_TRACE] = trace;
+    busy = busyMs();
+  };
+  const after = (): Readonly<Record<string, number>> => {
+    const cpuMs = busyMs() - busy;
+    Reflect.deleteProperty(process.env, GC_TRACE);
+    return { ...(existsSync(trace) ? gcParts(readFileSync(trace, "utf8")) : {}), cpuMs };
+  };
+  for (let round = 1; round < rounds; round += 1) {
+    const before = (): void => {
+      cpSync(repository, copy, { recursive: true });
+      start();
+    };
+    await step(rung, "git gc", round, ["git", `--git-dir=${copy}`, "gc", "-q"], { report: false, needBytes, before, after });
+    rmSync(copy, { recursive: true, force: true });
+  }
+  await step(rung, "git gc", rounds, ["git", "gc", "-q"], { report: false, before: start, after });
+  for (let round = 1; round <= rounds; round += 1) await step(rung, "git gc again", round, ["git", "gc", "-q"], { report: false, before: start, after });
+  rmSync(folder, { recursive: true, force: true });
+}
+
 /** The read steps of each round: the canon CLI, the board, the MCP server and the status of git. */
 const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["check", ["cli", "check"]],
@@ -229,18 +268,21 @@ const READ_STEPS: readonly (readonly [string, readonly string[]])[] = [
   ["reads", ["reads"]],
 ];
 
+/** The step that writes a file for each target. */
+const WRITE_STEP = "targets --write";
+
 /** The read steps with no measure of their live heap: the step that only measures, and a step that does not read the targets. */
 const NO_HEAP: readonly string[] = ["reads", "results --json"];
 
 /** The command `measure`: the write of the targets, the commit, the reads in rounds, the clone, an edit and the site build. */
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
   const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
-  await step(rung, "targets --write", 1, [STEP, root, "cli", "targets", "--write"]);
+  await step(rung, WRITE_STEP, 1, [STEP, root, "cli", "targets", "--write"]);
   // A commit of many files starts a `git gc` in the background, and the measured `git gc` then fails on its lock
   const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
   await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
   await step(rung, "git commit", 1, ["git", ...author, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
-  await step(rung, "git gc", 1, ["git", "gc", "-q"], { report: false });
+  await measureGc(rung, gcRounds(rounds));
 
   let targets = 0;
   for (let round = 1; round <= rounds; round += 1) {
@@ -296,7 +338,7 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
 
   const site = join(root, "packages", "site");
   const vite = join(site, "node_modules", "vite", "bin", "vite.js");
-  for (let round = 1; round <= rounds; round += 1) await step(rung, "site build", round, [vite, "build"], { cwd: site });
+  for (let round = 1; round <= rounds; round += 1) await step(rung, BUILD_STEP, round, [vite, "build"], { cwd: site });
   const dist = join(site, "dist");
   const index = join(dist, "data", "targets");
   // The gate of the target index: the index of the site is the index of the records (docs/STORAGE.md).
@@ -306,7 +348,7 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The profile of the build shows the function that grows, when the law of the build is over the limit. Its files go into
   // a folder of their own, so a fault of this step leaves the site for the timing of the page.
   const profiles = mkdtempSync(join(tmpdir(), "rung-profiles-"));
-  await step(rung, `${PROFILE_STEP}site build`, 1, [vite, "build", "--outDir", join(profiles, "dist")], { cwd: site, flags: profileFlags(profiles), plain: "site build" });
+  await step(rung, `${PROFILE_STEP}${BUILD_STEP}`, 1, [vite, "build", "--outDir", join(profiles, "dist")], { cwd: site, flags: profileFlags(profiles), plain: BUILD_STEP });
   const read = readProfiles(profiles);
   rmSync(profiles, { recursive: true, force: true });
   const times = ownTimes(read.profiles);
@@ -316,6 +358,18 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
   // The live heap of each read comes last: these steps only measure, so they get only the time that the steps of the read path leave
   const heapSteps: typeof READ_STEPS = [...READ_STEPS.filter(([name]) => !NO_HEAP.includes(name)), ...(existsSync(index) ? [["index --check", ["cli", "index", "--check", index]] as const] : [])];
   for (const [name, args] of heapSteps) await step(rung, `${HEAP_STEP}${name}`, 1, [STEP, root, ...args], { flags: [HEAP_FLAG], plain: name });
+  // The build is the longest of these steps, so it comes after them. It writes to a folder of its own and leaves the site
+  const built = mkdtempSync(join(tmpdir(), "rung-heap-"));
+  await step(rung, `${HEAP_STEP}${BUILD_STEP}`, 1, [vite, "build", "--outDir", join(built, "dist")], { cwd: site, flags: [HEAP_FLAG], plain: BUILD_STEP, needBytes: existsSync(dist) ? folderSize(dist).disk : 0 });
+  rmSync(built, { recursive: true, force: true });
+
+  // The first write of the targets finds almost no files of targets, so this write starts with none of them. It makes the same files again
+  const folder = join(root, "ontology", "target");
+  const before = (): void => {
+    rmSync(folder, { recursive: true, force: true });
+    mkdirSync(folder);
+  };
+  await step(rung, `${HEAP_STEP}${WRITE_STEP}`, 1, [STEP, root, "cli", "targets", "--write"], { flags: [HEAP_FLAG], plain: WRITE_STEP, before });
 }
 
 /**
@@ -437,9 +491,9 @@ async function laws(folder: string, goals: readonly number[], out: string | unde
   const sizes = siteSizesOf(lines);
   // Fewer rungs give no law, so such a run does not decide the gate of the site. The gate of each request reads the file.
   const store = sizes.length < LEAST_RUNGS ? { text: `${String(sizes.length)} rungs have a size of the site, and the gate needs ${String(LEAST_RUNGS)}.\n`, problems: [] } : await siteGate(REPOSITORY, siteSizesOfFile(), sizes);
-  const all = [...result.problems, ...factProblems(lines), ...store.problems];
+  const all = [...result.problems, ...factProblems(lines), ...gcProblems(lines), ...heapProblems(lines), ...store.problems];
   const problems = all.length === 0 ? "The gate of the laws passes." : ["The gate of the laws fails:", "", ...all.map((problem) => `- ${problem}`)].join("\n");
-  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n\n## The store of the site\n\n${store.text}`, out);
+  publish(`\n## The law of each cost\n\n${problems}\n\n${lawTable(result, LAW_COUNTS)}\n\n## The rung of ${LARGEST_RUNG.toLocaleString("en-US")} targets\n\n${limitText(result.laws, LARGEST_RUNG, runnerLimits(lines))}\n\n## The count of targets that the memory holds\n\n${memoryStopText(result.laws, runnerLimits(lines))}\n\n## The store of the site\n\n${store.text}`, out);
   const times = timeTable(predictionsOfFile(), lines);
   if (times !== undefined) publish(`\n## The predicted times of the reads\n\n${times}\n`, undefined);
   if (all.length > 0) process.exitCode = 1;

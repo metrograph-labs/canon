@@ -191,6 +191,88 @@ export function limitText(laws: readonly CostLaw[], targets: number, limits: Run
   ].join("\n");
 }
 
+/** The search of `memoryStop` ends at this multiple of the largest rung. A law tells nothing about a count far over its rungs. */
+const SEARCH_FACTOR = 100;
+
+/** The counts of targets at which the heap of a runner stops a step. A count that is undefined is over the end of the search. */
+export interface MemoryStop {
+  readonly step: string;
+  /** The end of the search. */
+  readonly most: number;
+  /** The largest count with the verdict `within`: the runner holds the step. */
+  readonly holds: number | undefined;
+  /** The count at which the live heap of the law is equal to the heap limit. */
+  readonly stops: number | undefined;
+  /** The smallest count with the verdict `above`: the runner cannot hold the step. */
+  readonly over: number | undefined;
+}
+
+/**
+ * This function gives the first count of targets at which `test` gives true, or undefined when it gives false up to
+ * `most`. A cost grows with the targets, so the test changes one time. The function `lawReach` of the capacity models searches
+ * one law only. This test has the error of the law and the room of the heap too.
+ */
+function firstCount(test: (targets: number) => boolean, most: number): number | undefined {
+  let low = 0;
+  let high = most;
+  if (!test(high)) return undefined;
+  while (high - low > 1) {
+    const middle = Math.floor((low + high) / 2);
+    if (test(middle)) high = middle;
+    else low = middle;
+  }
+  return high;
+}
+
+/**
+ * This function gives the counts of targets at which the heap stops a step, from the law of its live heap. The step needs its live
+ * heap or more, and `HEAP_ROOM` times that heap or less. A step with no law of its live heap gives undefined, because a
+ * peak is not a need.
+ */
+export function memoryStop(laws: readonly CostLaw[], step: string, limits: RungLimits = STANDARD_RUNNER): MemoryStop | undefined {
+  const measures = [`${step}${PEAK}`, `${HEAP_STEP}${step}: liveHeapBytes`];
+  const own = laws.filter((law) => measures.includes(law.measure));
+  if (own.length < measures.length) return undefined;
+  const at = (targets: number): LimitRead | undefined => limitReads(own, targets, limits).find((read) => read.what === "memory");
+  const most = SEARCH_FACTOR * Math.max(...own.map((law) => law.to));
+  const open = firstCount((targets) => at(targets)?.verdict !== "within", most);
+  return {
+    step,
+    most,
+    holds: open === undefined ? undefined : open - 1,
+    stops: firstCount((targets) => (at(targets)?.cost.value ?? 0) > heapMiB(limits.memoryMiB), most),
+    over: firstCount((targets) => at(targets)?.verdict === "above", most),
+  };
+}
+
+/** This function gives the table of `memoryStop` in Markdown, with a row for each step that has a law of its live heap. The first stop comes first. */
+export function memoryStopText(laws: readonly CostLaw[], limits: RungLimits = STANDARD_RUNNER): string {
+  const stops = laws.flatMap((law) => (law.measure.endsWith(PEAK) ? (memoryStop(laws, law.measure.slice(0, -PEAK.length), limits) ?? []) : []));
+  if (stops.length === 0) return "No step has a law of its live heap.";
+  const text = (count: number | undefined, most: number): string => (count === undefined ? `over ${most.toLocaleString("en-US")}` : count.toLocaleString("en-US"));
+  const rows = stops.toSorted((a, b) => (a.holds ?? Infinity) - (b.holds ?? Infinity)).map((stop) => `| ${stop.step} | ${text(stop.holds, stop.most)} | ${text(stop.stops, stop.most)} | ${text(stop.over, stop.most)} |`);
+  return [
+    `The heap of the runner is ${costText("MiB", heapMiB(limits.memoryMiB))}. A step needs its live heap or more, and ${String(HEAP_ROOM)} times that heap or less.`,
+    "",
+    "| Step | Holds up to | Live heap at the limit | Stops at each count from |",
+    "| --- | --- | --- | --- |",
+    ...rows,
+  ].join("\n");
+}
+
+/** The build of the site. It is the first step that the memory of a runner stops. */
+export const BUILD_STEP = "site build";
+
+/**
+ * This function gives a problem for each rung that measures the build of the site and has no line of its live heap. With no such line,
+ * the count of targets at which the build stops comes from a peak. A peak is not a need.
+ */
+export function heapProblems(lines: readonly RungLine[]): readonly string[] {
+  const rungsOf = (step: string): ReadonlySet<number> => new Set(lines.filter((line) => line.step === step).map((line) => line.rung));
+  const measured = rungsOf(`${HEAP_STEP}${BUILD_STEP}`);
+  return [...rungsOf(BUILD_STEP)].filter((rung) => !measured.has(rung)).map((rung) => `The rung ${rung.toLocaleString("en-US")} has no line of the live heap of \`${BUILD_STEP}\`.`);
+}
+
 /** The state of a rung before a step starts. */
 export interface StepState {
   readonly round: number;
