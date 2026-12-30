@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.alerts.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "453be1dea4b89ba5e25ee44ad9a301d5a2978575",
+    "commit": "85d2446bff7ef184eef119102ad82a8562e8ebae",
     "places": [
       {
         "file": "packages/channel-twilio/src/outage.ts",
@@ -51,7 +51,7 @@
       },
       {
         "file": "packages/source-nws-api/src/map.ts",
-        "line": 82,
+        "line": 81,
         "name": "textOf"
       },
       {

@@ -8,7 +8,7 @@
     "exists": true,
     "description": "How long until a client knows that its peer is gone: computed by an algebra, measured by a harness.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-30T15:51:55Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -34,10 +34,15 @@
       },
       "gates": {
         "mutation": {
-          "exists": false,
-          "missing": [
-            "the lane file `mutation.json`",
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/mutation.yml",
+            "mutation.json"
+          ],
+          "checks": [
+            "Mutation OK",
+            "mutation / *"
           ]
         },
         "property": {
@@ -47,6 +52,7 @@
             "packages/algebra/package.json",
             "packages/cells/package.json",
             "packages/harness/package.json",
+            "packages/quantity/package.json",
             "packages/reference/package.json",
             "packages/service/package.json",
             "packages/site/package.json"
@@ -96,15 +102,18 @@
           ]
         },
         "speed": {
-          "exists": false,
+          "exists": true,
+          "necessary": false,
           "files": [
+            ".github/workflows/speed.yml",
+            "packages/algebra/package.json",
             "packages/cells/package.json",
             "packages/harness/package.json",
             "packages/service/package.json",
             "packages/site/package.json"
           ],
-          "missing": [
-            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+          "checks": [
+            "Speed OK"
           ]
         },
         "rigs": {

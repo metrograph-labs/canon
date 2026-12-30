@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.netdiag.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "4824b75963f91479e1964d059933bd2309527677",
+    "commit": "f048d25674490f0852e9863f4932fa919f46cb0a",
     "places": [
       {
         "file": "packages/netdiag/src/fact.ts",
@@ -16,17 +16,17 @@
       },
       {
         "file": "packages/netdiag/src/tools/wifi.ts",
-        "line": 95,
+        "line": 97,
         "name": "numberOf"
       },
       {
         "file": "packages/netdiag/src/tools/wifi.ts",
-        "line": 293,
+        "line": 327,
         "name": "isRecord"
       },
       {
         "file": "packages/netdiag/src/tools/wifi.ts",
-        "line": 297,
+        "line": 331,
         "name": "textOf"
       }
     ]

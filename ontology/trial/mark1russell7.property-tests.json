@@ -6,7 +6,7 @@
     "program_hash": "a340d491db21c3832a79f9d36aef048dd51715e8611acc2ef16cee6493d82f21",
     "started": "2026-12-24",
     "state": "trial",
-    "reason": "0 of 5 samples closed, and 5 are open.",
+    "reason": "0 of 25 samples closed, and 25 are open.",
     "samples": [
       {
         "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-collections.execute-dag-sequential",
@@ -41,6 +41,146 @@
         "home": "metrograph-labs/capacity",
         "drawn": "2026-12-24",
         "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.procedures-client.create-route-resolver",
+        "home": "mark1russell7/client",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-code-shape.window-hashes",
+        "home": "metrograph-labs/codeatlas",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-workflow.fields-of-schema",
+        "home": "mark1russell7/coeval",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-structures.check-functor",
+        "home": "mark1russell7/algebra",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-harness.target-image-of",
+        "home": "metrograph-labs/systems",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-geo.route-steps",
+        "home": "mark1russell7/geo",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-stock.stock-log",
+        "home": "mark1russell7/stock",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.polite-crawler-mcp.same-token",
+        "home": "mark1russell7/crawler",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-coeval.join-layers",
+        "home": "mark1russell7/coeval",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-otel-sink-ui.filter-text",
+        "home": "mark1russell7/otel-ts",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.polite-crawler.read-json-ld",
+        "home": "mark1russell7/crawler",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-board.round-coordinate",
+        "home": "mark1russell7/board",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-backup.retention-plan",
+        "home": "mark1russell7/backup",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-layout-contract.walk-cells",
+        "home": "metrograph-labs/layout-contract",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-rigor-bench.file-budget-line",
+        "home": "mark1russell7/rigor",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-workflow-github.marks-in",
+        "home": "mark1russell7/coeval",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-cartography.north-arrow-svg",
+        "home": "mark1russell7/cartography",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-collections.get-ancestors",
+        "home": "mark1russell7/collections",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-alerts.drift-stages",
+        "home": "metrograph-labs/alerts",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.property-tests.exports-without-property.mark1russell7-guidebook-library.kiwix-feed-url",
+        "home": "mark1russell7/guidebook",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       }
     ]

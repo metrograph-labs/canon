@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.rigor.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "739e2127978681cbd21e3a9035a9d18a72db6616",
+    "commit": "67ecf7ba10c04f0627dcf47fc408e7735fb913ae",
     "places": [
       {
         "file": "packages/bench/src/gate-line-cli.ts",

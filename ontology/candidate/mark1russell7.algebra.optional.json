@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.algebra.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "3f6845e32ec971d41cb57acbfe76b07919106a10",
+    "commit": "ad6232f9e67de2d4c5215a29cf2bd79af24ab40d",
     "places": [
       {
         "file": "packages/structures/src/levels.ts",
-        "line": 205,
+        "line": 227,
         "name": "fieldOf"
       }
     ]

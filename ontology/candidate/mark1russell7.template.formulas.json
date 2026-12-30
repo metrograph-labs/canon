@@ -1,0 +1,29 @@
+{
+  "id": "candidate.mark1russell7.template.formulas",
+  "kind": "candidate",
+  "attrs": {
+    "commit": "b965ff70904eb3491465db83ab8bfb378e29bdb0",
+    "places": [
+      {
+        "file": "packages/site-pages/src/check/contrast-ratio.ts",
+        "line": 11,
+        "name": "contrastRatio"
+      }
+    ]
+  },
+  "envelope": {
+    "source_ids": [
+      "source.codeatlas"
+    ]
+  },
+  "edges": [
+    {
+      "type": "about",
+      "to": "area.formulas"
+    },
+    {
+      "type": "about",
+      "to": "repository.mark1russell7.template"
+    }
+  ]
+}

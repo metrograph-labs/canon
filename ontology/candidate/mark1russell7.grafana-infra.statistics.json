@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.grafana-infra.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "f8cf824b0d44bcca45ab324092d27eca546bf2cf",
+    "commit": "b3d89762bac893727160998965a7e9ad2a8179ac",
     "places": [
       {
         "file": "scripts/build-dashboards.ts",

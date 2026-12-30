@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Procedures as data for TypeScript: one typed call model for in-process, HTTP, WebSocket, CLI and MCP (Claude) — with streaming, middleware and a visual composer.",
     "test_gates": {
-      "read_at": "2026-12-29T16:18:21Z",
+      "read_at": "2026-12-30T15:51:55Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -187,7 +187,7 @@
             "MongoDB partition OK",
             "MongoDB speed OK",
             "Mutation lane / *",
-            "NATS and Redis",
+            "NATS, Redis and Kafka",
             "Plan (the jobs that the change needs)",
             "Publish to npm",
             "Real MongoDB and Docker",
