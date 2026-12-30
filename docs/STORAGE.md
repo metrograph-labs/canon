@@ -66,7 +66,7 @@ These are the measures of run 52573383717 of 2026-12-29, on the runner `ubuntu-l
 
 The first runs of CI with the rung of 100,000 targets are from 2026-12-29. Run 52601565265 is from before the repair of the build of the site, and run 52613827135 is from after it. Each step holds at each rung in the two runs.
 
-These are the measures of run 52660436879 of 2026-12-30, with three rounds. Each step holds at each rung. The gate of the laws passed, but its rounds of `git gc` were not equal. The section "The time of `git gc`" tells why:
+These are the measures of run 52660436879 of 2026-12-30, with three rounds. Each step holds at each rung. The gate of the laws passed, but its rounds of `git gc` were not equal. The section "The time of `git gc`" tells why. Run 52727651596 has equal rounds. Its gate also passed: 99 laws are within, no law is above, and the gate cannot decide 11. The table has the measures of the first run:
 
 | Measure | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
 | --- | --- | --- | --- | --- |
@@ -352,11 +352,22 @@ After that run, the driver does the full work in each round: `git add`, `git com
 
 Run 52666276576 has equal rounds at 1,000, 3,000 and 10,000 targets. The growth is 0.87, with an interval of 0.77 to 0.97: within. At 10,000 targets the removal took 0.18 s to 0.24 s in each round, and not 1.92 s.
 
-So the slow removal is not a cost of each repository. A possible cause is the age of the objects. In the older run, the repository waited while git packed the two copies, so its objects were on the disk. No run proves this cause. The next run of the rung of 100,000 targets gives the answer there.
+[Run 52727651596](https://github.com/metrograph-labs/canon/actions/runs/52727651596) of 2026-12-30 has three equal rounds at each rung up to 99,915 targets. This table gives the lowest and the highest of the three rounds:
+
+| Part of `git gc` | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
+| --- | --- | --- | --- | --- |
+| The full time | 0.21 s to 0.28 s | 2.60 s to 3.11 s | 7.27 s to 7.30 s | 73.32 s to 85.41 s |
+| The read of the objects, and the search for similar objects | 0.09 s | 1.25 s to 1.30 s | 4.13 s to 4.22 s | 22.67 s to 24.43 s |
+| The write of the pack | 0.06 s to 0.13 s | 0.52 s to 0.80 s | 1.24 s to 1.25 s | 3.63 s to 4.45 s |
+| The removal of the loose objects | 0.02 s | 0.38 s to 0.54 s | 0.80 s to 0.81 s | 42.69 s to 52.34 s |
+
+The growth of the full time is 1.15, with an interval of 1.05 to 1.49. The limit is 1.45, so the gate cannot decide. It does not fail.
+
+The removal has a step between 30,049 and 99,915 targets. The count of targets is 3.3 times larger, and the removal takes 53 to 65 times longer. Each of the three rounds shows it, so the age of the objects is not the cause: each round starts with new objects. The work of all processors is 46 s to 48 s in each round, so the removal waits for the disk. A possible cause is a repository with more loose objects than the memory of the runner can hold. No run proves this cause.
 
 **Who pays this cost.** No read of canon starts `git gc`. The person or the job that commits very many new records at one time pays it, one time. Git starts it in the background after such a commit, when the repository has more than approximately 6,700 loose objects. A clone and a fetch get a pack, so a reader does not pay it. Each later `git gc` took 1.29 s at 99,915 targets.
 
-**Which setting changes it.** `git config maintenance.auto false` stops the start in the background. That is the best choice for a computer that writes a rung and then goes away. The driver uses it for its commits. A repository that stays needs no setting at 99,915 targets, because it pays 53 s one time. For more targets, `git maintenance run --task=loose-objects` packs the loose objects in groups. No run measured that command.
+**Which setting changes it.** `git config maintenance.auto false` stops the start in the background. That is the best choice for a computer that writes a rung and then goes away. The driver uses it for its commits. A repository that stays needs no setting at 99,915 targets, because it pays 73 s to 85 s one time. For more targets, `git maintenance run --task=loose-objects` packs the loose objects in groups. No run measured that command.
 
 On 2026-12-24 the largest growth of a size was 1.04, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.06, for `git gc`.
 
