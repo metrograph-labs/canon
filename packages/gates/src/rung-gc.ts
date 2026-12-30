@@ -1,6 +1,7 @@
 // The `git gc` of a rung (roadmap C115). It ran one time at each rung, so its law had no interval and one slow computer
 // looked like growth. The driver now measures it in rounds, and git itself tells the time of each part of its work.
 import { type CpuInfo, cpus } from "node:os";
+import { isMeasure } from "./rung-limits.ts";
 import type { RungLine } from "./rungs.ts";
 
 /** The least count of rounds of `git gc` at each rung. Four rungs then have enough points for an interval, and one slow round does not decide. */
@@ -11,13 +12,23 @@ export function gcRounds(rounds: number): number {
   return Math.max(LEAST_GC_ROUNDS, rounds);
 }
 
+/** The steps of one round of git. Each `git gc` packs the objects that the `git add` of its own round wrote. */
+const ROUND_STEPS = ["git add", "git gc"] as const;
+
 /**
- * This function gives a problem for each rung with fewer rounds of `git gc` than `LEAST_GC_ROUNDS`. A round with a fault or
- * with no time counts, because its line has the reason. A rung with no line of `git gc` has no problem here.
+ * This function gives a problem for each rung with a measure of `git gc` and fewer measured rounds than `LEAST_GC_ROUNDS`.
+ * Each round also needs its own `git add`. On the runners of CI, git removed copied objects up to six times faster than
+ * the objects of an add. A round that did not start and a round with a fault are no measure. A rung with no measure gives the
+ * law no point, so it has no problem here. Its lines have the reason.
  */
 export function gcProblems(lines: readonly RungLine[]): readonly string[] {
-  const rounds = Map.groupBy(lines.filter((line) => line.step === "git gc"), (line) => line.rung);
-  return [...rounds].filter(([, ofRung]) => ofRung.length < LEAST_GC_ROUNDS).map(([rung, ofRung]) => `The rung ${rung.toLocaleString("en-US")} has ${String(ofRung.length)} rounds of \`git gc\`. The least count is ${String(LEAST_GC_ROUNDS)}.`);
+  const rungs = Map.groupBy(lines.filter(isMeasure), (line) => line.rung);
+  return [...rungs].filter(([, ofRung]) => ofRung.some((line) => line.step === "git gc")).flatMap(([rung, ofRung]) =>
+    ROUND_STEPS.flatMap((step) => {
+      const rounds = ofRung.filter((line) => line.step === step).length;
+      return rounds < LEAST_GC_ROUNDS ? [`The rung ${rung.toLocaleString("en-US")} has too few measured rounds of \`${step}\`: ${String(rounds)} of ${String(LEAST_GC_ROUNDS)}.`] : [];
+    }),
+  );
 }
 
 /** The variable that makes git write its events to a file, one JSON object for each line. The value is an absolute path. */

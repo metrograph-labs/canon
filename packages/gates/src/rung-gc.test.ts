@@ -17,16 +17,40 @@ function gcLines(rounds: number): readonly RungLine[] {
   return RUNGS.flatMap((rung) => (SECONDS[rung] ?? []).slice(0, rounds).map((seconds, index): RungLine => ({ format: RUNG_FORMAT, rung, step: "git gc", round: index + 1, exit: 0, wallMs: seconds * 1000, facts: { prepareMs: seconds * 700, writeMs: 1, removeMs: 1, cpuMs: 1 } })));
 }
 
+/** This function gives the lines of `git add` of the first `rounds` rounds of each rung. */
+function addLines(rounds: number): readonly RungLine[] {
+  return gcLines(rounds).map((line) => ({ ...line, step: "git add", facts: {} }));
+}
+
+/** This function gives the lines of the first `count` full rounds of git of each rung. */
+function rounds(count: number): readonly RungLine[] {
+  return [...addLines(count), ...gcLines(count)];
+}
+
 describe("the rounds of git gc", () => {
   it("are three or more at each rung, also when the reads have one round", () => {
     expect([1, 2, 3, 5].map(gcRounds)).toEqual([3, 3, 3, 5]);
   });
 
   it("are a problem of the gate when a rung has fewer than three", () => {
-    expect(gcProblems(gcLines(1))).toHaveLength(RUNGS.length);
-    expect(gcProblems(gcLines(2))[0]).toBe("The rung 1,000 has 2 rounds of `git gc`. The least count is 3.");
-    expect(gcProblems(gcLines(3))).toEqual([]);
+    expect(gcProblems(rounds(1))).toHaveLength(2 * RUNGS.length);
+    expect(gcProblems(rounds(2)).slice(0, 2)).toEqual(["The rung 1,000 has too few measured rounds of `git add`: 2 of 3.", "The rung 1,000 has too few measured rounds of `git gc`: 2 of 3."]);
+    expect(gcProblems(rounds(3))).toEqual([]);
     expect(gcProblems([])).toEqual([]);
+  });
+
+  it("are a problem of the gate when a round did not start or had a fault", () => {
+    const adds = addLines(3).filter(({ rung }) => rung === 1000);
+    const [first, second, third] = gcLines(3).filter(({ rung }) => rung === 1000) as [RungLine, RungLine, RungLine];
+    const skipped: RungLine = { format: RUNG_FORMAT, rung: 1000, step: "git gc", round: 2, skipped: "the step needs more disk" };
+    expect(gcProblems([...adds, first, skipped, { ...skipped, round: 3 }])).toEqual(["The rung 1,000 has too few measured rounds of `git gc`: 1 of 3."]);
+    expect(gcProblems([...adds, first, second, { ...third, fault: "time limit" }])).toEqual(["The rung 1,000 has too few measured rounds of `git gc`: 2 of 3."]);
+    // A rung with no measure gives the law no point
+    expect(gcProblems([...adds, { ...first, fault: "time limit" }, skipped])).toEqual([]);
+  });
+
+  it("are a problem of the gate when a round packs a copy of the objects of another round", () => {
+    expect(gcProblems([...addLines(1), ...gcLines(3)])).toEqual(RUNGS.map((rung) => `The rung ${rung.toLocaleString("en-US")} has too few measured rounds of \`git add\`: 1 of 3.`));
   });
 
   it("give the law of git gc an interval, and one round gives none", () => {
@@ -74,7 +98,9 @@ describe("gcParts", () => {
     const folder = mkdtempSync(join(tmpdir(), "rung-gc-"));
     try {
       const trace = join(folder, "trace.json");
-      const git = (...args: readonly string[]): string => execFileSync("git", ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "gc.auto=0", "-c", "maintenance.auto=false", ...args], { cwd: folder, encoding: "utf8", env: { ...process.env, ...(args[0] === "gc" ? { [GC_TRACE]: trace } : {}) } });
+      // The settings of the person who runs the test, for example a signature of each commit, do not change it
+      const env = { ...process.env, GIT_CONFIG_GLOBAL: join(folder, "no-config"), GIT_CONFIG_NOSYSTEM: "1" };
+      const git = (...args: readonly string[]): string => execFileSync("git", ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "gc.auto=0", "-c", "maintenance.auto=false", ...args], { cwd: folder, encoding: "utf8", env: { ...env, ...(args[0] === "gc" ? { [GC_TRACE]: trace } : {}) } });
       git("init", "-q");
       for (let index = 0; index < 20; index += 1) writeFileSync(join(folder, `${String(index)}.txt`), `the text ${String(index)}\n`.repeat(50));
       git("add", "-A");

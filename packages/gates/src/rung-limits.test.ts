@@ -119,7 +119,11 @@ describe("the need of memory of a step", () => {
 
   it("is a problem of the gate for a rung that builds the site and does not measure its live heap", () => {
     const build = (rung: number, step: string): RungLine => ({ format: RUNG_FORMAT, rung, step, round: 1, exit: 0, wallMs: 1 });
-    expect(heapProblems([build(1000, "site build"), build(1000, "heap: site build"), build(3000, "site build")])).toEqual(["The rung 3,000 has no line of the live heap of `site build`."]);
+    const plain = [build(1000, "site build"), build(1000, "heap: site build"), build(3000, "site build")];
+    expect(heapProblems(plain)).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: it has no line."]);
+    const skipped: RungLine = { format: RUNG_FORMAT, rung: 3000, step: "heap: site build", round: 1, skipped: "the time budget of the rung is used" };
+    expect(heapProblems([...plain, skipped])).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: the time budget of the rung is used."]);
+    expect(heapProblems([...plain, { ...build(3000, "heap: site build"), fault: "time limit" }])).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: time limit."]);
     expect(heapProblems([build(1000, "check")])).toEqual([]);
   });
 

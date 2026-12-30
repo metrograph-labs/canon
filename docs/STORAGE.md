@@ -66,7 +66,7 @@ These are the measures of run 52573383717 of 2026-12-29, on the runner `ubuntu-l
 
 The first runs of CI with the rung of 100,000 targets are from 2026-12-29. Run 52601565265 is from before the repair of the build of the site, and run 52613827135 is from after it. Each step holds at each rung in the two runs.
 
-These are the measures of run 52660436879 of 2026-12-30, with three rounds. Each step holds at each rung, and the gate of the laws passes:
+These are the measures of run 52660436879 of 2026-12-30, with three rounds. Each step holds at each rung. The gate of the laws passed, but its rounds of `git gc` were not equal. The section "The time of `git gc`" tells why:
 
 | Measure | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
 | --- | --- | --- | --- | --- |
@@ -78,7 +78,7 @@ These are the measures of run 52660436879 of 2026-12-30, with three rounds. Each
 | The tools of the MCP server | 0.56 s, 220 MiB | 2.44 s, 320 MiB | 3.77 s, 571 MiB | 11.05 s, 1,488 MiB |
 | `canon targets --write`, one round | 0.55 s, 210 MiB | 2.11 s, 293 MiB | 2.80 s, 539 MiB | 9.47 s, 1,314 MiB |
 | `git add`, one round | 0.14 s | 2.40 s | 5.38 s | 21.04 s |
-| `git gc` of the new records | 0.19 s | 3.38 s | 6.44 s | 42.31 s |
+| `git gc` of the new records, the round on the repository | 0.18 s | 4.48 s | 11.04 s | 53.39 s |
 | `git gc` of a packed repository | 0.03 s | 0.16 s | 0.41 s | 1.29 s |
 | `git clone --depth 1` | 0.15 s | 1.46 s | 3.08 s | 10.16 s |
 | The pack of git | 1.9 MiB | 9.7 MiB | 25.1 MiB | 77.3 MiB |
@@ -318,31 +318,41 @@ Each comparison with a limit gives one of three answers:
 
 Outside the rungs of a law, the error of the law at an unseen rung widens the interval.
 
-In run 52660436879, the growth of 98 laws is within the limit, no law is above, and the gate cannot decide 12. Each of the 12 is a time or a memory peak with one round, or a time of the page.
+In run 52660436879, the growth of 98 laws is within the limit, no law is above, and the gate cannot decide 12. Each of the 12 is a time or a memory peak with one round, or a time of the page. The answer for `git gc` does not stand, because its rounds were not equal.
 
 ### The time of `git gc`
 
 An older driver measured `git gc` one time at each rung. The growth was 1.00 in run 52601565265 and 1.74 in run 52613827135, against a limit of 1.45. The records of the two runs are the same. So one measure decided the answer of the gate.
 
-At this time the driver measures it in three rounds or more at each rung. Each round packs a copy of the same repository, and the last round packs the repository of the rung. The gate fails for a rung with fewer rounds. The limit stays at 1.45, and the growth is **1.07, with an interval of 0.92 to 1.20: within**.
+Run 52660436879 measured three rounds at each rung. Its gate gave a growth of 1.07, with an interval of 0.92 to 1.20. That interval is too narrow, because the rounds were not equal. Two rounds packed a copy of the repository, and one round packed the repository of the rung. Git tells the time of each part of its work:
 
-Git tells the time of each part of its work. These are the three rounds at 99,915 targets:
+| Part of `git gc` | 1,089 targets | 9,958 targets | 30,049 targets | 99,915 targets |
+| --- | --- | --- | --- | --- |
+| The full time, on the repository | 0.18 s | 4.48 s | 11.04 s | 53.39 s |
+| The full time, on the two copies | 0.28 s, 0.19 s | 2.99 s, 3.38 s | 6.44 s, 6.22 s | 42.31 s, 20.56 s |
+| The read of the objects, and the search for similar objects | 0.08 s | 1.58 s | 3.05 s | 9.74 s |
+| The write of the pack | 0.03 s | 0.53 s | 1.02 s | 2.88 s |
+| The removal of the loose objects, on the repository | 0.03 s | 1.92 s | 5.93 s | 37.16 s |
+| The removal of the loose objects, on the two copies | 0.03 s, 0.03 s | 0.38 s, 0.38 s | 0.95 s, 0.95 s | 24.35 s, 3.39 s |
 
-| Part of `git gc` | Round 1 | Round 2 | Round 3 |
-| --- | --- | --- | --- |
-| The full time | 42.3 s | 20.6 s | 53.4 s |
-| The read of the objects, and the search for similar objects | 11.2 s | 10.9 s | 9.7 s |
-| The write of the pack | 3.0 s | 2.9 s | 2.9 s |
-| The removal of the loose objects | 24.4 s | 3.4 s | 37.2 s |
-| The work of all processors | 35.0 s | 29.7 s | 33.5 s |
+The parts with no second row are from the repository. These are the answers from that run:
 
-Thus one part makes the noise: the removal of the loose objects of approximately 267,000 records. It goes from 3 s to 37 s, while the work of the processors stays almost equal. So the removal waits for the disk. The two other parts grow in step with the targets.
+| Rounds that count | Growth | Answer at a limit of 1.45 |
+| --- | --- | --- |
+| All rounds, as the gate read them | 1.07 (0.92 to 1.20) | within, but the rounds are not equal |
+| The repository only | 1.01 | cannot decide: one round at each rung |
+| The repository only, with no rung of the slow computer | 1.25 | cannot decide |
+| The removal of the loose objects only | 1.58 | above |
+
+So no reading of the full time is above the limit, and no equal rounds prove that it is within. One part does grow faster than the targets: the removal of the loose objects. It is 70% of the time at 99,915 targets. The work of all processors was 30 s to 35 s in each round there, so the removal waits for the disk.
 
 An older text of this page told that the search for similar objects grows faster than the targets. These rounds do not show it. On one shared computer, one thread or a smaller search window changed the time by less than 5%.
 
+After that run, the driver does the full work in each round: `git add`, `git commit` and `git gc`, from the same start. The gate refuses a rung with fewer than three equal rounds, so it refuses run 52660436879 at this time. The limit stays at 1.45. The next run of the rung of 100,000 targets gives the answer.
+
 **Who pays this cost.** No read of canon starts `git gc`. The person or the job that commits very many new records at one time pays it, one time. Git starts it in the background after such a commit, when the repository has more than approximately 6,700 loose objects. A clone and a fetch get a pack, so a reader does not pay it. Each later `git gc` took 1.29 s at 99,915 targets.
 
-**Which setting changes it.** `git config maintenance.auto false` stops the start in the background. That is the best choice for a computer that writes a rung and then goes away. The driver uses it for its commits. A repository that stays needs no setting, because the interval of the growth is under the limit.
+**Which setting changes it.** `git config maintenance.auto false` stops the start in the background. That is the best choice for a computer that writes a rung and then goes away. The driver uses it for its commits. A repository that stays needs no setting at 99,915 targets, because it pays 53 s one time. For more targets, `git maintenance run --task=loose-objects` packs the loose objects in groups. No run measured that command.
 
 On 2026-12-24 the largest growth of a size was 1.04, for the bytes that `canon targets --write` prints. The largest growth of a time was 1.06, for `git gc`.
 
@@ -477,7 +487,7 @@ A test counts the values that each place reads. The count is the same on each co
 | The clone classes of different functions | 523,522 | 23,022 | 50,235,014 | 230,014 |
 | The clone classes of one file | 528,528 | 28,028 | 50,285,028 | 280,028 |
 
-The test `list-growth.test.ts` holds each count. It permits 12 times more values for 10 times more elements. A copy for each element gives approximately 100 times more, so the test fails for each of the old forms.
+These counts are from 2026-12-30. The test `list-growth.test.ts` holds the growth of each count, and not its value. It permits 12 times more values for 10 times more elements. A copy for each element gives approximately 100 times more, so the test fails for each of the old forms.
 
 The times of the rungs show no gain from this change. `canon check` took 5.64 s before it and 5.93 s after it at 99,915 targets, on different computers.
 
@@ -569,7 +579,7 @@ This table gives the first step that stops at each rung:
 
 The size of the site passes the limit at approximately 516,000 targets, and its law has an error of 3%. The build of the site holds up to 620,000 targets on a standard runner. It stops at each count from 1,088,000 targets. The laws cannot decide the counts between, and 1,000,000 is one of them. An older text of this page gave 418,000 targets for the stop of the build, from its memory peak.
 
-At 1,000,000 targets, no law shows a stop because of time or disk. The time of `git gc` is within the 30 minutes of a step. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
+At 1,000,000 targets, no law shows a stop because of time or disk. Each reading of the time of `git gc` is within the 30 minutes of a step. A checkout and one clone need approximately 5.4 million files, and the runner has 17.6 million free.
 
 The command `live` of `rungs-main.ts` tells if that limit can go up. The workflow `rungs.yml` writes its answer to the summary of each run. A rung holds when each reader holds with its default settings:
 

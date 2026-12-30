@@ -263,14 +263,23 @@ export function memoryStopText(laws: readonly CostLaw[], limits: RungLimits = ST
 /** The build of the site. It is the first step that the memory of a runner stops. */
 export const BUILD_STEP = "site build";
 
+/** This function tells if a line is a measure: its step started and ended with no fault. */
+export function isMeasure(line: RungLine): boolean {
+  return line.wallMs !== undefined && line.skipped === undefined && line.fault === undefined;
+}
+
 /**
- * This function gives a problem for each rung that measures the build of the site and has no line of its live heap. With no such line,
- * the count of targets at which the build stops comes from a peak. A peak is not a need.
+ * This function gives a problem for each rung that measures the build of the site and does not measure its live heap. With no such
+ * measure, the count of targets at which the build stops comes from smaller rungs or from a peak. A peak is not a need.
  */
 export function heapProblems(lines: readonly RungLine[]): readonly string[] {
-  const rungsOf = (step: string): ReadonlySet<number> => new Set(lines.filter((line) => line.step === step).map((line) => line.rung));
-  const measured = rungsOf(`${HEAP_STEP}${BUILD_STEP}`);
-  return [...rungsOf(BUILD_STEP)].filter((rung) => !measured.has(rung)).map((rung) => `The rung ${rung.toLocaleString("en-US")} has no line of the live heap of \`${BUILD_STEP}\`.`);
+  const heap = `${HEAP_STEP}${BUILD_STEP}`;
+  const rungsOf = (step: string): ReadonlySet<number> => new Set(lines.filter((line) => line.step === step && isMeasure(line)).map((line) => line.rung));
+  const measured = rungsOf(heap);
+  return [...rungsOf(BUILD_STEP)].filter((rung) => !measured.has(rung)).map((rung) => {
+    const line = lines.find((other) => other.rung === rung && other.step === heap);
+    return `The rung ${rung.toLocaleString("en-US")} has no measure of the live heap of \`${BUILD_STEP}\`: ${line?.skipped ?? line?.fault ?? "it has no line"}.`;
+  });
 }
 
 /** The state of a rung before a step starts. */

@@ -92,6 +92,12 @@ interface Rung {
   readonly last: Map<string, { readonly wallMs: number; readonly fault: boolean }>;
 }
 
+/**
+ * The settings of each commit of a rung. A commit of many files starts a `git gc` in the background, and the measured
+ * `git gc` then fails on its lock.
+ */
+const AUTHOR: readonly string[] = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
+
 /** This function gives the free disk of the folder, in bytes. */
 function freeDisk(folder: string): number {
   const disk = statfsSync(folder);
@@ -103,7 +109,8 @@ function freeDisk(folder: string): number {
  * has the time and the memory peak of its process and its facts. It gives the facts of the step. A step with no time
  * or disk left does not start, and its line has the reason. The option `needBytes` gives the disk that the step needs.
  * The option `plain` names the step that this step measures again. After a fault of that step, this step does not start.
- * The option `before` prepares a step that starts, outside its time. The option `after` gives more facts of its end.
+ * The option `before` prepares a step that starts, outside its time. The option `after` gives more facts of its end, and it
+ * runs after each end of the process.
  */
 async function step(rung: Rung, name: string, round: number, argv: readonly string[], options: { readonly cwd?: string; readonly report?: boolean; readonly needBytes?: number; readonly flags?: readonly string[]; readonly plain?: string; readonly before?: () => void; readonly after?: () => Readonly<Record<string, number>> } = {}): Promise<Readonly<Record<string, number>>> {
   const plain = options.plain === undefined ? undefined : (rung.last.get(options.plain) ?? { wallMs: 0, fault: true });
@@ -120,9 +127,12 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
   process.env["RUNG_REPORT"] = report ? file : "";
   options.before?.();
   const start = performance.now();
-  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, rung.budgetMs - elapsedMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
+  // The preparation used a part of the budget
+  const leftMs = Math.max(1, rung.budgetMs - (start - rung.start));
+  const exit = await startProcess(report ? stepArgv(REPORT, argv, usableMemoryMiB(), options.flags) : argv, { timeoutMs: Math.min(STEP_TIME_MS, leftMs), maxBuffer: STEP_OUTPUT, cwd: options.cwd ?? rung.root });
   const wallMs = performance.now() - start;
-  if (cutByBudget({ timedOut: exit.timedOut === true, measuresAgain: options.plain !== undefined, leftMs: rung.budgetMs - elapsedMs, stepMs: STEP_TIME_MS })) {
+  const ended = options.after?.() ?? {};
+  if (cutByBudget({ timedOut: exit.timedOut === true, measuresAgain: options.plain !== undefined, leftMs, stepMs: STEP_TIME_MS })) {
     writeLine(rung.out, { format: RUNG_FORMAT, rung: rung.goal, step: name, round, skipped: "the time budget of the rung ended in the step" });
     return {};
   }
@@ -143,7 +153,7 @@ async function step(rung: Rung, name: string, round: number, argv: readonly stri
       fault ??= `no report: ${errorMessage(error)}`;
     }
   }
-  facts = { ...facts, ...options.after?.() };
+  facts = { ...facts, ...ended };
   rung.last.set(name, { wallMs, fault: fault !== undefined });
   writeLine(rung.out, {
     format: RUNG_FORMAT,
@@ -220,18 +230,23 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
 }
 
 /**
- * This function measures `git gc` in rounds. A `git gc` changes its repository, so each round before the last one packs
- * a copy of the folder `.git`. The last round packs the repository of the rung. Then the same count of rounds measures
- * `git gc` of a repository that is packed already: the cost of each later one.
+ * This function measures `git add`, `git commit` and `git gc` of the new records in rounds. The first round is the
+ * repository of the rung, so the later steps have its commit. Each later round does the same work on a copy of the folder
+ * `.git` from before the add. A copy of the loose objects is not an equal start: git removes copied files faster.
+ * Then the same count of rounds measures `git gc` of a repository that is packed already: the cost of each later one.
  */
-async function measureGc(rung: Rung, rounds: number): Promise<void> {
-  const folder = mkdtempSync(join(tmpdir(), "rung-gc-"));
-  const copy = join(folder, "git");
+async function measureGit(rung: Rung, rounds: number): Promise<void> {
+  // The folder is next to the repository, so the copies are on the same disk
+  const folder = mkdtempSync(join(dirname(rung.root), "rung-git-"));
+  const start = join(folder, "start");
+  const copy = join(folder, "copy");
   const trace = join(folder, "trace.json");
   const repository = join(rung.root, ".git");
-  const needBytes = folderSize(repository).disk;
+  cpSync(repository, start, { recursive: true });
+  // Git writes a loose object for each record, and a small file uses one page of the disk
+  const needBytes = folderSize(join(rung.root, "ontology")).disk;
   let busy = 0;
-  const start = (): void => {
+  const before = (): void => {
     rmSync(trace, { force: true });
     process.env[GC_TRACE] = trace;
     busy = busyMs();
@@ -241,16 +256,15 @@ async function measureGc(rung: Rung, rounds: number): Promise<void> {
     Reflect.deleteProperty(process.env, GC_TRACE);
     return { ...(existsSync(trace) ? gcParts(readFileSync(trace, "utf8")) : {}), cpuMs };
   };
-  for (let round = 1; round < rounds; round += 1) {
-    const before = (): void => {
-      cpSync(repository, copy, { recursive: true });
-      start();
-    };
-    await step(rung, "git gc", round, ["git", `--git-dir=${copy}`, "gc", "-q"], { report: false, needBytes, before, after });
+  for (let round = 1; round <= rounds; round += 1) {
+    if (round > 1) cpSync(start, copy, { recursive: true });
+    const at = ["git", `--git-dir=${round === 1 ? repository : copy}`, `--work-tree=${rung.root}`];
+    await step(rung, "git add", round, [...at, "add", "-A", "ontology"], { report: false, needBytes });
+    await step(rung, "git commit", round, [...at, ...AUTHOR, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
+    await step(rung, "git gc", round, [...at, "gc", "-q"], { report: false, before, after });
     rmSync(copy, { recursive: true, force: true });
   }
-  await step(rung, "git gc", rounds, ["git", "gc", "-q"], { report: false, before: start, after });
-  for (let round = 1; round <= rounds; round += 1) await step(rung, "git gc again", round, ["git", "gc", "-q"], { report: false, before: start, after });
+  for (let round = 1; round <= rounds; round += 1) await step(rung, "git gc again", round, ["git", "gc", "-q"], { report: false, before, after });
   rmSync(folder, { recursive: true, force: true });
 }
 
@@ -278,11 +292,7 @@ const NO_HEAP: readonly string[] = ["reads", "results --json"];
 async function measure(root: string, goal: number, rounds: number, out: string, budgetMs: number): Promise<void> {
   const rung: Rung = { root, goal, out, reports: mkdtempSync(join(tmpdir(), "rung-reports-")), start: performance.now(), budgetMs, last: new Map() };
   await step(rung, WRITE_STEP, 1, [STEP, root, "cli", "targets", "--write"]);
-  // A commit of many files starts a `git gc` in the background, and the measured `git gc` then fails on its lock
-  const author = ["-c", "user.name=rungs", "-c", "user.email=rungs@example.invalid", "-c", "maintenance.auto=false", "-c", "gc.auto=0"];
-  await step(rung, "git add", 1, ["git", "add", "-A", "ontology"], { report: false });
-  await step(rung, "git commit", 1, ["git", ...author, "commit", "-q", "--no-verify", "-m", "rung"], { report: false });
-  await measureGc(rung, gcRounds(rounds));
+  await measureGit(rung, gcRounds(rounds));
 
   let targets = 0;
   for (let round = 1; round <= rounds; round += 1) {
@@ -312,7 +322,7 @@ async function measure(root: string, goal: number, rounds: number, out: string, 
     const record = JSON.parse(before) as EntityRecord;
     writeFileSync(path, recordText({ ...record, attrs: { ...record.attrs, summary: `${String(record.attrs["summary"] ?? "")} The rung changed this summary.`.trim() } }));
     await step(rung, "edit: git status", 1, ["git", "status", "--porcelain"], { report: false });
-    await step(rung, "edit: git commit -a", 1, ["git", ...author, "commit", "-qa", "--no-verify", "-m", "rung edit"], { report: false });
+    await step(rung, "edit: git commit -a", 1, ["git", ...AUTHOR, "commit", "-qa", "--no-verify", "-m", "rung edit"], { report: false });
     await step(rung, "edit: check", 1, [STEP, root, "cli", "check"]);
     // The files of the targets agree with the records again, for the steps of the live heap at the end
     writeFileSync(path, before);
