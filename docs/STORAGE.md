@@ -344,11 +344,15 @@ The parts with no second row are from the repository. These are the answers from
 | The repository only, with no rung of the slow computer | 1.25 | cannot decide |
 | The removal of the loose objects only | 1.58 | above |
 
-So no reading of the full time is above the limit, and no equal rounds prove that it is within. One part does grow faster than the targets: the removal of the loose objects. It is 70% of the time at 99,915 targets. The work of all processors was 30 s to 35 s in each round there, so the removal waits for the disk.
+So no reading of the full time is above the limit, and no equal rounds prove that it is within. In that run, one part grows faster than the targets: the removal of the loose objects. It is 70% of the time at 99,915 targets. The work of all processors was 30 s to 35 s in each round there, so the removal waits for the disk.
 
 An older text of this page told that the search for similar objects grows faster than the targets. These rounds do not show it. On one shared computer, one thread or a smaller search window changed the time by less than 5%.
 
-After that run, the driver does the full work in each round: `git add`, `git commit` and `git gc`, from the same start. The gate refuses a rung with fewer than three equal rounds, so it refuses run 52660436879 at this time. The limit stays at 1.45. The next run of the rung of 100,000 targets gives the answer.
+After that run, the driver does the full work in each round: `git add`, `git commit` and `git gc`, from the same start. The gate refuses a rung with fewer than three equal rounds, so it refuses run 52660436879 at this time. The limit stays at 1.45.
+
+Run 52666276576 has equal rounds at 1,000, 3,000 and 10,000 targets. The growth is 0.87, with an interval of 0.77 to 0.97: within. At 10,000 targets the removal took 0.18 s to 0.24 s in each round, and not 1.92 s.
+
+So the slow removal is not a cost of each repository. A possible cause is the age of the objects. In the older run, the repository waited while git packed the two copies, so its objects were on the disk. No run proves this cause. The next run of the rung of 100,000 targets gives the answer there.
 
 **Who pays this cost.** No read of canon starts `git gc`. The person or the job that commits very many new records at one time pays it, one time. Git starts it in the background after such a commit, when the repository has more than approximately 6,700 loose objects. A clone and a fetch get a pack, so a reader does not pay it. Each later `git gc` took 1.29 s at 99,915 targets.
 

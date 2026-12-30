@@ -17,8 +17,8 @@ const ROUND_STEPS = ["git add", "git gc"] as const;
 
 /**
  * This function gives a problem for each rung with a measure of `git gc` and fewer measured rounds than `LEAST_GC_ROUNDS`.
- * Each round also needs its own `git add`. On the runners of CI, git removed copied objects up to six times faster than
- * the objects of an add. A round that did not start and a round with a fault are no measure. A rung with no measure gives the
+ * Each round also needs its own `git add`. In one run of CI, git removed the objects of two new copies up to six times
+ * faster than the older objects of the repository. A round that did not start and a round with a fault are no measure. A rung with no measure gives the
  * law no point, so it has no problem here. Its lines have the reason.
  */
 export function gcProblems(lines: readonly RungLine[]): readonly string[] {

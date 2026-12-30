@@ -232,7 +232,7 @@ async function grow(root: string, goal: number, seed: string, out: string, kind:
 /**
  * This function measures `git add`, `git commit` and `git gc` of the new records in rounds. The first round is the
  * repository of the rung, so the later steps have its commit. Each later round does the same work on a copy of the folder
- * `.git` from before the add. A copy of the loose objects is not an equal start: git removes copied files faster.
+ * `.git` from before the add. A copy of the loose objects is not an equal start (docs/STORAGE.md).
  * Then the same count of rounds measures `git gc` of a repository that is packed already: the cost of each later one.
  */
 async function measureGit(rung: Rung, rounds: number): Promise<void> {
