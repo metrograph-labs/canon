@@ -98,8 +98,7 @@ export function groupOf(key: string): string {
 export function drawSample({ population, seed, size, grouped }: Pick<KindReview, "population" | "seed" | "size" | "grouped">): readonly string[] {
   const order = plackettLuceOrder(seedOf(seed), [...new Set(population)], () => 0, (key) => key);
   if (!grouped) return order.slice(0, size);
-  const groups = new Map<string, string[]>();
-  for (const key of order) groups.set(groupOf(key), [...(groups.get(groupOf(key)) ?? []), key]);
+  const groups = Map.groupBy(order, groupOf);
   return [...groups.keys()].sort().flatMap((group) => (groups.get(group) ?? []).slice(0, size));
 }
 

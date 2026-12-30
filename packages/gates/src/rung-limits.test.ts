@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { random } from "@mark1russell7/rigor-generators";
 import { describe, expect, it } from "vitest";
 import { costLaws } from "./rung-laws.ts";
-import { cutByBudget, faultReason, heapMiB, limitReads, limitText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
+import { cutByBudget, faultReason, HEAP_ROOM, heapMiB, heapProblems, limitReads, limitText, memoryStop, memoryStopText, runnerLimits, skipReason, STANDARD_RUNNER, stepArgv, usableMemoryMiB } from "./rung-limits.ts";
 import { HEAP_FLAG } from "./rung-report.ts";
 import { RUNG_FORMAT, type RungLine } from "./rungs.ts";
 
@@ -90,6 +90,41 @@ describe("the need of memory of a step", () => {
     expect(verdict(0.02, 0.006)).toBe("within");
     expect(verdict(0.02, 0.01)).toBe("cannot decide");
     expect(verdict(0.03, 0.02)).toBe("above");
+  });
+
+  it("gives the count of targets at which the heap stops the step, with its two ends", () => {
+    const { laws } = costLaws(withHeap(0.02, 0.02), [], RUNS);
+    const stop = memoryStop(laws, "check");
+    const heap = heapMiB(STANDARD_RUNNER.memoryMiB);
+    // The live heap is 30 MiB and 0.02 MiB for each target, and the law has almost no error
+    expect((stop?.stops ?? 0) / ((heap - 30) / 0.02)).toBeCloseTo(1, 2);
+    expect((stop?.holds ?? 0) / ((heap / HEAP_ROOM - 30) / 0.02)).toBeCloseTo(1, 2);
+    expect(stop?.over).toBeGreaterThanOrEqual(stop?.stops ?? Infinity);
+    const verdictAt = (targets = 0): string | undefined => limitReads(laws, targets).find((read) => read.what === "memory")?.verdict;
+    expect([verdictAt(stop?.holds), verdictAt((stop?.holds ?? 0) + 1), verdictAt(stop?.over)]).toEqual(["within", "cannot decide", "above"]);
+    expect(memoryStopText(laws)).toContain(`| check | ${(stop?.holds ?? 0).toLocaleString("en-US")} | `);
+  });
+
+  it("gives no count for a step with no law of its live heap, because a peak is not a need", () => {
+    const { laws } = costLaws(withHeap(0.02, 0.02).filter((line) => line.step === "check"), [], RUNS);
+    expect(memoryStop(laws, "check")).toBeUndefined();
+    expect(memoryStopText(laws)).toBe("No step has a law of its live heap.");
+  });
+
+  it("tells that a small step holds up to the end of the search", () => {
+    const { laws } = costLaws(withHeap(0.0002, 0.0001), [], RUNS);
+    expect(memoryStop(laws, "check")).toEqual({ step: "check", most: 3_000_000, holds: undefined, stops: undefined, over: undefined });
+    expect(memoryStopText(laws)).toContain("| check | over 3,000,000 | over 3,000,000 | over 3,000,000 |");
+  });
+
+  it("is a problem of the gate for a rung that builds the site and does not measure its live heap", () => {
+    const build = (rung: number, step: string): RungLine => ({ format: RUNG_FORMAT, rung, step, round: 1, exit: 0, wallMs: 1 });
+    const plain = [build(1000, "site build"), build(1000, "heap: site build"), build(3000, "site build")];
+    expect(heapProblems(plain)).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: it has no line."]);
+    const skipped: RungLine = { format: RUNG_FORMAT, rung: 3000, step: "heap: site build", round: 1, skipped: "the time budget of the rung is used" };
+    expect(heapProblems([...plain, skipped])).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: the time budget of the rung is used."]);
+    expect(heapProblems([...plain, { ...build(3000, "heap: site build"), fault: "time limit" }])).toEqual(["The rung 3,000 has no measure of the live heap of `site build`: time limit."]);
+    expect(heapProblems([build(1000, "check")])).toEqual([]);
   });
 
   it("has a law, and the time and the peak of the step that measures it have none", () => {

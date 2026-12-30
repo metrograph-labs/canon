@@ -19,7 +19,10 @@ export function splitsOf(records: Iterable<EntityRecord>): ReadonlyMap<string, r
   const splits = new Map<string, EntityRecord[]>();
   for (const record of records) {
     const target = record.kind === "proposal" && isLive(record) ? textOf(record.attrs, "splits") : undefined;
-    if (target !== undefined) splits.set(target, [...(splits.get(target) ?? []), record]);
+    if (target === undefined) continue;
+    const parts = splits.get(target);
+    if (parts === undefined) splits.set(target, [record]);
+    else parts.push(record);
   }
   return splits;
 }

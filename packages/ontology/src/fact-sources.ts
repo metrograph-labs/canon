@@ -1,6 +1,7 @@
 // The rows of the fact sets of canon. Each function reads plain data and gives rows: the clone classes of the
 // duplication atlas, the exported functions with no property test, and the ranges of a statement with no result. A set
 // has a row only for work that is open, so the work of a target removes its row.
+import { stronglyConnectedComponents } from "@mark1russell7/collections/graph";
 import { arrayOf, readText, textOf } from "@mark1russell7/optional/read";
 import { sha256Hex } from "@mark1russell7/rigor-generators";
 import { listOf } from "@mark1russell7/text/english";
@@ -152,15 +153,26 @@ function innerLinksOf(places: readonly ClonePlace[]): readonly string[] {
   return [...files.flatMap((a, index) => files.slice(index + 1).map((b) => ["file", a, b].join("\n"))), ...places.slice(0, 1).map((place) => ["name", place.repository, place.name].join("\n"))];
 }
 
-/** This function joins the classes that move together: classes with one equal link are in one group. */
+/**
+ * This function joins the classes that move together: classes with one equal link are in one group. The units are in
+ * the order of their last class. Each class of a link joins the class before it with that link, in the two directions.
+ * So the count of the joins is the count of the links, also for a file with thousands of classes.
+ */
 function unitsOf(classes: readonly HomelessClass[], linksOfPlaces: (places: readonly ClonePlace[]) => readonly string[]): readonly (readonly HomelessClass[])[] {
-  let units: { readonly links: ReadonlySet<string>; readonly members: readonly HomelessClass[] }[] = [];
-  for (const found of classes) {
-    const links = linksOfPlaces(found.places);
-    const near = units.filter((unit) => links.some((link) => unit.links.has(link)));
-    units = [...units.filter((unit) => !near.includes(unit)), { links: new Set([...links, ...near.flatMap((unit) => [...unit.links])]), members: [...near.flatMap((unit) => unit.members), found] }];
+  const joins = classes.map((): number[] => []);
+  const lastOf = new Map<string, number>();
+  for (const [index, found] of classes.entries()) {
+    for (const link of new Set(linksOfPlaces(found.places))) {
+      const before = lastOf.get(link);
+      lastOf.set(link, index);
+      if (before === undefined) continue;
+      joins[before]?.push(index);
+      joins[index]?.push(before);
+    }
   }
-  return units.map((unit) => [...unit.members].sort((a, b) => compareCodeUnits(a.row.key, b.row.key)));
+  return stronglyConnectedComponents(classes.keys(), (index) => joins[index] ?? [])
+    .sort((a, b) => (a.at(-1) ?? 0) - (b.at(-1) ?? 0))
+    .map((unit) => unit.flatMap((index) => classes[index] ?? []).sort((a, b) => compareCodeUnits(a.row.key, b.row.key)));
 }
 
 /** This function gives the facts of the work of a unit. A unit of one repository has that repository as its home. */
@@ -522,7 +534,12 @@ export function computationFacts(records: readonly EntityRecord[], plans: readon
     if (record.kind !== "result" || !isLive(record)) continue;
     const scope = readScope(record.attrs["scope"]);
     if (typeof scope === "string") continue;
-    for (const edge of record.edges ?? []) if (edge.type === "about") scopes.set(edge.to, [...(scopes.get(edge.to) ?? []), scope]);
+    for (const edge of record.edges ?? []) {
+      if (edge.type !== "about") continue;
+      const settled = scopes.get(edge.to);
+      if (settled === undefined) scopes.set(edge.to, [scope]);
+      else settled.push(scope);
+    }
   }
   return plans.flatMap((plan) => {
     const problem = byId.get(plan.problem);

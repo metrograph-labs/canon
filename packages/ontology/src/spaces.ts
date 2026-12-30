@@ -321,10 +321,7 @@ export function resultTrustOf(ontology: Ontology): readonly ResultTrust[] {
   const live = ontology.records.map(({ record }) => record).filter(isLive);
   const repositories = new Map(live.filter((record) => record.kind === "repository").map((record) => [slugOf(record), record.id]));
   const isRepository = new Set(repositories.values());
-  const next = new Map<string, string[]>();
-  for (const edge of edgesOf(ontology).filter(isLive)) {
-    if (edge.type === "part-of" || edge.type === "depends-on") next.set(edge.from, [...(next.get(edge.from) ?? []), edge.to]);
-  }
+  const next = Map.groupBy(edgesOf(ontology).filter((edge) => isLive(edge) && (edge.type === "part-of" || edge.type === "depends-on")), (edge) => edge.from);
   const spaces = spaceOfRepositories(ontology);
   return live
     .filter((record) => record.kind === "result")
@@ -334,7 +331,7 @@ export function resultTrustOf(ontology: Ontology): readonly ResultTrust[] {
       const home = repositories.get(slug.toLowerCase()) ?? slug;
       // A set keeps its order and gives each value that the loop adds, so the walk visits each record one time.
       const walk = new Set([home, ...(result.edges ?? []).filter((edge) => edge.type === "about" && isLive(edge) && edge.to.startsWith("function.")).map((edge) => edge.to)]);
-      for (const id of walk) for (const to of next.get(id) ?? []) walk.add(to);
+      for (const id of walk) for (const { to } of next.get(id) ?? []) walk.add(to);
       const path = [...walk].filter((id) => id === home || isRepository.has(id)).sort();
       return {
         result: result.id,

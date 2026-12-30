@@ -116,7 +116,11 @@ export function cloneReport(groups: readonly CloneGroup[], records: readonly Ent
   const areasOf = new Map<string, string[]>();
   for (const [area, repositories] of ownRepositories(records)) {
     const title = textOf(byId.get(area)?.attrs ?? {}, "title") ?? area;
-    for (const repository of repositories) areasOf.set(repository, [...(areasOf.get(repository) ?? []), title]);
+    for (const repository of repositories) {
+      const titles = areasOf.get(repository);
+      if (titles === undefined) areasOf.set(repository, [title]);
+      else titles.push(title);
+    }
   }
   const classes = groups.reduce((sum, group) => sum + group.classes.length, 0);
   const lines = ["# The cloned code with no home", ""];
@@ -136,8 +140,8 @@ export function cloneReport(groups: readonly CloneGroup[], records: readonly Ent
       const areas = (areasOf.get(repository) ?? []).sort(compareText).map((title) => `"${title}"`);
       const holds = areas.length === 0 ? "It holds the code of no area." : `It holds the code of the ${areas.length === 1 ? "area" : "areas"} ${listOf(areas)}.`;
       lines.push(`- \`${repositoryName(repository, byId)}\`. ${holds}`);
-      const files = new Map<string, CloneMember[]>();
-      for (const clone of group.classes) for (const member of clone.members) if (member.repository === repository) files.set(member.file, [...(files.get(member.file) ?? []), member]);
+      const own = group.classes.flatMap((clone) => clone.members.filter((member) => member.repository === repository));
+      const files = Map.groupBy(own, (member) => member.file);
       for (const [file, members] of [...files.entries()].sort(([a], [b]) => compareText(a, b))) lines.push(`  - \`${file}\`: ${functionsText(members)}.`);
     }
   }

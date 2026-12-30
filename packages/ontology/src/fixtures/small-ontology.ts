@@ -12,6 +12,8 @@ import { readOntology } from "../load.ts";
 import type { EntityRecord, Ontology } from "../types.ts";
 import { recordText } from "../write.ts";
 
+export { valuesRead } from "./values-read.ts";
+
 /** The most rows of a fact set in the copy. */
 export const FIXTURE_ROWS = 40;
 
