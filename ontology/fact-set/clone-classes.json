@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "A class of cloned code of the duplication atlas with open work",
-    "sha256": "f0f2da185efdbd212125b081bb523b18c4cdec2982a28d6e138a66ce3ad0d44e",
+    "sha256": "dd45c1a8dd102ab0d6ed415db509930a5737cc1a8b07300f7b601204cbc3e359",
     "rows": [
       {
         "key": "no-home.annotate-diff-e3c25368",
@@ -61,17 +61,6 @@
         }
       },
       {
-        "key": "no-home.check-numbers-744b9237",
-        "facts": {
-          "name": "checkNumbers and layoutText",
-          "nodes": 1838,
-          "copies": 4,
-          "places": "`packages/layout-contract/src/text.ts` of metrograph-labs/layout-contract and `packages/typeset/src/label/layout.ts` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
-        }
-      },
-      {
         "key": "no-home.closure-of-0ae84910",
         "facts": {
           "name": "closureOf, cut, entryOf, inputsOf, lockReason, main and 3 more",
@@ -94,39 +83,6 @@
         }
       },
       {
-        "key": "no-home.create-measurer-ae840d58",
-        "facts": {
-          "name": "createMeasurer",
-          "nodes": 235,
-          "copies": 2,
-          "places": "`createMeasurer` at `packages/layout-contract/src/text.ts:54` of metrograph-labs/layout-contract and `createMeasurer` at `packages/typeset/src/label/measurer.ts:46` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
-        }
-      },
-      {
-        "key": "no-home.create-text-charset-db758a35",
-        "facts": {
-          "name": "createTextCharset",
-          "nodes": 322,
-          "copies": 2,
-          "places": "`createTextCharset` at `packages/layout-contract/src/text.ts:262` of metrograph-labs/layout-contract and `createTextCharset` at `packages/typeset/src/label/charset.ts:48` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
-        }
-      },
-      {
-        "key": "no-home.create-text-layout-cache-c19eb1f4",
-        "facts": {
-          "name": "createTextLayoutCache and sameOptions",
-          "nodes": 794,
-          "copies": 4,
-          "places": "`packages/layout-contract/src/text.ts` of metrograph-labs/layout-contract and `packages/typeset/src/label/cache.ts` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
-        }
-      },
-      {
         "key": "no-home.find-passives-8bfd3694",
         "facts": {
           "name": "findPassives, isInstruction, isVerbUse and lemmas",
@@ -146,17 +102,6 @@
           "places": "`instrumentsOf` at `packages/board/src/catalog-telemetry.ts:151` of mark1russell7/board, `instrumentsOf` at `packages/cartography/src/catalog-telemetry.ts:116` of mark1russell7/cartography, `instrumentsOf` at `packages/workflow-github/src/catalog/telemetry.ts:125` of mark1russell7/coeval, `instrumentsOf` at `packages/room-view/src/catalog/telemetry.ts:118` of mark1russell7/room-view and `instrumentsOf` at `packages/visuals/src/charts/telemetry.ts:118` of mark1russell7/visuals",
           "homed": false,
           "repositories": "mark1russell7/board, mark1russell7/cartography, mark1russell7/coeval, mark1russell7/room-view and mark1russell7/visuals"
-        }
-      },
-      {
-        "key": "no-home.order-lines-d185c33d",
-        "facts": {
-          "name": "orderLines",
-          "nodes": 304,
-          "copies": 2,
-          "places": "`orderLines` at `packages/layout-contract/src/text-bidi.ts:72` of metrograph-labs/layout-contract and `orderLines` at `packages/typeset/src/label/order.ts:73` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
         }
       },
       {
@@ -215,17 +160,6 @@
         }
       },
       {
-        "key": "no-home.split-words-21e748b8",
-        "facts": {
-          "name": "splitWords",
-          "nodes": 208,
-          "copies": 2,
-          "places": "`splitWords` at `packages/layout-contract/src/text.ts:155` of metrograph-labs/layout-contract and `splitWords` at `packages/typeset/src/label/words.ts:50` of metrograph-labs/typeset",
-          "homed": false,
-          "repositories": "metrograph-labs/layout-contract and metrograph-labs/typeset"
-        }
-      },
-      {
         "key": "no-home.tokenize-e31ca7db",
         "facts": {
           "name": "tokenize",
@@ -246,6 +180,66 @@
           "homed": false,
           "repositories": "mark1russell7/AsyncBrowserContext and mark1russell7/ste-lint"
         }
+      },
+      {
+        "key": "one-repository.all-3c9c282b",
+        "facts": {
+          "name": "all",
+          "nodes": 72,
+          "copies": 4,
+          "places": "`all` at `packages/cells/src/grpc/t01.ts:222` of metrograph-labs/systems, `all` at `packages/cells/src/pg/hikari.ts:227` of metrograph-labs/systems, `all` at `packages/cells/src/pg/t01.ts:237` of metrograph-labs/systems and `all` at `packages/cells/src/rabbit/t01.ts:157` of metrograph-labs/systems",
+          "homed": true,
+          "home": "metrograph-labs/systems",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "one-repository.changelog-section-7414108d",
+        "facts": {
+          "name": "changelogSection",
+          "nodes": 219,
+          "copies": 2,
+          "places": "`changelogSection` at `packages/conventions/src/release-text.ts:24` of mark1russell7/template and `changelogSection` at `scripts/release/tags.ts:60` of mark1russell7/template",
+          "homed": true,
+          "home": "mark1russell7/template",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
+        "key": "one-repository.check-canary-06e093b5",
+        "facts": {
+          "name": "checkCanary",
+          "nodes": 369,
+          "copies": 6,
+          "places": "`packages/source-cert-feeds/src/check.ts` of metrograph-labs/alerts, `packages/source-cisa-kev/src/check.ts` of metrograph-labs/alerts, `packages/source-csaf/src/check.ts` of metrograph-labs/alerts, `packages/source-digitraffic-rail/src/check.ts` of metrograph-labs/alerts, `packages/source-ndw/src/check.ts` of metrograph-labs/alerts and `packages/source-osv/src/check.ts` of metrograph-labs/alerts",
+          "homed": true,
+          "home": "metrograph-labs/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "one-repository.dropped-so-far-65869832",
+        "facts": {
+          "name": "droppedSoFar, ipOf, settle, sysctl and waitFor",
+          "nodes": 355,
+          "copies": 25,
+          "places": "`packages/harness/src/cluster.ts` of metrograph-labs/systems, `packages/harness/src/etcd.ts` of metrograph-labs/systems, `packages/harness/src/group.ts` of metrograph-labs/systems, `packages/harness/src/kafka.ts` of metrograph-labs/systems, `packages/harness/src/replset.ts` of metrograph-labs/systems, `packages/harness/src/run.ts` of metrograph-labs/systems and 1 more",
+          "homed": true,
+          "home": "metrograph-labs/systems",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "one-repository.variant-854cf77c",
+        "facts": {
+          "name": "variant",
+          "nodes": 94,
+          "copies": 17,
+          "places": "`packages/core/scripts/screens/build-w2b.ts` of metrograph-labs/highways, `packages/core/scripts/screens/build-w2c.ts` of metrograph-labs/highways, `packages/core/scripts/screens/build-w3a.ts` of metrograph-labs/highways, `packages/core/scripts/screens/build-w3b.ts` of metrograph-labs/highways, `packages/core/scripts/screens/build-w3c.ts` of metrograph-labs/highways, `packages/core/scripts/screens/build-w3d.ts` of metrograph-labs/highways and 11 more",
+          "homed": true,
+          "home": "metrograph-labs/highways",
+          "repository": "metrograph-labs/highways"
+        }
       }
     ]
   },
@@ -253,6 +247,6 @@
     "source_ids": [
       "source.codeatlas"
     ],
-    "observed_at": "2026-12-29T16:18:21Z"
+    "observed_at": "2026-12-30T15:51:55Z"
   }
 }

@@ -6,7 +6,7 @@
     "program_hash": "a75788e4dcc15fb37bc7b624b6f1fe2cfe9af15053c20e54ba28bbdbe0ab2572",
     "started": "2026-12-24",
     "state": "trial",
-    "reason": "0 of 5 samples closed, and 5 are open.",
+    "reason": "0 of 25 samples closed, and 25 are open.",
     "samples": [
       {
         "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.erdos-problems-242.erdos-242.n-390000001-400000000",
@@ -81,6 +81,146 @@
         "home": "metrograph-labs/canon",
         "drawn": "2026-12-29",
         "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-grimm.grimm-conjecture.n-1000000060000001-1000000070000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1460000001-1470000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40680000001-40700000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40880000001-40900000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1270000001-1280000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1310000001-1320000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1040000001-1050000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40540000001-40560000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40080000001-40100000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-grimm.grimm-conjecture.n-1000000370000001-1000000380000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1120000001-1130000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1160000001-1170000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40320000001-40340000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-grimm.grimm-conjecture.n-1000000110000001-1000000120000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40240000001-40260000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1490000001-1500000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.wikipedia-pollocks-conjecture.pollock-tetrahedral-salzer-levine.n-40040000001-40060000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1480000001-1490000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1410000001-1420000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.computation-ranges.computation-ranges.oeis-34693.exists-k-stronger.n-1080000001-1090000000",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       }
     ]

@@ -3,60 +3,156 @@
   "kind": "trial",
   "attrs": {
     "target_kind": "target-kind.mark1russell7.clone-classes",
-    "program_hash": "d053b88349135a54af461c2144db79b4b230278875a16aeb54289cd10add1694",
-    "started": "2026-12-24",
+    "program_hash": "5f0d23ca6ca379bfb4c577c1838a121bc29866d1c1c5d36ac032bb69cca82ad7",
+    "started": "2026-12-30",
     "state": "trial",
-    "reason": "0 of 5 samples closed, and 5 are open.",
+    "reason": "0 of 21 samples closed, and 21 are open.",
     "samples": [
       {
-        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.scan-quote-aacc8819",
-        "home": "metrograph-labs/canon",
-        "drawn": "2026-12-24",
-        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.all-3c9c282b",
+        "home": "metrograph-labs/systems",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       },
       {
-        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.main-db1c717b",
-        "home": "metrograph-labs/canon",
-        "drawn": "2026-12-24",
-        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
-        "outcome": "gone",
-        "decided": "2026-12-29"
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.check-canary-06e093b5",
+        "home": "metrograph-labs/alerts",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
       },
       {
-        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.inputs-of-b9c3ad21",
-        "home": "metrograph-labs/canon",
-        "drawn": "2026-12-24",
-        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
-        "outcome": "gone",
-        "decided": "2026-12-29"
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.changelog-section-7414108d",
+        "home": "mark1russell7/template",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
       },
       {
-        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.annotate-diff-e3c25368",
-        "home": "metrograph-labs/canon",
-        "drawn": "2026-12-24",
-        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.variant-854cf77c",
+        "home": "metrograph-labs/highways",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.dropped-so-far-65869832",
+        "home": "metrograph-labs/systems",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       },
       {
         "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.check-fc3c2c4f",
         "home": "metrograph-labs/canon",
-        "drawn": "2026-12-24",
-        "commit": "26de413e6d50973d5fb9e07fb5ff2d9d069dc61d",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.parse-into-f777620b",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.sample-curve-d11af843",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.instruments-of-0caffc6e",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.check-4e66cebd",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       },
       {
         "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.find-passives-8bfd3694",
         "home": "metrograph-labs/canon",
-        "drawn": "2026-12-29",
-        "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       },
       {
-        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.split-words-21e748b8",
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.validate-config-7b0e93ba",
         "home": "metrograph-labs/canon",
-        "drawn": "2026-12-29",
-        "commit": "f0df7abb45aa403c49e4c2b1c5a1211a4e619e98",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.check-0e9f26fd",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.annotate-diff-e3c25368",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.closure-of-0ae84910",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.count-words-33a62407",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.parse-entry-11a28d47",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.scan-quote-aacc8819",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.tokenize-e31ca7db",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.check-e5d3c54f",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.no-home.split-sections-75be3544",
+        "home": "metrograph-labs/canon",
+        "drawn": "2026-12-30",
+        "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
         "outcome": "pending"
       }
     ]

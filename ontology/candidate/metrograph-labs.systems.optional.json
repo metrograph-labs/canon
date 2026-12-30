@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d2f85f91f674f94a7c252fe03e468455014aef3f",
+    "commit": "2cae236f7ee913f0c4ba94157a53584972c36de7",
     "places": [
       {
         "file": "packages/cells/targets/etcd-lease/lease.ts",
