@@ -2,6 +2,7 @@
  * The growth of the build of the site and of its files (roadmap C115), on the synthetic ontology of the rungs. The tests
  * count steps and characters, and not a time, so each computer gives the same numbers.
  */
+import { valuesRead } from "@mark1russell7/canon-ontology/fixtures";
 import { describe, expect, it } from "vitest";
 import { canonOf, type Detail, detailOf, graphInput, rowOf } from "./model.ts";
 import { BOXES_PER_FILE, type RecordFile, RELATIONS_SHOWN, type RowFile, rowPath, ROWS_PER_FILE, SPACES_FILE } from "./site-files.ts";
@@ -12,24 +13,6 @@ import { groupsOf, rungSite, sceneOfSite, type TestSite, wholeDetail } from "../
 /** The two rungs of the tests. The second one has ten times the targets, which is a step of the workflow. */
 const small = rungSite(1_000);
 const large = rungSite(10_000);
-
-/** This function counts the values that `work` takes from the iterators of arrays. A spread, a `for` loop and `new Map` use them. */
-function valuesRead(work: () => unknown): number {
-  const iterate = Array.prototype[Symbol.iterator];
-  let count = 0;
-  Array.prototype[Symbol.iterator] = function* counted(this: unknown[]) {
-    for (let at = 0; at < this.length; at += 1) {
-      count += 1;
-      yield this[at];
-    }
-  } as typeof iterate;
-  try {
-    work();
-  } finally {
-    Array.prototype[Symbol.iterator] = iterate;
-  }
-  return count;
-}
 
 /** This function gives the characters of each file that grows with the site: the data files, the scene in the scripts and the stills. */
 function sizesOf({ data, built }: TestSite): Map<string, number> {

@@ -147,8 +147,7 @@ export type AtlasFound = { readonly repository: PublicRepository; readonly commi
 export function repositoryFinder(atlas: Atlas, repositories: readonly PublicRepository[]): (repo: string) => AtlasFound {
   const live = repositories.filter((repository) => repository.fork !== true && repository.archived !== true);
   const byFullName = new Map(live.map((repository) => [`${repository.owner}/${repository.name}`.toLowerCase(), repository]));
-  const byName = new Map<string, PublicRepository[]>();
-  for (const repository of live) byName.set(repository.name.toLowerCase(), [...(byName.get(repository.name.toLowerCase()) ?? []), repository]);
+  const byName = Map.groupBy(live, (repository) => repository.name.toLowerCase());
   const read = new Map(atlas.repositories.map((row) => [row.repo.toLowerCase(), row]));
   return (repo) => {
     const scan = read.get(repo.toLowerCase());

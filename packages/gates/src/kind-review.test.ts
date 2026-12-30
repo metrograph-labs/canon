@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { startNodeContext } from "@mark1russell7/otel-ts/node/context";
 import { factSetRecord, type FactRow, readFactRows, readOntology } from "@mark1russell7/canon-ontology";
+import { valuesRead } from "@mark1russell7/canon-ontology/fixtures";
 import { seedOf } from "@mark1russell7/rigor-generators";
 import { captureTelemetry } from "@mark1russell7/rigor-testkit/otel";
 import fc from "fast-check";
@@ -55,6 +56,16 @@ describe("the draw of a review", () => {
       }),
       { seed: seedOf("kind-review/draw") },
     );
+  });
+
+  it("reads each key a fixed count of times, also when one group has all the keys", () => {
+    const [small, large] = [1_000, 10_000].map((count) => {
+      const population = Array.from({ length: count }, (_, index) => `one.k${String(index)}`);
+      return valuesRead(() => drawSample({ population, seed: "s", size: 5, grouped: true }));
+    }) as [number, number];
+    expect(small).toBeGreaterThanOrEqual(1_000);
+    // A group that is copied for each key reads 100 times the values
+    expect(large).toBeLessThanOrEqual(12 * small);
   });
 
   it("changes with the seed", () => {

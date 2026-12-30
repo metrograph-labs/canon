@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { type EntityRecord, kindStatesOf, readOntology, targetsOf } from "@mark1russell7/canon-ontology";
 import { countTargets } from "@mark1russell7/canon-ontology/count";
+import { valuesRead } from "@mark1russell7/canon-ontology/fixtures";
 import { GAPS } from "@mark1russell7/canon-ontology/targets";
 import { layout } from "ireko";
 import { describe, expect, it } from "vitest";
@@ -28,24 +29,6 @@ describe("the records of the page", () => {
 });
 
 describe("the cost of the indexes", () => {
-  /** This function counts the values that the iterators of all lists give while `work` runs. A copy of a list reads each of its values. */
-  function valuesRead(work: () => unknown): number {
-    const own = Array.prototype[Symbol.iterator];
-    let values = 0;
-    Array.prototype[Symbol.iterator] = function* <T>(this: T[]) {
-      for (let at = 0; at < this.length; at += 1) {
-        values += 1;
-        yield this[at] as T;
-      }
-    } as typeof own;
-    try {
-      work();
-    } finally {
-      Array.prototype[Symbol.iterator] = own;
-    }
-    return values;
-  }
-
   it("is linear in the records of one kind and in the relations to one record", () => {
     const hub = (count: number): EntityRecord[] =>
       Array.from({ length: count }, (_, n) => ({ id: `function.f${String(n)}`, kind: "function", attrs: {}, edges: [{ type: "part-of", to: "package.hub" }] }) as unknown as EntityRecord);

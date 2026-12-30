@@ -13,7 +13,7 @@ import { formalKeyOf } from "./problems.ts";
 import { canonicalScope, readScope, type Scope } from "./scope.ts";
 import { spaceProblems } from "./spaces.ts";
 import { checkSplits } from "./split.ts";
-import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, targetsOf } from "./targets.ts";
+import { type Acceptance, ONTOLOGY_REPOSITORY, targetId, type TargetRecord, targetsOf } from "./targets.ts";
 import type { Edge, EntityRecord, Envelope, Grammar, JsonSchema, Ontology, Problem } from "./types.ts";
 import { workKey } from "./work.ts";
 
@@ -251,6 +251,20 @@ function acceptanceOf(value: unknown): Acceptance | undefined {
   return text === undefined || checks === undefined ? undefined : { text, checks };
 }
 
+/** This function gives the ids of the targets of each work, by the key of the work. */
+export function targetsByWork(targets: readonly TargetRecord[]): ReadonlyMap<string, readonly string[]> {
+  const work = new Map<string, string[]>();
+  for (const target of targets) {
+    const acceptance = acceptanceOf(target.attrs.acceptance);
+    if (acceptance === undefined) continue;
+    const key = workKey(target.attrs.home, acceptance);
+    const ids = work.get(key);
+    if (ids === undefined) work.set(key, [target.id]);
+    else ids.push(target.id);
+  }
+  return work;
+}
+
 /**
  * This function examines the proposals: the gate of a proposed target.
  *
@@ -269,15 +283,9 @@ function checkProposals(ontology: Ontology, problems: Problem[]): void {
   const homeOfArea = new Map<string, string>();
   for (const edge of edgesOf(ontology).filter(isLive)) if (edge.type === "home-of") homeOfArea.set(edge.to, slugOf(edge.from));
   const homes = new Set([...homeOfArea.values(), ONTOLOGY_REPOSITORY]);
-  const work = new Map<string, string[]>();
   const targets = targetsOf(ontology);
   problems.push(...checkSplits(ontology.records.map(({ record }) => record), targets));
-  for (const target of targets) {
-    const acceptance = acceptanceOf(target.attrs.acceptance);
-    if (acceptance === undefined) continue;
-    const key = workKey(target.attrs.home, acceptance);
-    work.set(key, [...(work.get(key) ?? []), target.id]);
-  }
+  const work = targetsByWork(targets);
   for (const { path, record } of proposals) {
     const login = (textOf(record.attrs, "proposer") ?? "").toLowerCase();
     if (record.id.split(".")[1] !== login) problems.push({ path, message: `The id of the proposal starts with proposal.${login}, the proposer in lower case, so that two contributors do not use one id.` });
