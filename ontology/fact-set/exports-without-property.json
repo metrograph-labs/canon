@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "8c163059a489d8798535d896e8f9686bdb624c1d7b8ad765ecdb455ad58f1c7f",
+    "sha256": "36df83bcde6b045bc7a7fc28db08e94382538608f75192bffd091006f070c8f9",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -987,9 +987,45 @@
         }
       },
       {
+        "key": "mark1russell7-alerts.coverage-hold-at",
+        "facts": {
+          "name": "coverageHoldAt",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.coverage-kinds",
+        "facts": {
+          "name": "coverageKinds",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.coverage-losses",
+        "facts": {
+          "name": "coverageLosses",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
         "key": "mark1russell7-alerts.coverage-short",
         "facts": {
           "name": "coverageShort",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.coverage-stops",
+        "facts": {
+          "name": "coverageStops",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1131,6 +1167,15 @@
         }
       },
       {
+        "key": "mark1russell7-alerts.down-since",
+        "facts": {
+          "name": "downSince",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
         "key": "mark1russell7-alerts.drift-stages",
         "facts": {
           "name": "driftStages",
@@ -1206,6 +1251,15 @@
         "key": "mark1russell7-alerts.duration-text",
         "facts": {
           "name": "durationText",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.element-areas",
+        "facts": {
+          "name": "elementAreas",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1701,6 +1755,15 @@
         "key": "mark1russell7-alerts.is-signal",
         "facts": {
           "name": "isSignal",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.is-source-region",
+        "facts": {
+          "name": "isSourceRegion",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -3123,6 +3186,15 @@
         "key": "mark1russell7-alerts.source-places",
         "facts": {
           "name": "sourcePlaces",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.source-region",
+        "facts": {
+          "name": "sourceRegion",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -9087,15 +9159,6 @@
         }
       },
       {
-        "key": "mark1russell7-files.compile-ignore",
-        "facts": {
-          "name": "compileIgnore",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
         "key": "mark1russell7-files.expand-home",
         "facts": {
           "name": "expandHome",
@@ -9144,15 +9207,6 @@
         "key": "mark1russell7-files.is-ignored",
         "facts": {
           "name": "isIgnored",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.is-ignored-path",
-        "facts": {
-          "name": "isIgnoredPath",
           "package": "@mark1russell7/files",
           "entry": "@mark1russell7/files",
           "repository": "mark1russell7/files"
@@ -9225,15 +9279,6 @@
         "key": "mark1russell7-files.stat-mode",
         "facts": {
           "name": "statMode",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.to-posix",
-        "facts": {
-          "name": "toPosix",
           "package": "@mark1russell7/files",
           "entry": "@mark1russell7/files",
           "repository": "mark1russell7/files"
@@ -30723,27 +30768,9 @@
         }
       },
       {
-        "key": "mark1russell7-quantity.format-duration",
+        "key": "mark1russell7-quantity.has-value-in",
         "facts": {
-          "name": "formatDuration",
-          "package": "@mark1russell7/quantity",
-          "entry": "@mark1russell7/quantity",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-quantity.format-on-scale",
-        "facts": {
-          "name": "formatOnScale",
-          "package": "@mark1russell7/quantity",
-          "entry": "@mark1russell7/quantity",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-quantity.format-unit",
-        "facts": {
-          "name": "formatUnit",
+          "name": "hasValueIn",
           "package": "@mark1russell7/quantity",
           "entry": "@mark1russell7/quantity",
           "repository": "metrograph-labs/systems"
@@ -30834,15 +30861,6 @@
         "key": "mark1russell7-quantity.same-vector",
         "facts": {
           "name": "sameVector",
-          "package": "@mark1russell7/quantity",
-          "entry": "@mark1russell7/quantity",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-quantity.sub",
-        "facts": {
-          "name": "sub",
           "package": "@mark1russell7/quantity",
           "entry": "@mark1russell7/quantity",
           "repository": "metrograph-labs/systems"
@@ -40794,6 +40812,15 @@
         }
       },
       {
+        "key": "mark1russell7-site-pages.scroll-problems",
+        "facts": {
+          "name": "scrollProblems",
+          "package": "@mark1russell7/site-pages",
+          "entry": "@mark1russell7/site-pages/page-probes",
+          "repository": "mark1russell7/template"
+        }
+      },
+      {
         "key": "mark1russell7-site-pages.scroll-table",
         "facts": {
           "name": "ScrollTable",
@@ -45267,15 +45294,6 @@
         }
       },
       {
-        "key": "mark1russell7-text.create-printer",
-        "facts": {
-          "name": "createPrinter",
-          "package": "@mark1russell7/text",
-          "entry": "@mark1russell7/text/print",
-          "repository": "mark1russell7/text"
-        }
-      },
-      {
         "key": "mark1russell7-text.css-color",
         "facts": {
           "name": "cssColor",
@@ -49547,15 +49565,6 @@
           "name": "policyFor",
           "package": "polite-crawler",
           "entry": "polite-crawler/politeness",
-          "repository": "mark1russell7/crawler"
-        }
-      },
-      {
-        "key": "polite-crawler.poll",
-        "facts": {
-          "name": "poll",
-          "package": "polite-crawler",
-          "entry": "polite-crawler/api",
           "repository": "mark1russell7/crawler"
         }
       },
@@ -54942,6 +54951,15 @@
         }
       },
       {
+        "key": "procedures-fs.entry-in-root",
+        "facts": {
+          "name": "entryInRoot",
+          "package": "@procedures/fs",
+          "entry": "@procedures/fs/root",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-fs.fs-hash",
         "facts": {
           "name": "fsHash",
@@ -54996,15 +55014,6 @@
         }
       },
       {
-        "key": "procedures-fs.hold-roots",
-        "facts": {
-          "name": "holdRoots",
-          "package": "@procedures/fs",
-          "entry": "@procedures/fs/root",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-fs.in-root",
         "facts": {
           "name": "inRoot",
@@ -55028,6 +55037,15 @@
           "name": "isOutsideRoot",
           "package": "@procedures/fs",
           "entry": "@procedures/fs",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-fs.is-same-path",
+        "facts": {
+          "name": "isSamePath",
+          "package": "@procedures/fs",
+          "entry": "@procedures/fs/root",
           "repository": "mark1russell7/client"
         }
       },
@@ -55107,15 +55125,6 @@
         "key": "procedures-fs.root-rules-of",
         "facts": {
           "name": "rootRulesOf",
-          "package": "@procedures/fs",
-          "entry": "@procedures/fs",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-fs.with-lock",
-        "facts": {
-          "name": "withLock",
           "package": "@procedures/fs",
           "entry": "@procedures/fs",
           "repository": "mark1russell7/client"
@@ -56799,6 +56808,15 @@
         "key": "procedures-git.git-branch-list",
         "facts": {
           "name": "gitBranchList",
+          "package": "@procedures/git",
+          "entry": "@procedures/git",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-git.git-change-notes",
+        "facts": {
+          "name": "gitChangeNotes",
           "package": "@procedures/git",
           "entry": "@procedures/git",
           "repository": "mark1russell7/client"
@@ -63722,6 +63740,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2026-12-30T15:51:57Z"
+    "observed_at": "2026-12-31T15:59:28Z"
   }
 }

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.algebra.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "ad6232f9e67de2d4c5215a29cf2bd79af24ab40d",
+    "commit": "4b8cd65fc61dbaa727c65a7f83aad22ce71dcd4e",
     "places": [
       {
         "file": "packages/structures/src/levels.ts",

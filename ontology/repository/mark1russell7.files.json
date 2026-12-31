@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Paths, glob patterns and file walks on node: modules",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2026-12-31T15:59:26Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -21,8 +21,10 @@
       "gates": {
         "mutation": {
           "exists": false,
+          "files": [
+            "mutation.json"
+          ],
           "missing": [
-            "the lane file `mutation.json`",
             "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
           ]
         },
@@ -44,8 +46,10 @@
         },
         "speed": {
           "exists": false,
+          "files": [
+            "packages/files/package.json"
+          ],
           "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
             "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },
