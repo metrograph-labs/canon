@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.async-browser-context.files",
   "kind": "candidate",
   "attrs": {
-    "commit": "7b2350db6558f292f9beee05ef252825271c4b79",
+    "commit": "81d03ebba2a236fe8f65cb78886a67bf73c7610d",
     "places": [
       {
         "file": "tools/ste-lint/src/files.ts",

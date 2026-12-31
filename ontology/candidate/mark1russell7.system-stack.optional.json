@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.system-stack.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "eeba8a5b3dce9ab0993331c6b93a8e764c51fc83",
+    "commit": "b3c79ef6d74fa6f1e27e68c0bd28d6a458bec30c",
     "places": [
       {
         "file": "packages/stack-hazards/src/oe417-read.ts",
