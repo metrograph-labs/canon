@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "36df83bcde6b045bc7a7fc28db08e94382538608f75192bffd091006f070c8f9",
+    "sha256": "4ff35e22e427985f71ed2ce65ca8768bbb8696f588796b1ce62dfd00c742b84f",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -474,6 +474,15 @@
         }
       },
       {
+        "key": "mark1russell7-alerts.age-canary",
+        "facts": {
+          "name": "ageCanary",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
         "key": "mark1russell7-alerts.agreed-at",
         "facts": {
           "name": "agreedAt",
@@ -738,15 +747,6 @@
         "key": "mark1russell7-alerts.channel-down-rules",
         "facts": {
           "name": "channelDownRules",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
-        "key": "mark1russell7-alerts.channel-reach",
-        "facts": {
-          "name": "channelReach",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1275,15 +1275,6 @@
         }
       },
       {
-        "key": "mark1russell7-alerts.escalate",
-        "facts": {
-          "name": "escalate",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
         "key": "mark1russell7-alerts.escalation-problems",
         "facts": {
           "name": "escalationProblems",
@@ -1332,15 +1323,6 @@
         "key": "mark1russell7-alerts.failure-domains",
         "facts": {
           "name": "failureDomains",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
-        "key": "mark1russell7-alerts.failure-message",
-        "facts": {
-          "name": "failureMessage",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1608,15 +1590,6 @@
         }
       },
       {
-        "key": "mark1russell7-alerts.holding-watches",
-        "facts": {
-          "name": "holdingWatches",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
         "key": "mark1russell7-alerts.host-sleeps",
         "facts": {
           "name": "hostSleeps",
@@ -1860,15 +1833,6 @@
         }
       },
       {
-        "key": "mark1russell7-alerts.lateness",
-        "facts": {
-          "name": "lateness",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
         "key": "mark1russell7-alerts.lateness-step",
         "facts": {
           "name": "latenessStep",
@@ -1995,15 +1959,6 @@
         }
       },
       {
-        "key": "mark1russell7-alerts.machine-channels",
-        "facts": {
-          "name": "machineChannels",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
         "key": "mark1russell7-alerts.map-of-provider",
         "facts": {
           "name": "mapOfProvider",
@@ -2025,15 +1980,6 @@
         "key": "mark1russell7-alerts.map-view",
         "facts": {
           "name": "mapView",
-          "package": "@mark1russell7/alerts",
-          "entry": "@mark1russell7/alerts",
-          "repository": "metrograph-labs/alerts"
-        }
-      },
-      {
-        "key": "mark1russell7-alerts.match-subjects",
-        "facts": {
-          "name": "matchSubjects",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -2142,6 +2088,24 @@
         "key": "mark1russell7-alerts.mute-of",
         "facts": {
           "name": "muteOf",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.newest-at",
+        "facts": {
+          "name": "newestAt",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.newest-observed",
+        "facts": {
+          "name": "newestObserved",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -3303,6 +3267,15 @@
         "key": "mark1russell7-alerts.surprise-of",
         "facts": {
           "name": "surpriseOf",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.system-hold-of",
+        "facts": {
+          "name": "systemHoldOf",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -5244,15 +5217,6 @@
         }
       },
       {
-        "key": "mark1russell7-capacity.fit-law",
-        "facts": {
-          "name": "fitLaw",
-          "package": "@mark1russell7/capacity",
-          "entry": "@mark1russell7/capacity",
-          "repository": "metrograph-labs/capacity"
-        }
-      },
-      {
         "key": "mark1russell7-capacity.held-out-check",
         "facts": {
           "name": "heldOutCheck",
@@ -5436,15 +5400,6 @@
         "key": "mark1russell7-capacity.read-instance",
         "facts": {
           "name": "readInstance",
-          "package": "@mark1russell7/capacity",
-          "entry": "@mark1russell7/capacity/schema",
-          "repository": "metrograph-labs/capacity"
-        }
-      },
-      {
-        "key": "mark1russell7-capacity.read-law",
-        "facts": {
-          "name": "readLaw",
           "package": "@mark1russell7/capacity",
           "entry": "@mark1russell7/capacity/schema",
           "repository": "metrograph-labs/capacity"
@@ -9159,29 +9114,11 @@
         }
       },
       {
-        "key": "mark1russell7-files.expand-home",
+        "key": "mark1russell7-files.is-atomic-temp-name",
         "facts": {
-          "name": "expandHome",
+          "name": "isAtomicTempName",
           "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.find-up",
-        "facts": {
-          "name": "findUp",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.glob-base",
-        "facts": {
-          "name": "globBase",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
+          "entry": "@mark1russell7/files/atomic",
           "repository": "mark1russell7/files"
         }
       },
@@ -9204,24 +9141,6 @@
         }
       },
       {
-        "key": "mark1russell7-files.is-ignored",
-        "facts": {
-          "name": "isIgnored",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.is-inside",
-        "facts": {
-          "name": "isInside",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
         "key": "mark1russell7-files.ls-mode",
         "facts": {
           "name": "lsMode",
@@ -9231,47 +9150,20 @@
         }
       },
       {
-        "key": "mark1russell7-files.name-key",
+        "key": "mark1russell7-files.remove-stale-temps",
         "facts": {
-          "name": "nameKey",
+          "name": "removeStaleTemps",
           "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
+          "entry": "@mark1russell7/files/atomic",
           "repository": "mark1russell7/files"
         }
       },
       {
-        "key": "mark1russell7-files.path-key",
+        "key": "mark1russell7-files.remove-stale-temps-sync",
         "facts": {
-          "name": "pathKey",
+          "name": "removeStaleTempsSync",
           "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.path-keys",
-        "facts": {
-          "name": "pathKeys",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.resolve-path",
-        "facts": {
-          "name": "resolvePath",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
-          "repository": "mark1russell7/files"
-        }
-      },
-      {
-        "key": "mark1russell7-files.same-path",
-        "facts": {
-          "name": "samePath",
-          "package": "@mark1russell7/files",
-          "entry": "@mark1russell7/files",
+          "entry": "@mark1russell7/files/atomic",
           "repository": "mark1russell7/files"
         }
       },
@@ -11526,15 +11418,6 @@
         }
       },
       {
-        "key": "mark1russell7-harness.measure",
-        "facts": {
-          "name": "measure",
-          "package": "@mark1russell7/harness",
-          "entry": "@mark1russell7/harness",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
         "key": "mark1russell7-harness.measure-conntrack",
         "facts": {
           "name": "measureConntrack",
@@ -13353,15 +13236,6 @@
         }
       },
       {
-        "key": "mark1russell7-highways.apply-change",
-        "facts": {
-          "name": "applyChange",
-          "package": "@mark1russell7/highways",
-          "entry": "@mark1russell7/highways",
-          "repository": "metrograph-labs/highways"
-        }
-      },
-      {
         "key": "mark1russell7-highways.approval-plan",
         "facts": {
           "name": "approvalPlan",
@@ -15021,15 +14895,6 @@
         "key": "mark1russell7-highways.displace-room",
         "facts": {
           "name": "displaceRoom",
-          "package": "@mark1russell7/highways",
-          "entry": "@mark1russell7/highways",
-          "repository": "metrograph-labs/highways"
-        }
-      },
-      {
-        "key": "mark1russell7-highways.dist",
-        "facts": {
-          "name": "dist",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -17313,15 +17178,6 @@
         }
       },
       {
-        "key": "mark1russell7-highways.make-fixture",
-        "facts": {
-          "name": "makeFixture",
-          "package": "@mark1russell7/highways",
-          "entry": "@mark1russell7/highways",
-          "repository": "metrograph-labs/highways"
-        }
-      },
-      {
         "key": "mark1russell7-highways.make-room",
         "facts": {
           "name": "makeRoom",
@@ -17829,6 +17685,15 @@
         "key": "mark1russell7-highways.nearest-on-line",
         "facts": {
           "name": "nearestOnLine",
+          "package": "@mark1russell7/highways",
+          "entry": "@mark1russell7/highways",
+          "repository": "metrograph-labs/highways"
+        }
+      },
+      {
+        "key": "mark1russell7-highways.nearest-place",
+        "facts": {
+          "name": "nearestPlace",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -20670,15 +20535,6 @@
         }
       },
       {
-        "key": "mark1russell7-highways.trunks-router",
-        "facts": {
-          "name": "trunksRouter",
-          "package": "@mark1russell7/highways",
-          "entry": "@mark1russell7/highways",
-          "repository": "metrograph-labs/highways"
-        }
-      },
-      {
         "key": "mark1russell7-highways.turns-of",
         "facts": {
           "name": "turnsOf",
@@ -20952,15 +20808,6 @@
         "key": "mark1russell7-highways.zipper-plan",
         "facts": {
           "name": "zipperPlan",
-          "package": "@mark1russell7/highways",
-          "entry": "@mark1russell7/highways",
-          "repository": "metrograph-labs/highways"
-        }
-      },
-      {
-        "key": "mark1russell7-highways.zoom-frame",
-        "facts": {
-          "name": "zoomFrame",
           "package": "@mark1russell7/highways",
           "entry": "@mark1russell7/highways",
           "repository": "metrograph-labs/highways"
@@ -21681,24 +21528,6 @@
         "key": "mark1russell7-kind.ensure-tool",
         "facts": {
           "name": "ensureTool",
-          "package": "@mark1russell7/kind",
-          "entry": "@mark1russell7/kind",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-kind.estimated-time",
-        "facts": {
-          "name": "estimatedTime",
-          "package": "@mark1russell7/kind",
-          "entry": "@mark1russell7/kind",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-kind.facts-of",
-        "facts": {
-          "name": "factsOf",
           "package": "@mark1russell7/kind",
           "entry": "@mark1russell7/kind",
           "repository": "metrograph-labs/systems"
@@ -22677,15 +22506,6 @@
         }
       },
       {
-        "key": "mark1russell7-kind.scenario",
-        "facts": {
-          "name": "scenario",
-          "package": "@mark1russell7/kind",
-          "entry": "@mark1russell7/kind",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
         "key": "mark1russell7-kind.scenario-of",
         "facts": {
           "name": "scenarioOf",
@@ -22743,15 +22563,6 @@
         "key": "mark1russell7-kind.set-ztunnel-env",
         "facts": {
           "name": "setZtunnelEnv",
-          "package": "@mark1russell7/kind",
-          "entry": "@mark1russell7/kind",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-kind.shard-of",
-        "facts": {
-          "name": "shardOf",
           "package": "@mark1russell7/kind",
           "entry": "@mark1russell7/kind",
           "repository": "metrograph-labs/systems"
@@ -23127,9 +22938,9 @@
         }
       },
       {
-        "key": "mark1russell7-layout-contract.anchor-point",
+        "key": "mark1russell7-layout-contract.add-points2",
         "facts": {
-          "name": "anchorPoint",
+          "name": "addPoints2",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -23177,15 +22988,6 @@
           "name": "balanceOf",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract/drawing-measures",
-          "repository": "metrograph-labs/layout-contract"
-        }
-      },
-      {
-        "key": "mark1russell7-layout-contract.bounds-of",
-        "facts": {
-          "name": "boundsOf",
-          "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
         }
       },
@@ -23346,6 +23148,24 @@
         "key": "mark1russell7-layout-contract.circles-outside",
         "facts": {
           "name": "circlesOutside",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.compose-rotations2",
+        "facts": {
+          "name": "composeRotations2",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.compose-transforms2",
+        "facts": {
+          "name": "composeTransforms2",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -23577,6 +23397,42 @@
         }
       },
       {
+        "key": "mark1russell7-layout-contract.intersect-boxes3",
+        "facts": {
+          "name": "intersectBoxes3",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.intersect-rects",
+        "facts": {
+          "name": "intersectRects",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.inverse-rotation2",
+        "facts": {
+          "name": "inverseRotation2",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.inverse-transform2",
+        "facts": {
+          "name": "inverseTransform2",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
         "key": "mark1russell7-layout-contract.is-cost-order",
         "facts": {
           "name": "isCostOrder",
@@ -23649,6 +23505,24 @@
         }
       },
       {
+        "key": "mark1russell7-layout-contract.move-box3",
+        "facts": {
+          "name": "moveBox3",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.move-rect",
+        "facts": {
+          "name": "moveRect",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
         "key": "mark1russell7-layout-contract.name-after-stage",
         "facts": {
           "name": "nameAfterStage",
@@ -23661,6 +23535,15 @@
         "key": "mark1russell7-layout-contract.nearest-gaps",
         "facts": {
           "name": "nearestGaps",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.normalize-rotation2",
+        "facts": {
+          "name": "normalizeRotation2",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -23838,15 +23721,6 @@
         }
       },
       {
-        "key": "mark1russell7-layout-contract.rect-in-region",
-        "facts": {
-          "name": "rectInRegion",
-          "package": "@mark1russell7/layout-contract",
-          "entry": "@mark1russell7/layout-contract",
-          "repository": "metrograph-labs/layout-contract"
-        }
-      },
-      {
         "key": "mark1russell7-layout-contract.region-hits-rect",
         "facts": {
           "name": "regionHitsRect",
@@ -23892,9 +23766,36 @@
         }
       },
       {
+        "key": "mark1russell7-layout-contract.rotate-point2",
+        "facts": {
+          "name": "rotatePoint2",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.rotation-by",
+        "facts": {
+          "name": "rotationBy",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
         "key": "mark1russell7-layout-contract.rule-level",
         "facts": {
           "name": "ruleLevel",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.scale-point2",
+        "facts": {
+          "name": "scalePoint2",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -24090,6 +23991,15 @@
         }
       },
       {
+        "key": "mark1russell7-layout-contract.subtract-points2",
+        "facts": {
+          "name": "subtractPoints2",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
         "key": "mark1russell7-layout-contract.survey-findings",
         "facts": {
           "name": "surveyFindings",
@@ -24129,6 +24039,15 @@
         "key": "mark1russell7-layout-contract.to-sized-rect",
         "facts": {
           "name": "toSizedRect",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.transform-point2",
+        "facts": {
+          "name": "transformPoint2",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -24192,6 +24111,24 @@
         "key": "mark1russell7-layout-contract.turn-side",
         "facts": {
           "name": "turnSide",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.union-boxes3",
+        "facts": {
+          "name": "unionBoxes3",
+          "package": "@mark1russell7/layout-contract",
+          "entry": "@mark1russell7/layout-contract",
+          "repository": "metrograph-labs/layout-contract"
+        }
+      },
+      {
+        "key": "mark1russell7-layout-contract.union-rects",
+        "facts": {
+          "name": "unionRects",
           "package": "@mark1russell7/layout-contract",
           "entry": "@mark1russell7/layout-contract",
           "repository": "metrograph-labs/layout-contract"
@@ -28860,6 +28797,15 @@
         }
       },
       {
+        "key": "mark1russell7-packing.corpus",
+        "facts": {
+          "name": "corpus",
+          "package": "@mark1russell7/packing",
+          "entry": "@mark1russell7/packing",
+          "repository": "metrograph-labs/packing"
+        }
+      },
+      {
         "key": "mark1russell7-packing.count-cell",
         "facts": {
           "name": "countCell",
@@ -30768,6 +30714,24 @@
         }
       },
       {
+        "key": "mark1russell7-quantity.format-on-scale-to-parts",
+        "facts": {
+          "name": "formatOnScaleToParts",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-quantity.format-to-parts",
+        "facts": {
+          "name": "formatToParts",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
         "key": "mark1russell7-quantity.has-value-in",
         "facts": {
           "name": "hasValueIn",
@@ -30780,6 +30744,15 @@
         "key": "mark1russell7-quantity.is-canonical-unit",
         "facts": {
           "name": "isCanonicalUnit",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-quantity.is-in-units",
+        "facts": {
+          "name": "isInUnits",
           "package": "@mark1russell7/quantity",
           "entry": "@mark1russell7/quantity",
           "repository": "metrograph-labs/systems"
@@ -30849,6 +30822,15 @@
         }
       },
       {
+        "key": "mark1russell7-quantity.parse-quantity",
+        "facts": {
+          "name": "parseQuantity",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
         "key": "mark1russell7-quantity.quantity-schema",
         "facts": {
           "name": "quantitySchema",
@@ -30894,6 +30876,24 @@
         }
       },
       {
+        "key": "mark1russell7-quantity.unit-error-code",
+        "facts": {
+          "name": "unitErrorCode",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-quantity.unit-key",
+        "facts": {
+          "name": "unitKey",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
         "key": "mark1russell7-quantity.unit-schema",
         "facts": {
           "name": "unitSchema",
@@ -30906,6 +30906,15 @@
         "key": "mark1russell7-quantity.unit-system",
         "facts": {
           "name": "unitSystem",
+          "package": "@mark1russell7/quantity",
+          "entry": "@mark1russell7/quantity",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-quantity.units-of-kind",
+        "facts": {
+          "name": "unitsOfKind",
           "package": "@mark1russell7/quantity",
           "entry": "@mark1russell7/quantity",
           "repository": "metrograph-labs/systems"
@@ -31790,69 +31799,6 @@
           "name": "valueEquals",
           "package": "@mark1russell7/render-node",
           "entry": "@mark1russell7/render-node",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.from-nullable",
-        "facts": {
-          "name": "fromNullable",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.from-sentinel",
-        "facts": {
-          "name": "fromSentinel",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.get-or",
-        "facts": {
-          "name": "getOr",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.is-none",
-        "facts": {
-          "name": "isNone",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.is-some",
-        "facts": {
-          "name": "isSome",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.to-sentinel",
-        "facts": {
-          "name": "toSentinel",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
-          "repository": "mark1russell7/render"
-        }
-      },
-      {
-        "key": "mark1russell7-render-optional.unwrap",
-        "facts": {
-          "name": "unwrap",
-          "package": "@mark1russell7/render-optional",
-          "entry": "@mark1russell7/render-optional",
           "repository": "mark1russell7/render"
         }
       },
@@ -33009,6 +32955,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.file-run-load",
+        "facts": {
+          "name": "fileRunLoad",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/file-budget",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.file-time-of",
         "facts": {
           "name": "fileTimeOf",
@@ -33387,6 +33342,15 @@
         }
       },
       {
+        "key": "mark1russell7-rigor-bench.load-verdicts",
+        "facts": {
+          "name": "loadVerdicts",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/file-budget",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
         "key": "mark1russell7-rigor-bench.lock-closure",
         "facts": {
           "name": "lockClosure",
@@ -33599,6 +33563,15 @@
           "name": "outputHashes",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.over-budget-file",
+        "facts": {
+          "name": "overBudgetFile",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/file-budget",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -34355,6 +34328,15 @@
           "name": "timeRounds",
           "package": "@mark1russell7/rigor-bench",
           "entry": "@mark1russell7/rigor-bench",
+          "repository": "mark1russell7/rigor"
+        }
+      },
+      {
+        "key": "mark1russell7-rigor-bench.usual-file-seconds",
+        "facts": {
+          "name": "usualFileSeconds",
+          "package": "@mark1russell7/rigor-bench",
+          "entry": "@mark1russell7/rigor-bench/file-budget",
           "repository": "mark1russell7/rigor"
         }
       },
@@ -37194,24 +37176,6 @@
         }
       },
       {
-        "key": "mark1russell7-service.backoff-delay",
-        "facts": {
-          "name": "backoffDelay",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-service.backoff-problems",
-        "facts": {
-          "name": "backoffProblems",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
         "key": "mark1russell7-service.browser-http-client",
         "facts": {
           "name": "browserHttpClient",
@@ -37379,15 +37343,6 @@
           "name": "contractCases",
           "package": "@mark1russell7/service",
           "entry": "@mark1russell7/service/testing",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-service.cooperative-abort-at",
-        "facts": {
-          "name": "cooperativeAbortAt",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service",
           "repository": "metrograph-labs/systems"
         }
       },
@@ -38220,15 +38175,6 @@
         }
       },
       {
-        "key": "mark1russell7-service.probe-response",
-        "facts": {
-          "name": "probeResponse",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service/http",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
         "key": "mark1russell7-service.probe-server",
         "facts": {
           "name": "probeServer",
@@ -38504,15 +38450,6 @@
           "name": "runSlices",
           "package": "@mark1russell7/service",
           "entry": "@mark1russell7/service/slices",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
-        "key": "mark1russell7-service.runner-instruments",
-        "facts": {
-          "name": "runnerInstruments",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service/otel",
           "repository": "metrograph-labs/systems"
         }
       },
@@ -45348,6 +45285,15 @@
         }
       },
       {
+        "key": "mark1russell7-text.error-code",
+        "facts": {
+          "name": "errorCode",
+          "package": "@mark1russell7/text",
+          "entry": "@mark1russell7/text/chain",
+          "repository": "mark1russell7/text"
+        }
+      },
+      {
         "key": "mark1russell7-text.error-message",
         "facts": {
           "name": "errorMessage",
@@ -45560,6 +45506,15 @@
           "name": "pluralOf",
           "package": "@mark1russell7/text",
           "entry": "@mark1russell7/text/plural",
+          "repository": "mark1russell7/text"
+        }
+      },
+      {
+        "key": "mark1russell7-text.query-words",
+        "facts": {
+          "name": "queryWords",
+          "package": "@mark1russell7/text",
+          "entry": "@mark1russell7/text/search",
           "repository": "mark1russell7/text"
         }
       },
@@ -46140,6 +46095,24 @@
         }
       },
       {
+        "key": "mark1russell7-vex-domains.schema-program",
+        "facts": {
+          "name": "schemaProgram",
+          "package": "@mark1russell7/vex-domains",
+          "entry": "@mark1russell7/vex-domains",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "mark1russell7-vex-domains.schema-report",
+        "facts": {
+          "name": "schemaReport",
+          "package": "@mark1russell7/vex-domains",
+          "entry": "@mark1russell7/vex-domains",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
         "key": "mark1russell7-vex-mcp.catalog-text",
         "facts": {
           "name": "catalogText",
@@ -46305,6 +46278,15 @@
         "key": "mark1russell7-vex.describe-type",
         "facts": {
           "name": "describeType",
+          "package": "@mark1russell7/vex",
+          "entry": "@mark1russell7/vex",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "mark1russell7-vex.domain-order-faults",
+        "facts": {
+          "name": "domainOrderFaults",
           "package": "@mark1russell7/vex",
           "entry": "@mark1russell7/vex",
           "repository": "metrograph-labs/vex"
@@ -46701,6 +46683,15 @@
         "key": "mark1russell7-vex.step-error",
         "facts": {
           "name": "stepError",
+          "package": "@mark1russell7/vex",
+          "entry": "@mark1russell7/vex",
+          "repository": "metrograph-labs/vex"
+        }
+      },
+      {
+        "key": "mark1russell7-vex.takes-count",
+        "facts": {
+          "name": "takesCount",
           "package": "@mark1russell7/vex",
           "entry": "@mark1russell7/vex",
           "repository": "metrograph-labs/vex"
@@ -48180,6 +48171,456 @@
           "package": "@mark1russell7/visuals",
           "entry": "@mark1russell7/visuals/zoom",
           "repository": "mark1russell7/visuals"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.closed-day",
+        "facts": {
+          "name": "closedDay",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.count-items",
+        "facts": {
+          "name": "countItems",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.deps-of",
+        "facts": {
+          "name": "depsOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.document-problems",
+        "facts": {
+          "name": "documentProblems",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.folder-store",
+        "facts": {
+          "name": "folderStore",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items/node",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.gates-of",
+        "facts": {
+          "name": "gatesOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.goal-of",
+        "facts": {
+          "name": "goalOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.has-acceptance",
+        "facts": {
+          "name": "hasAcceptance",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.history-of",
+        "facts": {
+          "name": "historyOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.idea-ref-of",
+        "facts": {
+          "name": "ideaRefOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.impact-problems",
+        "facts": {
+          "name": "impactProblems",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.is-blocked-doc",
+        "facts": {
+          "name": "isBlockedDoc",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.is-link-url",
+        "facts": {
+          "name": "isLinkUrl",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.is-ready-word",
+        "facts": {
+          "name": "isReadyWord",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.items-gauge",
+        "facts": {
+          "name": "itemsGauge",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.layer-of",
+        "facts": {
+          "name": "layerOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.level-of",
+        "facts": {
+          "name": "levelOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.longest-chain",
+        "facts": {
+          "name": "longestChain",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.lost-links",
+        "facts": {
+          "name": "lostLinks",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.made-day",
+        "facts": {
+          "name": "madeDay",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.merged-into-of",
+        "facts": {
+          "name": "mergedIntoOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.merges-of",
+        "facts": {
+          "name": "mergesOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parent-of",
+        "facts": {
+          "name": "parentOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parent-ref-of",
+        "facts": {
+          "name": "parentRefOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parent-status",
+        "facts": {
+          "name": "parentStatus",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.park-of",
+        "facts": {
+          "name": "parkOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parse-priority",
+        "facts": {
+          "name": "parsePriority",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parse-size",
+        "facts": {
+          "name": "parseSize",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.parts-of",
+        "facts": {
+          "name": "partsOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.points-of",
+        "facts": {
+          "name": "pointsOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.points-sum",
+        "facts": {
+          "name": "pointsSum",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.read-records",
+        "facts": {
+          "name": "readRecords",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.require-readable",
+        "facts": {
+          "name": "requireReadable",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.resolve-ref",
+        "facts": {
+          "name": "resolveRef",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.scope-of",
+        "facts": {
+          "name": "scopeOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.scope-problem",
+        "facts": {
+          "name": "scopeProblem",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.serves-list",
+        "facts": {
+          "name": "servesList",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.serves-of",
+        "facts": {
+          "name": "servesOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.standing-key-of",
+        "facts": {
+          "name": "standingKeyOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.status-of-doc",
+        "facts": {
+          "name": "statusOfDoc",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.subtask-gauge",
+        "facts": {
+          "name": "subtaskGauge",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.unread-refs",
+        "facts": {
+          "name": "unreadRefs",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.word-key",
+        "facts": {
+          "name": "wordKey",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-field-problems",
+        "facts": {
+          "name": "workFieldProblems",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-issues",
+        "facts": {
+          "name": "workIssues",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-links-of",
+        "facts": {
+          "name": "workLinksOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-ref-of",
+        "facts": {
+          "name": "workRefOf",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-states",
+        "facts": {
+          "name": "workStates",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-tree",
+        "facts": {
+          "name": "workTree",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
+        }
+      },
+      {
+        "key": "mark1russell7-work-items.work-weight",
+        "facts": {
+          "name": "workWeight",
+          "package": "@mark1russell7/work-items",
+          "entry": "@mark1russell7/work-items",
+          "repository": "metrograph-labs/ontology"
         }
       },
       {
@@ -49926,15 +50367,6 @@
           "package": "polite-crawler",
           "entry": "polite-crawler/api",
           "repository": "mark1russell7/crawler"
-        }
-      },
-      {
-        "key": "procedures-access.access-admit-item",
-        "facts": {
-          "name": "accessAdmitItem",
-          "package": "@procedures/access",
-          "entry": "@procedures/access",
-          "repository": "mark1russell7/client"
         }
       },
       {
@@ -52962,15 +53394,6 @@
         }
       },
       {
-        "key": "procedures-client.scope-of",
-        "facts": {
-          "name": "scopeOf",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.scope-of-names",
         "facts": {
           "name": "scopeOfNames",
@@ -54020,15 +54443,6 @@
           "name": "cellDocument",
           "package": "@procedures/datastore",
           "entry": "@procedures/datastore/file-cell",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-datastore.check-draft",
-        "facts": {
-          "name": "checkDraft",
-          "package": "@procedures/datastore",
-          "entry": "@procedures/datastore/migrate",
           "repository": "mark1russell7/client"
         }
       },
@@ -57717,6 +58131,15 @@
         "key": "procedures-json.json-merge",
         "facts": {
           "name": "jsonMerge",
+          "package": "@procedures/json",
+          "entry": "@procedures/json",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-json.json-merge-three-way",
+        "facts": {
+          "name": "jsonMergeThreeWay",
           "package": "@procedures/json",
           "entry": "@procedures/json",
           "repository": "mark1russell7/client"
@@ -62214,6 +62637,15 @@
         }
       },
       {
+        "key": "procedures-shell.parse-ndjson",
+        "facts": {
+          "name": "parseNdjson",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.process-start",
         "facts": {
           "name": "processStart",
@@ -62307,6 +62739,15 @@
         "key": "procedures-shell.stop-words",
         "facts": {
           "name": "stopWords",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.strip-ansi",
+        "facts": {
+          "name": "stripAnsi",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
           "repository": "mark1russell7/client"
@@ -62808,6 +63249,15 @@
         }
       },
       {
+        "key": "procedures-speech.create-speech-voice",
+        "facts": {
+          "name": "createSpeechVoice",
+          "package": "@procedures/speech",
+          "entry": "@procedures/speech",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-speech.find-model",
         "facts": {
           "name": "findModel",
@@ -62820,6 +63270,15 @@
         "key": "procedures-speech.find-speech-engine",
         "facts": {
           "name": "findSpeechEngine",
+          "package": "@procedures/speech",
+          "entry": "@procedures/speech",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-speech.find-voice-engine",
+        "facts": {
+          "name": "findVoiceEngine",
           "package": "@procedures/speech",
           "entry": "@procedures/speech",
           "repository": "mark1russell7/client"
@@ -63740,6 +64199,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2026-12-31T15:59:28Z"
+    "observed_at": "2027-01-01T16:20:46Z"
   }
 }

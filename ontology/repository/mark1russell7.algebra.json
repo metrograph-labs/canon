@@ -8,7 +8,7 @@
     "exists": true,
     "description": "One expression, many evaluators: exact rationals, fast floats with error bounds, intervals and symbolic math, on coeval.",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2027-01-01T16:20:43Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -33,7 +33,8 @@
           "files": [
             "packages/evaluator-select/package.json",
             "packages/interval/package.json",
-            "packages/linear/package.json"
+            "packages/linear/package.json",
+            "packages/structures-procedures/package.json"
           ],
           "checks": [
             "Build and pack / *",

@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.typeset.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "f44c90b3ad83e671d37df5b1022fad59827f5590",
+    "commit": "d67d5676ca49461a6670c7d2e3d766ebbccdec9c",
     "places": [
       {
         "file": "packages/widths/src/bidi-order-merge.ts",

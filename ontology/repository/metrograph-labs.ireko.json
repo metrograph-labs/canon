@@ -8,7 +8,7 @@
     "exists": true,
     "description": "Composable graph and tree layout for TypeScript. Select a layout for each container, and get boxes and routed edges for SVG, Canvas, the DOM or React Flow.",
     "test_gates": {
-      "read_at": "2026-12-29T16:18:21Z",
+      "read_at": "2027-01-01T16:20:43Z",
       "branch": "main",
       "necessary_checks": [
         "Bench relax OK",
@@ -45,12 +45,16 @@
           ]
         },
         "speed": {
-          "exists": false,
+          "exists": true,
+          "necessary": true,
           "files": [
+            ".github/workflows/bench-modules.yml",
+            ".github/workflows/bench-relax.yml",
             "packages/bench/package.json"
           ],
-          "missing": [
-            "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
+          "checks": [
+            "Bench modules OK",
+            "Bench relax OK"
           ]
         },
         "rigs": {

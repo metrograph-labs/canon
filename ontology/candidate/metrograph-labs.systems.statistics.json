@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.systems.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "aa8ace03c8b9fc891a3113b517a1f2f09f3f6064",
+    "commit": "bfd91a2f4a282899971f6c96d26a01f91216cf29",
     "places": [
       {
         "file": "packages/cells/src/scores.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/site/scripts/limit-copy.ts",
-        "line": 95,
+        "line": 99,
         "name": "median"
       },
       {
