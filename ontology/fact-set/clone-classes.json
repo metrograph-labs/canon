@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "A class of cloned code of the duplication atlas with open work",
-    "sha256": "dd45c1a8dd102ab0d6ed415db509930a5737cc1a8b07300f7b601204cbc3e359",
+    "sha256": "aef41c70bda7264382f8b66ea9da211708d86a3c6a080bac3ba9ece68c3ec682",
     "rows": [
       {
         "key": "no-home.annotate-diff-e3c25368",
@@ -187,7 +187,7 @@
           "name": "all",
           "nodes": 72,
           "copies": 4,
-          "places": "`all` at `packages/cells/src/grpc/t01.ts:222` of metrograph-labs/systems, `all` at `packages/cells/src/pg/hikari.ts:227` of metrograph-labs/systems, `all` at `packages/cells/src/pg/t01.ts:237` of metrograph-labs/systems and `all` at `packages/cells/src/rabbit/t01.ts:157` of metrograph-labs/systems",
+          "places": "`all` at `packages/cells/src/grpc/t01.ts:231` of metrograph-labs/systems, `all` at `packages/cells/src/pg/hikari.ts:227` of metrograph-labs/systems, `all` at `packages/cells/src/pg/t01.ts:237` of metrograph-labs/systems and `all` at `packages/cells/src/rabbit/t01.ts:157` of metrograph-labs/systems",
           "homed": true,
           "home": "metrograph-labs/systems",
           "repository": "metrograph-labs/systems"
@@ -206,12 +206,12 @@
         }
       },
       {
-        "key": "one-repository.check-canary-06e093b5",
+        "key": "one-repository.check-canary-ab094ef7",
         "facts": {
           "name": "checkCanary",
-          "nodes": 369,
-          "copies": 6,
-          "places": "`packages/source-cert-feeds/src/check.ts` of metrograph-labs/alerts, `packages/source-cisa-kev/src/check.ts` of metrograph-labs/alerts, `packages/source-csaf/src/check.ts` of metrograph-labs/alerts, `packages/source-digitraffic-rail/src/check.ts` of metrograph-labs/alerts, `packages/source-ndw/src/check.ts` of metrograph-labs/alerts and `packages/source-osv/src/check.ts` of metrograph-labs/alerts",
+          "nodes": 101,
+          "copies": 3,
+          "places": "`checkCanary` at `packages/source-cert-feeds/src/check.ts:28` of metrograph-labs/alerts, `checkCanary` at `packages/source-csaf/src/check.ts:28` of metrograph-labs/alerts and `checkCanary` at `packages/source-osv/src/check.ts:27` of metrograph-labs/alerts",
           "homed": true,
           "home": "metrograph-labs/alerts",
           "repository": "metrograph-labs/alerts"
@@ -247,6 +247,6 @@
     "source_ids": [
       "source.codeatlas"
     ],
-    "observed_at": "2026-12-30T15:51:55Z"
+    "observed_at": "2027-01-01T16:20:44Z"
   }
 }

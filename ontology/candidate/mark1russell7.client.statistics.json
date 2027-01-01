@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.client.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "0bec0c9979f447d4c190bc247dbb57dcddb4c612",
+    "commit": "26d73c9e554f6f8fdf2d2712b100a797aed5b34b",
     "places": [
       {
         "file": "packages/client-mongo/bench/slow-report.ts",

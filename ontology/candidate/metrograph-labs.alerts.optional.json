@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.alerts.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d0902291873630ec2d3fe98d8af4fdc66a44f455",
+    "commit": "74b4dd670be60373f8acec4ebc8235dff280004a",
     "places": [
       {
         "file": "packages/channel-twilio/src/outage.ts",
@@ -10,28 +10,23 @@
         "name": "textOf"
       },
       {
-        "file": "packages/format-cap/src/feed.ts",
-        "line": 67,
-        "name": "textOf"
-      },
-      {
         "file": "packages/format-cap/src/read.ts",
-        "line": 199,
+        "line": 233,
         "name": "textOf"
       },
       {
         "file": "packages/format-datex/src/location.ts",
-        "line": 54,
+        "line": 43,
         "name": "numberOf"
       },
       {
         "file": "packages/format-datex/src/situation.ts",
-        "line": 106,
+        "line": 95,
         "name": "textOf"
       },
       {
         "file": "packages/format-datex/src/situation.ts",
-        "line": 145,
+        "line": 134,
         "name": "readRecord"
       },
       {

@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.headroom.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "d4bc7448e197d1e8af19599ce62a2698ab2dcf00",
+    "commit": "0588162a524b82dd0f2c8afcc47b216393d702fd",
     "places": [
       {
         "file": "packages/core/src/docker.ts",
@@ -11,7 +11,7 @@
       },
       {
         "file": "packages/core/src/engine.ts",
-        "line": 3971,
+        "line": 4062,
         "name": "recordOf"
       },
       {

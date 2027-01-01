@@ -7,7 +7,7 @@
     "url": "https://github.com/mark1russell7/template",
     "exists": true,
     "test_gates": {
-      "read_at": "2026-12-29T16:18:21Z",
+      "read_at": "2027-01-01T16:20:43Z",
       "branch": "main",
       "necessary_checks": [
         "Actions OK",
@@ -36,10 +36,10 @@
             "packages/site-pages/package.json"
           ],
           "checks": [
+            "${{ github.event.pull_request.draft && 'The fast checks of a draft' || 'CI OK' }}",
             "${{ github.event.pull_request.draft && 'The gates wait for ready' || 'Actions OK' }}",
             "Build and pack / *",
             "CI / *",
-            "CI OK",
             "Git tag and GitHub release / *",
             "Publish to npm",
             "Version pull request / *",
@@ -53,8 +53,10 @@
         },
         "speed": {
           "exists": false,
+          "files": [
+            "packages/site-pages/package.json"
+          ],
           "missing": [
-            "a package file that names `@mark1russell7/rigor-bench` in its dependencies",
             "a summary job with `gate: speed`, the marker of the action `gate-summary` of `mark1russell7/template`"
           ]
         },

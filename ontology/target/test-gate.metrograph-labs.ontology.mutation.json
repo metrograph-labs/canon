@@ -4,18 +4,18 @@
   "attrs": {
     "gap": "test-gate",
     "home": "metrograph-labs/ontology",
-    "title": "Add the mutation gate to metrograph-labs/ontology",
-    "size": "M",
-    "claimable": true,
+    "title": "Make the mutation gate a necessary check of metrograph-labs/ontology",
+    "size": "S",
+    "claimable": false,
     "acceptance": {
-      "text": "metrograph-labs/ontology has a lane file of mutation tests and a workflow that calls `reusable-mutation.yml` of `mark1russell7/template`.",
+      "text": "The rules of the branch main of metrograph-labs/ontology name a check of the mutation gate as a necessary check.",
       "checks": [
-        "The lane file names each package of metrograph-labs/ontology, and each package has a gate.",
-        "The workflow gives a score for each package, at or above its gate.",
-        "The next import of canon gives the mutation gate of metrograph-labs/ontology with `exists: true`."
+        "A workflow on each pull request calls `reusable-mutation.yml` with the input `changed`, so its check starts on each pull request.",
+        "`gh api repos/metrograph-labs/ontology/rules/branches/main` names the check `Mutation OK` or `mutation / *`.",
+        "The next import of canon gives the mutation gate of metrograph-labs/ontology with `necessary: true`."
       ]
     },
-    "why": "The read of metrograph-labs/ontology on the branch main does not find the lane file `mutation.json` and a job that calls `reusable-mutation.yml` of `mark1russell7/template`."
+    "why": "metrograph-labs/ontology has the mutation gate, but the rules of the branch main name no check of it as necessary. Only the maintainer changes the rules of a branch."
   },
   "envelope": {
     "derived": true
