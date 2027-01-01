@@ -28,11 +28,6 @@
       "marks": [
         "canon-3d-live"
       ],
-      "frame": {
-        "focus": ".kernel .live canvas",
-        "key": "o",
-        "ready": ".kernel .live[data-view=orrery]"
-      },
       "limits": "packages/site/slow-phone.json"
     },
     "screenBudget": {

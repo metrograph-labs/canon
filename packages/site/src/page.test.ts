@@ -128,19 +128,15 @@ describe("the home page", () => {
     for (const mark of phone?.marks ?? []) expect(scene).toContain(`performance.mark("${mark}")`);
   });
 
-  it("has a gate for the times of a slow phone: two arms, one frame of the orrery and a file of limits (roadmap C92, C123)", () => {
+  it("has a gate for the times of a slow phone: two arms and a file of limits (roadmap C92)", () => {
     const phone = root.sitePages.slowPhone;
     // With a file of limits, the pass measures two arms, and each arm needs 7 rounds.
     expect(phone?.rounds).toBeGreaterThanOrEqual(7);
-    // The pass presses the key of the orrery, and it waits for the name of the view on the box of the live map.
-    expect(phone?.frame).toEqual({ focus: ".kernel .live canvas", key: "o", ready: ".kernel .live[data-view=orrery]" });
-    const scene = readFileSync(new URL("./home-scene.ts", import.meta.url), "utf8");
-    expect(scene).toContain('o: "orrery"');
-    expect(scene).toContain("dataset[\"view\"]");
+    // The browser of the pass gives a different time for one frame, so the workflow timing.yml holds the frame of the orrery.
+    expect(phone).not.toHaveProperty("frame");
     expect(phone?.limits).toBe("packages/site/slow-phone.json");
     expect(limits.format).toBe("site-pages-slow-phone/1");
-    expect(Object.keys(limits.measures)).toEqual(["firstPaint", "mark:canon-3d-live", "frame"]);
-    expect(limits.measures["frame"]?.budget).toBe(16.7);
+    expect(Object.keys(limits.measures)).toEqual(["firstPaint", "mark:canon-3d-live"]);
   });
 
   it("takes each budget of a slow phone from its CI runs: the worst value plus the spread (roadmap C80, C92)", () => {
