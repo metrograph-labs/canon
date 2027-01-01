@@ -11,7 +11,6 @@
  *   that still first, and no still of the other theme.
  * - The first screen loads no 3D code: the code files before the idle import have less than 24 kB in all. The 3D code has more
  *   than 140 kB with gzip. The code files of the idle import have less than 760 kB before gzip (roadmap C92).
- * - The first screen and the idle import each have a limit of their bytes with gzip (roadmap C80, C92).
  * - When the page is idle, the live map comes in over the still, in the box of the still (roadmap C104). The keys N and P
  *   open the panel of a stack, also with no focus. Its press Copy copies the prompt for one target, and Esc closes the
  *   panel. The keys F, T and O show the flat map, the globe and the orrery (roadmap C113, C123). With no WebGL 2, the still stays.
@@ -112,10 +111,6 @@ const importAt = performance.getEntriesByName("canon-3d-import")[0]?.startTime ?
 const sizeOf = (files: readonly PerformanceResourceTiming[]): number => files.reduce((sum, file) => sum + file.encodedBodySize, 0);
 const code = resources().filter((file) => !file.name.endsWith(".svg") && file.startTime < importAt);
 const bytes = sizeOf(code);
-// The files of the first screen for the limit with gzip. A still of the other width comes only from the screenshot, so it does not count.
-const firstFiles = resources()
-  .filter((file) => file.startTime < importAt && (!/\/still[\w-]*\.svg$/.test(file.name) || file.name.endsWith(`/${expected}`)))
-  .map((file) => file.name);
 check("the code of the first screen is less than 24 kB, so no 3D code", bytes < 24_000, `${bytes} bytes in ${code.length} files`);
 
 // A visitor who chose the other theme with the press of the panel gets the still of that theme, not the still of the system.
@@ -137,28 +132,6 @@ check("the idle import loads the 3D code", importAt < Number.POSITIVE_INFINITY &
 // on 2026-12-24. The data files of the map grow with the ontology, so they do not count.
 const sceneCode = scene.filter((file) => /\.(?:js|css)$/.test(new URL(file.name).pathname)).reduce((sum, file) => sum + file.decodedBodySize, 0);
 check("the code of the idle import is less than 760 kB before gzip", sceneCode < 760_000, `${sceneCode} bytes`);
-
-// The limits of the bytes with gzip (roadmap C80, C92). The server of the check sends each file with no gzip, so the probe
-// compresses each file as GitHub Pages does. The first screen is the page, its code and its still. The page has the CSS of the
-// scroll cue, which the Pages build adds. On 2027-01-01, the first screen had 19086 bytes with the tall still and 22277 bytes
-// with the wide still. Each limit is this value plus 5%. The idle import is its code and its data. Its limit is the worst of 9
-// runs of December 2026 plus 5%, and it had 190879 bytes on 2027-01-01. A file that the server does not give has no size, so it
-// is above each limit. Each check also has a lowest value, so a measure that reads nothing fails.
-const gzipSize = async (addresses: readonly string[]): Promise<number> => {
-  const sizes = await Promise.all(
-    addresses.map(async (address) => {
-      const { ok, body } = await fetch(address);
-      if (!ok || body === null) return Number.POSITIVE_INFINITY;
-      return (await new Response(body.pipeThrough(new CompressionStream("gzip"))).arrayBuffer()).byteLength;
-    }),
-  );
-  return sizes.reduce((sum, size) => sum + size, 0);
-};
-const firstLimit = tall ? 20_041 : 23_391;
-const firstBytes = await gzipSize([location.pathname, ...firstFiles]);
-check(`the first screen is ${firstLimit} bytes or less with gzip`, firstBytes > 10_000 && firstBytes <= firstLimit, `${firstBytes} bytes in ${firstFiles.length + 1} files`);
-const sceneBytes = await gzipSize(scene.map((file) => file.name));
-check("the idle import is 217107 bytes or less with gzip", sceneBytes > 100_000 && sceneBytes <= 217_107, `${sceneBytes} bytes in ${scene.length} files`);
 
 const canvas = $(".kernel .map .live canvas");
 if (mode === "live" && canvas instanceof HTMLCanvasElement && link) {

@@ -148,16 +148,6 @@ describe("the home page", () => {
     }
   });
 
-  it("holds the bytes of its first screen and of its idle import with gzip in the probe (roadmap C80, C92)", () => {
-    const probe = readFileSync(new URL("./kernel-probe.ts", import.meta.url), "utf8");
-    expect(probe).toMatch(/check\(`the first screen is \$\{firstLimit\} bytes or less with gzip`, firstBytes > 10_000 && firstBytes <= firstLimit,/);
-    expect(probe).toContain("const firstLimit = tall ? 20_041 : 23_391;");
-    expect(probe).toMatch(/check\("the idle import is 217107 bytes or less with gzip", sceneBytes > 100_000 && sceneBytes <= 217_107,/);
-    // A file that the server does not give is above each limit, and a still of the other width does not count.
-    expect(probe).toContain("if (!ok || body === null) return Number.POSITIVE_INFINITY;");
-    expect(probe).toContain("file.name.endsWith(`/${expected}`)");
-  });
-
   it("has one link: the still of the map, which opens the list of all open targets (roadmap C102, C104)", () => {
     expect(home).toContain('<div class="map"><a class="still" href="./?targets" aria-label="targets" title="targets"></a></div>');
     // The kernel opens the list on this page. A press with a modifier key keeps the link.

@@ -1,0 +1,15 @@
+diff --git a/.github/workflows/timing.yml b/.github/workflows/timing.yml
+index 95a6cd3..9abd12b 100644
+--- a/.github/workflows/timing.yml
++++ b/.github/workflows/timing.yml
+@@ -7,8 +7,8 @@
+ #
+ # The job is also a gate (roadmap C80). It fails when a measure is above its limit, and the limits come from the runs in
+ # packages/site/scripts/home-timing.json. The verdict of a time needs 12 rounds, 6 in each arm. The site check of
+-# site-pages has a pass for a slow phone, and canon uses it also (roadmap C92). This job stays for the three things that
+-# the pass does not do: it compares two arms, it holds the limits of home-timing.json, and it times the orrery.
++# site-pages has a pass for a slow phone, and canon uses it as a gate of the two times (roadmap C92). This job stays for one
++# frame of the orrery and for the bytes. The pass gave 48 ms for a frame, and this job gave 4.2 ms for the same commit.
+ name: Timing
+ 
+ on:
