@@ -1,5 +1,7 @@
 import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { findRoot } from "@mark1russell7/canon-ontology";
@@ -20,8 +22,11 @@ const program = {
   fields: { title: text, home: lit("metrograph-labs/canon"), size: lit("S"), acceptance: { tag: "rec", fields: { text, checks: lit(["A check passes."]) } }, why: lit("A test.") },
 };
 
-/** This function starts the entry of the gate for a pull request that adds the target kind `id`. */
-async function gate(id: string): Promise<string> {
+/**
+ * This function starts the entry of the gate for a pull request that adds the target kind `id`. With `start`, the gate has a
+ * token, and Node.js imports the module `start` before the entry.
+ */
+async function gate(id: string, start?: string): Promise<string> {
   const head = mkdtempSync(join(folder, "head-"));
   mkdirSync(join(head, "ontology", "target-kind"), { recursive: true });
   writeFileSync(join(head, "ontology", "target-kind", "ann.reads.json"), JSON.stringify({ id, kind: "target-kind", attrs: { title: "Reads", subject: "repository", why: "A test.", proposer: "ann", program: JSON.stringify(program) } }));
@@ -29,9 +34,10 @@ async function gate(id: string): Promise<string> {
   const repo = { full_name: "metrograph-labs/canon" };
   writeFileSync(event, JSON.stringify({ pull_request: { number: 1, changed_files: 1, body: "Kind: target-kind.ann.reads", user: { login: "ann", type: "User" }, head: { ref: "kind", repo: { full_name: "ann/canon" } }, base: { repo } } }));
   // With no token the gate cannot read the files, so it sends no request and it refuses the pull request
-  const env = { PATH: process.env["PATH"], GITHUB_EVENT_PATH: event };
+  const env = { PATH: process.env["PATH"], GITHUB_EVENT_PATH: event, ...(start === undefined ? {} : { GITHUB_TOKEN: "token-for-a-test" }) };
+  const first = start === undefined ? [] : ["--import", start];
   return new Promise((resolve) => {
-    execFile(process.execPath, [join(import.meta.dirname, "pr-target-main.ts"), root, head], { env }, (_error, stdout) => {
+    execFile(process.execPath, [...first, join(import.meta.dirname, "pr-target-main.ts"), root, head], { env }, (_error, stdout) => {
       resolve(stdout);
     });
   });
@@ -52,5 +58,34 @@ describe("the entry of the target gate", { timeout: 60_000 }, () => {
     expect(end).toBeGreaterThan(0);
     expect(lines.slice(end).filter((line) => line.startsWith("::notice"))).toEqual([]);
     expect(lines.slice(0, end).some((line) => line.endsWith("::forged`: known") || line.includes("::forged"))).toBe(true);
+  });
+
+  /** This function gives a module that gives `answers` to the lookups in turn, and sends each request of GitHub to the local port `port`. */
+  function falseNetwork(answers: readonly string[], port: number): string {
+    const file = join(mkdtempSync(join(folder, "network-")), "network.mjs");
+    writeFileSync(file, `import dns from "node:dns/promises";
+import http from "node:http";
+import https from "node:https";
+import { syncBuiltinESMExports } from "node:module";
+const answers = ${JSON.stringify(answers)};
+dns.lookup = async () => [{ address: answers.length > 1 ? answers.shift() : answers[0], family: 4 }];
+https.request = ({ method, path }, answer) => http.request({ method, path, host: "127.0.0.1", port: ${String(port)} }, answer);
+syncBuiltinESMExports();
+`);
+    return file;
+  }
+
+  it("counts the new lookups of a wrong address as a notice, and gives no such notice for a good address", async () => {
+    const server = createServer((_request, response) => response.setHeader("content-type", "application/json").end(JSON.stringify([{ filename: "ontology/target-kind/ann.reads.json" }])));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    try {
+      const { port } = server.address() as AddressInfo;
+      const [wrong, good] = await Promise.all([gate("target-kind.ann.reads", falseNetwork(["127.0.0.2", "140.82.112.5"], port)), gate("target-kind.ann.reads", falseNetwork(["140.82.112.5"], port))]);
+      expect(wrong).toMatch(/^::notice title=New lookups of a host::.* by their outcome: again 1, recovered 1\.$/mu);
+      expect(good).not.toContain("New lookups of a host");
+      for (const text of [wrong, good]) expect(text).not.toContain("::error::The read of the files");
+    } finally {
+      server.close();
+    }
   });
 });

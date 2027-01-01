@@ -1,5 +1,5 @@
 // The facts of a wrong address of a host. Some machines of GitHub give a loopback address for the host of its API, and
-// three tries in 15 seconds do not repair it. These facts tell which part of the machine gives the wrong address.
+// the new lookups of the client do not always repair it. These facts tell which part of the machine gives the wrong address.
 import { lookup, resolve4 } from "node:dns/promises";
 import { readFileSync } from "node:fs";
 import { errorMessage } from "@mark1russell7/text";

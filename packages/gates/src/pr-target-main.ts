@@ -9,12 +9,10 @@ import { escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
 import { addressFacts } from "./address-facts.ts";
-import { type FilesRead, readChangedFiles } from "./pr-files.ts";
+import { countHostLookups } from "./host-lookups.ts";
+import { FILES_TIME_MS, type FilesRead, readChangedFiles } from "./pr-files.ts";
 import { checkKinds, KIND_TARGET_PREFIX, kindReportOf, withKindTargets } from "./pr-kind.ts";
 import { changedRecordsOf, checkPullRequest, KIND_FOLDER, readKnownIds, reportOf, type PullRequestFacts } from "./pr-target.ts";
-
-/** The time limit of the read of the changed files. */
-const FILES_TIME_MS = 60_000;
 
 interface PullRequestEvent {
   readonly pull_request: {
@@ -38,6 +36,7 @@ if (eventPath === undefined) {
 }
 const event = JSON.parse(readFileSync(eventPath, "utf8")) as PullRequestEvent;
 const pr = event.pull_request;
+const lookups = countHostLookups("canon-target-gate");
 // The list of the changed files comes from the API of GitHub. With no token or a failed read, the gate fails closed.
 const token = process.env["GITHUB_TOKEN"] ?? "";
 let files: FilesRead = { ok: false, reason: "GITHUB_TOKEN is not set, so the gate cannot read the files of the pull request." };
@@ -77,6 +76,8 @@ for (const count of kinds?.counts ?? []) {
   const notice = kindNoticeCommand(count);
   if (notice !== undefined) printer.line(notice);
 }
+const lookupsNotice = await lookups.command();
+if (lookupsNotice !== undefined) printer.line(lookupsNotice);
 const problems = [...result.problems, ...(kinds?.problems ?? [])];
 for (const problem of problems) printer.line(`::error::${escapeWorkflowData(problem)}`);
 process.exitCode = result.verdict === "refused" || (kinds?.problems.length ?? 0) > 0 ? 1 : 0;
