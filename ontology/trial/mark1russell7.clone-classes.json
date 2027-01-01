@@ -20,7 +20,8 @@
         "home": "metrograph-labs/alerts",
         "drawn": "2026-12-30",
         "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
-        "outcome": "pending"
+        "outcome": "gone",
+        "decided": "2027-01-01"
       },
       {
         "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.changelog-section-7414108d",
@@ -153,6 +154,13 @@
         "home": "metrograph-labs/canon",
         "drawn": "2026-12-30",
         "commit": "7fff841c3a5778d31fb2cc9926454bc3eba7ed16",
+        "outcome": "pending"
+      },
+      {
+        "target": "target.kind.mark1russell7.clone-classes.clone-classes.one-repository.check-canary-ab094ef7",
+        "home": "metrograph-labs/alerts",
+        "drawn": "2027-01-01",
+        "commit": "4162fe291e378238a7bc80082c5076ad6849baa5",
         "outcome": "pending"
       }
     ]

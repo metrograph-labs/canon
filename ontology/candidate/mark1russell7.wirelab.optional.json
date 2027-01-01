@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.wirelab.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "6ecff94f4bf7506e7b1f229cfff48a25607a418b",
+    "commit": "84ec49a6763db3ced944ed9d0bd827b5ba571b52",
     "places": [
       {
         "file": "packages/catalog/src/transports.ts",

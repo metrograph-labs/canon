@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A grammar of kinds and relations, a registry, claims under conditions, and the SQLite, DuckDB and JSON Schema of the kinds.",
     "test_gates": {
-      "read_at": "2026-12-29T16:18:21Z",
+      "read_at": "2027-01-01T16:20:43Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -20,17 +20,23 @@
       },
       "gates": {
         "mutation": {
-          "exists": false,
-          "missing": [
-            "the lane file `mutation.json`",
-            "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
+          "exists": true,
+          "necessary": false,
+          "files": [
+            ".github/workflows/mutation.yml",
+            "mutation.json"
+          ],
+          "checks": [
+            "Mutation OK",
+            "mutation / *"
           ]
         },
         "property": {
           "exists": true,
           "necessary": true,
           "files": [
-            "packages/ontology/package.json"
+            "packages/ontology/package.json",
+            "packages/work-items/package.json"
           ],
           "checks": [
             "Build and pack / *",

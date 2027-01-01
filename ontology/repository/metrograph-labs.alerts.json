@@ -8,7 +8,7 @@
     "exists": true,
     "description": "A general, fault-tolerant alert pipeline: many sources, one event format, merge, priority, and delivery with escalation",
     "test_gates": {
-      "read_at": "2026-12-25T15:24:18Z",
+      "read_at": "2027-01-01T16:20:43Z",
       "branch": "main",
       "necessary_checks": [
         "CI OK",
@@ -27,8 +27,10 @@
       "gates": {
         "mutation": {
           "exists": false,
+          "files": [
+            "mutation.json"
+          ],
           "missing": [
-            "the lane file `mutation.json`",
             "a job that calls `reusable-mutation.yml` of `mark1russell7/template`"
           ]
         },
