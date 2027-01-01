@@ -174,7 +174,7 @@ The last verdict is **`change`**. The five rows of one repository are better tha
 
 - **What the kind still does wrong**: it does not see a copy that is deliberate. A finding of canon can close such a row: since this round, its attribute `settles` accepts a row of one repository.
 - **The number of targets**: 7 in the dry run. The atlas of the dry run has 58 repositories, so the next daily import can give more rows.
-- **The end of the trial**: with only the 2 rows of round 2, the trial has no end. Its five old samples get the outcome `gone`, both rows go into the sample one time, and no other row is left. After 2027-01-29 no sample is open, and the state stays `trial`. The new program starts a new trial, and a simulation with the 7 rows and no close ends it with `refused` on 2027-03-01.
+- **The end of the trial**: with only the 2 rows of round 2, the trial has no end. Its five old samples get the outcome `gone`, both rows go into the sample one time, and no other row is left. After 2027-01-29 no sample is open, and the state stays `trial`. The new program starts a new trial, and a simulation with the 7 rows and no close ends it with `refused` on 2027-03-01. These texts use the limits of that day: [the end of each trial](#the-end-of-each-trial) has the dates of 2027-01-01.
 - **When the kind can go live**: four closed samples of four give a low end of 51%, which is more than the floor. A sample closes only when a pull request of another person merges.
 
 ## The computations
@@ -315,9 +315,9 @@ The next change of the kind is thus one target for each statement, with a larger
 
 A dry run on the committed set gives 150 targets: 50 ranges for each of 3 statements. No result settles one of these ranges.
 
-- **One target for each statement does not work yet.** Three statements then give 3 targets. Three closed samples of three have a low end of 44%, and the floor is 50%. The kind needs 4 statements for this step, because four of four give 51%.
+- **One target for each statement does not work yet.** Three statements then give 3 targets. Three closed samples of three have a low end of 44%, and the floor was 50% on that day. The kind needed 4 statements for this step, because four of four give 51%. The limits changed after this run, and [the end of each trial](#the-end-of-each-trial) tells what 3 targets can do.
 - **A fourth statement with prime certificates waits.** The package `@mark1russell7/integer` 0.1.4 has factors, modular arithmetic and convolution. It has no primality test and no prime certificate, so no check command can read one.
-- **The end of the trial**: the rows of the five samples are gone. The next import draws five new samples. A simulation with no close gives `refused` on 2027-01-29.
+- **The end of the trial**: the rows of the five samples are gone. The next import draws five new samples. A simulation with no close gives `refused` on 2027-01-29. That date uses the limits of that day: [the end of each trial](#the-end-of-each-trial) has the new date.
 - **What closes a sample**: a result record of another person, with a certificate that the verify gate accepts. The author of the kind cannot close it.
 
 ## The exported functions
@@ -390,3 +390,22 @@ This command counts the targets of a kind and shows ten examples of a seed:
 ```sh
 node packages/gates/src/kind-review-main.ts targets . --kind target-kind.mark1russell7.property-tests --seed examples --size 10
 ```
+
+## The end of each trial
+
+Two changes after the last review moved the end of each trial:
+
+- **The limits come from a measured share of closes.** A trial has at most 25 open samples and 100 samples in all, and a kind goes live at 3 closes.
+- **A trial also ends when the kind gives no other target.** Before, a kind with fewer targets than a trial can draw had a trial with no end. The set of the clone classes has 21 rows, and each row is a sample. So that trial had no verdict, also after each sample timed out.
+
+A trial with no other target waits until the 30 days of its last draw are over, because an import can give new rows. Then the floor applies to the samples that it has. With fewer than 100 samples, one or two closes can be sufficient. A poor kind closes at a quarter of the low end of the measured share. Its chance to go live is 10% or less at each count of samples, the error that the design permits. A test holds that chance.
+
+This is a simulation of 2027-01-01. It starts from the records of `ontology/trial/`, with the rows of that day, one import each day and no close:
+
+| Kind | Rows | The trial ends, before the change | The trial ends, with the change |
+| --- | --- | --- | --- |
+| `clone-classes` | 21 | No end in 800 days | `refused` on 2027-01-30, with 21 samples |
+| `computation-ranges` | 150 | `refused` on 2027-05-03 | `refused` on 2027-05-03 |
+| `property-tests` | 7,081 | `refused` on 2027-05-03 | `refused` on 2027-05-03 |
+
+A close moves the end, and 3 closes make a kind live on that day. One close of the 21 rows is not sufficient, and two are. For the computations, one target for each of the 3 statements can also have a verdict: one close of three makes the kind live.

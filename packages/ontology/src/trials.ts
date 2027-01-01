@@ -288,6 +288,8 @@ function draw(candidates: readonly TrialTarget[], count: number, kindId: string,
  * This function gives the next version of the trial of a kind. A trial of another version of the program starts again.
  * A live or refused trial does not change. The plan settles each open sample and decides the state from the settled
  * samples. While the kind stays in trial, the plan draws new samples up to the wave and the count of the limits.
+ * A kind can give fewer targets than that count. When each one is a settled sample, the trial waits for new targets until
+ * the days of the last draw are over. Then it ends, and the floor applies to the samples that it has.
  * A kind that takes the count past `LIVE_COUNT_LIMIT` stays in the state trial, with no new draw.
  */
 export function planTrial(input: TrialInput): Trial {
@@ -299,17 +301,19 @@ export function planTrial(input: TrialInput): Trial {
   const present = new Set(input.targets.map((target) => target.id));
   const settled = (old?.samples ?? []).map((sample) => (sample.outcome === "pending" ? settle(sample, input, present, proposer, limits.days) : sample));
   const base = { kind: input.kind.id, programHash, started: old?.started ?? input.date };
+  const sampled = new Set(settled.map((sample) => sample.target));
+  const candidates = input.targets.filter((target) => target.homeExists && !sampled.has(target.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const pending = settled.filter((sample) => sample.outcome === "pending").length;
   if (settled.length > 0) {
-    const decision = decideTrial(settled, limits);
+    const ended = pending === 0 && candidates.length === 0 && dayOf(input.date) >= Math.max(...settled.map((sample) => dayOf(sample.drawn))) + (limits.days + 1) * DAY_MS;
+    const decided = decideTrial(settled, ended ? { ...limits, most: settled.length } : limits);
+    const decision = ended ? { ...decided, reason: `${decided.reason} The kind gives no other target, so the trial ends with its ${String(settled.length)} samples.` } : decided;
     const total = input.others + input.targets.length;
     if (decision.state === "live" && total > LIVE_COUNT_LIMIT) {
       return { ...base, samples: settled, state: "trial", reason: `${decision.reason} The kind stays in trial: it takes the count to ${String(total)}, past the limit ${String(LIVE_COUNT_LIMIT)}.` };
     }
     if (decision.state !== "trial") return { ...base, samples: settled, ...decision };
   }
-  const sampled = new Set(settled.map((sample) => sample.target));
-  const candidates = input.targets.filter((target) => target.homeExists && !sampled.has(target.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const pending = settled.filter((sample) => sample.outcome === "pending").length;
   const count = Math.min(limits.wave - pending, limits.most - settled.length);
   const drawn = count > 0 ? draw(candidates, count, input.kind.id, input.commit, settled.length) : [];
   const samples = [...settled, ...drawn.map((target): TrialSample => ({ target: target.id, home: target.home, drawn: input.date, commit: input.commit, outcome: "pending" }))];
