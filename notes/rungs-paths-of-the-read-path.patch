@@ -1,20 +1,23 @@
 diff --git a/.github/workflows/rungs.yml b/.github/workflows/rungs.yml
-index 2726e44..d717f39 100644
+index ed1c38e..5144c50 100644
 --- a/.github/workflows/rungs.yml
 +++ b/.github/workflows/rungs.yml
-@@ -7,13 +7,19 @@ name: Rungs
+@@ -7,13 +7,21 @@ name: Rungs
  # live targets can go up. A person can start a run at each time, and two schedules start the large rungs:
  # - each month: 1,000 to 100,000 targets, for the limit of the live targets (C115).
  # - each quarter: up to 1,000,000 targets with one round, for the first step that stops there (C121).
 -# A pull request that changes the driver runs three rungs of two rounds. That is the least data for the law of each
-+# A pull request that changes the driver or the read path runs three rungs of two rounds. That is the least data for the law of each
- # cost with an interval. The gate of the laws fails when a cost grows much faster than the count of targets.
+-# cost with an interval. The gate of the laws fails when a cost grows much faster than the count of targets.
++# A pull request that changes the driver or the read path runs three rungs of two rounds. That is the least data for the
++# law of each cost with an interval. The gate of the laws fails when a cost grows much faster than the count of targets.
  on:
    pull_request:
      types: [opened, reopened, synchronize, ready_for_review]
      paths:
        - "packages/gates/src/rung*.ts"
 +      # The read path: a change of the query, of the index or of the tools can make a read scan all targets again
++      - "packages/ontology/src/grammar.ts"
++      - "packages/ontology/src/kinds.ts"
 +      - "packages/ontology/src/load.ts"
 +      - "packages/ontology/src/target-index.ts"
 +      - "packages/ontology/src/targets.ts"
@@ -23,3 +26,41 @@ index 2726e44..d717f39 100644
        - ".github/workflows/rungs.yml"
    schedule:
      - cron: "24 3 2 * *"
+diff --git a/docs/STORAGE.md b/docs/STORAGE.md
+index d69e151..b204f0e 100644
+--- a/docs/STORAGE.md
++++ b/docs/STORAGE.md
+@@ -605,6 +605,6 @@ The command `live` of `rungs-main.ts` tells if that limit can go up. The workflo
+ 
+ A missing measure is not a pass. The answer goes no higher than the largest rung that holds, with each smaller rung. A person then changes the limit.
+ 
+-The workflow starts for a change of the rung driver, and not for a change of the read path. The file `notes/rungs-paths-of-the-read-path.patch` adds the files of the read path to its start.
++The workflow starts for a change of the rung driver or of the read path. A test holds the list of the files.
+ 
+ Two schedules start the large rungs. Each month, the rungs go from 1,000 to 100,000 targets. Each quarter, one round goes up to 1,000,000 targets.
+diff --git a/packages/gates/src/rung-live.test.ts b/packages/gates/src/rung-live.test.ts
+index 07b1bcf..f2c8621 100644
+--- a/packages/gates/src/rung-live.test.ts
++++ b/packages/gates/src/rung-live.test.ts
+@@ -1,5 +1,5 @@
+ import { spawnSync } from "node:child_process";
+-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join } from "node:path";
+ import { LIVE_COUNT_LIMIT } from "@mark1russell7/canon-ontology";
+@@ -106,6 +106,14 @@ describe("the command live", () => {
+ describe("the workflow of the rungs", () => {
+   const text = readFileSync(join(import.meta.dirname, "..", "..", "..", ".github", "workflows", "rungs.yml"), "utf8");
+ 
++  it("starts on a pull request that changes the driver or a file of the read path", () => {
++    const paths = [...text.slice(0, text.indexOf("  schedule:")).matchAll(/^ {6}- "([^"]+)"/gm)].map((match) => match[1] ?? "");
++    const readPath = ["ontology/src/grammar.ts", "ontology/src/kinds.ts", "ontology/src/load.ts", "ontology/src/target-index.ts", "ontology/src/targets.ts", "mcp/src/snapshot.ts", "mcp/src/tools.ts"].map((file) => `packages/${file}`);
++    expect(paths).toEqual(expect.arrayContaining(["packages/gates/src/rung*.ts", ...readPath]));
++    // A file with a new name would stop the start with no error
++    for (const file of readPath) expect(existsSync(join(import.meta.dirname, "..", "..", "..", file)), file).toBe(true);
++  });
++
+   it("starts each scheduled set of rungs with values of its own, and gives the answer in the job of the table", () => {
+     const crons = [...text.matchAll(/^ {4}- cron: "([^"]+)"/gm)].map((match) => match[1] ?? "");
+     expect(crons).toHaveLength(2);
