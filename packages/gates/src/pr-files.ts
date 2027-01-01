@@ -20,6 +20,13 @@ export const FILES_TRIES = 3;
 /** The wait before the second try of a page, in milliseconds. The wait before the third try is two times as long. */
 export const FILES_WAIT_MS = 5_000;
 
+/**
+ * The time limit of the read of the files, in milliseconds. After a loopback address, the client looks the name of the host up
+ * again for at most 30 seconds in each try. Three such tries and the two waits take at most 105 seconds. Thus the gate tells
+ * the wrong address, and not a time-out.
+ */
+export const FILES_TIME_MS = 120_000;
+
 /** The result of the read of the files: the paths, or the reason that the read failed. */
 export type FilesRead = { readonly ok: true; readonly paths: readonly string[] } | { readonly ok: false; readonly reason: string };
 

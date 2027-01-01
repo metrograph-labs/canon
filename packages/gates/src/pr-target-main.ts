@@ -9,12 +9,9 @@ import { escapeWorkflowData } from "@mark1russell7/text";
 import { createPrinter } from "@mark1russell7/text/print";
 import { createRestClient } from "@procedures/gh";
 import { addressFacts } from "./address-facts.ts";
-import { type FilesRead, readChangedFiles } from "./pr-files.ts";
+import { FILES_TIME_MS, type FilesRead, readChangedFiles } from "./pr-files.ts";
 import { checkKinds, KIND_TARGET_PREFIX, kindReportOf, withKindTargets } from "./pr-kind.ts";
 import { changedRecordsOf, checkPullRequest, KIND_FOLDER, readKnownIds, reportOf, type PullRequestFacts } from "./pr-target.ts";
-
-/** The time limit of the read of the changed files. */
-const FILES_TIME_MS = 60_000;
 
 interface PullRequestEvent {
   readonly pull_request: {
