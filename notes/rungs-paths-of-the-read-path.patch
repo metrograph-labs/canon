@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/rungs.yml b/.github/workflows/rungs.yml
-index ed1c38e..5788319 100644
+index ed1c38e..99bdbfd 100644
 --- a/.github/workflows/rungs.yml
 +++ b/.github/workflows/rungs.yml
-@@ -7,13 +7,45 @@ name: Rungs
+@@ -7,13 +7,22 @@ name: Rungs
  # live targets can go up. A person can start a run at each time, and two schedules start the large rungs:
  # - each month: 1,000 to 100,000 targets, for the limit of the live targets (C115).
  # - each quarter: up to 1,000,000 targets with one round, for the first step that stops there (C121).
@@ -15,43 +15,20 @@ index ed1c38e..5788319 100644
      types: [opened, reopened, synchronize, ready_for_review]
      paths:
        - "packages/gates/src/rung*.ts"
-+      # The read path: a change of the query, of the index or of the tools can make a read scan all targets again. The test
-+      # of rung-live.ts reads the imports of the read path, and it fails when this list misses a module
-+      - "packages/ontology/src/board.ts"
-+      - "packages/ontology/src/check.ts"
-+      - "packages/ontology/src/close-sample.ts"
-+      - "packages/ontology/src/closed.ts"
-+      - "packages/ontology/src/count.ts"
-+      - "packages/ontology/src/engine.ts"
-+      - "packages/ontology/src/fact-sets.ts"
-+      - "packages/ontology/src/grammar.ts"
-+      - "packages/ontology/src/ids.ts"
-+      - "packages/ontology/src/json-list.ts"
-+      - "packages/ontology/src/kind-notice.ts"
-+      - "packages/ontology/src/kinds.ts"
-+      - "packages/ontology/src/live.ts"
-+      - "packages/ontology/src/load.ts"
-+      - "packages/ontology/src/merger.ts"
-+      - "packages/ontology/src/names.ts"
-+      - "packages/ontology/src/problems.ts"
-+      - "packages/ontology/src/results.ts"
-+      - "packages/ontology/src/scope.ts"
-+      - "packages/ontology/src/spaces.ts"
-+      - "packages/ontology/src/split.ts"
-+      - "packages/ontology/src/target-index.ts"
-+      - "packages/ontology/src/targets.ts"
-+      - "packages/ontology/src/team.ts"
-+      - "packages/ontology/src/trial-limits.ts"
-+      - "packages/ontology/src/trials.ts"
-+      - "packages/ontology/src/work.ts"
-+      - "packages/ontology/src/write.ts"
-+      - "packages/mcp/src/snapshot.ts"
-+      - "packages/mcp/src/tools.ts"
++      # The read path: each package that a measured step runs. A test file does not change a read
++      - "packages/ontology/src/**/*.ts"
++      - "packages/mcp/src/**/*.ts"
++      - "packages/site/src/**/*.ts"
++      - "packages/site/scripts/**/*.ts"
++      - "packages/site/vite.config.ts"
++      - "!packages/ontology/src/**/*.test.ts"
++      - "!packages/mcp/src/**/*.test.ts"
++      - "!packages/site/src/**/*.test.ts"
        - ".github/workflows/rungs.yml"
    schedule:
      - cron: "24 3 2 * *"
 diff --git a/docs/STORAGE.md b/docs/STORAGE.md
-index d69e151..91566da 100644
+index d69e151..71b5aae 100644
 --- a/docs/STORAGE.md
 +++ b/docs/STORAGE.md
 @@ -605,6 +605,6 @@ The command `live` of `rungs-main.ts` tells if that limit can go up. The workflo
@@ -59,41 +36,36 @@ index d69e151..91566da 100644
  A missing measure is not a pass. The answer goes no higher than the largest rung that holds, with each smaller rung. A person then changes the limit.
  
 -The workflow starts for a change of the rung driver, and not for a change of the read path. The file `notes/rungs-paths-of-the-read-path.patch` adds the files of the read path to its start.
-+The workflow starts for a change of the rung driver or of the read path. A test follows the imports of the modules that do the reads, and it fails when the workflow misses one. The command line and the MCP server only start these modules, so a change of `cli.ts` or `server.ts` alone starts no rung.
++The workflow starts for a change of the rung driver or of the read path. The read path is the source of the packages `ontology`, `mcp` and `site`, without their tests. A test holds these paths.
  
  Two schedules start the large rungs. Each month, the rungs go from 1,000 to 100,000 targets. Each quarter, one round goes up to 1,000,000 targets.
 diff --git a/packages/gates/src/rung-live.test.ts b/packages/gates/src/rung-live.test.ts
-index 07b1bcf..0f49b72 100644
+index 07b1bcf..c5fc4f2 100644
 --- a/packages/gates/src/rung-live.test.ts
 +++ b/packages/gates/src/rung-live.test.ts
 @@ -1,7 +1,7 @@
  import { spawnSync } from "node:child_process";
- import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
++import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
  import { tmpdir } from "node:os";
 -import { join } from "node:path";
-+import { join, posix } from "node:path";
++import { join, matchesGlob } from "node:path";
  import { LIVE_COUNT_LIMIT } from "@mark1russell7/canon-ontology";
  import { random } from "@mark1russell7/rigor-generators";
  import { afterAll, describe, expect, it } from "vitest";
-@@ -106,6 +106,23 @@ describe("the command live", () => {
+@@ -106,6 +106,17 @@ describe("the command live", () => {
  describe("the workflow of the rungs", () => {
    const text = readFileSync(join(import.meta.dirname, "..", "..", "..", ".github", "workflows", "rungs.yml"), "utf8");
  
 +  it("starts on a pull request that changes the driver or a module of the read path", () => {
-+    const root = join(import.meta.dirname, "..", "..", "..");
-+    // The modules that do the reads of the measured steps, with each module that they import for its values. The command
-+    // line and the MCP server only start these modules, so they are not in the list: `cli.ts` imports almost each module.
-+    const open = ["load", "target-index", "check", "count", "engine", "json-list", "board", "write"].map((name) => `packages/ontology/src/${name}.ts`);
-+    open.push("packages/mcp/src/tools.ts");
-+    const readPath = new Set<string>();
-+    for (let file = open.pop(); file !== undefined; file = open.pop()) {
-+      if (readPath.has(file)) continue;
-+      readPath.add(file);
-+      for (const [, from = ""] of readFileSync(join(root, file), "utf8").matchAll(/^(?:import|export) (?!type )[^;]*?from "(\.[^"]+\.ts)";/gmu)) open.push(posix.join(posix.dirname(file), from));
-+    }
 +    const paths = [...text.slice(0, text.indexOf("  schedule:")).matchAll(/^ {6}- "([^"]+)"/gm)].map((match) => match[1] ?? "");
-+    expect(readPath).toContain("packages/ontology/src/targets.ts");
-+    expect(paths.sort()).toEqual([".github/workflows/rungs.yml", "packages/gates/src/rung*.ts", ...readPath].sort());
++    // The last pattern that matches a file decides, as in the filter of GitHub
++    const starts = (file: string): boolean => paths.reduce((found, path) => (matchesGlob(file, path.replace(/^!/, "")) ? !path.startsWith("!") : found), false);
++    for (const file of ["gates/src/rung-step.ts", "ontology/src/targets.ts", "ontology/src/cli.ts", "mcp/src/server.ts", "mcp/src/tools.ts", "site/src/model.ts", "site/scripts/site-store.ts", "site/vite.config.ts"]) {
++      expect(existsSync(join(import.meta.dirname, "..", "..", file)), file).toBe(true);
++      expect(starts(`packages/${file}`), file).toBe(true);
++    }
++    for (const file of ["docs/STORAGE.md", "packages/ontology/src/targets.test.ts", "packages/gates/src/verify.ts"]) expect(starts(file), file).toBe(false);
 +  });
 +
    it("starts each scheduled set of rungs with values of its own, and gives the answer in the job of the table", () => {
