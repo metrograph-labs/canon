@@ -8,8 +8,14 @@ const about = readFileSync(new URL("../about/index.html", import.meta.url), "utf
 const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
+/** The limits of the pass for a slow phone, and the CI runs that give the budgets. */
+const limits = JSON.parse(readFileSync(new URL("../slow-phone.json", import.meta.url), "utf8")) as {
+  format: string;
+  measures: Record<string, { budget: number } | undefined>;
+  basis: { run: string; firstPaint: number; "mark:canon-3d-live": number }[];
+};
 const root = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as {
-  sitePages: { textLayout?: string; slowPhone?: { rounds: number; marks: string[] }; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
+  sitePages: { textLayout?: string; slowPhone?: { rounds: number; marks: string[]; frame?: { focus: string; key: string; ready: string }; limits?: string }; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
 };
 
 /**
@@ -120,6 +126,36 @@ describe("the home page", () => {
     expect(phone?.marks).toEqual(["canon-3d-live"]);
     const scene = readFileSync(new URL("./home-scene.ts", import.meta.url), "utf8");
     for (const mark of phone?.marks ?? []) expect(scene).toContain(`performance.mark("${mark}")`);
+  });
+
+  it("has a gate for the times of a slow phone: two arms, one frame of the orrery and a file of limits (roadmap C92, C123)", () => {
+    const phone = root.sitePages.slowPhone;
+    // With a file of limits, the pass measures two arms, and each arm needs 7 rounds.
+    expect(phone?.rounds).toBeGreaterThanOrEqual(7);
+    // The pass presses the key of the orrery, and it waits for the name of the view on the box of the live map.
+    expect(phone?.frame).toEqual({ focus: ".kernel .live canvas", key: "o", ready: ".kernel .live[data-view=orrery]" });
+    const scene = readFileSync(new URL("./home-scene.ts", import.meta.url), "utf8");
+    expect(scene).toContain('o: "orrery"');
+    expect(scene).toContain("dataset[\"view\"]");
+    expect(phone?.limits).toBe("packages/site/slow-phone.json");
+    expect(limits.format).toBe("site-pages-slow-phone/1");
+    expect(Object.keys(limits.measures)).toEqual(["firstPaint", "mark:canon-3d-live", "frame"]);
+    expect(limits.measures["frame"]?.budget).toBe(16.7);
+  });
+
+  it("takes each budget of a slow phone from its CI runs: the worst value plus the spread (roadmap C80, C92)", () => {
+    expect(limits.basis.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(limits.basis.map(({ run }) => run)).size).toBe(limits.basis.length);
+    for (const key of ["firstPaint", "mark:canon-3d-live"] as const) {
+      const values = limits.basis.map((entry) => entry[key]);
+      expect(limits.measures[key]?.budget, key).toBe(2 * Math.max(...values) - Math.min(...values));
+    }
+  });
+
+  it("holds the bytes of its first screen and of its idle import with gzip in the probe (roadmap C80, C92)", () => {
+    const probe = readFileSync(new URL("./kernel-probe.ts", import.meta.url), "utf8");
+    expect(probe).toMatch(/check\(`the first screen is \$\{firstLimit\} bytes or less with gzip`, firstBytes <= firstLimit,/);
+    expect(probe).toMatch(/check\("the idle import is 217107 bytes or less with gzip", sceneBytes <= 217_107,/);
   });
 
   it("has one link: the still of the map, which opens the list of all open targets (roadmap C102, C104)", () => {

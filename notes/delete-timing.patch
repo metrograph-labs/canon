@@ -1,0 +1,945 @@
+diff --git a/.github/workflows/timing.yml b/.github/workflows/timing.yml
+deleted file mode 100644
+index 95a6cd3..0000000
+--- a/.github/workflows/timing.yml
++++ /dev/null
+@@ -1,99 +0,0 @@
+-# The timing of the home page and its live scene (roadmap C69, C104). The job builds the site, serves it with gzip and
+-# opens it in Chromium with the throttle of a mid phone: 150 ms of latency for each request, 1.6 Mbit/s and a CPU
+-# slowdown of 4. Each round opens the home page in a new context. The summary gives the median of the first paint and
+-# of the time to the live scene, against the predictions. The artifact map-timing keeps one JSON line for each round.
+-# Each round then shows the orrery and gives the time of the main thread for one of its frames (roadmap C123).
+-# The artifact home-shots keeps the shots of the live home page at 400 and 1280 px, in light and dark.
+-#
+-# The job is also a gate (roadmap C80). It fails when a measure is above its limit, and the limits come from the runs in
+-# packages/site/scripts/home-timing.json. The verdict of a time needs 12 rounds, 6 in each arm. The site check of
+-# site-pages has a pass for a slow phone, and canon uses it also (roadmap C92). This job stays for the three things that
+-# the pass does not do: it compares two arms, it holds the limits of home-timing.json, and it times the orrery.
+-name: Timing
+-
+-on:
+-  pull_request:
+-    types: [opened, reopened, synchronize, ready_for_review]
+-    paths:
+-      - "packages/site/**"
+-      - "ontology/**"
+-      - "pnpm-lock.yaml"
+-      - ".github/workflows/timing.yml"
+-  push:
+-    branches: [main]
+-    paths:
+-      - "packages/site/**"
+-      - "ontology/**"
+-      - "pnpm-lock.yaml"
+-      - ".github/workflows/timing.yml"
+-  workflow_dispatch:
+-    inputs:
+-      rounds:
+-        description: The count of rounds, from 1 to 25.
+-        type: number
+-        default: 12
+-
+-defaults:
+-  run:
+-    shell: bash
+-
+-permissions:
+-  contents: read
+-
+-# A new push to a pull request cancels its old run. Each commit of main has its own group.
+-concurrency:
+-  group: timing-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+-
+-jobs:
+-  timing:
+-    name: Map timing
+-    runs-on: ubuntu-latest
+-    timeout-minutes: 20
+-    steps:
+-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+-        with:
+-          persist-credentials: false
+-      - uses: mark1russell7/template/.github/actions/setup-pnpm@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+-        with:
+-          node-version: 26
+-          cache: pnpm
+-      - uses: mark1russell7/template/.github/actions/pnpm-install@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+-        with:
+-          args: --frozen-lockfile --filter "@canon/site..."
+-      # The build reads the contribution runs with the token (roadmap C19). It sends the token to no other host.
+-      - name: Build the site
+-        env:
+-          GITHUB_TOKEN: ${{ github.token }}
+-        run: pnpm --filter @canon/site run build
+-      # The same browser as the site check of reusable-pages.yml
+-      - name: Install the browser
+-        run: npm install --prefix "$RUNNER_TEMP/site-check-playwright" --no-save --no-package-lock --no-audit --no-fund playwright-core@1.64.1
+-      - uses: mark1russell7/template/.github/actions/setup-playwright@c39190558568e998a39f3c38c80bad4f1e1cf086 # main
+-        with:
+-          command: ${{ runner.temp }}/site-check-playwright/node_modules/.bin/playwright-core
+-          browsers: chromium
+-      - name: Measure the home page and its live scene
+-        working-directory: packages/site
+-        env:
+-          ROUNDS: ${{ inputs.rounds || 12 }}
+-          PLAYWRIGHT_CORE: ${{ runner.temp }}/site-check-playwright/node_modules/playwright-core
+-        run: |
+-          if ! [[ "$ROUNDS" =~ ^[0-9]+$ ]] || [ "$ROUNDS" -lt 1 ] || [ "$ROUNDS" -gt 25 ]; then
+-            echo "::error::The input rounds is a whole number from 1 to 25, not $ROUNDS."
+-            exit 1
+-          fi
+-          node scripts/map-timing.ts dist "$ROUNDS" "$RUNNER_TEMP/map-timing.jsonl" "$RUNNER_TEMP/home-shots" | tee -a "$GITHUB_STEP_SUMMARY"
+-      - if: always()
+-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-        with:
+-          name: map-timing
+-          path: ${{ runner.temp }}/map-timing.jsonl
+-          if-no-files-found: warn
+-      - if: always()
+-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+-        with:
+-          name: home-shots
+-          path: ${{ runner.temp }}/home-shots
+-          if-no-files-found: warn
+diff --git a/docs/ROADMAP.md b/docs/ROADMAP.md
+index 003bda7..7038fbd 100644
+--- a/docs/ROADMAP.md
++++ b/docs/ROADMAP.md
+@@ -107,11 +107,11 @@ This file is the plan of canon. The Status page of the site reads it.
+ | C77 | The 3D marks go to `@mark1russell7/visuals` | done | site | C78 | The 3D map draws the boxes as slabs, with a stack of cubes on each place. The marks, the still picture and the probes are in the entry `/slabs` of the shared package, from version 0.5.5. |
+ | C78 | canon builds the chosen 3D placement | done | site | C69 | The maintainer picked the 3D view behind the map mark. The map mark of the kernel opens the page `/map/`. The kernel loads no 3D code, and a test and its probe hold this. With no WebGL 2, the page shows a still picture. |
+ | C79 | A count for each box in the list of open targets | done | site | C69 | The list of open targets has a header for each box, with the count of its targets. A reader with no WebGL or with a screen reader gets the fact of the 3D view. |
+-| C80 | A CI gate of the bytes and the paint times of the home page | done | gates | C78 | The job `timing.yml` measures the first paint, the time to the live scene and the bytes, with the throttle of a mid phone. The limits come from 9 runs in `packages/site/scripts/home-timing.json`. A change past a limit fails. The live scene and its bytes are above the budgets of the design study, so these two budgets are goals. |
++| C80 | A CI gate of the bytes and the paint times of the home page | done | gates | C78 | The slow phone pass of the site check measures the first paint, the time to the live scene and one frame of the orrery. The limits are in `packages/site/slow-phone.json`. The probe of the home page holds the bytes. A change past a limit fails. The live scene and its bytes are above the budgets of the design study, so these two budgets are goals. |
+ | C81 | A keyboard path to the stacks | done | site | C78 | The keys `N` and `P` select the next stack and the previous stack. A live panel tells a screen reader the box and its open targets. `Esc` closes the panel, and then goes back to the kernel. |
+ | C82 | The still of the 3D map stays current | done | site | C78 | The build draws the still pictures from the records at each deploy. A test compares the count of their stacks with the stacks of the scene. Each claimable target is on a stack or in the count off the map. |
+ | C83 | A stack in the 3D view copies a prompt | done | site | C78 | A press on a stack of the live scene on the home page lists its open targets (C104). Each row has a copy press for the prompt of that target. |
+-| C92 | The site check of `site-pages` measures the times of a slow phone | in progress | site | C78 | The site check of `site-pages` has a pass for a slow phone. It measures the first page, so the home page is the first page of the site check. The pass is also a gate. It compares two arms of 7 rounds, holds the limits of `packages/site/slow-phone.json` and measures one frame of the orrery. The budgets come from 20 runs of the site check. The probe of the home page holds the bytes of the first screen and of the idle import under limits. So the workflow `timing.yml` has no work of its own. The patch `notes/delete-timing.patch` deletes it with its gate code, and a person applies the patch. The script `map-timing.ts` stays, because `rungs.yml` starts it. |
++| C92 | The site check of `site-pages` measures the times of a slow phone | done | site | C78 | The site check of `site-pages` has a pass for a slow phone. It measures the first page, so the home page is the first page of the site check. The pass is also a gate. It compares two arms of 7 rounds, holds the limits of `packages/site/slow-phone.json` and measures one frame of the orrery. The budgets come from 20 runs of the site check. The probe of the home page holds the bytes of the first screen and of the idle import under limits. This pass replaces the workflow `timing.yml`. The script `map-timing.ts` stays, because `rungs.yml` starts it. |
+ | C93 | The keys of the 3D map work at once | done | site | C78 | The map has the keyboard focus when the page opens. The arrow keys, `N` and `P` work with no press of `Tab`, and the probe holds this. |
+ | C102 | The still of the 3D map is the first screen of the home page | done | site | C78 | The maintainer chose placement A. The kernel shows the still of the 3D map under the word canon, and a press opens the live map. The still has the theme and the shape of the screen. The kernel loads one still and no 3D code, and its probe holds this. |
+ | C103 | The targets page is drastically simpler | done | site | C78 | The targets page lists the open targets with one search field. Each row copies the instruction for an agent with the id of its target. The map of homes, the numbers, the points and the runs move to the page About. A link to a record goes to the page About. |
+@@ -119,7 +119,7 @@ This file is the plan of canon. The Status page of the site reads it.
+ | C106 | The site imports the slab marks of `@mark1russell7/visuals` | done | site | C77 | The 3D map and the still use the marks of the entry `/slabs` of the shared package. The copy of the site is gone. The picks, the stills and the probe stay the same. |
+ | C109 | The site words of each kind of gap | done | site | C107 | The words of the gaps have the type `Record<Gap, string>`. A new kind of gap with no words fails the typecheck, not the page. |
+ | C113 | The home page as one 3D scene | done | site | C104 | The maintainer picked the tube over the globe. The word canon is a tube that rolls. A drag, the wheel or the keys up and down on it open each view of the panel. The map of homes wraps around a turning globe. The open targets circle above their stacks as satellites. Each home has a cup for each closed target, and each recent run is a comet. The keys F and T show the flat map and the globe. |
+-| C123 | The tube at the center of an orrery or a galaxy of homes | done | site | C113 | The key O shows the orrery: the rolling tube is the center, each home is a planet in an orbit around it, and each open target is a moon. A press on a planet lists the targets of the home. With reduced motion, nothing moves. The job Timing measures the main thread for one frame of this view, with a CPU slowdown of 4. The budget is one frame of 60 Hz, 16.7 ms. After 5 runs with a value, the limit comes from the runs. |
++| C123 | The tube at the center of an orrery or a galaxy of homes | done | site | C113 | The key O shows the orrery: the rolling tube is the center, each home is a planet in an orbit around it, and each open target is a moon. A press on a planet lists the targets of the home. With reduced motion, nothing moves. The site check measures the main thread for one frame of this view, with a CPU slowdown of 4. The budget is one frame of 60 Hz, 16.7 ms. After 5 runs with a value, the limit comes from the runs. |
+ | C124 | A still of the globe | done | site | C113 | The build draws a still of the globe with `drawGlobeStill` of `@mark1russell7/visuals` 0.5.9. The still and the live globe use the same view and colors, so the live globe comes in with no jump. |
+ | C125 | The stage keeps the camera limits of each content | done | site | C113 | Each content of a stage of `@mark1russell7/visuals` asks for its camera (0.5.7). The globe goes around the ball and does not pan. The flat map stays above the board and pans. |
+ | C126 | The CSS color check of the stills moves to its home | done | site | C124 | `@mark1russell7/text` has the function `cssColor` in the entry `/css`. The stills of `visuals` import it, and their own check is gone. |
+diff --git a/package.json b/package.json
+index e9c5341..739f50d 100644
+--- a/package.json
++++ b/package.json
+@@ -84,10 +84,9 @@
+       },
+       "gate-trigger": {
+         "allow": [
+-          "timing.yml",
+           "rungs.yml"
+         ],
+-        "reason": "timing.yml is the gate of the bytes and the times of the home page. It starts only on a change of the site, so it is not a necessary check. rungs.yml starts on a pull request only when its driver changes, so its gate of the growth of each cost is not a necessary check."
++        "reason": "rungs.yml starts on a pull request only when its driver changes, so its gate of the growth of each cost is not a necessary check."
+       }
+     }
+   }
+diff --git a/packages/gates/src/index.ts b/packages/gates/src/index.ts
+index 9d58441..c923485 100644
+--- a/packages/gates/src/index.ts
++++ b/packages/gates/src/index.ts
+@@ -75,19 +75,5 @@ export {
+   type SpanKind,
+   type SpanStatus,
+ } from "./runs.ts";
+-export {
+-  FRAME_BUDGET_MS,
+-  parseRounds,
+-  parseRuns,
+-  timingFails,
+-  timingLimits,
+-  timingReport,
+-  TIMING_ROUNDS,
+-  timingVerdicts,
+-  type TimingLimit,
+-  type TimingRound,
+-  type TimingRun,
+-  type TimingVerdict,
+-} from "./timing.ts";
+ export { RUNS_FILE, siteRead, type SiteSizes } from "./rung-site.ts";
+ export { githubClient, type LastGoodRuns, lastGoodRunsAt, type MeteredClient, meteredGithubClient, pagesUrlOf, siteRuns, sinkOf, StoreError } from "./runs-io.ts";
+diff --git a/packages/gates/src/timing-main.ts b/packages/gates/src/timing-main.ts
+deleted file mode 100644
+index 34f7927..0000000
+--- a/packages/gates/src/timing-main.ts
++++ /dev/null
+@@ -1,38 +0,0 @@
+-// The entry of the gate of the home page (roadmap C80). It reads the runs of the limits and the rounds of one run, and it
+-// gives the verdict. With --add, it adds the run to the file of the limits. With --replace, it removes the older runs first.
+-// A planned change of the page needs new limits, so its pull request replaces the runs with 5 new runs or more.
+-// Usage: node packages/gates/src/timing-main.ts <limits.json> <map-timing.jsonl> [--add <run id> [--replace]]
+-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+-import { parseArgs } from "node:util";
+-import { errorMessage } from "@mark1russell7/text";
+-import { createPrinter } from "@mark1russell7/text/print";
+-import { parseRounds, parseRuns, runsText, timingFails, timingLimits, timingReport, timingRunOf, timingVerdicts } from "./timing.ts";
+-
+-const printer = createPrinter({ out: process.stdout, err: process.stderr });
+-
+-try {
+-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { add: { type: "string" }, replace: { type: "boolean" } } });
+-  const [limitsFile, roundsFile] = positionals;
+-  if (limitsFile === undefined || roundsFile === undefined || positionals.length > 2) {
+-    throw new Error("Usage: node packages/gates/src/timing-main.ts <limits.json> <map-timing.jsonl> [--add <run id> [--replace]]");
+-  }
+-  const rounds = parseRounds(readFileSync(roundsFile, "utf8"), roundsFile);
+-  const runs = parseRuns(readFileSync(limitsFile, "utf8"), limitsFile);
+-  if (values.add === undefined) {
+-    const verdicts = timingVerdicts(rounds, timingLimits(runs));
+-    const report = timingReport(verdicts, runs.length);
+-    printer.line(report);
+-    const summary = process.env["GITHUB_STEP_SUMMARY"];
+-    if (summary !== undefined) appendFileSync(summary, `${report}\n`);
+-    if (timingFails(verdicts)) process.exitCode = 1;
+-  } else {
+-    const id = values.add;
+-    const kept = values.replace === true ? [] : runs.filter(({ run }) => run !== id);
+-    const next = [...kept, timingRunOf(id, rounds)];
+-    writeFileSync(limitsFile, runsText(next));
+-    printer.line(`The file ${limitsFile} has ${next.length} runs.`);
+-  }
+-} catch (error) {
+-  printer.error(errorMessage(error));
+-  process.exitCode = 1;
+-}
+diff --git a/packages/gates/src/timing.test.ts b/packages/gates/src/timing.test.ts
+deleted file mode 100644
+index 08719a7..0000000
+--- a/packages/gates/src/timing.test.ts
++++ /dev/null
+@@ -1,149 +0,0 @@
+-import { spawnSync } from "node:child_process";
+-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+-import { tmpdir } from "node:os";
+-import { join } from "node:path";
+-import { fileURLToPath } from "node:url";
+-import { afterAll, describe, expect, it } from "vitest";
+-import { BYTE_ROOM, FRAME_BUDGET_MS, parseRounds, parseRuns, runsText, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingRunOf, timingVerdicts, type TimingRound, type TimingVerdict } from "./timing.ts";
+-
+-const DATA = fileURLToPath(new URL("../../site/scripts/home-timing.json", import.meta.url));
+-const MAIN = fileURLToPath(new URL("./timing-main.ts", import.meta.url));
+-const runs = parseRuns(readFileSync(DATA, "utf8"), "home-timing.json");
+-const limits = timingLimits(runs);
+-const limitOf = (key: string): number => limits.find((limit) => limit.key === key)?.limit ?? Number.NaN;
+-
+-/** This function gives a run of the page of today: the times go up and down by a few ms. */
+-function page(change: Partial<TimingRound> = {}, count = TIMING_ROUNDS): TimingRound[] {
+-  return Array.from({ length: count }, (_, index) => {
+-    const noise = [0, 4, -4, 8, -8, 2][index % 6] ?? 0;
+-    const paint = (change.firstPaintMs ?? 376) + noise;
+-    return { mode: "live", kernelBytes: 17_240, sceneBytes: 206_760, ...change, round: index + 1, firstPaintMs: paint, openToSceneMs: (change.openToSceneMs ?? 3_300) + noise * 5, orreryFrameMs: (change.orreryFrameMs ?? 4) + noise / 20 };
+-  });
+-}
+-const outcomes = (verdicts: readonly TimingVerdict[]): Record<string, string> => Object.fromEntries(verdicts.map(({ key, outcome }) => [key, outcome]));
+-
+-describe("the limits of the home page", () => {
+-  it("come from the recorded runs: the worst median plus the spread", () => {
+-    const paints = runs.map((run) => run.firstPaintMs.median);
+-    expect(runs.length).toBeGreaterThanOrEqual(5);
+-    expect(limitOf("firstPaintMs")).toBe(Math.ceil(2 * Math.max(...paints) - Math.min(...paints)));
+-  });
+-
+-  it("give the bytes a room, because the spread of the bytes is almost 0", () => {
+-    const worst = Math.max(...runs.map((run) => run.sceneBytes.median));
+-    expect(limitOf("sceneBytes")).toBe(Math.ceil(worst * (1 + BYTE_ROOM)));
+-  });
+-
+-  it("use a budget of the study only when each run holds it", () => {
+-    const fast = runs.map((run, index) => ({ ...run, openToSceneMs: { median: index === 0 ? 1_000 : 2_400, difference: 0 } }));
+-    const scene = (list: typeof runs) => timingLimits(list).find(({ key }) => key === "openToSceneMs");
+-    expect(scene(fast)).toMatchObject({ limit: 2_500, budgetHeld: true });
+-    const slow = fast.map((run) => ({ ...run, openToSceneMs: { median: run.openToSceneMs.median + 200, difference: 0 } }));
+-    expect(scene(slow)).toMatchObject({ limit: 4_000, budgetHeld: false });
+-  });
+-
+-  it("need 5 runs", () => {
+-    expect(() => timingLimits(runs.slice(0, 4))).toThrow(/5/);
+-  });
+-
+-  it("are the budget of a frame until 5 runs have the time of a frame of the orrery, and then they come from the runs (roadmap C123)", () => {
+-    const frame = (count: number) => timingLimits(runs.slice(0, 5).map((run, index) => {
+-      const { orreryFrameMs: _old, ...rest } = run;
+-      return index < count ? { ...rest, orreryFrameMs: { median: 4 + index / 10, difference: 0.2 } } : rest;
+-    })).find(({ key }) => key === "orreryFrameMs");
+-    expect(frame(0)).toEqual({ key: "orreryFrameMs", limit: FRAME_BUDGET_MS, worst: 0, maxDifference: FRAME_BUDGET_MS / 4, budgetHeld: true, runs: 0 });
+-    expect(frame(4)).toMatchObject({ limit: FRAME_BUDGET_MS, worst: 4.3, runs: 4 });
+-    expect(frame(5)).toMatchObject({ limit: 4.8, worst: 4.4, budgetHeld: true, runs: 5 });
+-  });
+-});
+-
+-describe("the verdict of a run", () => {
+-  it("passes for the page of today", () => {
+-    const verdicts = timingVerdicts(page(), limits);
+-    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "within", openToSceneMs: "within", kernelBytes: "within", sceneBytes: "within", orreryFrameMs: "within" });
+-    expect(timingFails(verdicts)).toBe(false);
+-  });
+-
+-  it.each([
+-    ["firstPaintMs", { firstPaintMs: 500 }],
+-    ["openToSceneMs", { openToSceneMs: 6_858 }],
+-    ["kernelBytes", { kernelBytes: 19_000 }],
+-    ["sceneBytes", { sceneBytes: 230_000 }],
+-    ["orreryFrameMs", { orreryFrameMs: 20 }],
+-  ] as const)("fails for a page with a larger %s, and only for this measure", (key, change) => {
+-    const verdicts = timingVerdicts(page(change), limits);
+-    expect(verdicts.filter(({ outcome }) => outcome !== "within").map((verdict) => [verdict.key, verdict.outcome])).toEqual([[key, "beyond"]]);
+-    expect(timingFails(verdicts)).toBe(true);
+-  });
+-
+-  it("fails for one round with more bytes, because the bytes have no noise", () => {
+-    const rounds = page().map((round) => (round.round === 7 ? { ...round, sceneBytes: 230_000 } : round));
+-    expect(outcomes(timingVerdicts(rounds, limits))["sceneBytes"]).toBe("beyond");
+-  });
+-
+-  it("fails when the live scene does not start, although the still is fast", () => {
+-    const rounds = page({ openToSceneMs: 500 }).map((round) => (round.round === 1 ? { ...round, mode: "still" } : round));
+-    const verdicts = timingVerdicts(rounds, limits);
+-    expect(verdicts.find(({ key }) => key === "openToSceneMs")).toMatchObject({ outcome: "beyond", reason: "The live scene did not start in 1 of 12 rounds." });
+-  });
+-
+-  it("does not decide on a time when the two arms of the same build disagree", () => {
+-    const rounds = page().map((round) => (round.round % 2 === 0 ? { ...round, firstPaintMs: round.firstPaintMs + 200 } : round));
+-    const verdicts = timingVerdicts(rounds, limits);
+-    expect(outcomes(verdicts)["firstPaintMs"]).toBe("cannot decide");
+-    expect(timingFails(verdicts)).toBe(false);
+-  });
+-
+-  it("does not decide on a time with 7 rounds, and it still holds the bytes", () => {
+-    const verdicts = timingVerdicts(page({ kernelBytes: 19_000 }, 7), limits);
+-    expect(outcomes(verdicts)).toEqual({ firstPaintMs: "cannot decide", openToSceneMs: "cannot decide", kernelBytes: "beyond", sceneBytes: "within", orreryFrameMs: "cannot decide" });
+-  });
+-
+-  it("tells in the report which budget is only a goal", () => {
+-    const report = timingReport(timingVerdicts(page(), limits), runs.length);
+-    expect(report).toContain("| First paint | 377 ms | 408 ms | 1000 ms | within |");
+-    expect(report).toContain("2500 ms (a goal: the runs are above it)");
+-    expect(report).toMatch(/\| Main thread for one frame of the orrery \| 4\.\d ms \| \d+(\.\d)? ms \| 16\.7 ms \| within \|/);
+-  });
+-});
+-
+-describe("the files of the gate", () => {
+-  it("keep each run through a write and a read", () => {
+-    expect(parseRuns(runsText(runs), "copy")).toEqual(runs);
+-    expect(readFileSync(DATA, "utf8")).toBe(runsText(runs));
+-  });
+-
+-  it("refuse a wrong format, a wrong number and an empty run", () => {
+-    expect(() => parseRuns('{"format":"canon-home-timing/0","runs":[]}', "a.json")).toThrow("a.json: the file does not have the format canon-home-timing/1.");
+-    expect(() => parseRounds('{"round":1,"mode":"live","firstPaintMs":-1,"openToSceneMs":1,"kernelBytes":1,"sceneBytes":1,"orreryFrameMs":1}', "a.jsonl")).toThrow("a.jsonl:1: the field firstPaintMs");
+-    expect(() => parseRounds('{"round":1,"mode":"live","firstPaintMs":1,"openToSceneMs":1,"kernelBytes":1,"sceneBytes":1}', "a.jsonl")).toThrow("a.jsonl:1: the field orreryFrameMs");
+-    expect(() => parseRuns('{"format":"canon-home-timing/1","runs":[{"run":"1"}]}', "a.json")).toThrow("a.json: run 1 has no firstPaintMs.");
+-    expect(() => parseRounds("\n", "a.jsonl")).toThrow("a.jsonl: the file has no round.");
+-  });
+-
+-  it("take no limit from a run with a still or with one arm", () => {
+-    expect(() => timingRunOf("1", page({ mode: "still" }))).toThrow(/no live scene/);
+-    expect(() => timingRunOf("1", page({}, 1))).toThrow(/one arm only/);
+-  });
+-});
+-
+-describe("the entry timing-main.ts", () => {
+-  const folder = mkdtempSync(join(tmpdir(), "canon-timing-"));
+-  afterAll(() => rmSync(folder, { recursive: true, force: true }));
+-  const start = (change: Partial<TimingRound>, ...more: string[]) => {
+-    const rounds = join(folder, "rounds.jsonl");
+-    writeFileSync(rounds, page(change).map((round) => JSON.stringify(round)).join("\n"));
+-    const { GITHUB_STEP_SUMMARY: _summary, ...env } = process.env;
+-    return spawnSync(process.execPath, [MAIN, join(folder, "limits.json"), rounds, ...more], { encoding: "utf8", env });
+-  };
+-
+-  it("ends with 0 for the page of today and with 1 for a slower page, and it replaces the runs", () => {
+-    copyFileSync(DATA, join(folder, "limits.json"));
+-    expect(start({}).status).toBe(0);
+-    const slow = start({ firstPaintMs: 500 });
+-    expect(slow.status).toBe(1);
+-    expect(slow.stdout).toContain("| First paint | 501 ms | 408 ms | 1000 ms | beyond |");
+-    expect(start({ firstPaintMs: 500 }, "--add", "99", "--replace").status).toBe(0);
+-    expect(parseRuns(readFileSync(join(folder, "limits.json"), "utf8"), "limits.json").map(({ run }) => run)).toEqual(["99"]);
+-  });
+-});
+diff --git a/packages/gates/src/timing.ts b/packages/gates/src/timing.ts
+deleted file mode 100644
+index dcb8029..0000000
+--- a/packages/gates/src/timing.ts
++++ /dev/null
+@@ -1,257 +0,0 @@
+-// The gate of the bytes and the times of the home page (roadmap C80, C123). A run of the timing job gives one line of JSON for
+-// each round. The gate keeps the medians of older runs of one stable page as data, and it takes each limit from them.
+-// The page sends the same bytes in each round, so a byte limit is a plain comparison. A time has noise, so its verdict
+-// comes from the two arms of the run: the odd rounds and the even rounds measure the same build.
+-import { isRecord, numberOf, textOf } from "@mark1russell7/optional/read";
+-import { budgetVerdict, runLimit, type BudgetOutcome } from "@mark1russell7/rigor-bench";
+-import { median } from "@mark1russell7/rigor-statistics";
+-import { escapeMarkdown } from "@mark1russell7/text";
+-
+-/** The format of the file with the runs that give the limits. A change of the fields changes this text. */
+-export const TIMING_FORMAT = "canon-home-timing/1";
+-
+-/** The fewest runs that give a limit, as in the rule of the gate limits. */
+-export const TIMING_RUNS = 5;
+-
+-/** The count of rounds of one run. Each arm then has 6 rounds, the fewest that decide at the level 0.95. */
+-export const TIMING_ROUNDS = 12;
+-
+-/** The names of the measures of a round. */
+-export const TIMING_KEYS = ["firstPaintMs", "openToSceneMs", "kernelBytes", "sceneBytes", "orreryFrameMs"] as const;
+-
+-/** The name of one measure of a round. */
+-export type TimingKey = (typeof TIMING_KEYS)[number];
+-
+-/** The time between two pictures of a screen with 60 pictures in each second, in ms. */
+-export const FRAME_BUDGET_MS = 16.7;
+-
+-/** One measure of the page, with its budget from the design study. */
+-export interface TimingMeasure {
+-  readonly title: string;
+-  readonly unit: "ms" | "bytes";
+-  /** The count of the digits after the point in a limit and in the report. Without it, the numbers are whole. */
+-  readonly digits?: number;
+-  /** The fixed limit of the design study. It holds when each run of the data is within it. The first screen has no byte budget. */
+-  readonly budget?: number;
+-  /**
+-   * True for a measure that is newer than the oldest runs of the limits, so a run can have no value of it. Its budget is
+-   * its limit until `TIMING_RUNS` runs have a value.
+-   */
+-  readonly young?: boolean;
+-}
+-
+-/**
+- * The measures of the page. The budgets are 1.0 s for the first paint, 2.5 s for the 3D view and 160 kB for the 3D code.
+- * The main thread has 16.7 ms for each frame of the orrery (roadmap C123): with more work, the picture cannot be smooth.
+- */
+-export const TIMING_MEASURES: Readonly<Record<TimingKey, TimingMeasure>> = {
+-  firstPaintMs: { title: "First paint", unit: "ms", budget: 1_000 },
+-  openToSceneMs: { title: "Live scene", unit: "ms", budget: 2_500 },
+-  kernelBytes: { title: "Bytes of the first screen", unit: "bytes" },
+-  sceneBytes: { title: "Bytes of the idle import", unit: "bytes", budget: 160_000 },
+-  orreryFrameMs: { title: "Main thread for one frame of the orrery", unit: "ms", digits: 1, budget: FRAME_BUDGET_MS, young: true },
+-};
+-
+-/**
+- * The room of a byte limit, as a part of the worst run. The same page always sends the same bytes, so the spread of the
+- * runs is almost 0. Without this room, each new line of the site fails the gate.
+- */
+-export const BYTE_ROOM = 0.05;
+-
+-/**
+- * The largest difference between the two arms of a young measure with too few runs, as a part of its budget. A run with
+- * more noise cannot decide.
+- */
+-export const YOUNG_NOISE = 0.25;
+-
+-/** One round of a run: one load of the page in a new browser context. */
+-export interface TimingRound extends Readonly<Record<TimingKey, number>> {
+-  readonly round: number;
+-  /** The mode of the scene: `live` for the 3D map, `still` when the browser has no WebGL 2. */
+-  readonly mode: string;
+-}
+-
+-/** The numbers of one measure in one run. */
+-export interface TimingValue {
+-  readonly median: number;
+-  /** The size of the difference between the medians of the odd rounds and the even rounds. It is the noise of the run. */
+-  readonly difference: number;
+-}
+-
+-/** One run of the timing job that gives a part of the limits. An old run has no value of the young measure. */
+-export interface TimingRun extends Readonly<Record<Exclude<TimingKey, "orreryFrameMs">, TimingValue>> {
+-  readonly orreryFrameMs?: TimingValue;
+-  /** The id of the run in GitHub Actions. */
+-  readonly run: string;
+-}
+-
+-/** The limit of one measure, with its derivation. */
+-export interface TimingLimit {
+-  readonly key: TimingKey;
+-  /** The limit of the gate. */
+-  readonly limit: number;
+-  /** The worst median of the runs, or 0 when no run has the measure. */
+-  readonly worst: number;
+-  /** The largest difference between the two arms that lets a time have a verdict. */
+-  readonly maxDifference: number;
+-  /** True when each run is within the budget of the study, so the budget is a limit too. */
+-  readonly budgetHeld: boolean;
+-  /** The count of the runs with a value of the measure. */
+-  readonly runs: number;
+-}
+-
+-/** The verdict of one measure. */
+-export interface TimingVerdict extends TimingLimit {
+-  readonly median: number;
+-  readonly outcome: BudgetOutcome;
+-  readonly reason: string;
+-}
+-
+-/** This function reads the rounds of a run from its lines of JSON. The source `name` goes into each error. */
+-export function parseRounds(lines: string, name: string): TimingRound[] {
+-  const rounds = lines
+-    .split("\n")
+-    .filter((line) => line.trim() !== "")
+-    .map((line, index): TimingRound => {
+-      const at = `${name}:${index + 1}`;
+-      const raw: unknown = JSON.parse(line);
+-      if (!isRecord(raw)) throw new Error(`${at}: the line is not a JSON object.`);
+-      return { round: finite(raw, "round", at), mode: textOf(raw, "mode") ?? "none", ...eachKey((key) => finite(raw, key, at)) };
+-    });
+-  if (rounds.length === 0) throw new Error(`${name}: the file has no round.`);
+-  return rounds;
+-}
+-
+-/** This function reads the runs of the limits from the text of their file. */
+-export function parseRuns(text: string, name: string): TimingRun[] {
+-  const raw: unknown = JSON.parse(text);
+-  if (!isRecord(raw) || raw["format"] !== TIMING_FORMAT || !Array.isArray(raw["runs"])) throw new Error(`${name}: the file does not have the format ${TIMING_FORMAT}.`);
+-  return raw["runs"].map((entry: unknown, index): TimingRun => {
+-    const at = `${name}: run ${index + 1}`;
+-    const run = isRecord(entry) ? textOf(entry, "run") : undefined;
+-    if (!isRecord(entry) || run === undefined) throw new Error(`${at} has no id.`);
+-    const { orreryFrameMs, ...values } = eachKey((key): TimingValue | undefined => {
+-      const value = entry[key];
+-      if (value === undefined && TIMING_MEASURES[key].young === true) return undefined;
+-      if (!isRecord(value)) throw new Error(`${at} has no ${key}.`);
+-      return { median: finite(value, "median", `${at}, ${key}`), difference: finite(value, "difference", `${at}, ${key}`) };
+-    });
+-    return { run, ...(values as Record<Exclude<TimingKey, "orreryFrameMs">, TimingValue>), ...(orreryFrameMs === undefined ? {} : { orreryFrameMs }) };
+-  });
+-}
+-
+-/** This function gives the text of the file with the runs of the limits. */
+-export function runsText(runs: readonly TimingRun[]): string {
+-  return `${JSON.stringify({ format: TIMING_FORMAT, runs }, null, 2)}\n`;
+-}
+-
+-/** This function gives the numbers of a run from its rounds. A run with a still has no time of a live scene, so it gives an error. */
+-export function timingRunOf(run: string, rounds: readonly TimingRound[]): TimingRun {
+-  const still = rounds.filter(({ mode }) => mode !== "live");
+-  if (still.length > 0) throw new Error(`The run ${run} has ${still.length} rounds with no live scene, so it gives no limit.`);
+-  const [odd, even] = armsOf(rounds);
+-  if (odd.length === 0 || even.length === 0) throw new Error(`The run ${run} has one arm only, so it gives no limit.`);
+-  return {
+-    run,
+-    ...eachKey((key) => ({
+-      median: median(rounds.map((round) => round[key])),
+-      difference: Math.abs(median(odd.map((round) => round[key])) - median(even.map((round) => round[key]))),
+-    })),
+-  };
+-}
+-
+-/**
+- * This function gives the limit of each measure from the runs. The limit is the worst median plus the spread of the
+- * medians. A byte limit has room of at least `BYTE_ROOM`. A budget that each run holds is an upper bound of the limit.
+- * A young measure with fewer than `TIMING_RUNS` values has its budget as its limit.
+- */
+-export function timingLimits(runs: readonly TimingRun[]): TimingLimit[] {
+-  return TIMING_KEYS.map((key): TimingLimit => {
+-    const { unit, digits = 0, budget, young } = TIMING_MEASURES[key];
+-    const found = runs.flatMap((run) => run[key] ?? []);
+-    const values = found.map((value) => value.median);
+-    if (young === true && budget !== undefined && values.length < TIMING_RUNS) {
+-      return { key, limit: budget, worst: Math.max(0, ...values), maxDifference: budget * YOUNG_NOISE, budgetHeld: true, runs: values.length };
+-    }
+-    const { limit, worst } = runLimit(values, {
+-      minimum: TIMING_RUNS,
+-      digits,
+-      ...(unit === "bytes" ? { bound: Math.max(...values) * (1 + BYTE_ROOM) } : {}),
+-    });
+-    const budgetHeld = budget !== undefined && worst <= budget;
+-    const noise = runLimit(found.map((value) => value.difference), { minimum: TIMING_RUNS, digits, spread: "worse-half" });
+-    return { key, limit: budgetHeld ? Math.min(limit, budget) : limit, worst, maxDifference: noise.limit, budgetHeld, runs: values.length };
+-  });
+-}
+-
+-/** This function gives the verdict of each measure of a run against the limits. */
+-export function timingVerdicts(rounds: readonly TimingRound[], limits: readonly TimingLimit[]): TimingVerdict[] {
+-  const [odd, even] = armsOf(rounds);
+-  const still = rounds.filter(({ mode }) => mode !== "live").length;
+-  return limits.map((limit): TimingVerdict => {
+-    const { key } = limit;
+-    const middle = median(rounds.map((round) => round[key]));
+-    if (key === "openToSceneMs" && still > 0) {
+-      return { ...limit, median: middle, outcome: "beyond", reason: `The live scene did not start in ${still} of ${rounds.length} rounds.` };
+-    }
+-    if (TIMING_MEASURES[key].unit === "bytes") {
+-      const worst = Math.max(...rounds.map((round) => round[key]));
+-      const within = worst <= limit.limit;
+-      return {
+-        ...limit,
+-        median: middle,
+-        outcome: within ? "within" : "beyond",
+-        reason: `The largest round has ${worst} bytes, ${within ? "within" : "above"} the limit of ${limit.limit}.`,
+-      };
+-    }
+-    const arm = (list: readonly TimingRound[]): { case: string; round: number; value: number }[] => list.map((round) => ({ case: key, round: round.round, value: round[key] }));
+-    const { outcome, cases, reason } = budgetVerdict(arm(odd), arm(even), { limit: limit.limit, maxDifference: limit.maxDifference });
+-    return { ...limit, median: middle, outcome, reason: cases[0]?.reason ?? reason };
+-  });
+-}
+-
+-/** This function tells if the gate fails. A run that cannot decide does not fail, and its report tells the reason. */
+-export function timingFails(verdicts: readonly TimingVerdict[]): boolean {
+-  return verdicts.some(({ outcome }) => outcome === "beyond");
+-}
+-
+-/** This function gives the report of the gate as Markdown. */
+-export function timingReport(verdicts: readonly TimingVerdict[], runs: number): string {
+-  const amount = (value: number, key: TimingKey): string => `${value.toFixed(TIMING_MEASURES[key].digits ?? 0)} ${TIMING_MEASURES[key].unit}`;
+-  const few = verdicts.filter((verdict) => verdict.runs < TIMING_RUNS);
+-  return [
+-    `The limits come from ${runs} runs of the timing job: the worst median plus the spread.`,
+-    ...few.map((verdict) => `\n${TIMING_MEASURES[verdict.key].title}: ${verdict.runs} of the ${TIMING_RUNS} necessary runs have a value, so the budget is the limit.`),
+-    "",
+-    "| Measure | Median | Limit | Budget of the study | Verdict | Reason |",
+-    "| --- | --- | --- | --- | --- | --- |",
+-    ...verdicts.map(({ key, median: middle, limit, budgetHeld, outcome, reason }) => {
+-      const { title, budget } = TIMING_MEASURES[key];
+-      const goal = budget === undefined ? "none" : `${amount(budget, key)}${budgetHeld ? "" : " (a goal: the runs are above it)"}`;
+-      return `| ${title} | ${amount(middle, key)} | ${amount(limit, key)} | ${goal} | ${outcome} | ${escapeMarkdown(reason)} |`;
+-    }),
+-  ].join("\n");
+-}
+-
+-/** This function divides the rounds of a run into its two arms: the odd rounds and the even rounds. */
+-function armsOf(rounds: readonly TimingRound[]): readonly [readonly TimingRound[], readonly TimingRound[]] {
+-  return [rounds.filter(({ round }) => round % 2 === 1), rounds.filter(({ round }) => round % 2 === 0)];
+-}
+-
+-/** This function makes a record with one value for each measure. */
+-function eachKey<T>(valueOf: (key: TimingKey) => T): Record<TimingKey, T> {
+-  return {
+-    firstPaintMs: valueOf("firstPaintMs"),
+-    openToSceneMs: valueOf("openToSceneMs"),
+-    kernelBytes: valueOf("kernelBytes"),
+-    sceneBytes: valueOf("sceneBytes"),
+-    orreryFrameMs: valueOf("orreryFrameMs"),
+-  };
+-}
+-
+-/** This function reads a field with a value of 0 or more. The first paint of a page with no paint is -1, so it gives an error. */
+-function finite(raw: Record<string, unknown>, field: string, at: string): number {
+-  const value = numberOf(raw, field);
+-  if (value === undefined || !Number.isFinite(value) || value < 0) throw new Error(`${at}: the field ${field} is not a number of 0 or more.`);
+-  return value;
+-}
+diff --git a/packages/site/scripts/home-timing.json b/packages/site/scripts/home-timing.json
+deleted file mode 100644
+index e07008d..0000000
+--- a/packages/site/scripts/home-timing.json
++++ /dev/null
+@@ -1,176 +0,0 @@
+-{
+-  "format": "canon-home-timing/1",
+-  "runs": [
+-    {
+-      "run": "50327022116",
+-      "firstPaintMs": {
+-        "median": 380,
+-        "difference": 2
+-      },
+-      "openToSceneMs": {
+-        "median": 3575,
+-        "difference": 62.5
+-      },
+-      "kernelBytes": {
+-        "median": 17235,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206760,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50474058307",
+-      "firstPaintMs": {
+-        "median": 372,
+-        "difference": 2
+-      },
+-      "openToSceneMs": {
+-        "median": 2967,
+-        "difference": 25.5
+-      },
+-      "kernelBytes": {
+-        "median": 17240,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206761,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50495853380",
+-      "firstPaintMs": {
+-        "median": 368,
+-        "difference": 8
+-      },
+-      "openToSceneMs": {
+-        "median": 2884,
+-        "difference": 2.5
+-      },
+-      "kernelBytes": {
+-        "median": 17240,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206759,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50545236465",
+-      "firstPaintMs": {
+-        "median": 372,
+-        "difference": 2
+-      },
+-      "openToSceneMs": {
+-        "median": 3314,
+-        "difference": 21.5
+-      },
+-      "kernelBytes": {
+-        "median": 17242,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206760,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50560984322",
+-      "firstPaintMs": {
+-        "median": 372,
+-        "difference": 8
+-      },
+-      "openToSceneMs": {
+-        "median": 3202,
+-        "difference": 8.5
+-      },
+-      "kernelBytes": {
+-        "median": 17239,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206756,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50635120113",
+-      "firstPaintMs": {
+-        "median": 368,
+-        "difference": 4
+-      },
+-      "openToSceneMs": {
+-        "median": 2966,
+-        "difference": 17.5
+-      },
+-      "kernelBytes": {
+-        "median": 17237,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206765,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50663512118",
+-      "firstPaintMs": {
+-        "median": 380,
+-        "difference": 8
+-      },
+-      "openToSceneMs": {
+-        "median": 3590,
+-        "difference": 93
+-      },
+-      "kernelBytes": {
+-        "median": 17237,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206768,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50669777769",
+-      "firstPaintMs": {
+-        "median": 384,
+-        "difference": 14
+-      },
+-      "openToSceneMs": {
+-        "median": 3618,
+-        "difference": 63
+-      },
+-      "kernelBytes": {
+-        "median": 17239,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206767,
+-        "difference": 0
+-      }
+-    },
+-    {
+-      "run": "50685836061",
+-      "firstPaintMs": {
+-        "median": 388,
+-        "difference": 10
+-      },
+-      "openToSceneMs": {
+-        "median": 3413,
+-        "difference": 55
+-      },
+-      "kernelBytes": {
+-        "median": 17239,
+-        "difference": 0
+-      },
+-      "sceneBytes": {
+-        "median": 206768,
+-        "difference": 0
+-      }
+-    }
+-  ]
+-}
+diff --git a/packages/site/scripts/map-timing.ts b/packages/site/scripts/map-timing.ts
+index 94ca447..9aab5b8 100644
+--- a/packages/site/scripts/map-timing.ts
++++ b/packages/site/scripts/map-timing.ts
+@@ -1,5 +1,5 @@
+ /**
+- * The timing run of the home page and its live scene (roadmap C69, C104). The workflow `timing.yml` starts it on the built site.
++ * The timing run of the home page and its live scene (roadmap C69, C104). The workflow `rungs.yml` starts it on the site of a rung.
+  *
+  * It serves `dist` with gzip and opens the site in Chromium with the throttle of a mid phone. The throttle is 150 ms of
+  * latency for each request, 1.6 Mbit/s down and a CPU slowdown of 4. In each round, a new browser context opens the home
+@@ -11,27 +11,20 @@
+  *
+  * It also gives the bytes before the idle import and the bytes after it. Then it shows the orrery with the key O, and gives
+  * the time of the main thread for one frame of it, with the same CPU slowdown (roadmap C123). The run writes one JSON line for each round and
+- * a table of the medians. It is also a gate (roadmap C80): it ends with 1 when a measure is above its limit. The file
+- * `home-timing.json` has the runs that give the limits. The entry `packages/gates/src/timing-main.ts` changes these runs.
++ * a table of the medians.
+  *
+- * With a folder of shots, the run also takes shots of the live home page with no throttle. It takes them at 400 and
+- * 1280 px, in light and dark, with no panel and with the panel of the first stack. The site check takes its shots 1.5 s after the load, so
+- * they can show the still before the live map.
++ * This run is no gate. The gate of the home page is the slow phone pass of the site check, with the limits of
++ * `packages/site/slow-phone.json` (roadmap C80, C92).
+  *
+- * The check of site-pages also has a pass for a slow phone, and canon uses it as a gate (roadmap C92). That pass compares two
+- * arms, holds the limits of `packages/site/slow-phone.json` and times one frame of the orrery. The workflow `rungs.yml` also
+- * starts this script, so the script stays when the workflow `timing.yml` goes.
+- *
+- * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl> [<shots folder>]`, with `PLAYWRIGHT_CORE` the folder of
++ * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl>`, with `PLAYWRIGHT_CORE` the folder of
+  * the package `playwright-core`.
+  */
+-import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
++import { createReadStream, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+ import { createServer, type Server } from "node:http";
+ import type { AddressInfo } from "node:net";
+ import { extname, join, normalize, resolve, sep } from "node:path";
+ import { pathToFileURL } from "node:url";
+ import { gzipSync } from "node:zlib";
+-import { FRAME_BUDGET_MS, parseRounds, parseRuns, timingFails, timingLimits, timingReport, TIMING_ROUNDS, timingVerdicts } from "@canon/gates";
+ import { median } from "@mark1russell7/rigor-statistics";
+ import { createPrinter } from "@mark1russell7/text/print";
+ 
+@@ -45,8 +38,11 @@ const PHONE = { latencyMs: 150, downloadBytesPerSecond: 200_000, uploadBytesPerS
+  */
+ const PREDICTED = { firstPaintMs: 670, openToSceneMs: 3_200 } as const;
+ 
+-/** The file with the runs that give the limits of the gate. */
+-const LIMITS = new URL("./home-timing.json", import.meta.url);
++/** The count of rounds of a start with no count. */
++const ROUNDS = 12;
++
++/** The time between two pictures of a screen with 60 pictures in each second, in ms. */
++const FRAME_BUDGET_MS = 16.7;
+ 
+ /** The types of each file that the server sends. A text type goes with gzip. */
+ const TYPES: Readonly<Record<string, { readonly type: string; readonly text: boolean }>> = {
+@@ -71,7 +67,6 @@ interface Page {
+   waitForFunction(fn: string, arg?: unknown, options?: { timeout?: number }): Promise<unknown>;
+   waitForTimeout(ms: number): Promise<void>;
+   evaluate<T>(fn: string): Promise<T>;
+-  screenshot(options: { path: string }): Promise<unknown>;
+   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void;
+ }
+ interface Context {
+@@ -223,36 +218,6 @@ async function round(browser: Browser, origin: string, index: number): Promise<R
+   return { round: index, ...measure, orreryFrameMs, errors };
+ }
+ 
+-/**
+- * This function takes the shots of the live home page with no throttle, at each width and in each theme. It takes one
+- * shot with no panel and one with the panel of the first stack. It gives the console errors of the pages.
+- */
+-async function shots(browser: Browser, origin: string, folder: string): Promise<string[]> {
+-  mkdirSync(folder, { recursive: true });
+-  const errors: string[] = [];
+-  for (const width of [400, 1280]) {
+-    for (const scheme of ["light", "dark"] as const) {
+-      const context = await browser.newContext({ viewport: { width, height: width < 640 ? 844 : 800 }, colorScheme: scheme });
+-      const page = await context.newPage();
+-      const pageErrors = errorsOf(page);
+-      await page.goto(`${origin}/`, { waitUntil: "load" });
+-      await page.waitForFunction(SCENE_STARTED, undefined, { timeout: 60_000 });
+-      // The fade from the still to the live map takes 600 ms.
+-      await page.waitForTimeout(900);
+-      await page.screenshot({ path: join(folder, `home-${width}-${scheme}.png`) });
+-      if ((await page.evaluate<string | undefined>("document.body.dataset.mode")) === "live") {
+-        await page.focus(".kernel .live canvas");
+-        await page.keyboard.press("n");
+-        await page.waitForTimeout(400);
+-        await page.screenshot({ path: join(folder, `home-${width}-${scheme}-panel.png`) });
+-      }
+-      errors.push(...pageErrors.map((error) => `${width} ${scheme}: ${error}`));
+-      await context.close();
+-    }
+-  }
+-  return errors;
+-}
+-
+ /** This function gives the table of the medians against the predictions, as Markdown. */
+ function summary(rounds: readonly Round[], browser: string): string {
+   const paint = median(rounds.map((r) => r.firstPaintMs));
+@@ -276,7 +241,7 @@ function summary(rounds: readonly Round[], browser: string): string {
+ 
+ /** This function starts the run from the arguments of the command line. */
+ async function main(): Promise<void> {
+-  const [dist = "dist", count = String(TIMING_ROUNDS), out = "map-timing.jsonl", folder] = process.argv.slice(2);
++  const [dist = "dist", count = String(ROUNDS), out = "map-timing.jsonl"] = process.argv.slice(2);
+   const rounds = Number(count);
+   const core = process.env["PLAYWRIGHT_CORE"];
+   if (core === undefined || core === "") throw new Error("Set PLAYWRIGHT_CORE to the folder of the package playwright-core.");
+@@ -290,14 +255,9 @@ async function main(): Promise<void> {
+   try {
+     const results: Round[] = [];
+     for (let i = 1; i <= rounds; i += 1) results.push(await round(browser, origin, i));
+-    const lines = results.map((r) => JSON.stringify(r)).join("\n") + "\n";
+-    writeFileSync(out, lines);
++    writeFileSync(out, results.map((r) => JSON.stringify(r)).join("\n") + "\n");
+     printer.line(summary(results, `Chromium ${browser.version()}`));
+-    const runs = parseRuns(readFileSync(LIMITS, "utf8"), "home-timing.json");
+-    const verdicts = timingVerdicts(parseRounds(lines, out), timingLimits(runs));
+-    printer.line(`\n${timingReport(verdicts, runs.length)}`);
+-    if (timingFails(verdicts)) process.exitCode = 1;
+-    const errors = [...results.flatMap((r) => r.errors), ...(folder === undefined ? [] : await shots(browser, origin, folder))];
++    const errors = results.flatMap((r) => r.errors);
+     if (errors.length > 0) {
+       printer.error(errors.join("\n"));
+       process.exitCode = 1;
