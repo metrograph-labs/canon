@@ -84,20 +84,26 @@ function isRefusal(error: unknown): boolean {
  * replace it.
  *
  * A try with no answer of GitHub (a failed connection or a wrong address of the host) gets a new try after `wait`, up to
- * `SITE_READ_TRIES` tries. The limit `SITE_READ_MS` holds for all tries together. When no try got an answer, the build
- * also gives the read from `lastGood`. A refusal of GitHub gets no new try and no old read, because the owner must see it.
+ * `SITE_READ_TRIES` tries. The limit `signal` (`SITE_READ_MS`) holds for all tries together. After a loopback address, one try
+ * can use almost all of it. When the limit stops a later try, the note has the error of the try before it. When no try got
+ * an answer, the build also gives the read from `lastGood`. A refusal of GitHub gets no new try and no old read, because the
+ * owner must see it.
  */
-export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" }), wait: (ms: number) => Promise<unknown> = pause): Promise<RunsRead> {
+export async function siteRuns(env: Readonly<Record<string, string | undefined>>, now: () => number = Date.now, lastGood?: LastGoodRuns, clientOf: (token: string) => RunsClient = (token) => meteredGithubClient(token, { by: "canon-site" }), wait: (ms: number) => Promise<unknown> = pause, signal: AbortSignal = AbortSignal.timeout(SITE_READ_MS)): Promise<RunsRead> {
   const token = env["GITHUB_TOKEN"] ?? "";
   if (token === "") return { repository: RUNS_REPOSITORY, readAt: now(), runs: [], complete: false, note: "The build had no token of GitHub, so it read no runs." };
   try {
     // The build has no count file. The meter still stops the read under the floor, and the page tells it.
-    const signal = AbortSignal.timeout(SITE_READ_MS);
+    let last: unknown;
     for (let tries = 1; ; tries += 1) {
       try {
         return await readRuns(clientOf(token), RUNS_REPOSITORY, { signal, now });
       } catch (error) {
-        if (tries >= SITE_READ_TRIES || signal.aborted || isRefusal(error)) throw error;
+        if (isRefusal(error)) throw error;
+        // A try that the limit stops tells only of the limit. The error of the try before it tells the cause.
+        if (signal.aborted) throw last ?? error;
+        if (tries >= SITE_READ_TRIES) throw error;
+        last = error;
         await wait(SITE_READ_WAIT_MS);
       }
     }

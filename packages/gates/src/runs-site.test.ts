@@ -88,6 +88,16 @@ describe("siteRuns under the floor", () => {
     }
   });
 
+  it("tells the error of the try before, when the limit of the time stops a later try", async () => {
+    const stop = new AbortController();
+    const errors = [new Error("127.0.0.2 is a loopback address"), new Error("The signal stopped the request.")];
+    let made = 0;
+    const make = (): RunsClient => clientThatFails(() => errors[made++] ?? new Error("one try too many"));
+    const read = await siteRuns(ENV, () => NOW, undefined, make, async () => stop.abort(), stop.signal);
+    expect(read.note).toContain("127.0.0.2 is a loopback address");
+    expect(made).toBe(2);
+  });
+
   it("tries again when GitHub gave no answer, and stops after the last try", async () => {
     let made = 0;
     const waits: number[] = [];
