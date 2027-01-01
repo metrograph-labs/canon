@@ -20,7 +20,7 @@ import {
   type TrialTarget,
 } from "./trials.ts";
 import { TEAM } from "./team.ts";
-import { CLOSE_SAMPLE, RATE_POOR, RATE_WRONG, trialLimits, trialChances, type TrialLimits } from "./trial-limits.ts";
+import { CLOSE_SAMPLE, RATE_POOR, RATE_WRONG, trialLimits, trialChances, type TrialLimits, trialPlanOf } from "./trial-limits.ts";
 import type { EntityRecord } from "./types.ts";
 
 /** The count of closes that takes a kind live with the limits of today. */
@@ -113,6 +113,26 @@ describe("decideTrial", () => {
     expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(trialLimits().most - CLOSES, "gone")]).state).toBe("trial");
     expect(decideTrial([...many(CLOSES - 1, "closed"), ...many(trialLimits().most - CLOSES + 1, "gone")]).state).toBe("refused");
     expect(decideTrial(many(trialLimits().most, "gone")).state).toBe("refused");
+  });
+
+  it("holds the chance of a poor kind at each measured share and each count of samples, also where the floor permits more", () => {
+    let held = 0;
+    for (const share of [0.01, 0.0247, 0.0258, 0.05, 0.1]) {
+      const limits = trialPlanOf({ days: 30, share, low: share, high: share })?.limits;
+      if (limits?.poor === undefined) throw new Error(`no plan for ${String(share)}`);
+      for (let most = 1; most <= limits.most; most++) {
+        for (let closes = 1; closes <= Math.min(most, 6); closes++) {
+          const samples = Array.from({ length: most }, (_, i) => sample(`target.kind.a.b.x${String(i)}`, i < closes ? "closed" : "time"));
+          const { state, reason } = decideTrial(samples, { ...limits, most });
+          if (state === "live") expect(binomialTest(closes, most, limits.poor.share, "greater"), `${String(closes)} of ${String(most)} at ${String(share)}`).toBeLessThanOrEqual(RATE_WRONG);
+          else if (decideTrial(samples, { ...limits, most, poor: undefined }).state === "live") {
+            expect(reason).toMatch(/A poor kind gives \d+ closes of \d+ samples too often/u);
+            held += 1;
+          }
+        }
+      }
+    }
+    expect(held).toBeGreaterThan(0);
   });
 
   it("reads the floor and the count of the limits that it gets", () => {
@@ -267,14 +287,16 @@ describe("planTrial", () => {
     const end = planTrial(input({ trial: done, targets: [], date: "2027-01-01" }));
     expect(end.state).toBe("refused");
     expect(end.reason).toMatch(/gives no other target, so the trial ends with its 2 samples\.$/u);
-    // A new target with a home keeps the trial open, and a target with no home does not
+    // A new target keeps the trial open, also when its home does not exist at this time
     expect(planTrial(input({ trial: done, targets: targets(3).slice(2), date: "2027-01-01" }))).toMatchObject({ state: "trial", samples: { length: 3 } });
-    expect(planTrial(input({ trial: done, targets: targets(3, false).slice(2), date: "2027-01-01" })).state).toBe("refused");
+    expect(planTrial(input({ trial: done, targets: targets(3, false).slice(2), date: "2027-01-01" }))).toMatchObject({ state: "trial", samples: { length: 2 } });
+    // A program that fails gives no complete list of targets
+    expect(planTrial(input({ trial: done, targets: [], failures: 1, date: "2027-01-01" }))).toMatchObject({ state: "trial", samples: done.samples });
   });
 
   it("makes a small kind live on its closes, with the error of the design for a poor kind", () => {
-    const { most } = trialLimits();
-    const poor = shareOfSample(CLOSE_SAMPLE).low * RATE_POOR;
+    const { most, poor } = trialLimits();
+    expect(poor).toEqual({ share: shareOfSample(CLOSE_SAMPLE).low * RATE_POOR, wrong: RATE_WRONG });
     const endOf = (closed: number, count: number): Trial["state"] =>
       planTrial(input({ trial: trialOf(targets(count).map(({ id }, i) => sample(id, i < closed ? "closed" : "time"))), targets: [], date: "2027-01-01" })).state;
     for (let count = 1; count < most; count++) {
@@ -282,7 +304,7 @@ describe("planTrial", () => {
       while (closes <= count && endOf(closes, count) !== "live") closes++;
       expect(closes, String(count)).toBeGreaterThan(0);
       expect(closes, String(count)).toBeLessThanOrEqual(Math.min(CLOSES, count));
-      expect(binomialTest(closes, count, poor, "greater"), `${String(closes)} of ${String(count)}`).toBeLessThanOrEqual(RATE_WRONG);
+      expect(binomialTest(closes, count, poor?.share ?? 1, "greater"), `${String(closes)} of ${String(count)}`).toBeLessThanOrEqual(RATE_WRONG);
     }
     // The limit of the live targets holds for a small kind also
     const held = planTrial(input({ trial: trialOf([sample("target.kind.someone.entries.x0", "closed")]), targets: [], others: LIVE_COUNT_LIMIT + 1, date: "2027-01-01" }));

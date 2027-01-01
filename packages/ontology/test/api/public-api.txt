@@ -1583,6 +1583,7 @@ export interface TrialInput {
   readonly kind: EntityRecord;
   readonly trial: Trial | undefined;
   readonly targets: readonly TrialTarget[];
+  readonly failures?: number | undefined;
   readonly closes: readonly TargetClose[];
   readonly others: number;
   readonly date: string;
@@ -1596,6 +1597,10 @@ export interface TrialLimits {
   readonly most: number;
   readonly days: number;
   readonly floor: number;
+  readonly poor?: {
+    readonly share: number;
+    readonly wrong: number;
+  } | undefined;
 }
 
 ### .#TrialPlan
@@ -1753,7 +1758,7 @@ export declare function cutFactSet(record: EntityRecord, limit: number): EntityR
 export declare function decideClaim(input: ClaimInput): ClaimDecision;
 
 ### .#decideTrial
-export declare function decideTrial(samples: readonly TrialSample[], { most, floor }?: Pick<TrialLimits, "most" | "floor">): TrialDecision;
+export declare function decideTrial(samples: readonly TrialSample[], { most, floor, poor }?: Pick<TrialLimits, "most" | "floor" | "poor">): TrialDecision;
 
 ### .#dependencyVerdict
 export declare function dependencyVerdict(from: Pick<Space, "guards">, to: Pick<Space, "guards"> | undefined, dependency: {

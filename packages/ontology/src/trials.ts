@@ -2,7 +2,7 @@
 // people close them. The share of the closes decides if the kind goes live or is refused.
 import { arrayOf, readArray, textOf } from "@mark1russell7/optional/read";
 import { canonicalHash, deriveSeed, plackettLuceOrder, seedOf } from "@mark1russell7/rigor-generators";
-import { wilson } from "@mark1russell7/rigor-statistics";
+import { binomialTest, wilson } from "@mark1russell7/rigor-statistics";
 import { isLive } from "./grammar.ts";
 import { mergeCloses, mergerClassOf } from "./merger.ts";
 import { TEAM } from "./team.ts";
@@ -94,6 +94,8 @@ export interface TrialInput {
   readonly trial: Trial | undefined;
   /** Each target that the kind gives at this time. */
   readonly targets: readonly TrialTarget[];
+  /** The count of the records where the program of the kind fails. The default is 0. With a failure, the targets are not complete. */
+  readonly failures?: number | undefined;
   /** The merged pull requests that name a target of the kind. */
   readonly closes: readonly TargetClose[];
   /** The count of the targets of the ontology that the kind does not give. */
@@ -211,17 +213,24 @@ export interface TrialDecision {
  * sample and each draw that is left does not close. So an early wave with one close does not make a kind live, and the
  * trial has the errors of its plan. The kind is refused when it cannot reach the floor, also if each open sample and
  * each draw that is left closes. A gone sample is no close, but it keeps its place in the count. So gone samples do not
- * lower the closes that a kind needs, and a trial whose samples are all gone is refused.
+ * lower the closes that a kind needs, and a trial whose samples are all gone is refused. With the field `poor` of the
+ * limits, the closes must also be too many for a poor kind.
  */
-export function decideTrial(samples: readonly TrialSample[], { most, floor }: Pick<TrialLimits, "most" | "floor"> = trialLimits()): TrialDecision {
+export function decideTrial(samples: readonly TrialSample[], { most, floor, poor }: Pick<TrialLimits, "most" | "floor" | "poor"> = trialLimits()): TrialDecision {
   const closed = samples.filter((sample) => sample.outcome === "closed").length;
   const failed = samples.filter((sample) => sample.outcome === "time").length;
   const pending = samples.filter((sample) => sample.outcome === "pending").length;
   const rest = Math.max(0, most - samples.length);
   const shares = `${String(closed)} of ${String(closed + failed + pending)} samples closed`;
-  const reaches = (closes: number): boolean => closes > 0 && wilson(closes, Math.max(most, samples.length)).low >= floor;
+  const count = Math.max(most, samples.length);
+  const isPoor = (closes: number): boolean => poor !== undefined && binomialTest(Math.min(closes, count), count, poor.share, "greater") > poor.wrong;
+  const reaches = (closes: number): boolean => closes > 0 && wilson(closes, count).low >= floor && !isPoor(closes);
   if (reaches(closed)) return { state: "live", reason: `${shares}. The low end is at or above the floor ${String(floor)}, also if no other sample closes.` };
-  if (!reaches(closed + pending + rest)) {
+  const best = closed + pending + rest;
+  if (!reaches(best)) {
+    if (wilson(best, count).low >= floor && isPoor(best)) {
+      return { state: "refused", reason: `${shares}, and ${String(failed)} timed out. A poor kind gives ${String(best)} closes of ${String(count)} samples too often.` };
+    }
     return { state: "refused", reason: `${shares}, and ${String(failed)} timed out. The floor ${String(floor)} is not possible with the samples that are left.` };
   }
   return { state: "trial", reason: `${shares}, and ${String(pending)} are open.` };
@@ -289,7 +298,8 @@ function draw(candidates: readonly TrialTarget[], count: number, kindId: string,
  * A live or refused trial does not change. The plan settles each open sample and decides the state from the settled
  * samples. While the kind stays in trial, the plan draws new samples up to the wave and the count of the limits.
  * A kind can give fewer targets than that count. When each one is a settled sample, the trial waits for new targets until
- * the days of the last draw are over. Then it ends, and the floor applies to the samples that it has.
+ * the days of the last draw are over. Then it ends, and the limits apply to the samples that it has. A target that waits
+ * for its home keeps the trial open. A program that fails at a record also keeps it open, because its targets are not complete.
  * A kind that takes the count past `LIVE_COUNT_LIMIT` stays in the state trial, with no new draw.
  */
 export function planTrial(input: TrialInput): Trial {
@@ -305,7 +315,8 @@ export function planTrial(input: TrialInput): Trial {
   const candidates = input.targets.filter((target) => target.homeExists && !sampled.has(target.id)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const pending = settled.filter((sample) => sample.outcome === "pending").length;
   if (settled.length > 0) {
-    const ended = pending === 0 && candidates.length === 0 && dayOf(input.date) >= Math.max(...settled.map((sample) => dayOf(sample.drawn))) + (limits.days + 1) * DAY_MS;
+    const complete = (input.failures ?? 0) === 0 && input.targets.every((target) => sampled.has(target.id));
+    const ended = pending === 0 && complete && dayOf(input.date) >= Math.max(...settled.map((sample) => dayOf(sample.drawn))) + (limits.days + 1) * DAY_MS;
     const decided = decideTrial(settled, ended ? { ...limits, most: settled.length } : limits);
     const decision = ended ? { ...decided, reason: `${decided.reason} The kind gives no other target, so the trial ends with its ${String(settled.length)} samples.` } : decided;
     const total = input.others + input.targets.length;

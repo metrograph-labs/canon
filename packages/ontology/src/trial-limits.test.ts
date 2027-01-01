@@ -96,7 +96,9 @@ describe("the record of the closes", () => {
     const share = shareOfSample(CLOSE_SAMPLE);
     expect(low).toBeLessThan(share.low);
     // The largest trial is the limit at both low ends. The true power at the lower one is smaller.
-    expect(trialPlanOf({ ...share, low, high })?.limits).toEqual(trialLimits());
+    // The share of a poor kind follows the low end, so it is not the same
+    const { wave, most, days, floor } = trialLimits();
+    expect(trialPlanOf({ ...share, low, high })?.limits).toEqual({ wave, most, days, floor, poor: { share: low * RATE_POOR, wrong: RATE_WRONG } });
   });
 
   it("with a problem stops a trial, and does not stop the import of the package", () => {

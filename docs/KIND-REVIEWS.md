@@ -398,7 +398,9 @@ Two changes after the last review moved the end of each trial:
 - **The limits come from a measured share of closes.** A trial has at most 25 open samples and 100 samples in all, and a kind goes live at 3 closes.
 - **A trial also ends when the kind gives no other target.** Before, a kind with fewer targets than a trial can draw had a trial with no end. The set of the clone classes has 21 rows, and each row is a sample. So that trial had no verdict, also after each sample timed out.
 
-A trial with no other target waits until the 30 days of its last draw are over, because an import can give new rows. Then the floor applies to the samples that it has. With fewer than 100 samples, one or two closes can be sufficient. A poor kind closes at a quarter of the low end of the measured share. Its chance to go live is 10% or less at each count of samples, the error that the design permits. A test holds that chance.
+A trial with no other target waits until the 30 days of its last draw are over, because an import can give new rows. Then the limits apply to the samples that it has. With fewer than 100 samples, one or two closes can be sufficient.
+
+A poor kind closes at a quarter of the low end of the measured share. Its chance to go live must be 10% or less, the error that the design permits. The trial calculates that chance for its count of samples, so a new measure of the share cannot break it. A target that waits for its home keeps the trial open. A program that fails at a record also keeps it open.
 
 This is a simulation of 2027-01-01. It starts from the records of `ontology/trial/`, with the rows of that day, one import each day and no close:
 
