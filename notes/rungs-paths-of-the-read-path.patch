@@ -1,8 +1,8 @@
 diff --git a/.github/workflows/rungs.yml b/.github/workflows/rungs.yml
-index ed1c38e..5144c50 100644
+index ed1c38e..0f20df8 100644
 --- a/.github/workflows/rungs.yml
 +++ b/.github/workflows/rungs.yml
-@@ -7,13 +7,21 @@ name: Rungs
+@@ -7,13 +7,26 @@ name: Rungs
  # live targets can go up. A person can start a run at each time, and two schedules start the large rungs:
  # - each month: 1,000 to 100,000 targets, for the limit of the live targets (C115).
  # - each quarter: up to 1,000,000 targets with one round, for the first step that stops there (C121).
@@ -16,11 +16,16 @@ index ed1c38e..5144c50 100644
      paths:
        - "packages/gates/src/rung*.ts"
 +      # The read path: a change of the query, of the index or of the tools can make a read scan all targets again
++      - "packages/ontology/src/fact-sets.ts"
 +      - "packages/ontology/src/grammar.ts"
 +      - "packages/ontology/src/kinds.ts"
 +      - "packages/ontology/src/load.ts"
++      - "packages/ontology/src/problems.ts"
++      - "packages/ontology/src/results.ts"
++      - "packages/ontology/src/split.ts"
 +      - "packages/ontology/src/target-index.ts"
 +      - "packages/ontology/src/targets.ts"
++      - "packages/ontology/src/trials.ts"
 +      - "packages/mcp/src/snapshot.ts"
 +      - "packages/mcp/src/tools.ts"
        - ".github/workflows/rungs.yml"
@@ -39,7 +44,7 @@ index d69e151..b204f0e 100644
  
  Two schedules start the large rungs. Each month, the rungs go from 1,000 to 100,000 targets. Each quarter, one round goes up to 1,000,000 targets.
 diff --git a/packages/gates/src/rung-live.test.ts b/packages/gates/src/rung-live.test.ts
-index 07b1bcf..f2c8621 100644
+index 07b1bcf..5a5f7fe 100644
 --- a/packages/gates/src/rung-live.test.ts
 +++ b/packages/gates/src/rung-live.test.ts
 @@ -1,5 +1,5 @@
@@ -49,13 +54,14 @@ index 07b1bcf..f2c8621 100644
  import { tmpdir } from "node:os";
  import { join } from "node:path";
  import { LIVE_COUNT_LIMIT } from "@mark1russell7/canon-ontology";
-@@ -106,6 +106,14 @@ describe("the command live", () => {
+@@ -106,6 +106,15 @@ describe("the command live", () => {
  describe("the workflow of the rungs", () => {
    const text = readFileSync(join(import.meta.dirname, "..", "..", "..", ".github", "workflows", "rungs.yml"), "utf8");
  
 +  it("starts on a pull request that changes the driver or a file of the read path", () => {
 +    const paths = [...text.slice(0, text.indexOf("  schedule:")).matchAll(/^ {6}- "([^"]+)"/gm)].map((match) => match[1] ?? "");
-+    const readPath = ["ontology/src/grammar.ts", "ontology/src/kinds.ts", "ontology/src/load.ts", "ontology/src/target-index.ts", "ontology/src/targets.ts", "mcp/src/snapshot.ts", "mcp/src/tools.ts"].map((file) => `packages/${file}`);
++    const query = ["fact-sets", "grammar", "kinds", "load", "problems", "results", "split", "target-index", "targets", "trials"].map((name) => `packages/ontology/src/${name}.ts`);
++    const readPath = [...query, "packages/mcp/src/snapshot.ts", "packages/mcp/src/tools.ts"];
 +    expect(paths).toEqual(expect.arrayContaining(["packages/gates/src/rung*.ts", ...readPath]));
 +    // A file with a new name would stop the start with no error
 +    for (const file of readPath) expect(existsSync(join(import.meta.dirname, "..", "..", "..", file)), file).toBe(true);
