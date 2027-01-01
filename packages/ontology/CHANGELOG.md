@@ -1,5 +1,12 @@
 # @mark1russell7/canon-ontology
 
+## 0.10.2
+
+### Patch Changes
+
+- 248f6ab: The packages use `@procedures/gh` 0.78. On some machines, the name of the GitHub API resolves to a loopback address for a time. The client then looks the name up again for at most 30 seconds, and it does not connect to that address. When no lookup gives a good address, the error names the host, the address and the resolver. A program with a meter provider gets the count of these lookups in the metric `http.host.lookups`.
+- ccae484: The trial of a target kind ends when the kind gives fewer targets than the trial can draw. Before, such a trial had no end. The trial waits for new targets until the days of its last draw are over. Then the limits apply to the samples that it has, and the kind is live or refused. The limits have the new optional field `poor`, which holds the chance that a poor kind goes live.
+
 ## 0.10.1
 
 ### Patch Changes
