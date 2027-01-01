@@ -561,7 +561,7 @@ async function trials(printer: Printer, root: string, ontology: Ontology, args: 
   }
   const date = new Date((options.now ?? Date.now)()).toISOString().slice(0, 10);
   const all = targetsOf(ontology);
-  const own = kindTargetsOf(ontology, { ignoreTrials: true }).targets;
+  const { targets: own, failures } = kindTargetsOf(ontology, { ignoreTrials: true });
   const next: EntityRecord[] = [];
   for (const kind of kinds) {
     const trial = old.get(trialIdOf(kind.id));
@@ -574,7 +574,7 @@ async function trials(printer: Printer, root: string, ontology: Ontology, args: 
     const closes = pending.size > 0 && options.closes !== undefined ? await options.closes(kindTargetPrefix(kind.id), pending) : [];
     const targets = own.filter((target) => target.attrs.target_kind === kind.id).map((target) => ({ id: target.id, home: target.attrs.home, homeExists: target.attrs.claimable }));
     const others = all.filter((target) => target.attrs.target_kind !== kind.id).length;
-    next.push(trialRecord(planTrial({ kind, trial, targets, closes, others, date, commit })));
+    next.push(trialRecord(planTrial({ kind, trial, targets, failures: failures.filter((failure) => failure.kind === kind.id).length, closes, others, date, commit })));
   }
   const plan = planWrite(root, next, ontology.records, (record) => record.kind === "trial");
   applyPlan(root, plan);

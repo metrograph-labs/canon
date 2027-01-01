@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { app, type Expr, fix, last, lit, rec, ref, serialize } from "@mark1russell7/vex";
@@ -286,6 +286,19 @@ describe("runCli with target kinds", () => {
     const again = await run(["trials", "--write", "--commit", commit]);
     expect(again.code).toBe(2);
     expect(again.out).toContain("Set GITHUB_TOKEN");
+  });
+
+  it("keeps the trial of a kind open when its program fails at a record, also when each sample is settled", async () => {
+    const broken = kind(app("if", lit(true), output({ title: ref(["attrs", "nothing"]) }), lit(false)), {}, "target-kind.octocat.fails");
+    const samples = [{ target: "target.kind.octocat.fails.x", home: "acme/rigor", drawn: "2026-01-01", commit: "b".repeat(40), outcome: "time" as const, decided: "2026-02-01" }];
+    const old = trialRecord({ kind: broken.id, programHash: programHashOf(broken), started: "2026-01-01", state: "trial", reason: "A test.", samples });
+    write(broken);
+    write(old);
+    const out = createPrinter({ out: { write: () => true }, err: { write: () => true } });
+    expect(await runCli(["trials", "--write", "--commit", "b".repeat(40), "--root", copy], out, copy, { closes: async () => [], now: () => Date.UTC(2026, 11, 31) })).toBe(0);
+    const next = JSON.parse(readFileSync(join(copy, pathOfId(old.id)), "utf8")) as EntityRecord;
+    expect(next.attrs).toMatchObject({ state: "trial", samples });
+    for (const record of [broken, old]) rmSync(join(copy, pathOfId(record.id)));
   });
 
   it("shows each kind with its state and counts, and each failure with exit code 1", async () => {

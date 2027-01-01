@@ -15,6 +15,11 @@ export interface TrialLimits {
   readonly days: number;
   /** The floor of the share of closed samples. */
   readonly floor: number;
+  /**
+   * The share at which a kind is poor, and the most chance that it goes live. `decideTrial` holds that chance at each
+   * count of samples. With no value, only the floor decides.
+   */
+  readonly poor?: { readonly share: number; readonly wrong: number } | undefined;
 }
 
 /** The most samples of a trial. A trial that needs more samples asks too much work of the people who merge. */
@@ -107,7 +112,7 @@ export function trialPlanOf({ days, low }: CloseShare, design: TrialDesign = TRI
   if (closes === undefined || !(low > 0 && low <= 1)) return undefined;
   const needed = samplesOf(closes, low, design.power);
   const most = Math.max(closes, Math.min(needed, RATE_MOST));
-  const limits = { wave: Math.ceil(most / RATE_WAVES), most, days, floor: Math.floor(wilson(closes, most).low * 10_000) / 10_000 };
+  const limits = { wave: Math.ceil(most / RATE_WAVES), most, days, floor: Math.floor(wilson(closes, most).low * 10_000) / 10_000, poor: { share: low * RATE_POOR, wrong: design.wrong } };
   return { limits, closes, needed, decides: needed <= RATE_MOST, power: binomialTest(closes, most, low, "greater"), wrong: binomialTest(closes, most, low * RATE_POOR, "greater") };
 }
 
