@@ -8,8 +8,14 @@ const about = readFileSync(new URL("../about/index.html", import.meta.url), "utf
 const map = readFileSync(new URL("../map/index.html", import.meta.url), "utf8");
 const site = JSON.parse(readFileSync(new URL("../../../.github/site.json", import.meta.url), "utf8")) as { "site-check-pages": string; "site-check-probe": string };
 const PROMPT = "Read https://github.com/metrograph-labs/canon/blob/main/AGENTS.md and close one claimable target.";
+/** The limits of the pass for a slow phone, and the CI runs that give the budgets. */
+const limits = JSON.parse(readFileSync(new URL("../slow-phone.json", import.meta.url), "utf8")) as {
+  format: string;
+  measures: Record<string, { budget: number } | undefined>;
+  basis: { run: string; firstPaint: number; "mark:canon-3d-live": number }[];
+};
 const root = JSON.parse(readFileSync(new URL("../../../package.json", import.meta.url), "utf8")) as {
-  sitePages: { textLayout?: string; slowPhone?: { rounds: number; marks: string[] }; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
+  sitePages: { textLayout?: string; slowPhone?: { rounds: number; marks: string[]; frame?: { focus: string; key: string; ready: string }; limits?: string }; screenBudget: Record<string, { words: number; controls: number; links: number; labels: number; exact: boolean }> };
 };
 
 /**
@@ -120,6 +126,26 @@ describe("the home page", () => {
     expect(phone?.marks).toEqual(["canon-3d-live"]);
     const scene = readFileSync(new URL("./home-scene.ts", import.meta.url), "utf8");
     for (const mark of phone?.marks ?? []) expect(scene).toContain(`performance.mark("${mark}")`);
+  });
+
+  it("has a gate for the times of a slow phone: two arms and a file of limits (roadmap C92)", () => {
+    const phone = root.sitePages.slowPhone;
+    // With a file of limits, the pass measures two arms, and each arm needs 7 rounds.
+    expect(phone?.rounds).toBeGreaterThanOrEqual(7);
+    // The browser of the pass gives a different time for one frame, so the workflow timing.yml holds the frame of the orrery.
+    expect(phone).not.toHaveProperty("frame");
+    expect(phone?.limits).toBe("packages/site/slow-phone.json");
+    expect(limits.format).toBe("site-pages-slow-phone/1");
+    expect(Object.keys(limits.measures)).toEqual(["firstPaint", "mark:canon-3d-live"]);
+  });
+
+  it("takes each budget of a slow phone from its CI runs: the worst value plus the spread (roadmap C80, C92)", () => {
+    expect(limits.basis.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(limits.basis.map(({ run }) => run)).size).toBe(limits.basis.length);
+    for (const key of ["firstPaint", "mark:canon-3d-live"] as const) {
+      const values = limits.basis.map((entry) => entry[key]);
+      expect(limits.measures[key]?.budget, key).toBe(2 * Math.max(...values) - Math.min(...values));
+    }
   });
 
   it("has one link: the still of the map, which opens the list of all open targets (roadmap C102, C104)", () => {

@@ -24,10 +24,11 @@
     "bareErrors": "fail",
     "textLayout": "fail",
     "slowPhone": {
-      "rounds": 3,
+      "rounds": 7,
       "marks": [
         "canon-3d-live"
-      ]
+      ],
+      "limits": "packages/site/slow-phone.json"
     },
     "screenBudget": {
       "/": {

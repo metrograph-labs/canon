@@ -18,9 +18,10 @@
  * 1280 px, in light and dark, with no panel and with the panel of the first stack. The site check takes its shots 1.5 s after the load, so
  * they can show the still before the live map.
  *
- * The check of site-pages also has a pass for a slow phone, and canon uses it (roadmap C92). This script stays, because
- * that pass does not compare two arms, does not hold the limits of `home-timing.json` and does not time the orrery.
- * The workflow `rungs.yml` also starts this script.
+ * The check of site-pages also has a pass for a slow phone, and canon uses it as a gate (roadmap C92). That pass compares two
+ * arms and holds the limits of `packages/site/slow-phone.json`. This script stays for the frame of the orrery. On 2027-01-01,
+ * the browser of that pass gave 48 ms for one frame, and the browser of this script gave 4 ms for the same commit. The
+ * workflow `rungs.yml` also starts this script.
  *
  * Start: `node scripts/map-timing.ts <dist> <rounds> <out.jsonl> [<shots folder>]`, with `PLAYWRIGHT_CORE` the folder of
  * the package `playwright-core`.

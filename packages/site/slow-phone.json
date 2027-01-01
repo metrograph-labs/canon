@@ -1,0 +1,31 @@
+{
+  "$comment": "The limits of the slow phone pass of the site check for the home page (roadmap C92). The field basis has the middle round of this pass in 20 CI runs of main, with 3 rounds in each run. Each budget is the worst value of the basis plus the spread of its values, and a test holds this rule. These limits are higher than the limits of the workflow timing.yml, 408 ms and 4352 ms, because this pass gives higher times. The workflow timing.yml holds the time of one frame of the orrery (roadmap C123), because the browser of this pass gives 48 ms for it and the browser of that workflow gives 4 ms. The field runs gets the numbers slowPhone.gate.times of report.json from new runs of main. After 5 runs, the limits come from them.",
+  "format": "site-pages-slow-phone/1",
+  "measures": {
+    "firstPaint": { "budget": 452 },
+    "mark:canon-3d-live": { "budget": 4731 }
+  },
+  "runs": [],
+  "basis": [
+    { "run": "52630308619", "firstPaint": 396, "mark:canon-3d-live": 3255 },
+    { "run": "52630678125", "firstPaint": 388, "mark:canon-3d-live": 3508 },
+    { "run": "52632230051", "firstPaint": 388, "mark:canon-3d-live": 3692 },
+    { "run": "52643152767", "firstPaint": 392, "mark:canon-3d-live": 3433 },
+    { "run": "52645832928", "firstPaint": 388, "mark:canon-3d-live": 3804 },
+    { "run": "52688688813", "firstPaint": 392, "mark:canon-3d-live": 3176 },
+    { "run": "52738677965", "firstPaint": 372, "mark:canon-3d-live": 3045 },
+    { "run": "52741232751", "firstPaint": 412, "mark:canon-3d-live": 3477 },
+    { "run": "52760702529", "firstPaint": 380, "mark:canon-3d-live": 3084 },
+    { "run": "52781525923", "firstPaint": 392, "mark:canon-3d-live": 3510 },
+    { "run": "52786515351", "firstPaint": 384, "mark:canon-3d-live": 3450 },
+    { "run": "52940083090", "firstPaint": 396, "mark:canon-3d-live": 3829 },
+    { "run": "52996655531", "firstPaint": 408, "mark:canon-3d-live": 3769 },
+    { "run": "53071817550", "firstPaint": 384, "mark:canon-3d-live": 3375 },
+    { "run": "53087253468", "firstPaint": 412, "mark:canon-3d-live": 3888 },
+    { "run": "53097154544", "firstPaint": 392, "mark:canon-3d-live": 3198 },
+    { "run": "53098326547", "firstPaint": 412, "mark:canon-3d-live": 3783 },
+    { "run": "53118415184", "firstPaint": 392, "mark:canon-3d-live": 3092 },
+    { "run": "53123594550", "firstPaint": 392, "mark:canon-3d-live": 3070 },
+    { "run": "53132385560", "firstPaint": 400, "mark:canon-3d-live": 3603 }
+  ]
+}
