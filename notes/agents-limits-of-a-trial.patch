@@ -1,13 +1,13 @@
 diff --git a/AGENTS.md b/AGENTS.md
-index 86ea5c5..f7d9568 100644
+index 86ea5c5..b686682 100644
 --- a/AGENTS.md
 +++ b/AGENTS.md
-@@ -585,11 +585,12 @@ Then start `pnpm canon facts --write`. It removes the row of the class, and that
+@@ -585,12 +585,13 @@ Then start `pnpm canon facts --write`. It removes the row of the class, and that
  A new kind gives no claimable target at first. The daily import draws a few of its targets as samples, and only the samples are claimable. The import keeps the record of the trial in `ontology/trial/`.
  
  - The import draws a sample only from a target with a home. A home with many targets does not get many samples.
 -- A trial has at most 5 open samples at one time, and at most 20 samples in all.
-+- The limits of a trial come from the measured share of closes in `packages/ontology/src/close-sample.json`: at most 25 open samples at one time, and at most 100 samples in all. Do not write a limit as a number in the code.
++- The limits of a trial come from the measured share of closes in `packages/ontology/src/close-sample.json`. A trial has at most 25 open samples at one time, and at most 100 samples in all. Do not write a limit as a number in the code.
  - A sample closes when a merged pull request names it and the program gives `false` at its record. The proposer and bots do not close samples.
 -- A close that the proposer merged does not count. The merge of a maintainer of canon counts for each kind.
 +- A close that its author, the proposer or a bot merged does not count. The merge of a maintainer of canon counts for each kind, but not for their own pull request.
@@ -18,3 +18,36 @@ index 86ea5c5..f7d9568 100644
 +- A kind can give fewer targets than a trial can draw. Then the trial ends when the days of its last draw are over, and the limits apply to the samples that it has.
  - A live kind gives a claimable target at each record with a gap, when the home of the target exists.
  - A kind that takes the count of targets past 10,000 stays in the trial. The limit goes up when the site and the board hold more targets.
+ - A change of the program or of the subject starts a new trial.
+diff --git a/packages/ontology/src/trial-limits.test.ts b/packages/ontology/src/trial-limits.test.ts
+index fa2e08e..47c7d62 100644
+--- a/packages/ontology/src/trial-limits.test.ts
++++ b/packages/ontology/src/trial-limits.test.ts
+@@ -5,7 +5,7 @@ import fc from "fast-check";
+ import { describe, expect, it } from "vitest";
+ import { closesOfRow, type CloseSample, closeSampleProblems, type CloseShare, SAMPLE_LEAST, shareOfSample } from "./close-sample.ts";
+ import { CLOSE_SAMPLE, limitsRead, RATE_MOST, RATE_POOR, RATE_POWER, RATE_WRONG, TRIAL_DESIGN, trialLimits, trialChances, trialPlanOf, trialPlanOfSample } from "./trial-limits.ts";
+-import { decideTrial, type TrialSample } from "./trials.ts";
++import { decideTrial, LIVE_COUNT_LIMIT, type TrialSample } from "./trials.ts";
+ 
+ const at = (share: number, days = 30): CloseShare => ({ days, share, low: share, high: share });
+ const SEED = seedOf("trial-limits");
+@@ -117,6 +117,18 @@ describe("the record of the closes", () => {
+   });
+ });
+ 
++describe("the agent page", () => {
++  it("states the limits of a trial that the record gives", () => {
++    const page = readFileSync(new URL("../../../AGENTS.md", import.meta.url), "utf8");
++    const { wave, most, days, floor } = trialLimits();
++    const closes = String(trialChances({ most, floor }, 1).closes);
++    expect(page).toContain(`at most ${String(wave)} open samples at one time, and at most ${String(most)} samples in all.`);
++    expect(page).toContain(`open for more than ${String(days)} days times out`);
++    expect(page).toContain(`The kind goes live at ${closes} closes. The low end of the Wilson interval of ${closes} closes of ${String(most)} samples is the floor.`);
++    expect(page).toContain(`takes the count of targets past ${LIVE_COUNT_LIMIT.toLocaleString("en-US")} stays in the trial`);
++  });
++});
++
+ describe("a trial with the limits of a plan", () => {
+   /** This function runs a trial wave by wave. Each sample closes with the chance `share`. */
+   function live(share: number, seed: number, limits: { readonly wave: number; readonly most: number; readonly floor: number }): boolean {
