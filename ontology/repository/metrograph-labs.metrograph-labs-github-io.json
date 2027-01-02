@@ -1,0 +1,16 @@
+{
+  "id": "repository.metrograph-labs.metrograph-labs-github-io",
+  "kind": "repository",
+  "attrs": {
+    "owner": "metrograph-labs",
+    "name": "metrograph-labs.github.io",
+    "url": "https://github.com/metrograph-labs/metrograph-labs.github.io",
+    "exists": true,
+    "description": "The landing page of Metrograph Labs"
+  },
+  "envelope": {
+    "source_ids": [
+      "source.github-repositories"
+    ]
+  }
+}

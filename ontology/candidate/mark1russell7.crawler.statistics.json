@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.crawler.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "6e078feec1daa09b3a71a2ec6ffff0931143cc73",
+    "commit": "237522625e68e92c921f9d5734ba3120a60e470e",
     "places": [
       {
         "file": "packages/polite-crawler/bench/find.mts",
