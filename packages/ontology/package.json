@@ -70,7 +70,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json"
   },
   "devDependencies": {
-    "@mark1russell7/cue": "^9.0.0",
+    "@mark1russell7/cue": "^10.0.0",
     "@mark1russell7/integer": "^0.1.2",
     "@mark1russell7/rigor-testkit": "^0.2.11",
     "@types/node": "^26.6.5",
