@@ -2,7 +2,7 @@
   "id": "candidate.metrograph-labs.canon.statistics",
   "kind": "candidate",
   "attrs": {
-    "commit": "4162fe291e378238a7bc80082c5076ad6849baa5",
+    "commit": "e5baa272f8299c5eec51243b492a936e7accd472",
     "places": [
       {
         "file": "packages/gates/src/timing.ts",

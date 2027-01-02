@@ -2,11 +2,11 @@
   "id": "candidate.mark1russell7.client.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "26d73c9e554f6f8fdf2d2712b100a797aed5b34b",
+    "commit": "ee7d2a7cd14f5ed13821a5815ca61ebf754fe461",
     "places": [
       {
         "file": "packages/client-fs/src/files/ndjson-tail.ts",
-        "line": 146,
+        "line": 150,
         "name": "textOf"
       },
       {
@@ -31,7 +31,7 @@
       },
       {
         "file": "packages/client/src/adapters/websocket/shared/rpc.ts",
-        "line": 129,
+        "line": 130,
         "name": "textOf"
       },
       {

@@ -3,7 +3,7 @@
   "kind": "fact-set",
   "attrs": {
     "title": "An exported function of a home that no property test names",
-    "sha256": "4ff35e22e427985f71ed2ce65ca8768bbb8696f588796b1ce62dfd00c742b84f",
+    "sha256": "83d1baf485a964f4fc22583b6e18d2e2c94b01d931eb7e649605ad1ce53c0796",
     "rows": [
       {
         "key": "ireko.border-point",
@@ -495,6 +495,42 @@
         "key": "mark1russell7-alerts.all-retirements",
         "facts": {
           "name": "allRetirements",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.answer-node",
+        "facts": {
+          "name": "answerNode",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.answered-interests",
+        "facts": {
+          "name": "answeredInterests",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.answered-watch",
+        "facts": {
+          "name": "answeredWatch",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.answered-weight",
+        "facts": {
+          "name": "answeredWeight",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -1989,6 +2025,15 @@
         "key": "mark1russell7-alerts.measure-of",
         "facts": {
           "name": "measureOf",
+          "package": "@mark1russell7/alerts",
+          "entry": "@mark1russell7/alerts",
+          "repository": "metrograph-labs/alerts"
+        }
+      },
+      {
+        "key": "mark1russell7-alerts.measured-edges",
+        "facts": {
+          "name": "measuredEdges",
           "package": "@mark1russell7/alerts",
           "entry": "@mark1russell7/alerts",
           "repository": "metrograph-labs/alerts"
@@ -10242,6 +10287,15 @@
         "key": "mark1russell7-harness.cgroup-number",
         "facts": {
           "name": "cgroupNumber",
+          "package": "@mark1russell7/harness",
+          "entry": "@mark1russell7/harness",
+          "repository": "metrograph-labs/systems"
+        }
+      },
+      {
+        "key": "mark1russell7-harness.charges-of",
+        "facts": {
+          "name": "chargesOf",
           "package": "@mark1russell7/harness",
           "entry": "@mark1russell7/harness",
           "repository": "metrograph-labs/systems"
@@ -38463,15 +38517,6 @@
         }
       },
       {
-        "key": "mark1russell7-service.select",
-        "facts": {
-          "name": "select",
-          "package": "@mark1russell7/service",
-          "entry": "@mark1russell7/service/channel",
-          "repository": "metrograph-labs/systems"
-        }
-      },
-      {
         "key": "mark1russell7-service.service-bindings",
         "facts": {
           "name": "serviceBindings",
@@ -39350,15 +39395,6 @@
           "name": "DocsPage",
           "package": "@mark1russell7/site-pages",
           "entry": "@mark1russell7/site-pages/react",
-          "repository": "mark1russell7/template"
-        }
-      },
-      {
-        "key": "mark1russell7-site-pages.expression-text",
-        "facts": {
-          "name": "expressionText",
-          "package": "@mark1russell7/site-pages",
-          "entry": "@mark1russell7/site-pages/mdx",
           "repository": "mark1russell7/template"
         }
       },
@@ -52872,15 +52908,6 @@
         }
       },
       {
-        "key": "procedures-client.log-attributes",
-        "facts": {
-          "name": "logAttributes",
-          "package": "@procedures/client",
-          "entry": "@procedures/client",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-client.makes-api-spans",
         "facts": {
           "name": "makesApiSpans",
@@ -55347,15 +55374,6 @@
         }
       },
       {
-        "key": "procedures-fs.create-fs-module",
-        "facts": {
-          "name": "createFsModule",
-          "package": "@procedures/fs",
-          "entry": "@procedures/fs",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-fs.edit-file",
         "facts": {
           "name": "editFile",
@@ -55476,15 +55494,6 @@
         "key": "procedures-fs.read-json",
         "facts": {
           "name": "readJson",
-          "package": "@procedures/fs",
-          "entry": "@procedures/fs",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
-        "key": "procedures-fs.readdir",
-        "facts": {
-          "name": "readdir",
           "package": "@procedures/fs",
           "entry": "@procedures/fs",
           "repository": "mark1russell7/client"
@@ -62547,6 +62556,15 @@
         }
       },
       {
+        "key": "procedures-shell.did-not-start",
+        "facts": {
+          "name": "didNotStart",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.end-command",
         "facts": {
           "name": "endCommand",
@@ -62586,6 +62604,15 @@
         "key": "procedures-shell.find-program",
         "facts": {
           "name": "findProgram",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.is-program",
+        "facts": {
+          "name": "isProgram",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
           "repository": "mark1russell7/client"
@@ -62646,6 +62673,15 @@
         }
       },
       {
+        "key": "procedures-shell.path-folders",
+        "facts": {
+          "name": "pathFolders",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.process-start",
         "facts": {
           "name": "processStart",
@@ -62700,6 +62736,15 @@
         }
       },
       {
+        "key": "procedures-shell.program-result-fields",
+        "facts": {
+          "name": "programResultFields",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
         "key": "procedures-shell.read-within",
         "facts": {
           "name": "readWithin",
@@ -62727,15 +62772,6 @@
         }
       },
       {
-        "key": "procedures-shell.start-command-span",
-        "facts": {
-          "name": "startCommandSpan",
-          "package": "@procedures/shell",
-          "entry": "@procedures/shell",
-          "repository": "mark1russell7/client"
-        }
-      },
-      {
         "key": "procedures-shell.stop-words",
         "facts": {
           "name": "stopWords",
@@ -62748,6 +62784,15 @@
         "key": "procedures-shell.strip-ansi",
         "facts": {
           "name": "stripAnsi",
+          "package": "@procedures/shell",
+          "entry": "@procedures/shell",
+          "repository": "mark1russell7/client"
+        }
+      },
+      {
+        "key": "procedures-shell.which-program",
+        "facts": {
+          "name": "whichProgram",
           "package": "@procedures/shell",
           "entry": "@procedures/shell",
           "repository": "mark1russell7/client"
@@ -64199,6 +64244,6 @@
     "source_ids": [
       "source.home-clones"
     ],
-    "observed_at": "2027-01-01T16:20:46Z"
+    "observed_at": "2027-01-02T09:47:07Z"
   }
 }

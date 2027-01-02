@@ -2,7 +2,7 @@
   "id": "candidate.mark1russell7.pairrank.optional",
   "kind": "candidate",
   "attrs": {
-    "commit": "77bbaf9e6278a4a8ac9b873d1e273d86c4eab9e0",
+    "commit": "588abe0f1c4b4b2adb5b9424ee38b803dc56bbbe",
     "places": [
       {
         "file": "packages/core/src/events.ts",
